@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15753 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15755 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,753 of 16,952 functions matched (92.93%). NOT COMPLETE YET.
-// The 1,199 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,755 of 16,952 functions matched (92.94%). NOT COMPLETE YET.
+// The 1,197 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -542537,6 +542537,43 @@ extern "C" int __fastcall sub_0066F150(char* value, int unused, int value2, int 
 }
 
 // ============================================================================
+// [VERIFIED] sub_0066F180 (0x0066F180, 229 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples signed integer values between adjacent animation keys when interpolation is enabled.
+// ============================================================================
+// bin: pc
+// va: 0x0066F180
+// tool: OpenAI Codex GPT-6
+// how: Retail disassembly, compared with xRostro's 0x00671F00 and the founder's 0x0066F5F0.
+// what: Samples signed integer values between adjacent animation keys when interpolation is enabled.
+extern "C" const float DAT_0072F994;
+struct IntChannel {
+    int unused, mode;
+    char pad[8];
+    int count;
+    short *keys;
+    int *data;
+    bool sub_0066F060(float, int*, int*);
+    void sub_0066F180(float, int*);
+};
+void IntChannel::sub_0066F180(float time, int *out) {
+    int first, second;
+    if (sub_0066F060(time, &first, &second) && mode) {
+        int index = static_cast<volatile int&>(first);
+        first = keys[index];
+        float delta = time - first;
+        if (delta == DAT_0072F994) {
+            *out = data[index];
+            return;
+        }
+        float count = (float)(keys[second] - keys[index]);
+        *out = (int)(delta * ((float)(data[second] - data[index]) / count)) + data[index];
+    } else {
+        *out = data[first];
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0066F5F0 (0x0066F5F0, 217 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Samples a two-component key, interpolating between frames when enabled.
@@ -574170,6 +574207,67 @@ Class_006A1C50* Class_006A1C50::sub_006A1C50()
     m_FieldA8 = -1;
     m_FieldAC = 0;
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] sub_006A1E60 (0x006A1E60, 162 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces the object's stored item with the given one (adding a reference to the new one and releasing the old one), then classifies the new item by asking sub_0
+// ============================================================================
+// bin: pc
+// va: 0x006A1E60
+// what: Replaces the object's stored item with the given one (adding a reference to the new one and releasing the old one), then classifies the new item by asking sub_007027CC whether it is of one of two named types: 2 for the first, 1 for the second, 0 if neither or if no item was given.
+// how: hand-written C++ from the retail PC disassembly; the add-ref/release/store part was compared against RRutherrfordd's verified PC comparison 00680F00 (same shape, different field offset); the type-classification tail is unique to this function
+// tool: Claude Code + claude-fable-5-1
+
+struct VObject {
+    virtual int Unk_00();
+    virtual int Unk_01();
+};
+
+extern "C" int sub_007027CC(VObject* obj, int a, char* b, char* c, int d);
+extern "C" char DAT_007F228C[];
+extern "C" char DAT_007F2FD4[];
+extern "C" char DAT_007F2FB4[];
+
+struct ItemHolderBase {
+    char pad[0x10];
+};
+
+struct ItemHolderCore {
+    char pad[0x98];
+    int m_itemType;
+    VObject* m_item;
+
+    void SetItem(VObject* obj)
+    {
+        if (obj != 0) {
+            obj->Unk_00();
+        }
+        if (m_item != 0) {
+            m_item->Unk_01();
+        }
+        m_item = obj;
+    }
+};
+
+struct ItemHolder : ItemHolderBase, ItemHolderCore {
+    void sub_006A1E60(VObject* obj);
+};
+
+void ItemHolder::sub_006A1E60(VObject* obj)
+{
+    SetItem(obj);
+    m_itemType = -1;
+    if (m_item != 0) {
+        if (sub_007027CC(m_item, 0, DAT_007F228C, DAT_007F2FD4, 0) != 0) {
+            m_itemType = 2;
+        } else {
+            m_itemType = sub_007027CC(m_item, 0, DAT_007F228C, DAT_007F2FB4, 0) != 0;
+        }
+    } else {
+        m_itemType = 0;
+    }
 }
 
 // ============================================================================

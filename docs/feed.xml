@@ -5,8 +5,29 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T08:00:13Z</updated>
+  <updated>2026-12-17T08:22:05Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>pure3d::TextureBuilder::vfunc_01 (PC, 304 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0068AB10"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0068AB10</id>
+    <updated>2026-12-17T08:22:05Z</updated>
+    <summary>Converts one scanline of 32-bit pixels to the locked surface format and advances the row. 0x0068AB10 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0066F180 (PC, 229 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066F180"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066F180</id>
+    <updated>2026-12-17T08:22:05Z</updated>
+    <summary>Samples signed integer values between adjacent animation keys when interpolation is enabled. 0x0066F180 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006A1E60 (PC, 162 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A1E60"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006A1E60</id>
+    <updated>2026-12-17T08:22:04Z</updated>
+    <summary>Replaces the object's stored item with the given one (adding a reference to the new one and releasing the old one), then classifies the new item by asking sub_0 0x006A1E60 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>pure3d::ImageConverter::vfunc_02 (PC, 391 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A97D0"/>
@@ -335,26 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0059EC10</id>
     <updated>2026-12-17T07:49:44Z</updated>
     <summary>Rebuilds the exotics HUD menu: one item per scripted entry, plus one child item per sub-entry of the selected entry, then updates the count and layout. 0x0059EC10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0054D110 (PC, 512 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0054D110"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0054D110</id>
-    <updated>2026-12-17T07:49:43Z</updated>
-    <summary>Finds the nearest point to the given position across a bounded run of the object's path points (20-byte entries indexed by a short), returning the distance, pos 0x0054D110 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>AICommands::Cmd_ExitVehicle::vfunc_04 (PC, 209 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0053C980"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0053C980</id>
-    <updated>2026-12-17T07:49:42Z</updated>
-    <summary>AI command exit vehicle: tells whether the character can leave, given the seat the command names (one seat, or every seat but the driver's for 7, every seat for 0x0053C980 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004C0880 (PC, 328 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004C0880"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004C0880</id>
-    <updated>2026-12-17T07:49:40Z</updated>
-    <summary>Reads a decimal number such as "-12.345" from text and returns it as a float, or a not-a-number value when the text is empty or holds anything but digits and on 0x004C0880 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
