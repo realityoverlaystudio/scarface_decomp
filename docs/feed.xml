@@ -5,8 +5,15 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T05:17:21Z</updated>
+  <updated>2026-12-17T06:57:28Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_11 (PC, 812 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006CD0C0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006CD0C0</id>
+    <updated>2026-12-17T06:57:28Z</updated>
+    <summary>Checks nearby boxes for overlaps by scanning outward from the midpoint of the query. 0x006CD0C0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>ravenphysics::CollisionObjectLoader::vfunc_06 (PC, 975 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D9AA0"/>
@@ -349,12 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00658E10</id>
     <updated>2026-12-17T02:46:59Z</updated>
     <summary>Advances the context's frame counter, stores its float value, then runs the two virtual frame methods. 0x00658E10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00645220 (PC, 92 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00645220"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00645220</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>Loops over the stored entries, calls two virtual methods on each non-null object and clears its pointer, then resets the list counters. 0x00645220 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
