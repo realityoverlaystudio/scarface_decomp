@@ -5535,15 +5535,26 @@ def secondary_base_reading(cpp: str) -> Optional[str]:
     return body.replace(cls[0], base, 1)
 
 
-def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
-    """Try a record spanning observed slots when a local address escapes.
+def ordered_frame_reading(cpp: str, *, allocation: int = 0, spills: bool = False) -> str:
+    """Try a record spanning observed stack slots.
 
     Separately declared buffers and scalars can be reordered or promoted by
     VC7.1. Keep each type and extent but place them in observed address order.
     By default reserve gaps between known objects. A separate reading can
     extend a trailing escaped array up to a known allocation boundary.
     """
-    if "&local_" not in cpp or "exception frame" in cpp or re.search(r"\bframe\b", cpp):
+    if spills:
+        # An escaped slot must stay compatible with non-volatile parameters.
+        # Keep buffers on the existing address-taken path as well.
+        if "local_" not in cpp or re.search(r"&\s*local_|\blocal_[0-9A-F]+\[", cpp):
+            return cpp
+        # A switch on a parameter can still have an unresolved argument
+        # type. A layout change cannot correct that signature.
+        if re.search(r"\bswitch \(a\d+\)", cpp):
+            return cpp
+    elif "&local_" not in cpp:
+        return cpp
+    if "exception frame" in cpp or re.search(r"\bframe\b", cpp):
         return cpp
     # Match only the lifter's top-level local declarations, not nested scopes.
     decl = re.compile(r"^    ((?:unsigned )?(?:int|char|short)|float|double) "
@@ -5568,7 +5579,7 @@ def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
 
     body = decl.sub(collect, cpp[start.start():])
     escaped = set(re.findall(r"&\s*(local_[A-F0-9]+)\b", body))
-    if len(names) < 2 or len(fields) != len(names) or not names & escaped:
+    if len(names) < 2 or len(fields) != len(names) or (not spills and not names & escaped):
         return cpp
     fields.sort(reverse=True)
     cursor = fields[0][0]
@@ -5585,7 +5596,7 @@ def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
     if (allocation == fields[0][0] and cursor and "[" in var
             and var.split("[", 1)[0] in escaped):
         lines.append(f"        char gap_{cursor:X}[{cursor}];")
-    lines.append("    } frame;")
+    lines.append("    } volatile frame;" if spills else "    } frame;")
     body = re.sub(r"\blocal_[A-F0-9]+\b", lambda m: "frame." + m[0] if m[0] in names else m[0], body)
     return cpp[:start.start()] + "\n".join(lines) + "\n" + body
 
@@ -5907,7 +5918,9 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         if "new_layout" in eh_hints:
             for kw in ({}, {"real_ctors": True}, {"flip_value": True}):
                 add_reading(eh_new_layout=True, **kw)
-        if key == "pc" and any("| sub esp," in line or line.endswith("| push ecx") for line in disasm[:8]):
+        has_stack = key == "pc" and any("| sub esp," in line or line.endswith("| push ecx")
+                                        for line in disasm[:8])
+        if has_stack:
             ordered = ordered_frame_reading(out[0])
             if ordered not in out:
                 out.append(ordered)
@@ -5969,6 +5982,13 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
                     grouped = ordered_frame_reading(member_order(got))
                     if grouped not in out:
                         out.append(grouped)
+        # Last so the extra layout cannot displace earlier bounded readings.
+        # VC7.1 can reorder independent volatile locals. One record preserves
+        # their relative offsets while keeping each access.
+        if has_stack and "local_" in out[0]:
+            packed = ordered_frame_reading(out[0], spills=True)
+            if packed not in out:
+                out.append(packed)
     return out
 
 
