@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/NISCharacterAnimationAction.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/NISCharacterAnimationAction.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 7 functions matched (71.43%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -173,6 +173,64 @@ void Self::sub_00591CF0(Sink* arg) {
  float g=((Gl*)((char*)DAT_0080ECF4+0xa8))->sub_00440FA0();
  float h=sub_00591A50(g,b,c);
  arg->sub_0066C1B0(h);
+}
+
+// ============================================================================
+// [VERIFIED] NISCharacterAnimationAction::vfunc_07 (0x00592FF0, 109 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears a flag, stores the lookup result, links its nested component to the current object, and reports whether a held object was acquired.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00592FF0.cpp --va 0x00592FF0 --bin pc --match sub_00592FF0@Self
+// bin: pc
+// what: Clears a flag, stores the lookup result, links its nested component to the current object, and reports whether a held object was acquired.
+// va: 0x00592FF0
+// tool: gpt-6.3-astra
+// how: read
+
+struct Arg{int value;};
+extern "C" int DAT_00827318;
+extern "C" int DAT_007d2754;
+extern "C" struct Mgr* DAT_00822af8;
+extern "C" int __cdecl sub_006DC230(Arg a, int b);
+
+struct Q2 { char p[0x140]; int* f140; };
+struct Q1 { char p[0x178]; Q2* f178; };
+struct Q0 { char p[0x1ac]; Q1* f1ac; };
+
+struct Mgr { Q0* sub_004EA5D0(int v); };
+
+struct Node { char p[0x14]; int f14; };
+
+struct Self {
+    bool sub_00592FF0(int arg);
+    char p0[0xc];
+    Node* f0c;
+    Q0* f10;
+    volatile int f14;
+    char p1[9];
+    void sub_00592710();
+    volatile unsigned char f21;
+    __forceinline bool fin(Q0* r) {
+        Q1* q = r->f1ac;
+        if (!q) return false;
+        volatile Q2* q2 = q->f178;
+        if (!q2) return false;
+        q2->f140 = (int*)((char*)this + 8);
+        do { sub_00592710(); } while (0);
+        return f14 != 0;
+    }
+};
+
+bool Self::sub_00592FF0(int arg)
+{
+    f21 = 0;
+    int v = f0c->f14;
+    if (v != (int)DAT_00827318) {
+        Arg key={DAT_007d2754};v=sub_006DC230(key,v);
+    }
+    Q0* r = DAT_00822af8->sub_004EA5D0(v);
+    f10 = r;
+    return !r ? false : fin(r);
 }
 
 // ============================================================================
