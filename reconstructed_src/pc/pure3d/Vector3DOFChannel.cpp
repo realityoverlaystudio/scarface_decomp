@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/Vector3DOFChannel.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/Vector3DOFChannel.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -36,6 +34,60 @@ void Class_0066FA70::sub_0066FA70(int a1, int a2, int a3)
     *(int*)(a3 + 4) = p[1];
     *(int*)(a3 + 8) = p[2];
 }
+
+// ============================================================================
+// [VERIFIED] pure3d::Vector3DOFChannel::vfunc_04 (0x0066FAB0, 232 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples 3 animated vector components at the requested frame.
+// ============================================================================
+// bin: pc
+// va: 0x0066FAB0
+// tool: Codex (GPT-6)
+// what: Samples 3 animated vector components at the requested frame.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Vector {
+    float x, y, z;
+    void set(const Vector& v) { x = v.x; y = v.y; z = v.z; }
+    void blend(const Vector& a, const Vector& b, float weight) {
+        x = a.x + (b.x - a.x) * weight;
+        y = a.y + (b.y - a.y) * weight;
+        z = a.z + (b.z - a.z) * weight;
+    }
+};
+
+struct Vector3DOFChannel {
+    void* m_Field00;
+    int m_interpolate;
+    char m_Field08[12];
+    short* m_frames;
+    Vector* m_keys;
+
+    bool sub_0066F060(float frame, int& first, int& next);
+    void vfunc_04(float frame, Vector& out);
+};
+
+void Vector3DOFChannel::vfunc_04(float frame, Vector& out)
+{
+    int first, next;
+    if (sub_0066F060(frame, first, next) && m_interpolate) {
+        int index = static_cast<volatile int&>(first);
+        first = m_frames[index];
+        float delta = frame - first;
+        if (delta == 0.0f) {
+            out.set(m_keys[index]);
+        } else {
+            float weight = delta / (m_frames[next] - m_frames[index]);
+            out.blend(m_keys[index], m_keys[next], weight);
+        }
+    } else {
+        out.set(m_keys[first]);
+    }
+}
+
+} // namespace pure3d
 
 // ============================================================================
 // [VERIFIED] pure3d::Vector3DOFChannel::vfunc_00 (0x006728C0, 30 B)
