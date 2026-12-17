@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,272 of 23,819 functions matched (93.51%). NOT COMPLETE YET.
-// The 1,547 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,280 of 23,819 functions matched (93.54%). NOT COMPLETE YET.
+// The 1,539 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -107014,7 +107014,96 @@ int sub_004513C0(Vec3* from, Vec3* to, Obj* obj, int a4)
     return work.res;
 }
 
-// [TODO] 0x00451540 sub_00451540 (386 B)
+// ============================================================================
+// [VERIFIED] sub_00451540 (0x00451540, 386 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Checks both positions against height tolerances, attempts to create a route, and resets the object to the endpoints if the attempt fails.
+// ============================================================================
+// bin: pc
+// va: 0x00451540
+// what: Checks both positions against height tolerances, attempts to create a route, and resets the object to the endpoints if the attempt fails.
+// tool: OpenAI Codex, adapted from dnb4ever 0x004516D0
+// how: read
+
+struct Vec3 { float x, y, z; };
+
+struct Class_0044E230 {
+    Class_0044E230* sub_0044E230(Vec3*, int, int, int, int, int);
+};
+
+struct Class_0044D3F0 {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void setPosition(Vec3*, int, unsigned short);
+    void sub_0044D3F0(int);
+    void sub_0044DEC0(Vec3*, int, unsigned short, int);
+};
+
+struct Allocator {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void* allocate(unsigned int);
+};
+
+union ObjectArg {
+    Class_0044D3F0* object;
+    float height;
+    int index;
+    unsigned int bits;
+};
+
+extern "C" int __cdecl sub_0044E360(Vec3*, int*, int*, float*);
+extern "C" int __cdecl sub_00451350(int, Vec3*, int, Class_0044D3F0*, int, Class_0044E230*);
+extern "C" void __cdecl sub_0044F8E0(Class_0044D3F0*);
+extern "C" short DAT_007BF604;
+extern "C" Allocator* DAT_0080FC58;
+extern "C" float DAT_0073741C;
+extern "C" float DAT_00737418;
+
+extern "C" int __cdecl sub_00451540(Vec3* from, Vec3* to, int a3, int a4, int a5, ObjectArg arg)
+{
+    Class_0044D3F0* object = arg.object;
+    if (!object || DAT_007BF604 >= 50)
+        return 0;
+
+    int fromFirst, fromSecond;
+    if (!sub_0044E360(from, &fromFirst, &fromSecond, &arg.height))
+        return 3;
+    arg.height = from->y - arg.height;
+    arg.bits &= 0x7fffffff;
+    if (arg.height > DAT_0073741C)
+        return 3;
+
+    int toFirst;
+    float toHeight;
+    const int toResult = sub_0044E360(to, &toFirst, &arg.index, &toHeight);
+    if (!toResult)
+        return 3;
+    arg.height = to->y - toHeight;
+    arg.bits &= 0x7fffffff;
+    if (arg.height > DAT_00737418)
+        return 3;
+
+    Vec3 pos = *to;
+    pos.y = toHeight;
+    Class_0044E230* mem = static_cast<Class_0044E230*>(DAT_0080FC58->allocate(40));
+    Class_0044E230* route = mem ? mem->sub_0044E230(&pos, toResult, toFirst, a3, a4, a5) : 0;
+    int result = 4;
+    if (route) {
+        result = sub_00451350(fromSecond, from, fromFirst, object, 1, route);
+        if (result==1 || result==2) goto leave;
+    }
+    sub_0044F8E0(object);
+    object->sub_0044D3F0(0);
+    object->setPosition(from, 0, 0xfffd);
+    object->sub_0044DEC0(&pos, 0, 0xfffd, 0);
+leave:
+    return result;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004516D0 (0x004516D0, 381 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -234017,7 +234106,58 @@ extern "C" void __stdcall sub_004C6400(int a1,bool a2,bool a3,Other_004C6400* o,
 
 // [TODO] 0x004C64A0 sub_004C64A0 (300 B)
 // [TODO] 0x004C65D0 sub_004C65D0 (623 B)
-// [TODO] 0x004C6840 sub_004C6840 (295 B)
+// ============================================================================
+// [VERIFIED] sub_004C6840 (0x004C6840, 295 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Blends evaluations of the absolute input using a sign-selected parameter set and bounded weight, optionally adding a weighted offset.
+// ============================================================================
+// bin: pc
+// va: 0x004C6840
+// what: Blends evaluations of the absolute input using a sign-selected parameter set and bounded weight, optionally adding a weighted offset.
+// tool: OpenAI Codex, adapted from dnb4ever 0x004C6970
+// how: read
+
+extern "C" float DAT_0072F994,DAT_00763FFC;
+union FloatWord {float value; unsigned word;};
+struct Class_004C6840 {
+ char pad[8];
+ float m_Field08,m_Field0C,m_Field10,m_Field14,m_Field18,m_Field1C;
+ float m_Field20,m_Field24,m_Field28,m_Field2C,m_Field30,m_Field34;
+ float m_Field38,m_Field3C,m_Field40,m_Field44,m_Field48,m_Field4C;
+ char pad50[8];
+ float offset;
+ float sub_004C6400(unsigned,int,int,void*,float,float,float,float,float,float);
+ float sub_004C6840(float,float,int,int,bool,void*);
+};
+float Class_004C6840::sub_004C6840(float input,float weight,int a3,int a4,bool add,void* a6) {
+ /* @region R0000 */
+ float first=input;
+ unsigned abs=*reinterpret_cast<unsigned*>(&first) & 0x7fffffff;
+ first=sub_004C6400(abs,a3,a4,a6,m_Field20,m_Field24,m_Field28,m_Field2C,m_Field30,m_Field34);
+ float secondary;
+ float scale=weight;
+ if(scale>=DAT_0072F994){
+  if(!(scale<=DAT_00763FFC))weight=1.0f;
+  secondary=sub_004C6400(abs,a3,a4,a6,m_Field08,m_Field0C,m_Field10,m_Field14,m_Field18,m_Field1C);
+ /* @endregion */
+ /* @region R006D */
+ }else{
+  scale=-scale;
+  if(scale>=DAT_0072F994 && scale<=DAT_00763FFC)weight=scale;
+  else {
+   weight=1.0f;
+   if(!(scale>DAT_00763FFC))weight=0.0f;
+  }
+  secondary=sub_004C6400(abs,a3,a4,a6,m_Field38,m_Field3C,m_Field40,m_Field44,m_Field48,m_Field4C);
+ }
+ /* @endregion */
+ /* @region R00E2 */
+ float result=(DAT_00763FFC-weight)*first+secondary*weight;
+ if(add)result+=weight*offset;
+ return result;
+ /* @endregion */
+}
+
 // ============================================================================
 // [VERIFIED] sub_004C6970 (0x004C6970, 331 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -428817,7 +428957,42 @@ bool Class_0056C130::sub_0056C130()
 }
 
 // [TODO] 0x0056C190 sub_0056C190 (138 B)
-// [TODO] 0x0056C220 sub_0056C220 (254 B)
+// ============================================================================
+// [VERIFIED] sub_0056C220 (0x0056C220, 254 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns a normalized horizontal direction from the parent to an offset point when active.
+// ============================================================================
+// bin: pc
+// va: 0x0056C220
+// what: Returns a normalized horizontal direction from the parent to an offset point when active.
+// how: read
+// tool: OpenAI Codex, adapted from dnb4ever 0x0056C320
+// verify: python portal/verify.py reports/to_submit/pc_0056C220.cpp --va 0x0056C220 --bin pc --match sub_0056C220@Obj
+struct Vec3 {
+ float x,y,z;
+ Vec3(){} Vec3(float a,float b,float c):x(a),y(b),z(c){}
+ Vec3 operator*(float k)const{return Vec3(x*k,y*k,z*k);}
+ void operator-=(const Vec3&v){x-=v.x;y-=v.y;z-=v.z;}
+ void operator+=(const Vec3&v){x+=v.x;y+=v.y;z+=v.z;}
+ float sub_006605D0();
+};
+struct Parent {char pad[0x64];Vec3 pos;};
+struct Obj {char pad[0x50];bool active;char p51[0x1f];Vec3 pos,dir;char p88[0x3c];float c4;char pc8[8];float d0;Parent*parent;bool sub_0056C220(Vec3*);};
+bool Obj::sub_0056C220(Vec3*out){
+ if(active){
+  Vec3 v=dir;
+  Vec3 side(v.z,0.0f,-v.x);
+  out->x=pos.x;out->y=pos.y;out->z=pos.z;
+  *out+=side*c4;
+  *out+=v*d0;
+  *out-=parent->pos;
+  out->y=0;
+  out->sub_006605D0();
+  return true;
+ }
+ return false;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0056C320 (0x0056C320, 256 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -753043,7 +753218,73 @@ int Class_00646B20::sub_00646B20(const char* a1) {
     return -1;
 }
 
-// [TODO] 0x00646BB0 sub_00646BB0 (239 B)
+// ============================================================================
+// [VERIFIED] sub_00646BB0 (0x00646BB0, 239 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Parses a previously unset named floating-point value, records its source line, and requires a terminating token, reporting syntax errors.
+// ============================================================================
+// bin: pc
+// va: 0x00646BB0
+// what: Parses a previously unset named floating-point value, records its source line, and requires a terminating token, reporting syntax errors.
+// tool: OpenAI Codex, adapted from dnb4ever 0x00646D30
+// how: read
+
+extern "C" char DAT_00766A50[], DAT_00766A7C[], DAT_00766AA4[];
+extern "C" void sub_006465A0(void*, const char*, ...);
+
+namespace choreo {
+extern "C" __declspec(dllimport) double __cdecl atof(const char*);
+struct Entry {
+    char name[256];
+    float* dest;
+    int* line;
+    bool set;
+    char pad[7];
+};
+struct ScriptReader {
+    char pad[8];
+    const char* text;
+    int line;
+    bool error;
+    char pad2[0x107];
+    int type;
+    char token[256];
+    char pad3[0x0654 - 0x21C];
+    Entry entries[64];
+    int sub_00646B20(const char*);
+    static int __cdecl sub_00645DF0(const char*, int*, char*, int);
+    void sub_00646530();
+    bool sub_00646BB0();
+};
+}
+
+bool choreo::ScriptReader::sub_00646BB0() {
+    if (error) return false;
+    int i = sub_00646B20(token);
+    if (i < 0) return false;
+    if (entries[i].set) {
+        sub_006465A0(this, DAT_00766AA4, entries[i].name, *entries[i].dest);
+        return false;
+    }
+    type = sub_00645DF0(text, &line, token, 256);
+    if (type != 3) {
+        sub_006465A0(this, DAT_00766A7C, token);
+        sub_00646530();
+        return false;
+    }
+    *entries[i].dest = (float)atof(token);
+    if (entries[i].line) *entries[i].line = line;
+    entries[i].set = true;
+    sub_00646530();
+    if (type != 9) {
+        sub_006465A0(this, DAT_00766A50, token);
+        sub_00646530();
+        return false;
+    }
+    sub_00646530();
+    return true;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00646CA0 (0x00646CA0, 141 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -753781,7 +754022,56 @@ void choreo::ScriptReader::sub_006479D0(const char*name,float*out,int*outLine){
  }
 }
 
-// [TODO] 0x00647BC0 fight::ScriptReader::vfunc_13 (519 B)
+// ============================================================================
+// [VERIFIED] fight::ScriptReader::vfunc_13 (0x00647BC0, 519 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Queues a scoped string reference, resolves existing or literal values when possible, and records an error beyond 64 pending requests.
+// ============================================================================
+// bin: pc
+// va: 0x00647BC0
+// what: Queues a scoped string reference, resolves existing or literal values when possible, and records an error beyond 64 pending requests.
+// tool: OpenAI Codex, adapted from dnb4ever 0x006479D0
+// how: read
+
+extern "C" char DAT_00766D98[],DAT_00733980[],DAT_00766D70[];
+extern "C" unsigned __cdecl strlen(const char*);
+extern "C" __declspec(dllimport) double __cdecl atof(const char*);
+namespace fight{
+ void sub_006494F0(char*,unsigned,const char*);void sub_00649520(char*,unsigned,const char*);
+ struct Request{int scope;char name[256];char*out;int capacity;int*line;bool ready;char pad[3];};
+ struct ScriptReader{
+  char p0[12];int line;bool failed;char error[256];char p111[3];int errorLine,type;char token[256];int scope;char prefix[256];bool quoted;char p321[0x472F];int count,max;Request requests[64];
+  void vfunc_13(const char*,char*,int,int*);
+  int sub_00646760(const char*);int sub_006466F0(const char*);void sub_00646530();
+ };
+}
+extern "C" void sub_006465E0(fight::ScriptReader*,int,const char*,...);
+void fight::ScriptReader::vfunc_13(const char*name,char*out,int capacity,int*outLine){
+ struct Loc{unsigned len;char text[256];}q;
+ if(failed)return;
+ if(count>=64){sub_006494F0(error,256,DAT_00766D98);failed=true;errorLine=line;return;}
+ Request*r=&requests[count];
+ r->scope=scope;sub_006494F0(r->name,256,name);
+ r->out=out;r->capacity=capacity;r->line=outLine;r->ready=false;
+ ++count;if(max<count)max=count;
+ sub_006494F0(q.text,256,prefix);
+ q.len=strlen(q.text);
+ if(q.len)sub_00649520(q.text,256,DAT_00733980);
+ sub_00649520(q.text,256,name);
+ int i=sub_006466F0(q.text);
+ if(i>=0){sub_006465E0(this,*(int*)((char*)this+i*0x10c+0x434),DAT_00766D70,q.text);return;}
+ i=sub_00646760(q.text);
+ if(i>=0){
+  sub_006494F0(r->out,r->capacity,((char*)this+i*0x208)+0x544);
+  if(r->line)*r->line=*(int*)(((char*)this+i*0x208)+0x644);
+ }
+ if(!quoted&&type==4){
+  sub_006494F0(r->out,r->capacity,token);
+  if(r->line)*r->line=line;
+  r->ready=true;sub_00646530();
+ }
+}
+
 // ============================================================================
 // [VERIFIED] sub_00647DD0 (0x00647DD0, 34 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -924259,7 +924549,54 @@ void Unk_006E9180::sub_006E9180(void) {
     unk10 = 0;
 }
 
-// [TODO] 0x006E91B0 sub_006E91B0 (194 B)
+// ============================================================================
+// [VERIFIED] sub_006E91B0 (0x006E91B0, 194 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resizes a table, reinserts live entries and releases the old arrays.
+// ============================================================================
+// bin: pc
+// va: 0x006E91B0
+// tool: OpenAI Codex
+// what: Resizes a table, reinserts live entries and releases the old arrays.
+
+extern "C" void* __cdecl sub_0043CE00(unsigned);
+extern "C" void __cdecl sub_0043CE70(void*);
+
+struct Class_006E91B0
+{
+    int* keys;
+    int* values;
+    int sentinel;
+    unsigned short capacity, m_Field0E, m_Field10;
+
+    void sub_006E95A0(int, int);
+    void sub_006E91B0(int size);
+};
+
+void Class_006E91B0::sub_006E91B0(int size)
+{
+    int* oldKeys = keys;
+    unsigned count = capacity;
+    int* oldValues = values;
+
+    capacity = (unsigned short)size;
+    keys = (int*)sub_0043CE00(capacity * 4);
+    values = (int*)sub_0043CE00(capacity * 4);
+    m_Field0E = m_Field10 = 0;
+    for (unsigned i = 0; i < capacity; ++i)
+        values[i] = keys[i] = 0;
+    if (oldKeys) {
+        int *k = oldKeys, *v = oldValues;
+        for (unsigned i = 0; i < count; ++i, ++k, ++v) {
+            int key = *k;
+            if (key && key != (int)&sentinel)
+                sub_006E95A0(*v, key);
+        }
+        sub_0043CE70(oldKeys);
+        sub_0043CE70(oldValues);
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_006E9280 (0x006E9280, 22 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -958714,7 +959051,32 @@ Class_00700AD0 *Class_00700AD0::sub_00700AD0(int a1, int a2, int a3) {
 }
 
 // [TODO] 0x00700B50 sub_00700B50 (221 B)
-// [TODO] 0x00700C30 sub_00700C30 (103 B)
+// ============================================================================
+// [VERIFIED] sub_00700C30 (0x00700C30, 103 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Calculates a position in a repeating cycle and wraps negative times.
+// ============================================================================
+// bin: pc
+// va: 0x00700C30
+// tool: OpenAI Codex
+// what: Calculates a position in a repeating cycle and wraps negative times.
+
+#include <math.h>
+extern "C" float DAT_007FB3DC;
+
+float __cdecl sub_00700C30(float rate, int* length, int start, int duration, float offset)
+{
+    float lengthF = (float)duration;
+    float first = (float)start;
+    float period = lengthF * 60.0f;
+    float span = (float)*length;
+    float elapsed = DAT_007FB3DC * lengthF * 0.001f + first;
+    float position = elapsed / (period / rate) + offset;
+    if (elapsed < 0.0f)
+        return span - (float)fmod(-position, span);
+    return (float)fmod(position, span);
+}
+
 // ============================================================================
 // [VERIFIED] sub_00700CA0 (0x00700CA0, 56 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -958818,7 +959180,54 @@ bool Obj::sub_00700D90(volatile unsigned n) {
     return true;
 }
 
-// [TODO] 0x00700E20 sub_00700E20 (139 B)
+// ============================================================================
+// [VERIFIED] sub_00700E20 (0x00700E20, 139 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Checks a list of markers between two times, including when the cycle wraps.
+// ============================================================================
+// bin: pc
+// va: 0x00700E20
+// tool: OpenAI Codex
+// what: Checks a list of markers between two times, including when the cycle wraps.
+
+struct Node {
+    float time;
+    int next;
+};
+
+// Links point at the next node's link field.
+inline Node* node(int p)
+{
+    Node* r;
+    if (p)
+        r = (Node*)(p - 4);
+    else
+        r = 0;
+    return r;
+}
+
+bool __cdecl sub_00700E20(int* head, float start, float end)
+{
+    for (Node* n = node(*head); n; n = node(n->next)) {
+        float time = n->time;
+        if (start < end) {
+            if (start < time) {
+            checkEnd:
+                if (end >= time)
+                    return true;
+            }
+        } else if (start > end) {
+            if (start < time) {
+                if (end <= time)
+                    return true;
+            } else {
+                goto checkEnd;
+            }
+        }
+    }
+    return false;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00700EB0 (0x00700EB0, 47 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
