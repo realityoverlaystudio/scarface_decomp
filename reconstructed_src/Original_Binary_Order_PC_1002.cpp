@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,289 of 23,819 functions matched (93.58%). NOT COMPLETE YET.
-// The 1,530 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,296 of 23,819 functions matched (93.61%). NOT COMPLETE YET.
+// The 1,523 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -813395,7 +813395,60 @@ extern "C" int __fastcall sub_0066F7D0(char* value, int unused, int value2, int 
     return obj2;
 }
 
-// [TODO] 0x0066F810 pure3d::Vector1DOFChannel::vfunc_04 (196 B)
+// ============================================================================
+// [VERIFIED] pure3d::Vector1DOFChannel::vfunc_04 (0x0066F810, 196 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples 1 animated vector component at the requested frame.
+// ============================================================================
+// bin: pc
+// va: 0x0066F810
+// tool: Codex (GPT-6)
+// what: Samples 1 animated vector component at the requested frame.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Vector {
+    float component[3];
+};
+
+struct Vector1DOFChannel {
+    void* m_Field00;
+    int m_interpolate;
+    char m_Field08[12];
+    short* m_frames;
+    int m_axis;
+    Vector m_default;
+    float* m_keys;
+
+    bool sub_0066F060(float frame, int& first, int& next);
+    void vfunc_04(float frame, Vector& out);
+};
+
+void Vector1DOFChannel::vfunc_04(float frame, Vector& out)
+{
+    int first, next;
+    out.component[0] = m_default.component[0];
+    out.component[1] = m_default.component[1];
+    out.component[2] = m_default.component[2];
+    if (sub_0066F060(frame, first, next) && m_interpolate) {
+        int index = static_cast<volatile int&>(first);
+        first = m_frames[index];
+        float delta = frame - first;
+        if (delta == 0.0f) {
+            out.component[m_axis] = m_keys[index];
+        } else {
+            float weight = delta / (m_frames[next] - m_frames[index]);
+            out.component[m_axis] = m_keys[index] + (m_keys[next] - m_keys[index]) * weight;
+        }
+    } else {
+        int index = first;
+        out.component[m_axis] = m_keys[index];
+    }
+}
+
+} // namespace pure3d
+
 // ============================================================================
 // [VERIFIED] pure3d::Vector2DOFChannel::vfunc_03 (0x0066F8E0, 92 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -813462,7 +813515,60 @@ void Class_0066FA70::sub_0066FA70(int a1, int a2, int a3)
     *(int*)(a3 + 8) = p[2];
 }
 
-// [TODO] 0x0066FAB0 pure3d::Vector3DOFChannel::vfunc_04 (232 B)
+// ============================================================================
+// [VERIFIED] pure3d::Vector3DOFChannel::vfunc_04 (0x0066FAB0, 232 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples 3 animated vector components at the requested frame.
+// ============================================================================
+// bin: pc
+// va: 0x0066FAB0
+// tool: Codex (GPT-6)
+// what: Samples 3 animated vector components at the requested frame.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Vector {
+    float x, y, z;
+    void set(const Vector& v) { x = v.x; y = v.y; z = v.z; }
+    void blend(const Vector& a, const Vector& b, float weight) {
+        x = a.x + (b.x - a.x) * weight;
+        y = a.y + (b.y - a.y) * weight;
+        z = a.z + (b.z - a.z) * weight;
+    }
+};
+
+struct Vector3DOFChannel {
+    void* m_Field00;
+    int m_interpolate;
+    char m_Field08[12];
+    short* m_frames;
+    Vector* m_keys;
+
+    bool sub_0066F060(float frame, int& first, int& next);
+    void vfunc_04(float frame, Vector& out);
+};
+
+void Vector3DOFChannel::vfunc_04(float frame, Vector& out)
+{
+    int first, next;
+    if (sub_0066F060(frame, first, next) && m_interpolate) {
+        int index = static_cast<volatile int&>(first);
+        first = m_frames[index];
+        float delta = frame - first;
+        if (delta == 0.0f) {
+            out.set(m_keys[index]);
+        } else {
+            float weight = delta / (m_frames[next] - m_frames[index]);
+            out.blend(m_keys[index], m_keys[next], weight);
+        }
+    } else {
+        out.set(m_keys[first]);
+    }
+}
+
+} // namespace pure3d
+
 // ============================================================================
 // [VERIFIED] pure3d::RotationChannel::vfunc_02 (0x0066FBA0, 6 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -813590,7 +813696,55 @@ void T::sub_0066FC70(int idx, float* f, Ent* out) throw(...)
     *out = *e;
 }
 
-// [TODO] 0x0066FCB0 pure3d::QuaternionChannel::vfunc_05 (236 B)
+// ============================================================================
+// [VERIFIED] pure3d::QuaternionChannel::vfunc_05 (0x0066FCB0, 236 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples a quaternion at the requested animation frame.
+// ============================================================================
+// bin: pc
+// va: 0x0066FCB0
+// tool: Codex (GPT-6)
+// what: Samples a quaternion at the requested animation frame.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Quaternion {
+    float x, y, z, w;
+    void sub_00662BA0(const Quaternion&, const Quaternion&, float);
+};
+
+struct QuaternionChannel {
+    void* m_Field00;
+    int m_interpolate;
+    char m_Field08[12];
+    short* m_frames;
+    Quaternion* m_keys;
+
+    bool sub_0066F060(float frame, int& first, int& next);
+    void vfunc_05(float frame, Quaternion& out);
+};
+
+void QuaternionChannel::vfunc_05(float frame, Quaternion& out)
+{
+    int first, next;
+    if (sub_0066F060(frame, first, next) && m_interpolate) {
+        int index = static_cast<volatile int&>(first);
+        first = m_frames[index];
+        float delta = frame - first;
+        if (delta == 0.0f) {
+            out = m_keys[index];
+        } else {
+            float weight = delta / (m_frames[next] - m_frames[index]);
+            out.sub_00662BA0(m_keys[index], m_keys[next], weight);
+        }
+    } else {
+        out = m_keys[first];
+    }
+}
+
+} // namespace pure3d
+
 // ============================================================================
 // [VERIFIED] pure3d::StringChannel::vfunc_02 (0x0066FDA0, 6 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -848464,7 +848618,337 @@ void Class_00691320::sub_00691320() {
     m_Field00 = DAT_0073523C;
 }
 
-// [TODO] 0x00691370 pure3d::ParticleSystemLoader::vfunc_06 (1087 B)
+// ============================================================================
+// [VERIFIED] pure3d::ParticleSystemLoader::vfunc_06 (0x00691370, 1087 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Loads a particle system and its emitters, creating a default controller when needed.
+// ============================================================================
+// bin: pc
+// va: 0x00691370
+// tool: OpenAI Codex GPT-6
+// Adapted from reports/parked/near_misses/pc_00691370.cpp (Claude Opus 5.5).
+// what: Loads a particle system: its name, flags, colour and position, then its controller, bounds, fade and the
+// what: settings of each of its emitters, and gives it a default controller when the file has none.
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap);
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    unsigned int sub_006EB350();        // the current chunk's id
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    float GetFloat()
+    {
+        float value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    unsigned char GetUChar()
+    {
+        unsigned char value;
+        stream->sub_006EB050(&value, 1, 1, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+    void GetString(char* buffer)
+    {
+        int size = GetUChar();
+        GetData(buffer, size, 1);
+        buffer[size] = 0;
+    }
+};
+
+extern "C" void* __cdecl OperatorNew_Lib(unsigned int size);
+extern "C" unsigned int __cdecl sub_006DC230(const char* name, int);   // a name's uid
+
+class EntityStore;
+
+namespace core {
+struct IRefCount
+{
+    virtual void vfunc_00();   // keeps a reference
+    virtual void vfunc_01();   // drops one
+};
+}
+
+namespace content {
+class LoadObject : public core::IRefCount
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew_Lib(size); }
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06(const char* name);   // +0x18: sets its name
+};
+class ObjectLoader : public core::IRefCount
+{
+public:
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06(content::LoadObject** object, unsigned int* uid, ChunkFile* file, EntityStore* store);
+};
+}
+
+class LoaderList
+{
+public:
+    content::ObjectLoader* sub_006EA150(unsigned int chunk);
+};
+extern "C" LoaderList* DAT_0085CE58;
+
+struct Colour
+{
+    void sub_006626E0(void* out);        // converts into the system's colour
+    unsigned int m_Value[4];
+};
+
+struct Vector
+{
+    float x, y, z;
+};
+
+struct Bounds
+{
+    void sub_00660C90(const Vector& v);
+    char m_pad00[0x10];
+};
+
+struct NameUid
+{
+    void sub_00668370(const NameUid& other);
+    unsigned int m_Value[2];
+};
+
+namespace pure3d {
+
+class FrameController : public content::LoadObject
+{
+};
+
+class FrameControllerLoader : public content::ObjectLoader
+{
+};
+
+class ParticleController : public FrameController
+{
+public:
+    ParticleController() throw();         // 0x6A1380
+    char m_pad04[0x4];
+    NameUid m_Name;                       // +0x08
+    char m_pad10[0x40];
+};
+
+// What an emitter's settings are read into.
+class EmitterSettings
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual unsigned int vfunc_04();      // +0x10
+};
+
+class ParticleEmitter
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual unsigned int vfunc_17();      // +0x44
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual void vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31(EmitterSettings* settings);   // +0x7C
+};
+
+struct EmitterSlot
+{
+    ParticleEmitter* m_Emitter;
+    char m_pad04[0xC];
+};
+
+class SubLoader
+{
+public:
+    unsigned char sub_006910F0(unsigned int chunk);
+    void sub_006911A0(EmitterSlot* slot, ChunkFile* file, EntityStore* store);
+};
+
+class ParticleSystem : public content::LoadObject
+{
+public:
+    ParticleSystem* sub_0067D860(unsigned int count) throw();   // 0x67D860
+    void sub_0067DBB0(ParticleController* controller);
+    char m_pad04[0x4];
+    NameUid m_Name;                       // +0x08
+    Vector m_Position;                    // +0x10
+    Vector m_Velocity;                    // +0x1C
+    Vector m_Field28;                     // +0x28
+    unsigned int m_Field34;               // +0x34
+    unsigned char m_Flag0 : 1;            // +0x38
+    unsigned char m_Flag1 : 1;
+    unsigned char m_Flag2 : 1;
+    char m_pad39[3];
+    float m_Fade;                         // +0x3C
+    char m_pad40[4];
+    EmitterSlot* m_Emitters;              // +0x44
+    char m_pad48[8];
+    float m_Field50;                      // +0x50
+    unsigned int m_Field54;               // +0x54
+    Bounds m_Bounds;                      // +0x58
+    char m_pad68[0x30];
+    ParticleController* m_Controller;     // +0x98
+    char m_pad9C[4];
+};
+
+class ParticleSystemLoader : public content::ObjectLoader
+{
+public:
+    virtual void vfunc_06(content::LoadObject** object, unsigned int* uid, ChunkFile* file, EntityStore* store);
+    char m_pad04[0x10];
+    unsigned int m_Count;                 // +0x14
+    EmitterSettings* m_Settings[8];       // +0x18
+    SubLoader* m_SubLoader;               // +0x38
+};
+
+template <class T> inline T Clamp(T value, T low, T high)
+{
+    if (value >= low && value <= high)
+        return value;
+    return value > high ? high : low;
+}
+
+void ParticleSystemLoader::vfunc_06(content::LoadObject** object, unsigned int* uid, ChunkFile* file, EntityStore* store)
+{
+    file->GetUInt();
+    char name[256];
+    file->GetString(name);
+    unsigned int field54 = file->GetUInt();
+    unsigned int field50 = file->GetUInt();
+    unsigned int flag = file->GetUInt();
+    bool hasFlag = flag != 0;
+    Colour colour;
+    file->GetData(colour.m_Value, 4, 4);
+    Vector bounds;
+    file->GetData(&bounds, 3, 4);
+    unsigned int count = file->GetUInt();
+    ParticleSystem* storage = (ParticleSystem*)OperatorNew_Lib(sizeof(ParticleSystem));
+    ParticleSystem* system = storage ? storage->sub_0067D860(count) : 0;
+    system->vfunc_06(name);
+    system->m_Field54 = field54;
+    system->m_Field50 = (float)field50;
+    system->m_Flag2 = hasFlag;
+    colour.sub_006626E0(&system->m_Bounds);
+    system->m_Bounds.sub_00660C90(bounds);
+    int index = 0;
+    while (file->sub_006EB110()) {
+        switch (file->sub_006EB150()) {
+        case 0x10003:
+            file->GetData(&system->m_Position, 3, 4);
+            file->GetData(&system->m_Velocity, 3, 4);
+            break;
+        case 0x10004:
+            file->GetData(&system->m_Field28, 3, 4);
+            system->m_Field34 = file->GetUInt();
+            break;
+        case 0x121201: {
+            FrameControllerLoader* loader = dynamic_cast<FrameControllerLoader*>(DAT_0085CE58->sub_006EA150(0x121201));
+            loader->vfunc_00();
+            content::LoadObject* loaded = 0;
+            unsigned int loadedUid;
+            loader->vfunc_06(&loaded, &loadedUid, file, store);
+            if (loaded) {
+                ParticleController* controller = dynamic_cast<ParticleController*>((FrameController*)loaded);
+                if (controller) {
+                    system->sub_0067DBB0(controller);
+                } else if (loaded) {
+                    loaded->vfunc_01();
+                    loaded = 0;
+                }
+            }
+            loader->vfunc_01();
+            break;
+        }
+        case 0x122000: {
+            file->GetUInt();
+            float fade = file->GetFloat();
+            system->m_Fade = Clamp(fade, 0.0f, 1.0f);
+            break;
+        }
+        default:
+            if (m_SubLoader->sub_006910F0(file->sub_006EB350()) == 1) {
+                m_SubLoader->sub_006911A0(&system->m_Emitters[index], file, store);
+                ParticleEmitter* emitter = system->m_Emitters[index].m_Emitter;
+                for (unsigned int i = 0; i < m_Count; ++i) {
+                    if (m_Settings[i]->vfunc_04() != emitter->vfunc_17())
+                        continue;
+                    emitter->vfunc_31(m_Settings[i]);
+                    break;
+                }
+                ++index;
+            }
+            break;
+        }
+        file->sub_006EB300();
+    }
+    if (!system->m_Controller) {
+        ParticleController* controller = new ParticleController;
+        controller->m_Name.sub_00668370(system->m_Name);
+        system->sub_0067DBB0(controller);
+    }
+    *object = system;
+    *uid = sub_006DC230(name, 0);
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] sub_006917B0 (0x006917B0, 53 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -889792,7 +890276,87 @@ void* BroadPhaseDetectorSweepAndPrune::vfunc_08()
 // [TODO] 0x006CE810 sub_006CE810 (259 B)
 // [TODO] 0x006CE920 ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_05 (697 B)
 // [TODO] 0x006CEBE0 ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_06 (781 B)
-// [TODO] 0x006CEEF0 ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_09 (380 B)
+// ============================================================================
+// [VERIFIED] ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_09 (0x006CEEF0, 380 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sorts collision bounds by their horizontal center and updates flagged entries.
+// ============================================================================
+// bin: pc
+// va: 0x006CEEF0
+// tool: OpenAI Codex GPT-6
+// what: Sorts collision bounds by their horizontal center and updates flagged entries.
+
+namespace ravenphysics {
+struct Vector {
+    float x, y, z;
+    Vector& scale(float s) {
+        x *= s; y *= s; z *= s;
+        return *this;
+    }
+};
+struct Bounds {
+    Vector low, high;
+    Vector insertionCenter() const {
+        // The initial center reads low.x first, unlike the centers in the inner loop.
+        const volatile float& left = low.x;
+        Vector sum = { left + high.x, low.y + high.y, low.z + high.z };
+        return sum.scale(0.5f);
+    }
+    Vector center() const {
+        Vector sum = { low.x + high.x, low.y + high.y, low.z + high.z };
+        return sum.scale(0.5f);
+    }
+};
+struct Body {
+    unsigned m_Field00[2];
+    Bounds bounds;
+    char m_Field20[20];
+    unsigned char flags;
+};
+struct Entry { Body* body; unsigned m_Field04[2]; };
+class BroadPhaseDetectorSweepAndPrune {
+    unsigned m_Field04;
+    Entry *first, *last;
+    char m_Field10[0x90];
+    Body **begin, **end;
+    Body* get(unsigned i) const volatile {return begin[i];}
+    void sub_006CE3C0(Entry*, int, int);
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+};
+void BroadPhaseDetectorSweepAndPrune::vfunc_09()
+{
+    for (unsigned i = 1; i < unsigned(end - begin); ++i) {
+        Body* item = get(i);
+        Vector center = item->bounds.insertionCenter();
+        unsigned j = i;
+        while (j > 0 && begin[j-1]->bounds.center().x > center.x) {
+            begin[j] = begin[j-1];
+            --j;
+        }
+        begin[j] = item;
+    }
+    for (Entry* e = first; e != last; ++e) {
+        if (e->body) {
+            if (e->body->flags & 2) {
+                sub_006CE3C0(e, 0, 0);
+                sub_006CE3C0(e, 1, 2);
+            }
+            e->body->flags &= ~4;
+        }
+    }
+}
+}
+
 // ============================================================================
 // [VERIFIED] ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_10 (0x006CF070, 333 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -893176,7 +893740,131 @@ extern "C" void __stdcall sub_006D9960(Obj** out, int* out2, Stream* stream, int
  *out=obj; *out2=obj->name.value;
 }
 
-// [TODO] 0x006D9AA0 ravenphysics::CollisionObjectLoader::vfunc_06 (975 B)
+// ============================================================================
+// [VERIFIED] ravenphysics::CollisionObjectLoader::vfunc_06 (0x006D9AA0, 975 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Loads a collision object, sets its name and enabled flag, and uses a default when its reference is missing.
+// ============================================================================
+// bin: pc
+// va: 0x006D9AA0
+// tool: OpenAI Codex GPT-6
+// what: Loads a collision object, sets its name and enabled flag, and uses a default when its reference is missing.
+struct Stream { void sub_006EB050(void*,int,int,int); };
+struct File {
+    char m_Field00[644];
+    Stream* stream;
+    bool sub_006EB110();
+    void sub_006EB150();
+    void sub_006EB300();
+    unsigned sub_006EB350();
+    template<class T> void read(T& value) { stream->sub_006EB050(&value,1,sizeof(T),1); }
+    void text(char* buffer) {
+        unsigned char n;
+        read(n);
+        unsigned length=n;
+        stream->sub_006EB050(buffer,length,1,1);
+        buffer[length]=0;
+    }
+};
+namespace ravenphysics {
+struct Key {
+    unsigned id;
+    Key* sub_00668440(const char*);
+    void sub_00668370(Key*);
+    void sub_005E1BB0();
+};
+struct Lookup {
+    void* sub_006C4BF0(Key*);
+    void* sub_006C4C70();
+};
+extern "C" Lookup* sub_006C4C80();
+extern "C" void* sub_006E97D0(unsigned);
+extern "C" void sub_006D9530(File*,void*,void*,int*);
+struct Object {
+    char m_Field00[52];
+    unsigned char enabled:1;
+    unsigned char other:7; char pad[3];
+    char m_Field38[36];
+    Key key;
+    Object* sub_006C5930(void*,void*,int);
+    void sub_006C5440(void*);
+};
+struct CollisionObjectLoader {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06(Object**,unsigned*,File*,void*);
+};
+void CollisionObjectLoader::vfunc_06(Object** out,unsigned* uid,File* file,void*) {
+    char name[256],ref[256];
+    // The two keys reuse stack storage from the completed chunk reads.
+    union { int version; Key key; };
+    union { short d; Key lookup; };
+    file->text(name);
+    file->read(version);
+    file->text(ref);
+    file->read(version);
+    file->read(version);
+    unsigned first[200],second[200];
+    int count=0;
+    bool enabled=false;
+    while(file->sub_006EB110()) {
+        file->sub_006EB150();
+        switch(file->sub_006EB350()) {
+        case 0x7010021:
+            file->read(version);
+            if(version>0) {
+                while(file->sub_006EB110()) {
+                    file->sub_006EB150();
+                    if(file->sub_006EB350()==0x7010022) {
+                        char tag[256];
+                        file->text(tag);
+                    }
+                    file->sub_006EB300();
+                }
+            }
+            break;
+        case 0x7010020: {
+            int i,j;
+            file->read(i);
+            file->read(j);
+            break;
+        }
+        case 0x7010001:
+            sub_006D9530(file,first,second,&count);
+            break;
+        case 0x7010023: {
+            short flag,a,b,c;
+            int e,f,g,h;
+            file->read(flag);
+            enabled=flag!=0;
+            file->read(e);
+            file->read(a); file->read(b); file->read(c); file->read(d);
+            file->read(f); file->read(g); file->read(h);
+            break;
+        }
+        }
+        file->sub_006EB300();
+    }
+    Object* mem=(Object*)sub_006E97D0(96);
+    Object* obj=mem?mem->sub_006C5930(first,second,count):0;
+    Key* source=key.sub_00668440(name);
+    obj->key.sub_00668370(source);
+    key.sub_005E1BB0();
+    obj->enabled=enabled;
+    lookup.sub_00668440(ref);
+    void* found=sub_006C4C80()->sub_006C4BF0(&lookup);
+    lookup.sub_005E1BB0();
+    if(!found) found=sub_006C4C80()->sub_006C4C70();
+    obj->sub_006C5440(found);
+    *out=obj;
+    *uid=obj->key.id;
+}
+}
+
 // ============================================================================
 // [VERIFIED] sub_006D9E70 (0x006D9E70, 384 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -958623,7 +959311,46 @@ void __cdecl sub_006FF3B0(int a1, Source_006FF3B0* source)
 }
 
 // [TODO] 0x006FF3F0 sub_006FF3F0 (154 B)
-// [TODO] 0x006FF490 om::TRbTree<om::PointerUid, 0>::Comp<om::PointerUid, 0, unsigned __int64>::vfunc_00 (61 B)
+// ============================================================================
+// [VERIFIED] om::TRbTree<om::PointerUid, 0>::Comp<om::PointerUid, 0, unsigned __int64>::vfunc_00 (0x006FF490, 61 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Compares an unsigned 64-bit search key with the key in a tree node.
+// ============================================================================
+// bin: pc
+// va: 0x006FF490
+// tool: OpenAI Codex GPT-6
+// what: Compares an unsigned 64-bit search key with the key in a tree node.
+
+namespace om {
+class PointerUid {
+public:
+    char m_Field00[0x18];
+    unsigned __int64 key;
+};
+template<class T, int N> class TRbTree {
+public:
+    template<class U, int M, class K> class Comp {
+        unsigned m_Field04;
+        const K* key;
+    public:
+        virtual int vfunc_00(const U* volatile node) const;
+    };
+};
+
+template<> template<>
+int TRbTree<PointerUid, 0>::Comp<PointerUid, 0, unsigned __int64>::vfunc_00(const PointerUid* volatile node) const
+{
+    const PointerUid* entry = node;
+    const unsigned __int64* search = key;
+    unsigned __int64 value = *search;
+    if (value < entry->key)
+        return -1;
+    if (value > entry->key)
+        return 1;
+    return 0;
+}
+}
+
 // [TODO] 0x006FF4D0 sub_006FF4D0 (155 B)
 // ============================================================================
 // [VERIFIED] sub_006FF570 (0x006FF570, 12 B)

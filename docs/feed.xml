@@ -5,8 +5,57 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T04:55:38Z</updated>
+  <updated>2026-12-17T05:17:21Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>ravenphysics::CollisionObjectLoader::vfunc_06 (PC, 975 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D9AA0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D9AA0</id>
+    <updated>2026-12-17T05:17:21Z</updated>
+    <summary>Loads a collision object, sets its name and enabled flag, and uses a default when its reference is missing. 0x006D9AA0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>om::TRbTree&lt;om::PointerUid, 0&gt;::Comp&lt;om::PointerUid, 0, unsigned __int64&gt;::vfunc_00 (PC, 61 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006FF490"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006FF490</id>
+    <updated>2026-12-17T05:17:20Z</updated>
+    <summary>Compares an unsigned 64-bit search key with the key in a tree node. 0x006FF490 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_09 (PC, 380 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006CEEF0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006CEEF0</id>
+    <updated>2026-12-17T05:17:19Z</updated>
+    <summary>Sorts collision bounds by their horizontal center and updates flagged entries. 0x006CEEF0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::ParticleSystemLoader::vfunc_06 (PC, 1087 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00691370"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00691370</id>
+    <updated>2026-12-17T05:17:18Z</updated>
+    <summary>Loads a particle system and its emitters, creating a default controller when needed. 0x00691370 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::QuaternionChannel::vfunc_05 (PC, 236 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066FCB0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066FCB0</id>
+    <updated>2026-12-17T05:17:17Z</updated>
+    <summary>Samples a quaternion at the requested animation frame. 0x0066FCB0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::Vector3DOFChannel::vfunc_04 (PC, 232 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066FAB0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066FAB0</id>
+    <updated>2026-12-17T05:17:15Z</updated>
+    <summary>Samples 3 animated vector components at the requested frame. 0x0066FAB0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::Vector1DOFChannel::vfunc_04 (PC, 196 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066F810"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066F810</id>
+    <updated>2026-12-17T05:17:14Z</updated>
+    <summary>Samples 1 animated vector component at the requested frame. 0x0066F810 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>pure3d::CompositeDrawable::vfunc_12 (PC, 116 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00693C20"/>
@@ -307,54 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00645220</id>
     <updated>2026-12-17T02:46:59Z</updated>
     <summary>Loops over the stored entries, calls two virtual methods on each non-null object and clears its pointer, then resets the list counters. 0x00645220 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005DF4F0 (PC, 104 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005DF4F0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005DF4F0</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>Checks whether a key is already in the list; if not, adds the key and passes its looked-up entry, mode 2 and two strings to a handler. 0x005DF4F0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00519A10 (PC, 109 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00519A10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00519A10</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>Appends a new item to the object's queue, advancing its ring position when full. 0x00519A10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004A1720 (PC, 79 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004A1720"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004A1720</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>Returns true if the object's lookup entry is found and its low four state bits are nonzero. 0x004A1720 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00488200 (PC, 41 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00488200"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00488200</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>CScript::RegisteredFunction constructor: stores its vtable, clears +0x04 and +0x0A, clamps the argument count to 0 into +0x08 and returns this. 0x00488200 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00470730 (PC, 99 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00470730"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00470730</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>Walks the active effect list and applies the given parameters to each effect whose type check returns 2 0x00470730 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00653560 (PC, 2695 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00653560"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00653560</id>
-    <updated>2026-12-17T02:46:58Z</updated>
-    <summary>Takes a renderer object's two ID numbers and returns 1, 2 or 3, sometimes clearing a display flag. 0x00653560 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005F5160 (PC, 3645 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005F5160"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F5160</id>
-    <updated>2026-12-17T02:46:58Z</updated>
-    <summary>Spawns the waiting roadblock type at an intersection corner: two patrol cars and cops, a spike-belt car and a cop, or a DEA van with four SWAT officers. 0x005F5160 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

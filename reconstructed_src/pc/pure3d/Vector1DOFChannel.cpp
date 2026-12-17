@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/Vector1DOFChannel.cpp (3 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/Vector1DOFChannel.cpp (4 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 4 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -33,6 +31,60 @@ extern "C" int __fastcall sub_0066F7D0(char* value, int unused, int value2, int 
     *(int*)((char*)obj2 + *(int*)((char*)(int)value + 0x18) * 4) = *(int*)((char*)*(int*)((char*)(int)value + 0x28) + value3 * 4);
     return obj2;
 }
+
+// ============================================================================
+// [VERIFIED] pure3d::Vector1DOFChannel::vfunc_04 (0x0066F810, 196 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples 1 animated vector component at the requested frame.
+// ============================================================================
+// bin: pc
+// va: 0x0066F810
+// tool: Codex (GPT-6)
+// what: Samples 1 animated vector component at the requested frame.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Vector {
+    float component[3];
+};
+
+struct Vector1DOFChannel {
+    void* m_Field00;
+    int m_interpolate;
+    char m_Field08[12];
+    short* m_frames;
+    int m_axis;
+    Vector m_default;
+    float* m_keys;
+
+    bool sub_0066F060(float frame, int& first, int& next);
+    void vfunc_04(float frame, Vector& out);
+};
+
+void Vector1DOFChannel::vfunc_04(float frame, Vector& out)
+{
+    int first, next;
+    out.component[0] = m_default.component[0];
+    out.component[1] = m_default.component[1];
+    out.component[2] = m_default.component[2];
+    if (sub_0066F060(frame, first, next) && m_interpolate) {
+        int index = static_cast<volatile int&>(first);
+        first = m_frames[index];
+        float delta = frame - first;
+        if (delta == 0.0f) {
+            out.component[m_axis] = m_keys[index];
+        } else {
+            float weight = delta / (m_frames[next] - m_frames[index]);
+            out.component[m_axis] = m_keys[index] + (m_keys[next] - m_keys[index]) * weight;
+        }
+    } else {
+        int index = first;
+        out.component[m_axis] = m_keys[index];
+    }
+}
+
+} // namespace pure3d
 
 // ============================================================================
 // [VERIFIED] pure3d::Vector1DOFChannel::vfunc_01 (0x006704C0, 70 B)

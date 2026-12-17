@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/BroadPhaseDetectorSweepAndPrune.cpp (10 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/BroadPhaseDetectorSweepAndPrune.cpp (11 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 10 of 14 functions matched (71.43%). NOT COMPLETE YET.
-// The 4 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 11 of 14 functions matched (78.57%). NOT COMPLETE YET.
+// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -335,6 +335,87 @@ void* BroadPhaseDetectorSweepAndPrune::vfunc_08()
     return &m_FieldB0;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_09 (0x006CEEF0, 380 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sorts collision bounds by their horizontal center and updates flagged entries.
+// ============================================================================
+// bin: pc
+// va: 0x006CEEF0
+// tool: OpenAI Codex GPT-6
+// what: Sorts collision bounds by their horizontal center and updates flagged entries.
+
+namespace ravenphysics {
+struct Vector {
+    float x, y, z;
+    Vector& scale(float s) {
+        x *= s; y *= s; z *= s;
+        return *this;
+    }
+};
+struct Bounds {
+    Vector low, high;
+    Vector insertionCenter() const {
+        // The initial center reads low.x first, unlike the centers in the inner loop.
+        const volatile float& left = low.x;
+        Vector sum = { left + high.x, low.y + high.y, low.z + high.z };
+        return sum.scale(0.5f);
+    }
+    Vector center() const {
+        Vector sum = { low.x + high.x, low.y + high.y, low.z + high.z };
+        return sum.scale(0.5f);
+    }
+};
+struct Body {
+    unsigned m_Field00[2];
+    Bounds bounds;
+    char m_Field20[20];
+    unsigned char flags;
+};
+struct Entry { Body* body; unsigned m_Field04[2]; };
+class BroadPhaseDetectorSweepAndPrune {
+    unsigned m_Field04;
+    Entry *first, *last;
+    char m_Field10[0x90];
+    Body **begin, **end;
+    Body* get(unsigned i) const volatile {return begin[i];}
+    void sub_006CE3C0(Entry*, int, int);
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+};
+void BroadPhaseDetectorSweepAndPrune::vfunc_09()
+{
+    for (unsigned i = 1; i < unsigned(end - begin); ++i) {
+        Body* item = get(i);
+        Vector center = item->bounds.insertionCenter();
+        unsigned j = i;
+        while (j > 0 && begin[j-1]->bounds.center().x > center.x) {
+            begin[j] = begin[j-1];
+            --j;
+        }
+        begin[j] = item;
+    }
+    for (Entry* e = first; e != last; ++e) {
+        if (e->body) {
+            if (e->body->flags & 2) {
+                sub_006CE3C0(e, 0, 0);
+                sub_006CE3C0(e, 1, 2);
+            }
+            e->body->flags &= ~4;
+        }
+    }
+}
 }
 
 // ============================================================================
