@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/Sequence.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/Sequence.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 5 functions matched (80.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 5 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -184,6 +182,67 @@ int Sequence::vfunc_07(int arg0) {
         return 1;
     }
     return 0;
+}
+
+} // namespace audio
+
+// ============================================================================
+// [VERIFIED] audio::Sequence::vfunc_06 (0x006EDA30, 110 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies the input record with its owning sequence, then requires a kind of 1 and two successful member checks.
+// ============================================================================
+// bin: pc
+// va: 0x006EDA30
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006ED960 by NoahBPeterson.
+// what: Copies the input record with its owning sequence, then requires a kind of 1 and two successful member checks.
+
+// Type and member names are guesses; only layout and behavior come from the disassembly.
+
+namespace audio {
+
+class Sequence;
+
+struct SequenceInput {
+    int field_00;
+    int field_04;
+    int field_08;
+};
+
+struct SequenceContext {
+    SequenceInput input;
+    Sequence* sequence;
+};
+
+} // namespace audio
+
+extern "C" bool __cdecl sub_006F33D0(const audio::SequenceInput*, int*);
+
+namespace audio {
+
+class Sequence {
+  public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual bool vfunc_06(const SequenceInput* input);
+    bool sub_006ED700(const SequenceInput* input);
+    bool sub_006ED9A0(SequenceContext* context);
+};
+
+bool Sequence::vfunc_06(const SequenceInput* input) {
+    SequenceContext context;
+    context.input = *input;
+    context.sequence = this;
+
+    int kind;
+    if (sub_006F33D0(input, &kind) && kind == 1 && sub_006ED700(input) && sub_006ED9A0(&context)) {
+        return true;
+    }
+    return false;
 }
 
 } // namespace audio
