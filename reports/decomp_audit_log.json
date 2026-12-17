@@ -1,5 +1,13 @@
 [
   {
+    "time": "2026-12-17 02:46:17",
+    "user": "RRutherrfordd (Founder)",
+    "action": "VERIFIED",
+    "symbol": "5 function(s) submitted by fyreic",
+    "va": "",
+    "bytes": "checked again on import"
+  },
+  {
     "time": "2026-12-17 00:10:54",
     "user": "RRutherrfordd (Founder)",
     "action": "VERIFIED",
@@ -1990,13 +1998,5 @@
     "symbol": "sub_00632440",
     "va": "PC 0x00632440",
     "bytes": "154/154 B"
-  },
-  {
-    "time": "2026-12-14 17:30:16",
-    "user": "RRutherrfordd (Founder)",
-    "action": "VERIFIED",
-    "symbol": "WheeledVehicleArtTemplate::vfunc_04",
-    "va": "PC 0x0062F6E0",
-    "bytes": "144/144 B"
   }
 ]
