@@ -5,8 +5,15 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T00:53:29Z</updated>
+  <updated>2026-12-17T01:12:05Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_00501FE0 (PC, 259 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00501FE0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00501FE0</id>
+    <updated>2026-12-17T01:12:05Z</updated>
+    <summary>Copies an optional string into a local buffer and forwards the result of a lookup to a member call. 0x00501FE0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_004F7780 (PC, 124 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004F7780"/>
@@ -349,12 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F3980</id>
     <updated>2026-12-16T16:07:57Z</updated>
     <summary>Randomly selects items or conditionally deselects them to approach a requested count, then counts selected items with seven low state bits clear. 0x005F3980 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005F3810 (PC, 356 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005F3810"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F3810</id>
-    <updated>2026-12-16T16:07:57Z</updated>
-    <summary>Randomly selects items or conditionally deselects them to approach a requested count, then counts selected items with seven low state bits clear. 0x005F3810 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

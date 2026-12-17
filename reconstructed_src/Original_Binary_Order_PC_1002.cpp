@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,233 of 23,819 functions matched (93.34%). NOT COMPLETE YET.
-// The 1,586 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,234 of 23,819 functions matched (93.35%). NOT COMPLETE YET.
+// The 1,585 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -294488,7 +294488,89 @@ bool Self::sub_00501E90(Vec v, unsigned char a4) {
  return false;
 }
 
-// [TODO] 0x00501FE0 sub_00501FE0 (259 B)
+// ============================================================================
+// [VERIFIED] sub_00501FE0 (0x00501FE0, 259 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies an optional string into a local buffer and forwards the result of a lookup to a member call.
+// ============================================================================
+// sub_00501FE0 (PC 0x00501FE0, 259 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+
+struct Object
+{
+    int sub_00444310(int, int);
+    int sub_0051CD80(int, int);
+    void sub_00572750(int);
+    void sub_00572770(int);
+    int sub_005729B0();
+    void sub_005FCF50(int, int, int, int, int, int, int);
+    void sub_0060D3C0(int);
+    int sub_0060D730();
+};
+
+extern "C" char DAT_0072FC64[];
+extern "C" char DAT_0073EDB4[];
+extern "C" char DAT_0073EDC4[];
+extern "C" int DAT_00823A20;
+extern "C" int __cdecl sub_00443A00(int);
+extern "C" int __cdecl sub_005FCEF0(void);
+extern "C" int __cdecl sub_006DC230(int, int);
+extern "C" void __cdecl sub_006DF640(int, int, int);
+
+class Class_00501FE0
+{
+public:
+    int sub_00501FE0(int a1, int a2, int a3);
+    int sub_004FFC10(int, int);
+    char m_pad00[0x84];
+    int m_Field84; // +0x84
+    char m_pad88[0x4D9];
+    unsigned char m_Field561; // +0x561
+};
+
+int Class_00501FE0::sub_00501FE0(int a1, int a2, int a3)
+{
+    char local_80[128];
+    int r_eax, r_ebx, r_edi, r_esi, t3, t15;
+
+    r_esi = a1;
+    r_eax = *(int*)(r_esi + 208);
+    r_ebx = 0;
+    r_edi = *(int*)r_esi;
+    if (r_eax) {
+        r_ebx = *(int*)(r_eax + 16);
+        r_eax = ((Object*)*(int*)(r_esi + 212))->sub_00444310((int)DAT_0073EDC4, 0);
+        t3 = r_eax;
+        r_eax = (int)(&local_80);
+        sub_006DF640(r_eax, t3, 128);
+    }
+    ((Object*)a3)->sub_0060D3C0(r_edi);
+    if ((unsigned int)r_ebx > (unsigned int)0) {
+        r_eax = *(int*)(r_edi + 12);
+        r_eax = sub_006DC230((int)DAT_0073EDB4, r_eax);
+        ((Object*)sub_005FCEF0())->sub_005FCF50(r_eax, r_esi + 8, r_esi + 32, (int)(&local_80), (int)DAT_0072FC64, 0, -1);
+        ((Object*)r_edi)->sub_00572770(r_ebx);
+    }
+    if (!m_Field561) {
+        r_eax = ((Object*)r_edi)->sub_005729B0();
+        if ((unsigned char)r_eax) goto L_B3;
+        ((Object*)r_edi)->sub_00572750(0);
+    }
+L_B3:
+    r_eax = sub_004FFC10(r_esi, a2);
+    r_esi = *(int*)(r_esi + 208);
+    if (r_esi) {
+        r_eax = ((Object*)r_esi)->sub_0060D730();
+        if (!r_eax) goto L_F6;
+        r_esi = DAT_00823A20;
+        t15 = r_eax;
+        r_eax = ((Object*)r_esi)->sub_0051CD80(sub_00443A00(m_Field84), t15);
+    }
+L_F6:
+    return r_eax;
+}
+
 // ============================================================================
 // [VERIFIED] sub_005020F0 (0x005020F0, 79 B)
 // By: dnb4ever | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
