@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (115 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (116 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 115 of 122 functions matched (94.26%). NOT COMPLETE YET.
-// The 7 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 116 of 122 functions matched (95.08%). NOT COMPLETE YET.
+// The 6 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -4193,6 +4193,368 @@ void pure3d::d3dContext::sub_0064F9E0(int which)
 {
     d3dContext_MatrixStack* stack = m_Field124[which];
     m_Field230->SetTransform(DAT_007EBEC8[which], &stack->m_Field0C[stack->m_Field08]);
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_12 (0x0064FF10, 1155 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears selected buffers directly, or draws a screen quad while saving and restoring the affected render state.
+// ============================================================================
+// bin: pc
+// va: 0x0064FF10
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00651330 by dnb4ever.
+// what: Clears selected buffers directly, or draws a screen quad while saving and restoring the affected render state.
+
+struct Resource {
+    virtual void __stdcall f0();
+    virtual void __stdcall f1();
+    virtual unsigned long __stdcall release();
+};
+
+struct Device {
+    virtual void __stdcall f0();
+    virtual void __stdcall f1();
+    virtual unsigned long __stdcall release();
+    virtual void __stdcall f3();
+    virtual void __stdcall f4();
+    virtual void __stdcall f5();
+    virtual void __stdcall f6();
+    virtual void __stdcall f7();
+    virtual void __stdcall f8();
+    virtual void __stdcall f9();
+    virtual void __stdcall f10();
+    virtual void __stdcall f11();
+    virtual void __stdcall f12();
+    virtual void __stdcall f13();
+    virtual void __stdcall f14();
+    virtual void __stdcall f15();
+    virtual void __stdcall f16();
+    virtual void __stdcall f17();
+    virtual void __stdcall f18();
+    virtual void __stdcall f19();
+    virtual void __stdcall f20();
+    virtual void __stdcall f21();
+    virtual void __stdcall f22();
+    virtual void __stdcall f23();
+    virtual void __stdcall f24();
+    virtual void __stdcall f25();
+    virtual void __stdcall f26();
+    virtual void __stdcall f27();
+    virtual void __stdcall f28();
+    virtual void __stdcall f29();
+    virtual void __stdcall f30();
+    virtual void __stdcall f31();
+    virtual void __stdcall f32();
+    virtual void __stdcall f33();
+    virtual void __stdcall f34();
+    virtual void __stdcall f35();
+    virtual void __stdcall f36();
+    virtual void __stdcall f37();
+    virtual void __stdcall f38();
+    virtual void __stdcall f39();
+    virtual void __stdcall f40();
+    virtual void __stdcall f41();
+    virtual void __stdcall f42();
+    virtual long __stdcall clear(unsigned long count, const void* rects, unsigned long flags,
+                                 unsigned long colour, float depth, unsigned long stencil);
+    virtual void __stdcall f44();
+    virtual void __stdcall f45();
+    virtual void __stdcall f46();
+    virtual void __stdcall f47();
+    virtual void __stdcall f48();
+    virtual void __stdcall f49();
+    virtual void __stdcall f50();
+    virtual void __stdcall f51();
+    virtual void __stdcall f52();
+    virtual void __stdcall f53();
+    virtual void __stdcall f54();
+    virtual void __stdcall f55();
+    virtual void __stdcall f56();
+    virtual long __stdcall setState(int state, unsigned long value);
+    virtual long __stdcall getState(int state, unsigned long* value);
+    virtual void __stdcall f59();
+    virtual void __stdcall f60();
+    virtual void __stdcall f61();
+    virtual void __stdcall f62();
+    virtual void __stdcall f63();
+    virtual void __stdcall f64();
+    virtual void __stdcall f65();
+    virtual void __stdcall f66();
+    virtual void __stdcall f67();
+    virtual void __stdcall f68();
+    virtual void __stdcall f69();
+    virtual void __stdcall f70();
+    virtual void __stdcall f71();
+    virtual void __stdcall f72();
+    virtual void __stdcall f73();
+    virtual void __stdcall f74();
+    virtual void __stdcall f75();
+    virtual void __stdcall f76();
+    virtual void __stdcall f77();
+    virtual void __stdcall f78();
+    virtual void __stdcall f79();
+    virtual void __stdcall f80();
+    virtual void __stdcall f81();
+    virtual void __stdcall f82();
+    virtual long __stdcall draw(int type, unsigned int count, const void* vertices, unsigned int stride);
+    virtual void __stdcall f84();
+    virtual void __stdcall f85();
+    virtual void __stdcall f86();
+    virtual void __stdcall f87();
+    virtual void __stdcall f88();
+    virtual long __stdcall setFormat(unsigned long format);
+    virtual void __stdcall f90();
+    virtual void __stdcall f91();
+    virtual long __stdcall setVS(Resource* shader);
+    virtual long __stdcall getVS(Resource** shader);
+    virtual void __stdcall f94();
+    virtual void __stdcall f95();
+    virtual void __stdcall f96();
+    virtual void __stdcall f97();
+    virtual void __stdcall f98();
+    virtual void __stdcall f99();
+    virtual void __stdcall f100();
+    virtual void __stdcall f101();
+    virtual void __stdcall f102();
+    virtual void __stdcall f103();
+    virtual void __stdcall f104();
+    virtual void __stdcall f105();
+    virtual void __stdcall f106();
+    virtual long __stdcall setPS(Resource* shader);
+    virtual long __stdcall getPS(Resource** shader);
+};
+
+struct Display {
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6();
+    virtual void f7();
+    virtual void f8();
+    virtual void f9();
+    virtual void f10();
+    virtual void f11();
+    virtual void f12();
+    virtual int height();
+    virtual int width();
+    virtual void f15();
+    virtual void f16();
+    virtual void f17();
+    virtual unsigned int bufferMask();
+
+    char unk_04[0xc];
+    Device* device;
+};
+
+struct ClearState {
+    int unk_00;
+    unsigned long colour;
+    float depth;
+    unsigned long stencil;
+
+    unsigned long getColour() const { return colour; }
+};
+
+struct Hardware {
+    void sub_00656AC0();
+};
+
+struct Vec4Data {
+    float x, y, z, w;
+};
+
+struct Vec4 : Vec4Data {
+    Vec4(float ax, float ay, float az, float aw)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+        w = aw;
+    }
+};
+
+struct Vertex {
+    Vec4Data pos;
+    unsigned long colour;
+};
+
+namespace pure3d {
+struct d3dContext {
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6();
+    virtual void f7();
+    virtual void f8();
+    virtual void f9();
+    virtual void f10();
+    virtual void f11();
+    virtual void vfunc_12(unsigned int flags);
+    virtual void f13();
+    virtual void f14();
+    virtual void f15();
+    virtual void f16();
+    virtual void f17();
+    virtual void f18();
+    virtual void f19();
+    virtual void f20();
+    virtual void f21();
+    virtual void f22();
+    virtual void f23();
+    virtual void f24();
+    virtual void f25();
+    virtual void set26(int value);
+    virtual int get27();
+    virtual void f28();
+    virtual void f29();
+    virtual void f30();
+    virtual void f31();
+    virtual void f32();
+    virtual void f33();
+    virtual void f34();
+    virtual void f35();
+    virtual void f36();
+    virtual void f37();
+    virtual void f38();
+    virtual void f39();
+    virtual void f40();
+    virtual void f41();
+    virtual void f42();
+    virtual void f43();
+    virtual void f44();
+    virtual void f45();
+    virtual void f46();
+    virtual void f47();
+    virtual void f48();
+    virtual void f49();
+    virtual void f50();
+    virtual void f51();
+    virtual void f52();
+    virtual void f53();
+    virtual void f54();
+    virtual void f55();
+    virtual void f56();
+    virtual void f57();
+    virtual void f58();
+    virtual void f59();
+    virtual void f60();
+    virtual void f61();
+    virtual void f62();
+    virtual void f63();
+    virtual void f64();
+    virtual void f65();
+    virtual void f66();
+    virtual void f67();
+    virtual void set68(int value);
+    virtual int get69();
+    virtual void set70(bool enable);
+    virtual bool get71();
+    virtual void set72(bool enable);
+    virtual bool get73();
+
+    char unk_004[0x148];
+    ClearState* state;
+    char unk_150[0xc8];
+    Hardware* hardware;
+    Display* display;
+    char unk_220[0x10];
+    Device* device;
+    char unk_234[0x304];
+    bool quadClear;
+};
+}
+
+extern "C" void __cdecl sub_005E1BB0(long result);
+
+void pure3d::d3dContext::vfunc_12(unsigned int flags)
+{
+    if (quadClear) {
+        hardware->sub_00656AC0();
+
+        bool enable70 = get71();
+        bool enable72 = get73();
+        int value68 = get69();
+        int value26 = get27();
+        Device* dev = display->device;
+
+        Resource* vs;
+        Resource* ps;
+        unsigned long states[5];
+        dev->getVS(&vs);
+        dev->getPS(&ps);
+        dev->getState(0x16, &states[0]);
+        dev->getState(7, &states[1]);
+        dev->getState(0xf, &states[2]);
+        dev->getState(0x1b, &states[3]);
+        dev->getState(8, &states[4]);
+
+        set26(2);
+        set68(1);
+        if (flags & 2)
+            set70(true);
+        else
+            set70(false);
+        if (flags & 4)
+            set72(true);
+        else
+            set72(false);
+
+        Vertex quad[4];
+        quad[0].pos = Vec4(-0.5f, -0.5f, 1.0f, 1.0f);
+        quad[1].pos = Vec4(display->width() - 0.5f, -0.5f, 1.0f, 1.0f);
+        quad[2].pos = Vec4(-0.5f, display->height() - 0.5f, 1.0f, 1.0f);
+        Display* screen = display;
+        quad[3].pos = Vec4(screen->width() - 0.5f, screen->height() - 0.5f, 1.0f, 1.0f);
+        ClearState* values = state;
+        quad[0].colour = values->colour;
+        quad[1].colour = values->colour;
+        quad[2].colour = values->colour;
+        quad[3].colour = values->colour;
+
+        sub_005E1BB0(dev->setVS(0));
+        sub_005E1BB0(dev->setFormat(0x44));
+        sub_005E1BB0(dev->setPS(0));
+        dev->setState(0x16, 1);
+        dev->setState(7, 0);
+        dev->setState(0xf, 0);
+        dev->setState(0x1b, 0);
+        dev->setState(8, 3);
+        sub_005E1BB0(dev->draw(5, 2, quad, sizeof(Vertex)));
+
+        set72(enable72);
+        set70(enable70);
+        set68(value68);
+        set26(value26);
+        dev->setState(0x16, states[0]);
+        dev->setState(7, states[1]);
+        dev->setState(0xf, states[2]);
+        dev->setState(0x1b, states[3]);
+        dev->setState(8, states[4]);
+        dev->setVS(vs);
+        dev->setPS(ps);
+        if (vs)
+            vs->release();
+        if (ps)
+            ps->release();
+    } else {
+        unsigned long mask = 0;
+        flags &= display->bufferMask();
+        if (flags & 1)
+            mask |= 1;
+        if (flags & 2)
+            mask |= 2;
+        if (flags & 4)
+            mask |= 4;
+        ClearState* values = state;
+        sub_005E1BB0(device->clear(0, 0, mask, values->getColour(), values->depth, values->stencil));
+    }
 }
 
 // ============================================================================

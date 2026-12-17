@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dExtFramebufferEffects.cpp (16 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dExtFramebufferEffects.cpp (17 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16 of 17 functions matched (94.12%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 17 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -1160,5 +1158,384 @@ void Obj::sub_00651330()
     ((Dev*)esi)->set(0xab, states[7]);
     ((Dev*)esi)->set(0x13, states[8]);
     ((Dev*)esi)->set(0x14, states[9]);
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dExtFramebufferEffects::vfunc_17 (0x00651BE0, 2258 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Downsamples and blurs the frame through half and quarter targets, composites it over the screen, then restores device state.
+// ============================================================================
+// bin: pc
+// va: 0x00651BE0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0065D0F0 by dnb4ever.
+// what: Downsamples and blurs the frame through half and quarter targets, composites it over the screen, then restores device state.
+
+extern "C" int __cdecl sub_005E1BB0(int hr);
+extern "C" bool DAT_00830A0C;
+
+struct Rect {
+    int left, top, right, bottom;
+};
+
+struct Viewport {
+    unsigned int x, y, width, height;
+    float minZ, maxZ;
+};
+
+struct SurfaceDesc {
+    int format, type;
+    unsigned int usage;
+    int pool, multiSampleType;
+    unsigned int multiSampleQuality, width, height;
+};
+
+struct Vec3 {
+    float x, y, z;
+    Vec3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
+};
+
+struct Vertex1 {
+    float x, y, z, w;
+    float u, v;
+};
+
+struct Vertex2 {
+    float x, y, z, w;
+    float u0, v0;
+    float u1, v1;
+};
+
+struct Surface {
+    virtual int __stdcall v00();
+    virtual unsigned long __stdcall AddRef();
+    virtual unsigned long __stdcall Release(); // 0x08
+};
+
+struct StateBlock {
+    virtual int __stdcall v00();
+    virtual unsigned long __stdcall AddRef();
+    virtual unsigned long __stdcall Release(); // 0x08
+    virtual int __stdcall v0c();
+    virtual int __stdcall v10();
+    virtual int __stdcall Apply(); // 0x14
+};
+
+struct Texture {
+    virtual int __stdcall v00(); virtual unsigned long __stdcall AddRef();
+    virtual unsigned long __stdcall Release(); virtual int __stdcall v0c();
+    virtual int __stdcall v10(); virtual int __stdcall v14(); virtual int __stdcall v18(); virtual int __stdcall v1c();
+    virtual int __stdcall v20(); virtual int __stdcall v24(); virtual int __stdcall v28(); virtual int __stdcall v2c();
+    virtual int __stdcall v30(); virtual int __stdcall v34(); virtual int __stdcall v38(); virtual int __stdcall v3c();
+    virtual int __stdcall v40();
+    virtual int __stdcall GetLevelDesc(unsigned int level, SurfaceDesc* desc); // 0x44
+    virtual int __stdcall GetSurfaceLevel(unsigned int level, Surface** surface); // 0x48
+};
+
+struct Device {
+    virtual int __stdcall v00(); virtual int __stdcall v04(); virtual int __stdcall v08(); virtual int __stdcall v0c();
+    virtual int __stdcall v10(); virtual int __stdcall v14(); virtual int __stdcall v18(); virtual int __stdcall v1c();
+    virtual int __stdcall v20(); virtual int __stdcall v24(); virtual int __stdcall v28(); virtual int __stdcall v2c();
+    virtual int __stdcall v30(); virtual int __stdcall v34(); virtual int __stdcall v38(); virtual int __stdcall v3c();
+    virtual int __stdcall v40(); virtual int __stdcall v44(); virtual int __stdcall v48(); virtual int __stdcall v4c();
+    virtual int __stdcall v50(); virtual int __stdcall v54(); virtual int __stdcall v58(); virtual int __stdcall v5c();
+    virtual int __stdcall v60(); virtual int __stdcall v64(); virtual int __stdcall v68(); virtual int __stdcall v6c();
+    virtual int __stdcall v70(); virtual int __stdcall v74(); virtual int __stdcall v78(); virtual int __stdcall v7c();
+    virtual int __stdcall v80(); virtual int __stdcall v84();
+    virtual int __stdcall StretchRect(Surface* src, const Rect* srcRect, Surface* dst, const Rect* dstRect, int filter); // 0x88
+    virtual int __stdcall v8c(); virtual int __stdcall v90();
+    virtual int __stdcall SetRenderTarget(unsigned int index, Surface* target); // 0x94
+    virtual int __stdcall GetRenderTarget(unsigned int index, Surface** target); // 0x98
+    virtual int __stdcall SetDepthStencilSurface(Surface* surface); // 0x9c
+    virtual int __stdcall GetDepthStencilSurface(Surface** surface); // 0xa0
+    virtual int __stdcall va4(); virtual int __stdcall va8(); virtual int __stdcall vac();
+    virtual int __stdcall vb0(); virtual int __stdcall vb4(); virtual int __stdcall vb8();
+    virtual int __stdcall SetViewport(const Viewport* viewport); // 0xbc
+    virtual int __stdcall vc0(); virtual int __stdcall vc4(); virtual int __stdcall vc8(); virtual int __stdcall vcc();
+    virtual int __stdcall vd0(); virtual int __stdcall vd4(); virtual int __stdcall vd8(); virtual int __stdcall vdc();
+    virtual int __stdcall ve0();
+    virtual int __stdcall SetRenderState(int state, unsigned int value); // 0xe4
+    virtual int __stdcall ve8();
+    virtual int __stdcall CreateStateBlock(int type, StateBlock** block); // 0xec
+    virtual int __stdcall vf0(); virtual int __stdcall vf4(); virtual int __stdcall vf8(); virtual int __stdcall vfc();
+    virtual int __stdcall v100();
+    virtual int __stdcall SetTexture(unsigned int stage, Texture* texture); // 0x104
+    virtual int __stdcall v108();
+    virtual int __stdcall SetTextureStageState(unsigned int stage, int type, unsigned int value); // 0x10c
+    virtual int __stdcall v110();
+    virtual int __stdcall SetSamplerState(unsigned int sampler, int type, unsigned int value); // 0x114
+    virtual int __stdcall v118(); virtual int __stdcall v11c();
+    virtual int __stdcall v120(); virtual int __stdcall v124(); virtual int __stdcall v128(); virtual int __stdcall v12c();
+    virtual int __stdcall v130(); virtual int __stdcall v134(); virtual int __stdcall v138(); virtual int __stdcall v13c();
+    virtual int __stdcall v140(); virtual int __stdcall v144(); virtual int __stdcall v148();
+    virtual int __stdcall DrawPrimitiveUP(int type, unsigned int count, const void* data, unsigned int stride); // 0x14c
+    virtual int __stdcall v150(); virtual int __stdcall v154(); virtual int __stdcall v158(); virtual int __stdcall v15c();
+    virtual int __stdcall v160();
+    virtual int __stdcall SetFVF(unsigned int fvf); // 0x164
+    virtual int __stdcall v168(); virtual int __stdcall v16c();
+    virtual int __stdcall SetVertexShader(void* shader); // 0x170
+    virtual int __stdcall v174(); virtual int __stdcall v178(); virtual int __stdcall v17c();
+    virtual int __stdcall v180(); virtual int __stdcall v184(); virtual int __stdcall v188(); virtual int __stdcall v18c();
+    virtual int __stdcall v190(); virtual int __stdcall v194(); virtual int __stdcall v198(); virtual int __stdcall v19c();
+    virtual int __stdcall v1a0(); virtual int __stdcall v1a4(); virtual int __stdcall v1a8();
+    virtual int __stdcall SetPixelShader(void* shader); // 0x1ac
+    virtual int __stdcall v1b0();
+    virtual int __stdcall SetPixelShaderConstantF(unsigned int start, const float* data, unsigned int count); // 0x1b4
+};
+
+struct Display {
+    virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();
+    virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1c();
+    virtual void v20(); virtual void v24(); virtual void v28(); virtual void v2c();
+    virtual void v30();
+    virtual int GetHeight(); // 0x34
+    virtual int GetWidth();  // 0x38
+
+    char pad04[0xc];
+    Device* device; // 0x10
+};
+
+struct Context {
+    char pad00[0x21c];
+    Display* display; // 0x21c
+};
+
+namespace pure3d {
+
+struct d3dExtFramebufferEffects {
+    void sub_0064A060();
+    void sub_0064A9C0();
+    Texture* sub_0064EC20(Texture* source, Texture* scratch);
+    void sub_00650EA0(void* state, float a1, float a2, const Vec3& scale, float a4, int a5,
+                      int width, int height, int sourceWidth, int sourceHeight);
+    void vfunc_17(); // sub_00651BE0
+
+    char pad00[0x48];
+    Context* f48;
+    char pad4c[0x68];
+    Texture* fb4;
+    char padb8[0x20];
+    bool fd8;
+    char padd9[0x17];
+    void* ff0;
+    char padf4[4];
+    Texture* ff8;
+    Texture* ffc;
+    Texture* f100;
+    bool f104;
+    char pad105[3];
+    float f108;
+    float f10c;
+    float f110;
+    float f114;
+    char pad118[4];
+    float f11c;
+    char pad120[0xc];
+    unsigned int f12c;
+    char f130[4];
+};
+
+}
+
+void pure3d::d3dExtFramebufferEffects::vfunc_17() {
+    Device* dev = f48->display->device;
+    if (DAT_00830A0C) {
+        sub_0064A060();
+        sub_0064A9C0();
+        if (!f104 && !fd8) {
+            StateBlock* block = 0;
+            dev->CreateStateBlock(1, &block);
+
+            Vertex1 quad[4];
+            Vertex2 screen[4];
+            {
+                Rect quarter = { 0, 0, f48->display->GetWidth() / 4, f48->display->GetHeight() / 4 };
+                Rect half = { 0, 0, f48->display->GetWidth() / 2, f48->display->GetHeight() / 2 };
+                Rect full = { 0, 0, f48->display->GetWidth(), f48->display->GetHeight() };
+
+                float quarterWidth = (float)quarter.right;
+                float quarterHeight = (float)quarter.bottom;
+                quad[0].x = 0.0f;
+                quad[0].y = 0.0f;
+                quad[0].z = 1.0f;
+                quad[0].w = 1.0f;
+                quad[0].u = 0.0f;
+                quad[0].v = 0.0f;
+                quad[1].x = quarterWidth;
+                quad[1].y = 0.0f;
+                quad[1].z = 1.0f;
+                quad[1].w = 1.0f;
+                quad[1].u = 1.0f;
+                quad[1].v = 0.0f;
+                quad[2].x = 0.0f;
+                quad[2].y = quarterHeight;
+                quad[2].z = 1.0f;
+                quad[2].w = 1.0f;
+                quad[2].u = 0.0f;
+                quad[2].v = 1.0f;
+                quad[3].x = quarterWidth;
+                quad[3].y = quarterHeight;
+                quad[3].z = 1.0f;
+                quad[3].w = 1.0f;
+                quad[3].u = 1.0f;
+                quad[3].v = 1.0f;
+
+                Rect source = { 0, 0, f48->display->GetWidth(), f48->display->GetHeight() };
+                Rect target = { 0, 0, f48->display->GetWidth(), f48->display->GetHeight() };
+
+                float fullWidth = (float)full.right;
+                float fullHeight = (float)full.bottom;
+                screen[0].x = 0.0f;
+                screen[0].y = 0.0f;
+                screen[0].z = 1.0f;
+                screen[0].w = 1.0f;
+                screen[0].u0 = 0.0f;
+                screen[0].v0 = 0.0f;
+                screen[0].u1 = 0.0f;
+                screen[0].v1 = 0.0f;
+                screen[1].x = fullWidth;
+                screen[1].y = 0.0f;
+                screen[1].z = 1.0f;
+                screen[1].w = 1.0f;
+                screen[1].u0 = 1.0f;
+                screen[1].v0 = 0.0f;
+                screen[1].u1 = 1.0f;
+                screen[1].v1 = 0.0f;
+                screen[2].x = 0.0f;
+                screen[2].y = fullHeight;
+                screen[2].z = 1.0f;
+                screen[2].w = 1.0f;
+                screen[2].u0 = 0.0f;
+                screen[2].v0 = 1.0f;
+                screen[2].u1 = 0.0f;
+                screen[2].v1 = 1.0f;
+                screen[3].x = fullWidth;
+                screen[3].y = fullHeight;
+                screen[3].z = 1.0f;
+                screen[3].w = 1.0f;
+                screen[3].u0 = 1.0f;
+                screen[3].v0 = 1.0f;
+                screen[3].u1 = 1.0f;
+                screen[3].v1 = 1.0f;
+            }
+
+            Surface* frame;
+            Surface* copy;
+            sub_005E1BB0(dev->GetRenderTarget(0, &frame));
+            sub_005E1BB0(fb4->GetSurfaceLevel(0, &copy));
+            sub_005E1BB0(dev->StretchRect(frame, 0, copy, 0, 2));
+            copy->Release();
+            frame->Release();
+
+            dev->SetRenderState(0x89, 0);
+            dev->SetRenderState(8, 3);
+            dev->SetRenderState(0xf, 0);
+            dev->SetRenderState(7, 0);
+            dev->SetRenderState(0x34, 0);
+            dev->SetRenderState(0x1c, 0);
+            dev->SetRenderState(0x1b, 0);
+            dev->SetRenderState(0x14, 1);
+            dev->SetRenderState(0x13, 2);
+            dev->SetRenderState(0xab, 1);
+            dev->SetTextureStageState(0, 1, 2);
+            dev->SetTextureStageState(0, 2, 2);
+            dev->SetTextureStageState(0, 4, 1);
+            dev->SetTextureStageState(1, 1, 1);
+            dev->SetTextureStageState(1, 4, 1);
+            dev->SetSamplerState(0, 5, 2);
+            dev->SetSamplerState(0, 6, 2);
+            dev->SetSamplerState(1, 5, 2);
+            dev->SetSamplerState(1, 6, 2);
+            dev->SetSamplerState(2, 5, 2);
+            dev->SetSamplerState(2, 6, 2);
+            dev->SetSamplerState(3, 5, 2);
+            dev->SetSamplerState(3, 6, 2);
+
+            Viewport halfView;
+            halfView.x = 0;
+            halfView.y = 0;
+            halfView.width = f48->display->GetWidth() / 2;
+            halfView.height = f48->display->GetHeight() / 2;
+            halfView.minZ = 0.0f;
+            halfView.maxZ = 1.0f;
+            dev->SetViewport(&halfView);
+            dev->SetTexture(0, fb4);
+
+            Surface* oldTarget = 0;
+            Surface* oldDepth = 0;
+            Surface* surface = 0;
+            dev->GetDepthStencilSurface(&oldDepth);
+            dev->GetRenderTarget(0, &oldTarget);
+            ff8->GetSurfaceLevel(0, &surface);
+            dev->SetRenderTarget(0, surface);
+            dev->SetDepthStencilSurface(0);
+            surface->Release();
+
+            SurfaceDesc desc;
+            fb4->GetLevelDesc(0, &desc);
+            {
+                Display* display = f48->display;
+                sub_00650EA0(f130, f114, f110, Vec3(1.0f, 1.0f, 1.0f), f11c, 0,
+                             display->GetWidth() / 2, display->GetHeight() / 2, desc.width, desc.height);
+            }
+
+            Viewport quarterView;
+            quarterView.x = 0;
+            quarterView.y = 0;
+            quarterView.width = f48->display->GetWidth() / 4;
+            quarterView.height = f48->display->GetHeight() / 4;
+            quarterView.minZ = 0.0f;
+            quarterView.maxZ = 1.0f;
+            dev->SetViewport(&quarterView);
+            ffc->GetSurfaceLevel(0, &surface);
+            dev->SetRenderTarget(0, surface);
+            dev->SetDepthStencilSurface(0);
+            surface->Release();
+
+            dev->SetVertexShader(0);
+            dev->SetFVF(0x104);
+            dev->SetPixelShader(0);
+            dev->SetRenderState(0x3c, f12c);
+            dev->SetTextureStageState(0, 1, 4);
+            dev->SetTextureStageState(0, 2, 2);
+            dev->SetTextureStageState(0, 3, 3);
+            dev->SetTexture(0, ff8);
+            dev->DrawPrimitiveUP(5, 2, quad, sizeof(Vertex1));
+            dev->SetTextureStageState(0, 1, 2);
+
+            dev->SetVertexShader(0);
+            dev->SetFVF(0x704);
+            Texture* scratch = f100;
+            Texture* source = ffc;
+            Texture* blurred = sub_0064EC20(source, scratch);
+            dev->SetRenderTarget(0, oldTarget);
+            dev->SetDepthStencilSurface(oldDepth);
+            oldTarget->Release();
+            oldDepth->Release();
+
+            Viewport fullView;
+            fullView.x = 0;
+            fullView.y = 0;
+            fullView.width = f48->display->GetWidth();
+            fullView.height = f48->display->GetHeight();
+            fullView.minZ = 0.0f;
+            fullView.maxZ = 1.0f;
+            dev->SetViewport(&fullView);
+
+            float constant0[4] = { f108, f108, f108, f108 };
+            float constant1[4] = { f10c, f10c, f10c, f10c };
+            dev->SetVertexShader(0);
+            dev->SetFVF(0x304);
+            dev->SetPixelShader(ff0);
+            dev->SetPixelShaderConstantF(0, constant0, 1);
+            dev->SetPixelShaderConstantF(1, constant1, 1);
+            dev->SetTexture(0, blurred);
+            dev->SetTexture(1, fb4);
+            dev->DrawPrimitiveUP(5, 2, screen, sizeof(Vertex2));
+
+            block->Apply();
+            block->Release();
+        }
+    }
 }
 

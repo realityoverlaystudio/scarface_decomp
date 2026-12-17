@@ -5,8 +5,43 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T13:53:15Z</updated>
+  <updated>2026-12-17T14:15:15Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_006A6C80 (PC, 2008 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A6C80"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006A6C80</id>
+    <updated>2026-12-17T14:15:15Z</updated>
+    <summary>Builds a primitive group and fills its vertex, index, colour and skinning data from the chunks of a file. 0x006A6C80 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::d3dExtFramebufferEffects::vfunc_17 (PC, 2258 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00651BE0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00651BE0</id>
+    <updated>2026-12-17T14:15:14Z</updated>
+    <summary>Downsamples and blurs the frame through half and quarter targets, composites it over the screen, then restores device state. 0x00651BE0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::d3dContext::vfunc_12 (PC, 1155 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0064FF10"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0064FF10</id>
+    <updated>2026-12-17T14:15:14Z</updated>
+    <summary>Clears selected buffers directly, or draws a screen quad while saving and restoring the affected render state. 0x0064FF10 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0054C900 (PC, 1102 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0054C900"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0054C900</id>
+    <updated>2026-12-17T14:15:13Z</updated>
+    <summary>Computes steering, throttle, brake and turnaround inputs from a desired direction and speed relative to the actor's motion. 0x0054C900 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00428A10 (PC, 1240 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00428A10"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00428A10</id>
+    <updated>2026-12-17T14:15:13Z</updated>
+    <summary>Resolves a held object's hit on a target, raises owner and target events, applies the hit, and returns whether it was accepted. 0x00428A10 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_006D9030 (PC, 1234 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D9030"/>
@@ -321,40 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00686290</id>
     <updated>2026-12-17T07:50:16Z</updated>
     <summary>Records one scene item in the current display slot: stores the combined or copied matrix and the scene and extra references, applies the scene's modifier to the 0x00686290 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0067E7E0 (PC, 37 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0067E7E0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0067E7E0</id>
-    <updated>2026-12-17T07:50:15Z</updated>
-    <summary>Multiplies the renderer's current matrix 0 by the object's matrix at +0x4C into the product matrix at +0x8C and returns that product (the camera's world matrix 0x0067E7E0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00675B20 (PC, 198 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00675B20"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00675B20</id>
-    <updated>2026-12-17T07:50:14Z</updated>
-    <summary>Scales the sprite about its origin: moves the origin to the centre, multiplies the transform by a scaling matrix built from the three values, marks the transfor 0x00675B20 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::CompressedQuaternionChannel&lt;math::CompressedQuaternion3&gt;::vfunc_05 (PC, 237 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006725F0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006725F0</id>
-    <updated>2026-12-17T07:50:13Z</updated>
-    <summary>Finds the key interval for a time in a 3-byte compressed rotation channel and returns the rotation there, blending between the two keys when the sampling mode a 0x006725F0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::CompressedQuaternionChannel&lt;math::CompressedQuaternion6&gt;::vfunc_05 (PC, 245 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00672130"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00672130</id>
-    <updated>2026-12-17T07:50:12Z</updated>
-    <summary>Finds the key interval for a time in a 6-byte compressed rotation channel and returns the rotation there, blending between the two keys when the sampling mode a 0x00672130 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671B30 (PC, 292 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671B30"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671B30</id>
-    <updated>2026-12-17T07:50:11Z</updated>
-    <summary>Reads a bool channel (frame numbers and a starting value that flips at every frame, packed one bit per frame) from a chunk file and returns it. 0x00671B30 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

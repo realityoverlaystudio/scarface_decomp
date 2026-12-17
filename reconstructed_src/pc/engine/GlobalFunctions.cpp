@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15768 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15771 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,768 of 16,952 functions matched (93.02%). NOT COMPLETE YET.
-// The 1,184 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,771 of 16,952 functions matched (93.03%). NOT COMPLETE YET.
+// The 1,181 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -37730,6 +37730,192 @@ void Box::sub_00428970(const Box* o) {
   v[3] = (v[3] < o->v[3]) ? o->v[3] : v[3];
   v[4] = (v[4] < o->v[4]) ? o->v[4] : v[4];
   v[5] = (v[5] < o->v[5]) ? o->v[5] : v[5];
+}
+
+// ============================================================================
+// [VERIFIED] sub_00428A10 (0x00428A10, 1240 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resolves a held object's hit on a target, raises owner and target events, applies the hit, and returns whether it was accepted.
+// ============================================================================
+// bin: pc
+// va: 0x00428A10
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0042B460 by dnb4ever.
+// what: Resolves a held object's hit on a target, raises owner and target events, applies the hit, and returns whether it was accepted.
+
+struct Vec {
+ float x,y,z;
+ float sub_00401880() const;
+ float sub_00402AA0() const;
+ float sub_006605D0();
+ void sub_004012A0(Vec* out,const Vec* other) const;
+};
+struct Class_00401190 {
+ Vec position; int first,second;
+ Class_00401190(const Vec& source);
+};
+struct Result {
+ int value[4];
+ Result(const Result&);
+ ~Result();
+};
+struct Detail;
+struct Object;
+struct Listener {
+ void sub_004FB7E0(Object*);
+ void sub_00507770(int,const Class_00401190*,int,Object*,int,int,int);
+ void sub_005020F0(int,int);
+};
+struct Object {
+ char pad00[0x10]; int id;
+ char pad14[0x50]; Vec position;
+ char pad70[0x3c]; int count;
+ const Vec& getPosition() const { return position; }
+ Detail* sub_005777E0();
+ Detail* sub_005755D0();
+ bool sub_00575E40();
+ bool sub_00572C30();
+ bool sub_00572690();
+ bool sub_004019A0();
+ int sub_00575CE0();
+ Listener* sub_00574010();
+ bool sub_0057B2A0(int,const Vec*,const Vec*,float,const Vec*,int,Object*);
+};
+struct Holder {
+ char pad00[0xe0]; int handle;
+ char padE4[0x24]; int source;
+ const Vec* sub_005ED170();
+ const Vec* sub_005ED180();
+ int sub_005ED190();
+ float sub_005EDA80(const Vec*);
+ void sub_005ED410(int,Vec);
+ void sub_005EDB50();
+ void sub_005ECD10(const Vec&);
+};
+struct Frame { Vec right; float w0; Vec up; float w1; Vec forward; float w2; };
+struct View {
+ virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C();
+ virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1C();
+ virtual void v20(); virtual void v24(); virtual void v28(); virtual void v2C();
+ virtual void v30(); virtual void v34(); virtual void v38(); virtual void v3C();
+ virtual const Frame* v40();
+};
+struct ViewOwner { View* sub_0055EFA0(); };
+struct Notifier { void sub_004310C0(int,int,int); };
+extern "C" {
+void* sub_00443A30(int,int);
+Object* sub_00443A00(int);
+void* sub_007027CC(void*,int,const void*,const void*,int);
+void sub_00492520(Object*,int,const char*);
+void sub_004A4560(const char*,const Vec*,int);
+Result sub_004FA690();
+void sub_005084A0(int,const Class_00401190*,int,Object*,int,int,Result);
+int sub_00437550(float);
+ViewOwner* sub_0055F0D0();
+bool sub_005865E0();
+int sub_00428520(Vec,Vec);
+Notifier* sub_00430570();
+extern Object* DAT_00825A78;
+extern char DAT_007B8C70[], DAT_007B8CBC[], DAT_00732E28[], DAT_00732E30[];
+extern const float DAT_0072FAC4, DAT_00732D14, DAT_0072F994, DAT_0072FA0C, DAT_00745EEC;
+}
+extern "C" bool sub_00428A10(Object* owner,Holder* holder,const Vec* point,const Vec* direction){
+ int ownerId=owner->id;
+ bool accepted=false;
+ if(holder){
+  bool primary=DAT_00825A78 && owner==DAT_00825A78;
+  int handle=holder->handle;
+  void* raw=sub_00443A30(handle,0);
+  Object* target=static_cast<Object*>(sub_007027CC(raw,0,DAT_007B8C70,DAT_007B8CBC,0));
+  if(target){
+   Detail* group=target->sub_005777E0();
+   if(group && owner->sub_005777E0()==group)return false;
+   if(DAT_00825A78 && target==DAT_00825A78 && !owner->sub_00575E40() && !owner->sub_00572C30())return false;
+  }
+  if(holder->handle!=owner->id && !(primary && owner->sub_005755D0())){
+   Vec heading;
+   {
+    Vec base=owner->getPosition();
+    heading=*direction;
+    if(owner->sub_00572690() && point->y-base.y>DAT_0072FAC4)return false;
+   }
+   Listener* listener=owner->sub_00574010();
+   if(listener){
+    if(target){
+     listener->sub_004FB7E0(target);
+     if(target->sub_004019A0() && owner->count<=2){
+      sub_00492520(owner,1,DAT_00732E30);
+      owner=sub_00443A00(ownerId);
+      if(!owner)goto notified;
+     }
+     Class_00401190 place(target->getPosition());
+     listener->sub_00507770(0x15,&place,0,target,0,0,0);
+    }else{
+     Class_00401190 place(owner->getPosition());
+     listener->sub_00507770(0x15,&place,0,0,0,0,0);
+    }
+    listener->sub_005020F0(holder->handle,1);
+   }
+notified:
+   if(target){
+    Listener* other=target->sub_00574010();
+    if(other)other->sub_005020F0(owner->id,1);
+   }
+   {
+    Class_00401190 place(owner->getPosition());
+    sub_005084A0(0xa,&place,0,owner,0,0,sub_004FA690());
+   }
+   if(primary)sub_004A4560(DAT_00732E28,0,1);
+   if(owner){
+    if(!target)return false;
+    if(owner->sub_005755D0() && target->sub_005755D0()==owner->sub_005755D0())return false;
+    Vec hit=*point;
+    const Vec* origin=holder->sub_005ED170();
+    Vec path;
+    holder->sub_005ED180()->sub_004012A0(&path,origin);
+    float length=path.sub_006605D0();
+    if(length>DAT_00732D14){
+     int sourceId=holder->source;
+     Object* source=sub_00443A00(sourceId);
+     if(source){
+      int targetId=target->id;
+      accepted=owner->sub_0057B2A0(sub_00437550(holder->sub_005EDA80(&hit)),origin,&path,length,&hit,targetId,source);
+     }
+    }
+    owner=sub_00443A00(ownerId);
+    target=sub_00443A00(handle);
+    if(accepted){
+     if(owner && target){
+      if(heading.sub_00401880()>DAT_0072F994 && !owner->sub_004019A0() && target->sub_00575CE0())
+       holder->sub_005ED410(4,path);
+      if(owner->sub_004019A0()){
+       ViewOwner* views=sub_0055F0D0();
+       if(views){
+        View* view=views->sub_0055EFA0();
+        if(view){
+         Vec forward=view->v40()->forward;
+         target->getPosition().sub_004012A0(&heading,&owner->getPosition());
+         heading.sub_006605D0();
+         if(heading.x*forward.x+heading.y*forward.y+heading.z*forward.z<DAT_0072FA0C && !sub_005865E0())
+          sub_00430570()->sub_004310C0(0xc2,sub_00428520(forward,heading),0);
+        }
+       }
+      }
+     }
+     if(holder->sub_005ED190()){
+      const Vec* end=holder->sub_005ED180();
+      Vec gap;
+      gap.x=hit.x-end->x;
+      gap.y=hit.y-end->y;
+      gap.z=hit.z-end->z;
+      if(gap.sub_00402AA0()<DAT_00745EEC)holder->sub_005EDB50();
+     }
+     holder->sub_005ECD10(*point);
+    }
+   }
+  }
+ }
+ return accepted;
 }
 
 // ============================================================================
@@ -303382,6 +303568,95 @@ float CarAIBehavior::sub_0054C6E0(float distance)
         }
     }
     return desired;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0054C900 (0x0054C900, 1102 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Computes steering, throttle, brake and turnaround inputs from a desired direction and speed relative to the actor's motion.
+// ============================================================================
+// bin: pc
+// va: 0x0054C900
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00548990 by dnb4ever.
+// what: Computes steering, throttle, brake and turnaround inputs from a desired direction and speed relative to the actor's motion.
+
+extern "C" const float DAT_0072FA30;
+extern "C" const float DAT_00746130;
+extern "C" const float DAT_007460F0;
+extern "C" const float DAT_00747928;
+extern "C" const float DAT_007495F0;
+struct Vec {float x,y,z;};
+struct Motion {char p[0x64];Vec front;char q[0x14];float speed;};
+struct Actor {char p[0x1b8];Motion motion;};
+struct Stats {char p[0x1c];float max;};
+struct StatsRef {Stats*sub_004C6B90();};
+struct Controls {float steer,throttle,brake;bool flagC,flagD;};
+float sub_00548290(float,float,float,float,float);
+__forceinline float absf(float x){union{float f;unsigned u;}v;v.f=x;v.u&=0x7fffffff;return v.f;}
+__forceinline float clamp(float x){if(x>=-1.0f&&x<=1.0f)return x;return x>1.0f?1.0f:-1.0f;}
+__forceinline float ratio(float x,float y){if(y>DAT_007460F0)return x/y;return x>DAT_007460F0?2.0f:1.0f;}
+__forceinline float range(float x,float limit,float scale){if(x>=limit)return 1.0f;if(x<=-limit)return -1.0f;return x*scale;}
+struct Target {
+char p[0x88];Vec direction;int p94;Actor*actor;StatsRef*stats;Controls*controls;char q[0x8c];float wantedSpeed;
+void sub_0054C900(const Vec*,float);
+};
+void Target::sub_0054C900(const Vec*dir,float wanted){
+if(dir->x==0&&dir->z==0)return;
+wantedSpeed=wanted;
+direction.x=dir->x;direction.y=dir->y;direction.z=dir->z;
+Motion*m=&actor->motion;Vec front=m->front;float speed=m->speed;
+float max=stats->sub_004C6B90()->max*.27777778f+DAT_007495F0;
+float r=ratio(speed,max);
+float target=clamp(ratio(wanted,max));
+float cross=front.x*dir->z-front.z*dir->x;
+float limit=DAT_00747928;
+if(speed>0)limit=DAT_00746130;
+bool turning=false;
+float steer;
+if(front.x*dir->x+front.y*dir->y+front.z*dir->z<limit){
+turning=true;
+if(!(cross<0))steer=1.0f;else steer=-1.0f;
+}else steer=range(cross,.5f,2.0f);
+controls->steer=-steer;
+if(speed<0)controls->steer*=-1.0f;
+if(turning){
+if(speed<2.0f){
+controls->throttle=-1.0f;
+if(speed>0)controls->brake=1.0f;
+controls->flagC=false;
+controls->flagD=true;
+}else{
+if(speed>DAT_007495F0)controls->throttle=0;else controls->throttle=1.0f;
+controls->brake=0;
+controls->flagC=true;
+controls->flagD=false;
+}
+return;
+}
+if(absf(r-1.0f)<=DAT_007460F0){
+controls->throttle=1.0f;
+controls->brake=0;
+controls->flagC=false;
+controls->flagD=false;
+return;
+}
+float delta=target-r;
+float out=sub_00548290(delta,4.0f,-.25f,.25f,0.0f);
+if(out>0){
+if(delta*.5f>out-controls->throttle)out=target;
+controls->brake=0;
+controls->flagD=false;
+}else{
+if(speed>0)controls->brake=-out;
+if(wanted<0)controls->flagD=true;
+}
+controls->throttle=clamp(out);
+if(absf(controls->throttle)<=DAT_0072FA30){
+controls->throttle=0;
+if(absf(speed)<=DAT_007460F0)controls->brake=1.0f;
+}
+controls->flagC=false;
 }
 
 // ============================================================================
@@ -578556,6 +578831,434 @@ void Class_006A5C00::sub_006A5C00(Data* data,int ctx,unsigned flags) {
    for(unsigned i=0;n;--n,++i) {E12& e=data->d[k][i]; m50->sub_006AE6D0(e.id,e.value,k,ctx);}
   }
  }
+}
+
+// ============================================================================
+// [VERIFIED] sub_006A6C80 (0x006A6C80, 2008 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds a primitive group and fills its vertex, index, colour and skinning data from the chunks of a file.
+// ============================================================================
+// bin: pc
+// va: 0x006A6C80
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0066E680 by RRutherrfordd (Founder).
+// what: Builds a primitive group and fills its vertex, index, colour and skinning data from the chunks of a file.
+
+#include <string.h>
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap);
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    float GetFloat()
+    {
+        float value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+};
+
+void* __cdecl sub_006E97D0(unsigned int size);
+void* __cdecl sub_0043CE00(unsigned int size);
+extern const char DAT_0076B074[];
+
+struct Vector
+{
+    float x, y, z;
+};
+
+// Holds a counted reference to an object.
+template <class T> class RefPtr
+{
+public:
+    RefPtr() { m_Object = 0; }
+    RefPtr& operator=(T* object)
+    {
+        if (object)
+            object->vfunc_00();
+        if (m_Object)
+            m_Object->vfunc_01();
+        m_Object = object;
+        return *this;
+    }
+    operator T*() const { return m_Object; }
+    T* operator->() const { return m_Object; }
+    T* m_Object;
+};
+
+class RefCounted
+{
+public:
+    RefCounted() { m_RefCount = 0; }
+    virtual void vfunc_00();              // adds a reference
+    virtual void vfunc_01();              // releases a reference
+    int m_RefCount;                       // +0x04
+};
+
+// A shader, named when it is created.
+class Class_0067E920
+{
+public:
+    Class_0067E920(const char* name, int) throw();
+    static void* operator new(unsigned int size) { return sub_006E97D0(size); }
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    char m_pad04[8];
+    int m_Field0C;                        // +0x0C
+    char m_pad10[8];
+};
+
+// The vertex streams of a group.
+class VertexData
+{
+public:
+    char m_pad00[0x0C];
+    unsigned int m_VertexCount;           // +0x0C
+    char m_pad10[4];
+    unsigned short* m_Indices;            // +0x14
+    Vector* m_Positions;                  // +0x18
+    Vector* m_Normals;                    // +0x1C
+    Vector* m_PositionCopy;               // +0x20
+    char m_pad24[4];
+    Vector* m_Field28;                    // +0x28
+    char m_pad2C[4];
+    Vector* m_Field30;                    // +0x30
+    char m_pad34[4];
+    float* m_UVs[4];                      // +0x38
+    unsigned int* m_Colours[2];           // +0x48
+    unsigned char* m_MatrixIndices;       // +0x50
+    Vector* m_Weights;                    // +0x54
+};
+
+// A vertex buffer whose formats are chosen before it is built.
+class Class_006AF480
+{
+public:
+    Class_006AF480(unsigned int vertexCount) throw();
+    static void* operator new(unsigned int size) { return sub_0043CE00(size); }
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    void sub_006AF4C0();
+    void sub_006AF510();
+    void sub_006AF560(unsigned int index);
+    void sub_006AF5C0(unsigned int index);
+    void sub_006AE7D0();
+    char m_pad04[0x2C];
+};
+
+class PrimGroup
+{
+public:
+    static void* operator new(unsigned int size) { return sub_006E97D0(size); }
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10(Class_0067E920* shader);   // +0x28: sets its shader
+    char m_pad04[0x0C];
+    Vector m_BoxLow;                      // +0x10
+    Vector m_BoxHigh;                     // +0x1C
+    Vector m_SphereCentre;                // +0x28
+    float m_SphereRadius;                 // +0x34
+    char m_pad38[4];
+    int m_Field3C;                        // +0x3C
+    char m_pad40[8];
+    unsigned int m_Field48;               // +0x48
+    int m_Field4C;                        // +0x4C
+    union
+    {
+        VertexData* m_Vertices;           // +0x50
+        Class_006AF480* m_Buffer;
+    };
+};
+
+class Class_006A4F00 : public PrimGroup
+{
+public:
+    Class_006A4F00(unsigned int format, unsigned int vertexCount, unsigned int indexCount) throw();
+};
+
+class Class_006A5350 : public PrimGroup
+{
+public:
+    Class_006A5350(PrimGroup* group) throw();
+};
+
+class Skeleton
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    char m_pad04[0x18];
+    unsigned int m_JointCount;            // +0x1C
+};
+
+class Class_00468D60
+{
+public:
+    Class_00468D60() { m_Data = 0; m_Size = 0; }
+    void sub_00468D60(unsigned int size, const unsigned int& value);
+    unsigned int* m_Data;                 // +0x00
+    unsigned int m_Size;                  // +0x04
+    unsigned int m_Field08;               // +0x08
+};
+
+class MatrixPalette : public RefCounted
+{
+public:
+    MatrixPalette() {}
+    static void* operator new(unsigned int size) { return sub_0043CE00(size); }
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    Class_00468D60 m_Joints;              // +0x08
+};
+
+class SkinGroup : public Class_006A4F00
+{
+public:
+    SkinGroup(unsigned int format, unsigned int vertexCount, unsigned int indexCount) throw()
+        : Class_006A4F00(format, vertexCount, indexCount)
+    {
+    }
+    virtual void vfunc_00();
+    RefPtr<Skeleton> m_Skeleton;          // +0x54
+    RefPtr<MatrixPalette> m_Palette;      // +0x58
+};
+
+class GroupExtension
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual int vfunc_02(int shader, int type, unsigned int format, int, int);   // +0x08
+    virtual void vfunc_03();
+    virtual bool vfunc_04(int shader, int);                                      // +0x10
+};
+
+#define VFUNCS_10(n) \
+    virtual void vfunc_##n##0(); virtual void vfunc_##n##1(); virtual void vfunc_##n##2(); \
+    virtual void vfunc_##n##3(); virtual void vfunc_##n##4(); virtual void vfunc_##n##5(); \
+    virtual void vfunc_##n##6(); virtual void vfunc_##n##7(); virtual void vfunc_##n##8(); \
+    virtual void vfunc_##n##9();
+
+class Device
+{
+public:
+    VFUNCS_10(0)
+    VFUNCS_10(1)
+    VFUNCS_10(2)
+    VFUNCS_10(3)
+    VFUNCS_10(4)
+    VFUNCS_10(5)
+    VFUNCS_10(6)
+    VFUNCS_10(7)
+    VFUNCS_10(8)
+    VFUNCS_10(9)
+    virtual GroupExtension* vfunc_100(int id);   // +0x190
+};
+
+extern Device* DAT_00831684;
+
+class PrimGroupLoader
+{
+public:
+    void sub_006A6C80(void* owner, ChunkFile* file, void* store, Skeleton* skeleton, int);
+    void sub_006838D0(void* owner, PrimGroup* group);
+    void sub_006839E0(void* owner, ChunkFile* file, void* store);
+    char m_pad00[8];
+    RefPtr<Class_0067E920> m_Shader;      // +0x08
+    int m_Field0C;                        // +0x0C
+    unsigned short m_Field10;             // +0x10
+    unsigned short m_Kind;                // +0x12
+    unsigned int m_Field14;               // +0x14
+    unsigned int m_Field18;               // +0x18
+    unsigned int m_Format;                // +0x1C
+    unsigned int m_VertexCount;           // +0x20
+    unsigned int m_IndexCount;            // +0x24
+};
+
+void PrimGroupLoader::sub_006A6C80(void* owner, ChunkFile* file, void* store, Skeleton* skeleton, int)
+{
+    unsigned int colourSets;
+    if (m_Format & 0x20)
+        colourSets = 1;
+    else if (m_Format & 0x4000)
+        colourSets = (m_Format >> 15) & 7;
+    else
+        colourSets = 0;
+    unsigned int uvSets = m_Format & 0xF;
+
+    SkinGroup* skin = 0;
+    PrimGroup* group;
+    if (skeleton && skeleton->m_JointCount > 0) {
+        skin = new SkinGroup(m_Format, m_VertexCount, m_IndexCount);
+        group = skin;
+    } else
+        group = new Class_006A4F00(m_Format, m_VertexCount, m_IndexCount);
+    group->vfunc_10(m_Shader);
+    group->m_Field3C = m_Field0C;
+
+    if (m_Kind == 1) {
+        PrimGroup* instance = new Class_006A5350(group);
+        instance->m_Buffer = new Class_006AF480(m_VertexCount);
+        instance->m_Buffer->vfunc_00();
+        instance->m_Field48 = m_Field14;
+        if (m_Field14 & 0x10)
+            instance->m_Buffer->sub_006AF4C0();
+        if (m_Field14 & 0x20)
+            instance->m_Buffer->sub_006AF510();
+        unsigned int i;
+        for (i = 0; i < 4; ++i) {
+            if (m_Field14 & (1 << i))
+                instance->m_Buffer->sub_006AF560(i);
+        }
+        for (i = 0; i < 2; ++i) {
+            if (m_Field14 & (0x40 << i))
+                instance->m_Buffer->sub_006AF5C0(i);
+        }
+        instance->m_Buffer->sub_006AE7D0();
+        sub_006838D0(owner, instance);
+    } else if (m_Kind == 2) {
+        group->m_Field48 = m_Field14;
+        sub_006838D0(owner, group);
+    } else {
+        m_Shader = new Class_0067E920(DAT_0076B074, 0);
+        group->vfunc_10(m_Shader);
+        sub_006838D0(owner, group);
+    }
+
+    GroupExtension* extension = DAT_00831684->vfunc_100(0x106);
+    if (extension && extension->vfunc_04(m_Shader->m_Field0C, 0)) {
+        unsigned int format = m_Format & ~0x180;
+        int shader = m_Shader->m_Field0C;
+        group->m_Field4C = extension->vfunc_02(shader, m_Field0C, format, 0, 0);
+    }
+
+    VertexData* vertices = group->m_Vertices;
+    while (file->sub_006EB110()) {
+        switch (file->sub_006EB150()) {
+        case 0x10005:
+            if (m_Format & 0x2000) {
+                unsigned int count = file->GetUInt();
+                file->stream->sub_006EB050(vertices->m_Positions, count * 3, 4, 1);
+                if ((m_Format & 0x80) && vertices->m_PositionCopy)
+                    memcpy(vertices->m_PositionCopy, vertices->m_Positions, vertices->m_VertexCount * sizeof(Vector));
+            }
+            break;
+        case 0x10006:
+            if (m_Format & 0x10) {
+                unsigned int count = file->GetUInt();
+                file->stream->sub_006EB050(vertices->m_Normals, count * 3, 4, 1);
+            }
+            break;
+        case 0x10016:
+            if (m_Format & 0x800) {
+                unsigned int count = file->GetUInt();
+                file->stream->sub_006EB050(vertices->m_Field28, count * 3, 4, 1);
+            }
+            break;
+        case 0x10015:
+            if (m_Format & 0x1000) {
+                unsigned int count = file->GetUInt();
+                file->stream->sub_006EB050(vertices->m_Field30, count * 3, 4, 1);
+            }
+            break;
+        case 0x10008:
+            if (m_Format & 0x20) {
+                unsigned int count = file->GetUInt();
+                file->stream->sub_006EB050(vertices->m_Colours[0], count, 4, 1);
+            }
+            break;
+        case 0x10007:
+            if (m_Format & 0xF) {
+                unsigned int count = file->GetUInt();
+                unsigned int set = file->GetUInt();
+                if (set < uvSets)
+                    file->stream->sub_006EB050(vertices->m_UVs[set], count * 2, 4, 1);
+            }
+            break;
+        case 0x1000A: {
+            unsigned int count = file->GetUInt();
+            for (unsigned int i = 0; i < count; ++i)
+                vertices->m_Indices[i] = (unsigned short)file->GetUInt();
+            break;
+        }
+        case 0x1000C:
+            if (m_Format & 0x100) {
+                unsigned int count = file->GetUInt();
+                for (unsigned int i = 0; i < count; ++i)
+                    file->stream->sub_006EB050(&vertices->m_Weights[i], 3, 4, 1);
+            }
+            break;
+        case 0x1000B:
+            if (m_Format & 0x80) {
+                unsigned int count = file->GetUInt();
+                for (unsigned int i = 0; i < count; ++i) {
+                    unsigned int indices;
+                    file->stream->sub_006EB050(&indices, 1, 4, 1);
+                    vertices->m_MatrixIndices[i * 4] = (unsigned char)(indices >> 24);
+                    vertices->m_MatrixIndices[i * 4 + 1] = (unsigned char)(indices >> 16);
+                    vertices->m_MatrixIndices[i * 4 + 2] = (unsigned char)(indices >> 8);
+                    vertices->m_MatrixIndices[i * 4 + 3] = (unsigned char)indices;
+                }
+            }
+            break;
+        case 0x1000D:
+            if (m_Format & 0x80) {
+                unsigned int count = file->GetUInt();
+                MatrixPalette* palette = new MatrixPalette;
+                palette->m_Joints.sub_00468D60(count, 0);
+                for (unsigned int i = 0; i < count; ++i)
+                    palette->m_Joints.m_Data[i] = file->GetUInt();
+                skin->m_Skeleton = skeleton;
+                skin->m_Palette = palette;
+            }
+            break;
+        case 0x10003:
+            file->stream->sub_006EB050(&group->m_BoxLow, 3, 4, 1);
+            file->stream->sub_006EB050(&group->m_BoxHigh, 3, 4, 1);
+            break;
+        case 0x10004:
+            file->stream->sub_006EB050(&group->m_SphereCentre, 3, 4, 1);
+            group->m_SphereRadius = file->GetFloat();
+            break;
+        case 0x1001C:
+            if (m_Format & 0x4000) {
+                unsigned int count = file->GetUInt();
+                unsigned int set = file->GetUInt();
+                if (set < colourSets)
+                    file->stream->sub_006EB050(vertices->m_Colours[set], count, 4, 1);
+            }
+            break;
+        case 0x121204:
+            sub_006839E0(owner, file, store);
+            break;
+        }
+        file->sub_006EB300();
+    }
 }
 
 // ============================================================================
