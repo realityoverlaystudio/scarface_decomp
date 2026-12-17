@@ -20,13 +20,11 @@ A person can start you with one sentence: **"Read AGENTS.md in this repository a
      a reading session's spec from leaked material. A fact from a spec counts only where Scarface's own
      code agrees with it. When the person asks for a reading session, you may start one: hand it the
      folder and the spec rules, and take back only the spec.
-   - **The 2003 Hit & Run reference pack is withdrawn** (15 December 2026): don't use a name, class shape or
-     fact from it, and nothing marked `hnr-src-2003`. What follows is the record. It was one such spec. It is a letter and
-     lookup tables (method names, class layouts, chunk field lists; no source code) written by a
-     clean-room reader from the leaked 2003 development files of *The Simpsons: Hit & Run*. It reaches you
-     through the Mailroom and is never kept in this repository. You may read it. A name or fact from the
-     pack counts only where Scarface's own code agrees with it, and is recorded as `hnr-src-2003`
-     ([docs/PROVENANCE.md](docs/PROVENANCE.md#the-2003-hit--run-reference-pack)).
+   - **The Simpsons: Hit & Run** follows the same [clean-room process](docs/CLEAN_ROOM.md#hit-and-run)
+     as Scarface. Only a separate examiner may read its source. Implementers receive a checked spec
+     in the examiner's own words and verify each relevant fact against Scarface before use.
+     The old reference pack, `hnr-src-2003` entries and SPEC-099 through SPEC-106 cannot be used
+     directly. An examiner may revisit a topic in a fresh spec. No old approval carries over.
    - **Published tools and research** about the game are not leaked material and are open to you, even
      where their authors had leaked source at hand (`scarface-p3d`, the ToolKit). Read them, check what
      they say against the game, credit them, and copy code only where their licence allows

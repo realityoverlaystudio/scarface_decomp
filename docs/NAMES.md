@@ -72,7 +72,9 @@ the address-order files in [`reconstructed_src/`](../reconstructed_src).)
   their tables of virtual functions line up, a slot takes its name from the map
   (`python portal/scripts/names_from_shar_map.py`, 45 names so far; the script's own text has the exact
   rules). Only the map and that build's program are read, from the founder's own copy of the disc; neither
-  is in this repository. **Nothing from Hit & Run's source code is used.** From 2 to 15 December 2026 method names and class
+  is in this repository. Source-only names cannot be used. New research on *Hit & Run*
+  follows the [same clean-room rules as Scarface](CLEAN_ROOM.md#hit-and-run).
+  From 2 to 15 December 2026 method names and class
   shapes from its leaked development files came in through a clean-room reference pack, marked `hnr-src-2003`;
   on 15 December 2026 the founder withdrew it and its names were removed
   ([PROVENANCE.md](PROVENANCE.md#the-2003-hit--run-reference-pack)). A name from the map is evidence, not proof: each one records the class
