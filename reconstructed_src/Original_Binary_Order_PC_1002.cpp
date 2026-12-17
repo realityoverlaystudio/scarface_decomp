@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,357 of 23,819 functions matched (93.86%). NOT COMPLETE YET.
-// The 1,462 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,360 of 23,819 functions matched (93.87%). NOT COMPLETE YET.
+// The 1,459 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -878573,7 +878573,80 @@ Class_006A4F00* Class_006A4F00::sub_006A4F00(int a1, int a2, int a3)
     return this;
 }
 
-// [TODO] 0x006A4F80 pure3d::PrimGroupStreamed::vfunc_13 (326 B)
+// ============================================================================
+// [VERIFIED] pure3d::PrimGroupStreamed::vfunc_13 (0x006A4F80, 326 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds bounds and a sphere from the streamed positions, applying an optional offset.
+// ============================================================================
+// bin: pc
+// va: 0x006A4F80
+// tool: OpenAI Codex GPT-6
+// how: Retail instructions and the bounds calculation in dnb4ever's verified 0x006A51D0.
+// what: Builds bounds and a sphere from the streamed positions, applying an optional offset.
+struct Point {
+    float x, y, z;
+    void sum(const Point& a, const Point& b) { x=a.x+b.x; y=a.y+b.y; z=a.z+b.z; }
+};
+struct Sphere { Point center; float radius; };
+struct Bounds {
+    Point low, high;
+    void sub_00427080(Point* p);
+    Sphere* sub_004202D0(Sphere* out);
+};
+struct Offset { char unused[16]; Point* value; };
+struct Stream { char pad[24]; Point* positions; char gap[60]; Offset* offset; };
+namespace pure3d {
+struct PrimGroupStreamed {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    char pad[12];
+    Bounds box;
+    Sphere sphere;
+    char gap[12];
+    unsigned count;
+    char more[8];
+    Stream* stream;
+};
+void PrimGroupStreamed::vfunc_13() {
+    Point *src = stream->positions;
+    Offset *offset = stream->offset;
+    if (offset && offset->value) {
+        Sphere result;
+        Point *delta = offset->value;
+        box.low.sum(*src, *delta);
+        box.high.sum(*src, *delta);
+        for (unsigned i = 1; i < count; ++i) {
+            Point& v = result.center;
+            v.sum(src[i], *delta);
+            box.sub_00427080(&v);
+        }
+        Sphere* r = box.sub_004202D0(&result);
+        sphere.center.x = r->center.x; sphere.center.y = r->center.y; sphere.center.z = r->center.z; sphere.radius = r->radius;
+    } else {
+        Point* first = &box.low;
+        first->x = src->x; first->y = src->y; first->z = src->z;
+        Point* end = &box.high;
+        end->x = src->x; end->y = src->y; end->z = src->z;
+        for (unsigned i = 1; i < count; ++i)
+            box.sub_00427080(src+i);
+        Sphere result; Sphere* r = box.sub_004202D0(&result);
+        sphere.center.x = r->center.x; sphere.center.y = r->center.y; sphere.center.z = r->center.z; sphere.radius = r->radius;
+    }
+}
+}
+
 // ============================================================================
 // [VERIFIED] sub_006A50D0 = pure3d::PrimGroupSkinnedStreamed::PrimGroupSkinnedStreamed (0x006A50D0, 118 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -883761,7 +883834,69 @@ ParticleGenerator* ParticleGenerator::vfunc_03(int a1)
 
 }
 
-// [TODO] 0x006AC2A0 pure3d::ParticleGenerator::vfunc_12 (315 B)
+// ============================================================================
+// [VERIFIED] pure3d::ParticleGenerator::vfunc_12 (0x006AC2A0, 315 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clamps the time to zero..one, then updates the generator frame index, interpolation fraction and interpolate flag when the time changed.
+// ============================================================================
+// bin: pc
+// va: 0x006AC2A0
+// tool: Claude Code (Claude Fable 5.1)
+// how: adapted from verified PC comparison 0x00687000 by RRutherrfordd (Founder), with the generator field layout and without the receiver callback
+// what: Clamps the time to zero..one, then updates the generator frame index, interpolation fraction and interpolate flag when the time changed.
+#define _DLL
+#include <math.h>
+namespace pure3d {
+struct ParticleGenerator {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12(float t);
+    int m_Field04[2];
+    bool interpolate;
+    float time, fraction;
+    unsigned count;
+    int index;
+};
+static inline bool nearEqual(float x,float y) {
+    union { float f; unsigned u; } delta;
+    delta.f=x-y;
+    delta.u &= 0x7fffffff;
+    return delta.f <= 0.00001f;
+}
+void ParticleGenerator::vfunc_12(float t) {
+    if(!(t>=0.f && t<=1.f)) t=t>1.f ? 1.f : 0.f;
+    if(!nearEqual(t,time)) {
+        if(count>1) {
+            float scaled=(int)(count-1)*t;
+            index=(int)floor((double)scaled);
+            time=t;
+            fraction=scaled-index;
+            if(nearEqual(fraction,1.f)) {
+                ++index;
+                interpolate=false;
+                fraction=0;
+            } else if(nearEqual(fraction,0.f)) interpolate=false;
+            else interpolate=true;
+        } else {
+            index=0;
+            time=0;
+            interpolate=true;
+            fraction=0;
+        }
+    }
+}
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::ParticlePointGenerator::vfunc_07 (0x006AC3E0, 173 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -907263,7 +907398,61 @@ void sub_006DFCC0(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8
   }
 }
 
-// [TODO] 0x006DFD00 sub_006DFD00 (322 B)
+// ============================================================================
+// [VERIFIED] sub_006DFD00 (0x006DFD00, 322 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies up to 16 chars of a name (or a default name if null/empty), uppercases it, finds its resource entry (loading it on demand if enabled), then allocates and
+// ============================================================================
+// bin: pc
+// va: 0x006DFD00
+// tool: Claude Code (Claude Fable 5.1)
+// how: comparison with verified PC sub_006DFE80 by dnb4ever (shared lock/lookup/retry pattern and 284-byte entry table)
+// what: Copies up to 16 chars of a name (or a default name if null/empty), uppercases it, finds its resource entry (loading it on demand if enabled), then allocates and constructs a 0x24-byte request for that resource, storing the pointer (or 0) in the output.
+
+struct Obj {virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual signed char test();};
+struct Entry {Obj* volatile object;char pad[280];};
+extern "C" Entry DAT_0085AF24[];
+extern "C" char DAT_007F5B70,DAT_0085CD04;
+extern "C" int DAT_0085CD30;
+extern "C" const char DAT_0085CD1C[];
+extern "C" void __cdecl sub_006DF080(void*);
+extern "C" void __cdecl sub_006DF070(void*);
+extern "C" int __cdecl sub_006DF970(const char*);
+extern "C" void __cdecl sub_006DFAA0(const char*,int);
+extern "C" void* __cdecl sub_006E5480(unsigned int);
+extern "C" __declspec(dllimport) char* __cdecl strncpy(char*,const char*,unsigned int);
+extern "C" __declspec(dllimport) int __cdecl toupper(int);
+struct Request {
+char pad[0x24];
+Request* sub_006E5EE0(Obj*,int); // constructor (thiscall)
+};
+static __forceinline bool FindEntry(char* shortName, Entry*& outEntry) {
+int index=sub_006DF970(shortName);
+if(index!=-1 && (outEntry=&DAT_0085AF24[index])->object) return true;
+if(DAT_007F5B70) {
+sub_006DF070(&DAT_0085CD04);sub_006DFAA0(shortName,DAT_0085CD30);sub_006DF080(&DAT_0085CD04);
+index=sub_006DF970(shortName);
+if(index>-1 && (outEntry=&DAT_0085AF24[index])->object) return true;
+}
+return false;
+}
+extern "C" void __cdecl sub_006DFD00(Request** out,const char* input,int a) {
+char name[17];
+sub_006DF080(&DAT_0085CD04);
+const char* src=input;
+if(!input || !*input) src=DAT_0085CD1C;
+strncpy(name,src,16);
+name[16]=0;
+for(char* p=name;*p;++p) *p=(char)toupper(*p);
+Entry* entry;
+if(!FindEntry(name, entry)) {
+*out=0;sub_006DF070(&DAT_0085CD04);return;
+}
+Request* r=(Request*)sub_006E5480(sizeof(Request));
+*out=r?r->sub_006E5EE0(entry->object,a):0;
+sub_006DF070(&DAT_0085CD04);
+}
+
 // ============================================================================
 // [VERIFIED] sub_006DFE50 (0x006DFE50, 42 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4

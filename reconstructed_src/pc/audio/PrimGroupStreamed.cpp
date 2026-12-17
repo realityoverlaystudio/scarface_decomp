@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/PrimGroupStreamed.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/PrimGroupStreamed.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 6 functions matched (66.67%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 5 of 6 functions matched (83.33%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -147,6 +147,80 @@ void PrimGroupStreamed::vfunc_17(int a1)
     m_Field50->sub_006B7570(a1, 0, 0);
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::PrimGroupStreamed::vfunc_13 (0x006A4F80, 326 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds bounds and a sphere from the streamed positions, applying an optional offset.
+// ============================================================================
+// bin: pc
+// va: 0x006A4F80
+// tool: OpenAI Codex GPT-6
+// how: Retail instructions and the bounds calculation in dnb4ever's verified 0x006A51D0.
+// what: Builds bounds and a sphere from the streamed positions, applying an optional offset.
+struct Point {
+    float x, y, z;
+    void sum(const Point& a, const Point& b) { x=a.x+b.x; y=a.y+b.y; z=a.z+b.z; }
+};
+struct Sphere { Point center; float radius; };
+struct Bounds {
+    Point low, high;
+    void sub_00427080(Point* p);
+    Sphere* sub_004202D0(Sphere* out);
+};
+struct Offset { char unused[16]; Point* value; };
+struct Stream { char pad[24]; Point* positions; char gap[60]; Offset* offset; };
+namespace pure3d {
+struct PrimGroupStreamed {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    char pad[12];
+    Bounds box;
+    Sphere sphere;
+    char gap[12];
+    unsigned count;
+    char more[8];
+    Stream* stream;
+};
+void PrimGroupStreamed::vfunc_13() {
+    Point *src = stream->positions;
+    Offset *offset = stream->offset;
+    if (offset && offset->value) {
+        Sphere result;
+        Point *delta = offset->value;
+        box.low.sum(*src, *delta);
+        box.high.sum(*src, *delta);
+        for (unsigned i = 1; i < count; ++i) {
+            Point& v = result.center;
+            v.sum(src[i], *delta);
+            box.sub_00427080(&v);
+        }
+        Sphere* r = box.sub_004202D0(&result);
+        sphere.center.x = r->center.x; sphere.center.y = r->center.y; sphere.center.z = r->center.z; sphere.radius = r->radius;
+    } else {
+        Point* first = &box.low;
+        first->x = src->x; first->y = src->y; first->z = src->z;
+        Point* end = &box.high;
+        end->x = src->x; end->y = src->y; end->z = src->z;
+        for (unsigned i = 1; i < count; ++i)
+            box.sub_00427080(src+i);
+        Sphere result; Sphere* r = box.sub_004202D0(&result);
+        sphere.center.x = r->center.x; sphere.center.y = r->center.y; sphere.center.z = r->center.z; sphere.radius = r->radius;
+    }
+}
 }
 
 // ============================================================================

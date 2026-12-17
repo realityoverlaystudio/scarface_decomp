@@ -5,8 +5,29 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T08:22:05Z</updated>
+  <updated>2026-12-17T08:46:14Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_006DFD00 (PC, 322 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006DFD00"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006DFD00</id>
+    <updated>2026-12-17T08:46:14Z</updated>
+    <summary>Copies up to 16 chars of a name (or a default name if null/empty), uppercases it, finds its resource entry (loading it on demand if enabled), then allocates and 0x006DFD00 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::ParticleGenerator::vfunc_12 (PC, 315 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006AC2A0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006AC2A0</id>
+    <updated>2026-12-17T08:46:13Z</updated>
+    <summary>Clamps the time to zero..one, then updates the generator frame index, interpolation fraction and interpolate flag when the time changed. 0x006AC2A0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::PrimGroupStreamed::vfunc_13 (PC, 326 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A4F80"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006A4F80</id>
+    <updated>2026-12-17T08:46:13Z</updated>
+    <summary>Builds bounds and a sphere from the streamed positions, applying an optional offset. 0x006A4F80 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>pure3d::TextureBuilder::vfunc_01 (PC, 304 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0068AB10"/>
@@ -335,26 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x005E9C10</id>
     <updated>2026-12-17T07:49:48Z</updated>
     <summary>Binary-searches a sorted array of 20-byte entries for the key's position and inserts a copy of the key there when the capacity allows. 0x005E9C10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005C9C20 (PC, 407 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005C9C20"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005C9C20</id>
-    <updated>2026-12-17T07:49:47Z</updated>
-    <summary>Compares a queried balance (two totals subtracted) with a stored total, updates the signed-difference labels and the target display, starts an animation when th 0x005C9C20 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005BB550 (PC, 223 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005BB550"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005BB550</id>
-    <updated>2026-12-17T07:49:45Z</updated>
-    <summary>Decides whether an item may go in a slot by reading three numbers for it from the game's text tables and comparing them with the slot's state. 0x005BB550 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0059EC10 (PC, 294 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0059EC10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0059EC10</id>
-    <updated>2026-12-17T07:49:44Z</updated>
-    <summary>Rebuilds the exotics HUD menu: one item per scripted entry, plus one child item per sub-entry of the selected entry, then updates the count and layout. 0x0059EC10 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
