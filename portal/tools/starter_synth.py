@@ -1389,6 +1389,8 @@ class Lifter:
         self.temp_esp = False
         self.integer_division = False
         self.slot_views = False
+        self.snapshot_fpu = False
+        self.snapshot_loads = False
         self.x87_unordered = False
         self.float_math = False
         self.aligned_frame = False
@@ -1917,6 +1919,8 @@ class Lifter:
             # An argument pushed from this register before (push eax; mov eax, [eax+0Ch]; call) keeps the old
             # value: take it into a temporary first.
             self.snap_pushes(v.name)
+            if self.snapshot_loads or self.stack_hints is not None:
+                self.snap_loads(v.name)
             self.stmts.append(SAssign(v, val))
             self.reg[r] = v
             self.var_val[r] = val if isinstance(val, (This, Arg, Num, GlobAddr, FieldAddr)) else None
@@ -1975,6 +1979,24 @@ class Lifter:
             if any(isinstance(e, Var) and e.name == name for e in walk(pe)):
                 self.flush()
                 self.pushes[k] = (ps, self.define(pe))
+
+    def snap_loads(self, name: str) -> None:
+        """Keep a deferred read before the assignment that invalidates its address.
+
+        When copying the last two words of a record the final load can replace
+        the base pointer. A live, unmaterialized load still needs the old base.
+        """
+        for reg in R32:
+            if reg in self.vars or reg not in self.live_after[self.i]:
+                continue
+            val = self.reg.get(reg)
+            if val is None or isinstance(val, (Temp, Var)) or not val.impure:
+                continue
+            if any(isinstance(e, Var) and e.name == name for e in walk(val)):
+                if self.stack_hints is not None:
+                    self.stack_hints.add("snapshot_loads")
+                if self.snapshot_loads:
+                    self.reg[reg] = self.define(val)
 
     def get_reg(self, op: Reg) -> E:
         if self.temp_esp and op.parent == "esp" and op.size == 4 and self.stack_ok \
@@ -2206,6 +2228,11 @@ class Lifter:
             if op.size == 1 and (t == "bool" or (isinstance(val, Num) and val.v in (0, 1))):
                 kind = "bool"
             lhs = self.mem(op, kind, kind)
+            if (self.eh_hints is not None and self.fpu and isinstance(lhs, Local)
+                    and op.size == 4 and kind == "int" and self.locals.get(lhs.name) == "int"
+                    and any(isinstance(v, Local) and v.name == lhs.name
+                            for expr in self.fpu for v in walk(expr))):
+                self.eh_hints.add("live_fpu_slot")
             if lhs is None:
                 return False
             self.flush()
@@ -3936,6 +3963,9 @@ class Lifter:
                 other = self.mem(ops[0], self.kind_for(ops[0].size, True, fl=True))
                 if top is None or other is None:
                     return False
+                # x87 has already read these bits when the stack word is reused.
+                if self.snapshot_fpu and isinstance(other, SlotView) and other.kind == "float":
+                    other = self.define(other)
                 if self.fpu:
                     self.fpu[-1] = Bin(op, other, top) if rev else Bin(op, top, other)
                 else:
@@ -5505,15 +5535,26 @@ def secondary_base_reading(cpp: str) -> Optional[str]:
     return body.replace(cls[0], base, 1)
 
 
-def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
-    """Try a record spanning observed slots when a local address escapes.
+def ordered_frame_reading(cpp: str, *, allocation: int = 0, spills: bool = False) -> str:
+    """Try a record spanning observed stack slots.
 
     Separately declared buffers and scalars can be reordered or promoted by
     VC7.1. Keep each type and extent but place them in observed address order.
     By default reserve gaps between known objects. A separate reading can
     extend a trailing escaped array up to a known allocation boundary.
     """
-    if "&local_" not in cpp or "exception frame" in cpp or re.search(r"\bframe\b", cpp):
+    if spills:
+        # An escaped slot must stay compatible with non-volatile parameters.
+        # Keep buffers on the existing address-taken path as well.
+        if "local_" not in cpp or re.search(r"&\s*local_|\blocal_[0-9A-F]+\[", cpp):
+            return cpp
+        # A switch on a parameter can still have an unresolved argument
+        # type. A layout change cannot correct that signature.
+        if re.search(r"\bswitch \(a\d+\)", cpp):
+            return cpp
+    elif "&local_" not in cpp:
+        return cpp
+    if "exception frame" in cpp or re.search(r"\bframe\b", cpp):
         return cpp
     # Match only the lifter's top-level local declarations, not nested scopes.
     decl = re.compile(r"^    ((?:unsigned )?(?:int|char|short)|float|double) "
@@ -5538,7 +5579,7 @@ def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
 
     body = decl.sub(collect, cpp[start.start():])
     escaped = set(re.findall(r"&\s*(local_[A-F0-9]+)\b", body))
-    if len(names) < 2 or len(fields) != len(names) or not names & escaped:
+    if len(names) < 2 or len(fields) != len(names) or (not spills and not names & escaped):
         return cpp
     fields.sort(reverse=True)
     cursor = fields[0][0]
@@ -5555,12 +5596,25 @@ def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
     if (allocation == fields[0][0] and cursor and "[" in var
             and var.split("[", 1)[0] in escaped):
         lines.append(f"        char gap_{cursor:X}[{cursor}];")
-    lines.append("    } frame;")
+    lines.append("    } volatile frame;" if spills else "    } frame;")
     body = re.sub(r"\blocal_[A-F0-9]+\b", lambda m: "frame." + m[0] if m[0] in names else m[0], body)
     return cpp[:start.start()] + "\n".join(lines) + "\n" + body
 
 
-def scalar_spill_reading(cpp: str, *, mixed: bool = False) -> str:
+def _short_self_call(cpp: str) -> bool:
+    """A recursive cdecl call passing fewer arguments than the inferred signature."""
+    sig = re.search(r"^\w+ __cdecl (sub_[0-9A-F]{8})\(([^()\n]*)\)\n\{", cpp, re.M)
+    if not sig:
+        return False
+    count = len(sig[2].split(", "))
+    for args in re.findall(rf"^ +{sig[1]}\((a\d+(?:, a\d+)*)\);$", cpp[sig.end():], re.M):
+        actual = args.split(", ")
+        if len(actual) < count and all(arg == f"a{i}" for i, arg in enumerate(actual, 1)):
+            return True
+    return False
+
+
+def scalar_spill_reading(cpp: str, *, mixed: bool = False, skip_type: str = "") -> str:
     """Try keeping scalar stack traffic that VC7.1 folds into registers.
 
     Only qualify the lifter's plain stack locals. Address-taken variables can
@@ -5573,6 +5627,8 @@ def scalar_spill_reading(cpp: str, *, mixed: bool = False) -> str:
 
     def split_decl(match):
         typ, names = match.groups()
+        if typ == skip_type:
+            return match.group()
         keep, stack = [], []
         for name in names.split(", "):
             if re.fullmatch(r"local_[A-F0-9]+", name) and name not in escaped:
@@ -5641,6 +5697,19 @@ def _nested_argument_sites(disasm: Sequence[str]) -> bool:
         if j < len(disasm) and "| call 0x" in disasm[j]:
             return True
     return False
+
+
+_SIGN_ARGUMENT = re.compile(
+    r"([(,] ?)\(!(?P<flag>m_Field[0-9A-F]+|a\d+|t\d+|r_e\w+)\) \+ \(!(?P=flag)\) \+ -1(?=[,)])")
+
+
+def sign_argument_reading(cpp: str) -> str:
+    """VC7.1 can lower a choice of -1 or +1 to sete followed by lea.
+
+    A conditional keeps the result in the same register on some builds. Only
+    fold a whole argument and a repeated plain value, never a call or load.
+    """
+    return _SIGN_ARGUMENT.sub(r"\1(\g<flag> ? -1 : 1)", cpp)
 
 
 def branch_return_reading(cpp: str) -> Optional[str]:
@@ -5776,6 +5845,9 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         vector = vector_return_reading(out[0], disasm)
         if vector and vector not in out:
             out.append(vector)
+        bounds = vector_bounds_reading(out[0], disasm)
+        if bounds and bounds not in out:
+            out.append(bounds)
         # Keep the raw call as the default, even if a class declaration is plausible.
         if "sub_007027CC" in out[0] or "RTDynamicCast" in out[0]:
             start = len(out)
@@ -5819,6 +5891,11 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
                        {"implicit_base": True, "eh_member_decl": True}, {"ctor_inits": True},
                        {"frame_layout": True}, {"eh_slot_reuse": True}):
                 add_reading(mixed_cdtor=True, **kw)
+            pc = re.fullmatch(r"PC 0x([0-9A-Fa-f]{8})", va_label or "")
+            if pc:
+                retained = ref_member_ctor_reading(out[0], eh_frame_for(key, int(pc[1], 16)))
+                if retained and retained not in out:
+                    out.append(retained)
         if "records" in frame_hints and "x87_unordered" in eh_hints:
             for flip in (False, True):
                 add_reading(flip_value=flip, frame_layout=True, frame_records=True, x87_unordered=True)
@@ -5841,7 +5918,9 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         if "new_layout" in eh_hints:
             for kw in ({}, {"real_ctors": True}, {"flip_value": True}):
                 add_reading(eh_new_layout=True, **kw)
-        if key == "pc" and any("| sub esp," in line or line.endswith("| push ecx") for line in disasm[:8]):
+        has_stack = key == "pc" and any("| sub esp," in line or line.endswith("| push ecx")
+                                        for line in disasm[:8])
+        if has_stack:
             ordered = ordered_frame_reading(out[0])
             if ordered not in out:
                 out.append(ordered)
@@ -5862,6 +5941,14 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
                 nested = nested_argument_reading(base)
                 if nested not in out:
                     out.append(nested)
+        if key == "pc" and {"slot_views", "live_fpu_slot"} <= eh_hints:
+            add_reading(slot_views=True, snapshot_fpu=True)
+        # Include the getter and dynamic_cast forms, keeping the search bounded.
+        for base in out[:8]:
+            if " + -1" in base and "(!" in base:
+                signed = sign_argument_reading(base)
+                if signed not in out:
+                    out.append(signed)
         if key == "pc" and "slot_views" in eh_hints and "exception frame" not in out[0]:
             start = len(out)
             add_reading(slot_views=True)
@@ -5869,7 +5956,114 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
                 grouped = ordered_frame_reading(out[start])
                 if grouped not in out:
                     out.append(grouped)
+            if any(line.endswith("| call 0") for line in disasm) and _short_self_call(out[0]):
+                # A direct self-call constrains the argument count. Track pushes
+                # until the shared caller cleanup before inferring spill slots.
+                # Otherwise a local can appear to be a trailing argument.
+                add_reading(eh_depth_fix=True)
+            else:
+                # x87 and integer registers spill independently. In a mixed
+                # frame let one set stay in registers while the other spills.
+                math = next((v for v in out if "#include <math.h>" in v), out[0])
+                for base, skip in ((math, "float"), (out[0], "int")):
+                    if "    int local_" in base and "    float local_" in base:
+                        spill = scalar_spill_reading(base, mixed=True, skip_type=skip)
+                        if spill not in out:
+                            out.append(spill)
+        if key == "pc" and "snapshot_loads" in eh_hints and "exception frame" not in out[0]:
+            add_reading(snapshot_loads=True)
+            # A runtime cast can select between two escaped records. Preserve
+            # their offsets and copy each one's words in member order.
+            if "&local_" in out[0] and any("dynamic_cast<" in v for v in out):
+                start = len(out)
+                add_reading(snapshot_loads=True, dynamic_casts=True)
+                for code in out[start:]:
+                    got = getter_reading(code) or code
+                    grouped = ordered_frame_reading(member_order(got))
+                    if grouped not in out:
+                        out.append(grouped)
+        # Last so the extra layout cannot displace earlier bounded readings.
+        # VC7.1 can reorder independent volatile locals. One record preserves
+        # their relative offsets while keeping each access.
+        if has_stack and "local_" in out[0]:
+            packed = ordered_frame_reading(out[0], spills=True)
+            if packed not in out:
+                out.append(packed)
     return out
+
+
+def ref_member_ctor_reading(cpp: str, frame: Optional[dict]) -> Optional[str]:
+    """A temporary reference passed to a base that retains its own copy.
+
+    During construction, destroying the member unwinds to the temporary.
+    Once the base is live its cleanup appears twice, first with the temporary
+    alive and then without it. Require the corresponding retain/copy/release
+    sequence and an empty three-word buffer before the reference member.
+    """
+    objects = (frame or {}).get("objects") or []
+    if len(objects) != 4 or frame.get("states") != 4:
+        return None
+    temp, member, before, after = objects
+    if [(o.get("kind"), o.get("state"), o.get("back_to")) for o in objects] != [
+            ("local", 0, -1), ("pointer", 1, 0), ("pointer", 2, 0), ("pointer", 3, -1)]:
+        return None
+    if member.get("member") != 12 or before.get("member") or after.get("member") \
+            or any(o.get("then") for o in objects) or temp.get("calls") != member.get("calls") \
+            or before.get("calls") != after.get("calls") or before.get("at") != after.get("at") \
+            or before.get("at") != member.get("at"):
+        return None
+    if not all(re.fullmatch(r"0x[0-9A-F]{8}", str(o.get("calls"))) for o in (temp, before)):
+        return None
+    ref = "Class_" + temp["calls"][2:]
+    base = "Class_" + before["calls"][2:]
+    # Match the complete body, including the saves into the two EH slots.
+    # A short-lived temporary may also reuse the incoming argument slot.
+    prefix, _, decl = cpp.partition("\nclass ")
+    sig = re.match(r"(Class_([0-9A-F]{8}))\n\{\npublic:\n    \1\* sub_\2\((int a1)?\);\n", decl)
+    if not sig or len({ref, base, sig[1]}) != 3:
+        return None
+    cls, addr, args = sig[1], sig[2], sig[3] or ""
+    fields, _, body = decl[sig.end():].partition(f"}};\n\n{cls}* {cls}::sub_{addr}({args})\n{{\n")
+    slots = re.fullmatch(r"    int (?:local_[A-F0-9]+, )+t1;\n\n"
+                         r"    (local_[A-F0-9]+) = \(int\)this;\n"
+                         r"    t1 = (sub_[0-9A-F]{8}\((?:a1|0)\));\n"
+                         r"    (a1|local_[A-F0-9]+) = t1;\n"
+                         r"    \(\(Object\*\)t1\)->vfunc_00\(\);\n    m_Field0C = t1;\n"
+                         r"    \(\(Object\*\)t1\)->vfunc_00\(\);\n"
+                         r"    m_Field00 = 0;\n    m_Field04 = 0;\n    m_Field08 = 0;\n"
+                         r"    \(\(Object\*\)t1\)->vfunc_01\(\);\n"
+                         r"((?:    m_Field[0-9A-F]+ = (?:-?\d+|0x[0-9A-F]+);\n)*)"
+                         r"    return this;\n\}\n*", body)
+    if not slots or (not args and "a1" in slots[2] + slots[3]) or slots[1] == slots[3]:
+        return None
+    if member.get("at") != "-0x" + slots[1][6:].lower() or temp.get("at") != (
+            "+4" if slots[3] == "a1" else "-0x" + slots[3][6:].lower()):
+        return None
+    layout = fields.splitlines()
+    if len(layout) < 4 or any(line != f"    int m_Field{i*4:02X}; // +0x{i*4:02X}"
+                              for i, line in enumerate(layout)):
+        return None
+    if any(not 16 <= int(off, 16) < 4 * len(layout) or int(off, 16) % 4
+           for off in re.findall(r"m_Field([0-9A-F]+)", slots[4])):
+        return None
+
+    # reserve is a hypothesis about the constructor's non-empty path. Its
+    # default zero size generates no call, but leaves the member's cleanup
+    # live while the base constructor completes on VC7.1.
+    return "\n".join([
+        prefix, f"struct {ref}", "{", "    Object* value;",
+        f"    {ref}(Object* v) : value(v) {{ value->vfunc_00(); }}",
+        f"    {ref}(const {ref}& r) : value(r.value) {{ value->vfunc_00(); }}",
+        f"    ~{ref}() {{ value->vfunc_01(); }}", "};", "",
+        f"struct {base}", "{", *layout[:3], f"    {ref} m_Field0C;",
+        "    void reserve(int);",
+        f"    {base}(const {ref}& arg, int capacity = 0) : m_Field0C(arg)", "    {",
+        "        m_Field00 = 0;", "        m_Field04 = 0;", "        m_Field08 = 0;",
+        "        if (capacity) reserve(capacity);", "    }", f"    ~{base}();", "};", "",
+        f"struct {cls} : {base}", "{", f"    {cls}({args});", *layout[4:], "};", "",
+        f"{cls}::{cls}({args})", f"    : {base}({ref}((Object*){slots[2]}))", "{",
+        *slots[4].splitlines(), "}", "",
+    ])
 
 
 def forward_float_returns(lf: Lifter) -> None:
@@ -5960,6 +6154,61 @@ def vector_return_reading(cpp: str, disasm: Sequence[str]) -> Optional[str]:
         return None
     return (prefix[:pos] + struct + prefix[pos:] + f"Vector3 {scope}{name}({params})\n{{\n"
             + setup + "    return Vector3(" + ", ".join(exprs) + ");\n}\n")
+
+
+def vector_bounds_reading(cpp: str, disasm: Sequence[str]) -> Optional[str]:
+    """A two-word indexed copy followed by float comparisons against bounds.
+
+    VC7.1 loads x before forming the element address with LEA. The lifted
+    comparison may appear to index twice, so check those instructions first.
+    """
+    if " * 8)" not in cpp or "*(float*)" not in cpp or "Vector2" in cpp:
+        return None
+    head, sep, body = cpp.rpartition("\n{\n")
+    if not sep or not head.endswith("(int a1, int a2)"):
+        return None
+    copy = re.match(
+        r"    int (?P<reg>r_e\w+), (?P<tmp>t\d+);\n\n"
+        r"    (?P=reg) = a2;\n    (?P=tmp) = (?P<base>m_Field[0-9A-F]+);\n"
+        r"    \*\(int\*\)\((?P=base) \+ \(a1 \* 8\)\) = \*\(int\*\)(?P=reg);\n"
+        r"    (?P=reg) = \*\(int\*\)\((?P=reg) \+ 4\);\n"
+        r"    \*\(int\*\)\((?P=tmp) \+ \(a1 \* 8\) \+ 4\) = (?P=reg);\n"
+        r"    (?P=reg) = (?P=base);\n    (?P=reg) = (?P=reg) \+ \(a1 \* 8\);\n", body)
+    if not copy:
+        return None
+    reg, data = copy["reg"], copy["base"]
+    ops = [line.split("|")[-1].strip() for line in disasm]
+    if not any(re.fullmatch(rf"fld dword ptr \[{reg[2:]}\+e\w+\*8\]", load)
+               and lea == f"lea {reg[2:]}, " + load.split()[-1] for load, lea in zip(ops, ops[1:])):
+        return None
+    item = f"((Vector2*){data})[a1]"
+    lines = ["    struct Vector2 { float x, y; };", f"    {item} = *(const Vector2*)a2;"]
+    tail, seen = body[copy.end():], set()
+    while tail.startswith("    if "):
+        test = re.match(r"    if \(\*\(float\*\)(.*?) ([<>]=?) m_Field([0-9A-F]+)\) \{\n", tail)
+        if not test:
+            return None
+        expr, op, field = test.groups()
+        if not seen and expr == f"({reg} + (a1 * 8))":
+            expr = reg
+        if expr not in (reg, f"({reg} + 4)") or f"float m_Field{field};" not in head:
+            return None
+        part = "x" if expr == reg else "y"
+        seen.add(part)
+        source = f"*(int*){expr}"
+        tail = tail[test.end():]
+        saved = f"        {reg} = {source};\n"
+        if tail.startswith(saved):
+            tail, source = tail[len(saved):], reg
+        store = f"        *(int*)((char*)this + 0x{int(field, 16):X}) = {source};\n    }}\n"
+        if not tail.startswith(store) or source == reg and tail[len(store):] != "}\n":
+            return None
+        tail = tail[len(store):]
+        lines.extend([f"    if ({item}.{part} {op} m_Field{field}) {{",
+                      f"        m_Field{field} = {item}.{part};", "    }"])
+    if tail != "}\n" or seen != {"x", "y"}:
+        return None
+    return head + sep + "\n".join(lines) + "\n}\n"
 
 
 def getter_reading(cpp: str) -> Optional[str]:
@@ -6164,7 +6413,8 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
                frame_records: bool = False, _frame_hints: Optional[Set[str]] = None,
                implicit_base: bool = False, integer_division: bool = False,
                float_math: bool = False, x87_unordered: bool = False,
-               mixed_cdtor: bool = False, slot_views: bool = False) -> str:
+               mixed_cdtor: bool = False, slot_views: bool = False,
+               snapshot_loads: bool = False, snapshot_fpu: bool = False) -> str:
     m = re.search(r"0x([0-9A-Fa-f]+)", va_label or "")
     va = int(m.group(1), 16) if m else None
     symbol = _constructor_label(symbol, va)
@@ -6216,6 +6466,8 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.temp_esp = temp_esp
         lf.integer_division = integer_division
         lf.slot_views = slot_views
+        lf.snapshot_fpu = snapshot_fpu
+        lf.snapshot_loads = snapshot_loads
         lf.x87_unordered = x87_unordered
         lf.float_math = float_math
         lf.aligned_frame = aligned_frame

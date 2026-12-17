@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,264 of 23,819 functions matched (93.47%). NOT COMPLETE YET.
-// The 1,555 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,272 of 23,819 functions matched (93.51%). NOT COMPLETE YET.
+// The 1,547 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -117726,7 +117726,119 @@ void Class_0045CCD0::sub_0045CCD0() {
     }
 }
 
-// [TODO] 0x0045CE00 sub_0045CE00 (424 B)
+// ============================================================================
+// [VERIFIED] sub_0045CE00 (0x0045CE00, 424 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+struct V {
+  virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3();
+  virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7();
+  virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11();
+  virtual void f12(); virtual void f13(); virtual void f14(int);
+  virtual void f15(); virtual void f16(); virtual void f17(int); virtual void f18(int);
+  virtual void f19(int, void*); virtual float f20();
+  virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24();
+  virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28();
+  virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32();
+  virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36();
+  virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40();
+  virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48();
+  virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44();
+  virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52();
+  virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56();
+  virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60();
+  virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64();
+  virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68();
+  virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72();
+  virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76();
+  virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80();
+  virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84();
+  virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88();
+  virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92();
+  virtual void f93(); virtual void f94(); virtual void f95(); virtual void f96();
+  virtual void f97(); virtual void f98(); virtual void f99();
+  virtual void* f100(int);
+};
+struct C {};
+typedef bool (C::*FB)(void*, void**, void*);
+template<class T> static T mk(void* r) { union { void* p; T m; } u; u.p = r; return u.m; }
+
+struct Unk_0045CE00_Node {
+  struct Unk_0045CE00_Node *unk00;  /* off 0x0 */
+  char pad_04[0x4];                 /* off 0x4 */
+  char unk08[0x48];                 /* off 0x8 */
+  V **unk50;                        /* off 0x50 */
+  void *unk54;                      /* off 0x54 */
+};
+
+struct Unk_0045CE00_X {
+  char pad_00[0x1ec];               /* off 0x0 */
+  Unk_0045CE00_Node *unk1ec;        /* off 0x1ec */
+  char pad_1f0[0x2c];                /* off 0x1f0 */
+  Unk_0045CE00_Node *unk21c;        /* off 0x21c */
+};
+
+struct Unk_0045CE00_F {
+  int unk00;                        /* off 0x0 */
+};
+
+struct Unk_0045CE00_S {
+  char pad_00[0x30];                /* off 0x0 */
+  Unk_0045CE00_X *unk30;            /* off 0x30 */
+};
+
+extern "C" void* DAT_00831684;
+extern "C" void* DAT_00831688;
+extern "C" float DAT_0072F994;
+extern "C" void* sub_00461AD0(void);
+extern "C" void sub_0045B110(void);
+
+extern "C" void __fastcall sub_0045CE00(void* self, void* unused) {
+  Unk_0045CE00_S *s = (Unk_0045CE00_S *)self;
+  void* a = sub_00461AD0();
+  Unk_0045CE00_Node *node = s->unk30->unk1ec;
+  if (node) {
+    V* o = (V*)((V*)DAT_00831684)->f100(0x10b);
+    o->f12();
+    do {
+      V** h = node->unk50;
+      V* obj = *h;
+      if ((((C*)self)->*mk<FB>((void*)&sub_0045B110))(a, (void**)h, node->unk08)) {
+        float f = ((V*)node->unk54)->f20();
+        if (!(f > DAT_0072F994)) f = 0.0f;
+        (*h)->f14(((Unk_0045CE00_F *)&f)->unk00);
+        ((V*)*(void**)DAT_00831688)->f17(0);
+        ((V*)*(void**)DAT_00831688)->f19(0, node->unk08);
+        obj->f8();
+        ((V*)*(void**)DAT_00831688)->f18(0);
+        (*h)->f14(0);
+      }
+      node = node->unk00;
+    } while (node);
+    o->f13();
+  }
+  void* b = sub_00461AD0();
+  node = s->unk30->unk21c;
+  if (node) {
+    ((V*)DAT_00831684)->f100(0x10b);
+    do {
+      V** h = node->unk50;
+      V* obj = *h;
+      if ((((C*)self)->*mk<FB>((void*)&sub_0045B110))(b, (void**)h, node->unk08)) {
+        float f = ((V*)node->unk54)->f20();
+        if (!(f > DAT_0072F994)) f = 0.0f;
+        (*h)->f14(((Unk_0045CE00_F *)&f)->unk00);
+        ((V*)*(void**)DAT_00831688)->f17(0);
+        ((V*)*(void**)DAT_00831688)->f19(0, node->unk08);
+        obj->f8();
+        ((V*)*(void**)DAT_00831688)->f18(0);
+        (*h)->f14(0);
+      }
+      node = node->unk00;
+    } while (node);
+  }
+}
+
 // ============================================================================
 // [VERIFIED] sub_0045CFB0 (0x0045CFB0, 392 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -189077,7 +189189,45 @@ SoundManager::SoundFlowClient::~SoundFlowClient()
     sub_0049B610();
 }
 
-// [TODO] 0x0049BA80 sub_0049BA80 (131 B)
+// ============================================================================
+// [VERIFIED] sub_0049BA80 (0x0049BA80, 131 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+struct Class_006EBBD0
+{
+    char data[12];
+    void sub_006EB6A0();
+    void sub_006EB7A0(const char*, int);
+    void sub_006EBBD0();
+    void sub_006EB9D0(const Class_006EBBD0*);
+
+    Class_006EBBD0() { sub_006EB6A0(); }
+    Class_006EBBD0(const char* s, int x) { sub_006EB7A0(s, x); }
+    ~Class_006EBBD0() { sub_006EBBD0(); }
+};
+
+struct Result
+{
+    Class_006EBBD0 first;
+    int state;
+    Class_006EBBD0 second;
+    char pad1C[12];
+    int field28;
+
+    __forceinline Result(const char* s, bool mode) : state(0), field28(0)
+    {
+        if (!mode)
+            first.sub_006EB9D0(&Class_006EBBD0(s, 0));
+        else
+            first.sub_006EB9D0(&Class_006EBBD0(s, 1));
+    }
+};
+
+Result sub_0049BA80(const char* s)
+{
+    return Result(s, false);
+}
+
 // ============================================================================
 // [VERIFIED] sub_0049BB10 (0x0049BB10, 144 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -223167,7 +223317,58 @@ Vector_sub_004BDF80::~Vector_sub_004BDF80()
     }
 }
 
-// [TODO] 0x004BDFE0 sub_004BDFE0 (125 B)
+// ============================================================================
+// [VERIFIED] sub_004BDFE0 (0x004BDFE0, 125 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// sub_004BDFE0 (PC 0x004BDFE0, 125 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+// Note: it has a C++ exception frame for 4 object(s) with destructors (reports/eh_frames_pc.json).
+
+struct Object
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+};
+
+int __cdecl sub_006DC470(int);
+
+struct Class_004485B0
+{
+    Object* value;
+    Class_004485B0(Object* v) : value(v) { value->vfunc_00(); }
+    Class_004485B0(const Class_004485B0& r) : value(r.value) { value->vfunc_00(); }
+    ~Class_004485B0() { value->vfunc_01(); }
+};
+
+struct Class_004BDF80
+{
+    int m_Field00; // +0x00
+    int m_Field04; // +0x04
+    int m_Field08; // +0x08
+    Class_004485B0 m_Field0C;
+    void reserve(int);
+    Class_004BDF80(const Class_004485B0& arg, int capacity = 0) : m_Field0C(arg)
+    {
+        m_Field00 = 0;
+        m_Field04 = 0;
+        m_Field08 = 0;
+        if (capacity) reserve(capacity);
+    }
+    ~Class_004BDF80();
+};
+
+struct Class_004BDFE0 : Class_004BDF80
+{
+    Class_004BDFE0(int a1);
+};
+
+Class_004BDFE0::Class_004BDFE0(int a1)
+    : Class_004BDF80(Class_004485B0((Object*)sub_006DC470(a1)))
+{
+}
+
 // [TODO] 0x004BE060 sub_004BE060 (564 B)
 // ============================================================================
 // [VERIFIED] TriggerManager::TriggerManagerFlowClient::vfunc_02 (0x004BE2A0, 363 B)
@@ -299242,7 +299443,87 @@ Class_0050C300* sub_0050C370(Class_0050C300* a1, int a2, int a3, int a4, int a5)
 }
 
 // [TODO] 0x0050C3B0 sub_0050C3B0 (114 B)
-// [TODO] 0x0050C430 sub_0050C430 (152 B)
+// ============================================================================
+// [VERIFIED] sub_0050C430 (0x0050C430, 152 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// sub_0050C430 (PC 0x0050C430, 152 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+
+struct Object
+{
+    void sub_004015D0();
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class CharacterObject : public ScriptObject
+{
+};
+
+extern "C" char DAT_007B8C70[];
+extern "C" char DAT_007B8CBC[];
+extern "C" int __cdecl sub_00443A30(int, int);
+
+class Class_0050C430
+{
+public:
+    int sub_0050C430(int a1);
+    char m_pad00[0x30];
+    int m_Field30; // +0x30
+    int Get30() { return m_Field30; }
+    int m_Field34; // +0x34
+    int m_Field38; // +0x38
+    int m_Field3C; // +0x3C
+    int m_Field40; // +0x40
+};
+
+int Class_0050C430::sub_0050C430(int a1)
+{
+    struct {
+        int local_28[5];
+        int local_14;
+        char gap_10[12];
+        int local_4;
+    } frame;
+    int r_ecx, found, t5, t6, t7, t8;
+
+    r_ecx = (int)this;
+    found = sub_00443A30(Get30(), 0);
+    if (dynamic_cast<CharacterObject*>((ScriptObject*)found)) {
+        r_ecx = (int)(&frame.local_14);
+        frame.local_14 = m_Field30;
+        frame.local_4 = 0;
+        ((Object*)r_ecx)->sub_004015D0();
+        r_ecx = (int)(&frame.local_14);
+    } else {
+        r_ecx = m_Field30;
+        t5 = m_Field38;
+        t6 = m_Field34;
+        frame.local_28[0] = r_ecx;
+        r_ecx = m_Field3C;
+        frame.local_28[1] = t6;
+        t7 = m_Field40;
+        frame.local_28[2] = t5;
+        frame.local_28[3] = r_ecx;
+        frame.local_28[4] = t7;
+        r_ecx = (int)(&frame.local_28[0]);
+    }
+    *(int*)a1 = *(int*)r_ecx;
+    *(int*)(a1 + 4) = *(int*)(r_ecx + 4);
+    *(int*)(a1 + 8) = *(int*)(r_ecx + 8);
+    t8 = *(int*)(r_ecx + 12);
+    r_ecx = *(int*)(r_ecx + 16);
+    *(int*)(a1 + 12) = t8;
+    *(int*)(a1 + 16) = r_ecx;
+    return a1;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0050C4D0 (0x0050C4D0, 94 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -344625,7 +344906,62 @@ void Obj_0052BFE0::sub_0052BFE0(int a1) {
     }
 }
 
-// [TODO] 0x0052C040 sub_0052C040 (119 B)
+// ============================================================================
+// [VERIFIED] sub_0052C040 (0x0052C040, 119 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// sub_0052C040 (PC 0x0052C040, 119 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+// Note: it has a C++ exception frame for 4 object(s) with destructors (reports/eh_frames_pc.json).
+
+struct Object
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+};
+
+int __cdecl sub_006DC470(int);
+
+struct Class_004485B0
+{
+    Object* value;
+    Class_004485B0(Object* v) : value(v) { value->vfunc_00(); }
+    Class_004485B0(const Class_004485B0& r) : value(r.value) { value->vfunc_00(); }
+    ~Class_004485B0() { value->vfunc_01(); }
+};
+
+struct Class_0052BF70
+{
+    int m_Field00; // +0x00
+    int m_Field04; // +0x04
+    int m_Field08; // +0x08
+    Class_004485B0 m_Field0C;
+    void reserve(int);
+    Class_0052BF70(const Class_004485B0& arg, int capacity = 0) : m_Field0C(arg)
+    {
+        m_Field00 = 0;
+        m_Field04 = 0;
+        m_Field08 = 0;
+        if (capacity) reserve(capacity);
+    }
+    ~Class_0052BF70();
+};
+
+struct Class_0052C040 : Class_0052BF70
+{
+    Class_0052C040();
+    int m_Field10; // +0x10
+    int m_Field14; // +0x14
+};
+
+Class_0052C040::Class_0052C040()
+    : Class_0052BF70(Class_004485B0((Object*)sub_006DC470(0)))
+{
+    m_Field10 = 0;
+    m_Field14 = 8;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0052C0C0 (0x0052C0C0, 165 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -371985,7 +372321,111 @@ bool Class_0053CBF0::sub_0053CBF0(int unused,Obj*fallback,Vec*out){
  return result;
 }
 
-// [TODO] 0x0053CC70 AICommands::Cmd_FollowPath::vfunc_01 (291 B)
+// ============================================================================
+// [VERIFIED] AICommands::Cmd_FollowPath::vfunc_01 (0x0053CC70, 291 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// verify: python portal/verify.py x --match '?vfunc_01@Cmd_FollowPath@'
+// AICommands::Cmd_FollowPath::vfunc_01 (PC 0x0053CC70, 291 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+
+struct Object
+{
+    int sub_0051EC70();
+    void sub_0051EC80();
+    int sub_00541560(int);
+    int sub_00574010();
+    int sub_00575620();
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class PathGroup : public ScriptObject
+{
+};
+
+extern "C" char DAT_007B8C70[];
+extern "C" char DAT_007BF710[];
+extern "C" int __cdecl sub_00443A30(int, int);
+extern "C" void __cdecl sub_00542410(int, int);
+extern "C" void __cdecl sub_005424B0(int, int);
+extern "C" void __cdecl sub_005424E0(int, int);
+extern "C" void __cdecl sub_00542610(int, int);
+extern "C" void __cdecl sub_00542640(int, int);
+extern "C" void __cdecl sub_005426B0(int, int);
+extern "C" void __cdecl sub_00542780(int, int);
+extern "C" void __cdecl sub_005427F0(int, int);
+extern "C" void __cdecl sub_00542820(int, int);
+extern "C" void __cdecl sub_00542850(int, int, int);
+extern "C" void __cdecl sub_00542970(int, int, int);
+extern "C" void __cdecl sub_005429E0(int, int, int);
+
+namespace AICommands {
+
+class Cmd_FollowPath
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01(int a1, int a2);
+    char m_pad04[0x4];
+    int m_Field08; // +0x08
+    int Get08() { return m_Field08; }
+    int m_Field0C; // +0x0C
+    int Get0C() { return m_Field0C; }
+    char m_pad10[0x5];
+    unsigned char m_Field15; // +0x15
+    char m_pad16[0x2];
+    bool m_Field18; // +0x18
+    bool m_Field19; // +0x19
+};
+
+void Cmd_FollowPath::vfunc_01(int a1, int a2)
+{
+    int r_ebx, r_esi, found, t21;
+    bool t22;
+
+    found = sub_00443A30(Get08(), 0);
+    r_esi = (int)dynamic_cast<PathGroup*>((ScriptObject*)found);
+    if (r_esi) {
+        m_Field0C = ((Object*)r_esi)->sub_0051EC70();
+        ((Object*)r_esi)->sub_0051EC80();
+    }
+    r_esi = a2;
+    r_ebx = ((Object*)a2)->sub_00575620();
+    if (r_ebx != 1) {
+        if (!((Object*)a1)->sub_00541560(3)) goto L_93;
+    }
+    sub_005424E0(r_esi, 3);
+    sub_00542850(r_esi, Get08(), Get0C());
+    sub_005424B0(r_esi, (m_Field15 ? -1 : 1));
+    sub_00542410(r_esi, 0);
+L_93:
+    if (r_ebx == 2) {
+        sub_005426B0(r_esi, 3);
+        sub_00542970(r_esi, Get08(), Get0C());
+        sub_00542640(r_esi, 0);
+        sub_00542610(r_esi, (m_Field15 ? -1 : 1));
+    } else {
+        if (r_ebx != 3) goto L_104;
+        sub_00542820(r_esi, 2);
+        sub_005429E0(r_esi, Get08(), Get0C());
+        sub_005427F0(r_esi, (m_Field15 ? -1 : 1));
+        sub_00542780(r_esi, 0);
+    }
+L_104:
+    t21 = ((Object*)r_esi)->sub_00574010();
+    t22 = m_Field18;
+    m_Field19 = *(bool*)(t21 + 1355);
+    *(bool*)(t21 + 1355) = t22;
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] AICommands::Cmd_IdleWander::vfunc_05 (0x0053CDA0, 106 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -503645,7 +504085,68 @@ void X::sub_005A0630(){
  }
 }
 
-// [TODO] 0x005A0750 FightBettingHUD::vfunc_01 (273 B)
+// ============================================================================
+// [VERIFIED] FightBettingHUD::vfunc_01 (0x005A0750, 273 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+struct Color { unsigned char b, g, r, a; };
+extern "C" Color DAT_007D3EDC, DAT_007D3ED8;
+struct V {
+virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17();
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28();
+virtual void v29();
+virtual void v30();
+virtual void v31(unsigned char,unsigned char,unsigned char);
+virtual void v32();
+virtual void v33(int,int);
+void sub_00438600(int,int);
+void SetColor(Color c) { v31(c.r, c.g, c.b); }
+};
+struct FightBettingHUD {char pad[0x140];V*a140,*a144,*a148;char gap[16];V*a15c,*a160,*a164,*a168,*a16c,*a170,*a174,*a178;char gap2[16];int state;void vfunc_01();};
+void FightBettingHUD::vfunc_01(){
+ if(state==0){
+  state=1;
+  a174->SetColor(DAT_007D3EDC);
+  a178->SetColor(DAT_007D3ED8);
+  a140->v31(192,192,192);
+  a144->v31(255,255,255);
+  a16c->v33(43,81);
+  a170->v33(50,80);
+  a148->v33(135,100);
+  a15c->sub_00438600(251,130);
+  a160->sub_00438600(99,130);
+  a164->sub_00438600(251,300);
+  a168->sub_00438600(99,300);
+ }
+}
+
 // ============================================================================
 // [VERIFIED] FightBettingHUD::vfunc_02 (0x005A0870, 43 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -961833,7 +962334,99 @@ void Class_00703850::sub_00703850() {
     sub_0065C9D0();
 }
 
-// [TODO] 0x007038D0 sub_007038D0 (161 B)
+// ============================================================================
+// [VERIFIED] sub_007038D0 (0x007038D0, 161 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// sub_007038D0 (PC 0x007038D0, 161 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+
+struct Object
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void __stdcall vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual int __stdcall vfunc_26(int, int, int, int, int, int);
+};
+
+extern "C" int DAT_0072F158;
+extern "C" void __cdecl sub_005E1BB0(int);
+extern "C" void __cdecl sub_00655210(int, int, int, int, int);
+extern "C" void __cdecl sub_00659E50(int, int);
+extern "C" void __cdecl sub_00659E70(int);
+
+class Class_007038D0
+{
+public:
+    void sub_007038D0(int a1);
+    char m_pad00[0xC];
+    int m_Field0C; // +0x0C
+    char m_pad10[0xC];
+    int m_Field1C; // +0x1C
+    char m_pad20[0x10];
+    int m_Field30; // +0x30
+    char m_pad34[0x8];
+    int m_Field3C; // +0x3C
+    unsigned char m_Field40; // +0x40
+    char m_pad41[0x3];
+    int m_Field44; // +0x44
+};
+
+void Class_007038D0::sub_007038D0(int a1)
+{
+    int r_eax, r_edi, t3, t7, t9;
+
+    r_eax = a1;
+    r_edi = (int)(&m_Field30);
+    m_Field1C = a1;
+    r_eax = *(int*)r_edi;
+    if (r_eax) {
+        ((Object*)r_eax)->vfunc_02();
+        sub_00659E70(*(int*)r_edi);
+    }
+    r_eax = m_Field3C;
+    if (m_Field40) {
+        t3 = *(int*)(r_eax + 16);
+        r_eax = m_Field0C;
+        sub_005E1BB0(((Object*)r_eax)->vfunc_26(m_Field1C * t3, 8, 0, 1, r_edi, 0));
+    } else {
+        r_eax = *(int*)(r_eax + 16);
+        r_eax = ((int (__cdecl*)(int))DAT_0072F158)(m_Field1C * r_eax);
+        t7 = m_Field3C;
+        m_Field44 = r_eax;
+        t9 = r_eax;
+        r_eax = *(int*)(t7 + 16);
+        r_eax *= m_Field1C;
+        sub_00655210(r_eax, 520, 0, r_edi, t9);
+    }
+    r_eax = *(int*)r_edi;
+    sub_00659E50(r_eax, *(int*)(m_Field3C + 16) * m_Field1C);
+}
+
 // [TODO] 0x00703980 sub_00703980 (128 B)
 // ============================================================================
 // [VERIFIED] pure3d::d3dPrimBuffer::vfunc_04 (0x00703A00, 138 B)

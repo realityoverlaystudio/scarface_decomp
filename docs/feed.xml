@@ -5,8 +5,64 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T02:47:01Z</updated>
+  <updated>2026-12-17T03:40:04Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_007038D0 (PC, 161 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x007038D0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x007038D0</id>
+    <updated>2026-12-17T03:40:04Z</updated>
+    <summary>0x007038D0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>FightBettingHUD::vfunc_01 (PC, 273 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005A0750"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005A0750</id>
+    <updated>2026-12-17T03:40:03Z</updated>
+    <summary>0x005A0750 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>AICommands::Cmd_FollowPath::vfunc_01 (PC, 291 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0053CC70"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0053CC70</id>
+    <updated>2026-12-17T03:40:02Z</updated>
+    <summary>0x0053CC70 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0052C040 (PC, 119 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0052C040"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0052C040</id>
+    <updated>2026-12-17T03:40:02Z</updated>
+    <summary>0x0052C040 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0050C430 (PC, 152 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0050C430"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0050C430</id>
+    <updated>2026-12-17T03:40:01Z</updated>
+    <summary>0x0050C430 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_004BDFE0 (PC, 125 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004BDFE0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004BDFE0</id>
+    <updated>2026-12-17T03:40:00Z</updated>
+    <summary>0x004BDFE0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0049BA80 (PC, 131 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0049BA80"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0049BA80</id>
+    <updated>2026-12-17T03:39:59Z</updated>
+    <summary>0x0049BA80 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0045CE00 (PC, 424 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0045CE00"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0045CE00</id>
+    <updated>2026-12-17T03:39:58Z</updated>
+    <summary>0x0045CE00 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>type_info::vfunc_00 (PC, 75 bytes) by fyreic</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00702780"/>
@@ -300,61 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x004A72C0</id>
     <updated>2026-12-17T00:08:49Z</updated>
     <summary>Removes the script object's two entries from the global manager, releases and clears its held reference, then runs the base destructor. 0x004A72C0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004A1CC0 (PC, 229 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004A1CC0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004A1CC0</id>
-    <updated>2026-12-17T00:08:49Z</updated>
-    <summary>Cleans up any matching global record and held objects, unlinks the object from its doubly linked list, and updates the tail if needed. 0x004A1CC0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0046D4E0 (PC, 386 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0046D4E0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0046D4E0</id>
-    <updated>2026-12-17T00:08:49Z</updated>
-    <summary>Builds a 5 by 5 grid centered on the supplied X and Z coordinates, queries each vertex height and sets white colors and normalized UVs. 0x0046D4E0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006F3E30 (PC, 181 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006F3E30"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006F3E30</id>
-    <updated>2026-12-16T16:08:01Z</updated>
-    <summary>While active, advances elapsed time, blends and applies records by progress, updates the object, and marks completion when the duration is reached. 0x006F3E30 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>audio::HalRsdFileStream::vfunc_11 (PC, 255 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006F36E0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006F36E0</id>
-    <updated>2026-12-16T16:08:01Z</updated>
-    <summary>Advances states when operations finish, allocating and processing a buffer, starting the next step, or subtracting an amount from a field. 0x006F36E0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>om::TRbTree&lt;audio::SeqPlayerLayer, 0&gt;::Comp&lt;audio::SeqPlayerLayer, 0, om::Name&lt;om::CaseSensitive32BitKey&gt;&gt;::vfunc_00 (PC, 29 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006F0E10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006F0E10</id>
-    <updated>2026-12-16T16:08:01Z</updated>
-    <summary>Returns -1, 0, or 1 according to whether the stored unsigned key is less than, equal to, or greater than the other object’s value. 0x006F0E10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006EF470 (PC, 208 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006EF470"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006EF470</id>
-    <updated>2026-12-16T16:08:01Z</updated>
-    <summary>Returns one of two constants or 1 + 0.86206901 times the normalized direction-to-displacement dot product, based on thresholds. 0x006EF470 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>om::TRbTree&lt;audio::MixerBuss, 0&gt;::Comp&lt;audio::MixerBuss, 0, om::Name&lt;om::CaseSensitive32BitKey&gt;&gt;::vfunc_00 (PC, 29 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006EE420"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006EE420</id>
-    <updated>2026-12-16T16:08:01Z</updated>
-    <summary>Returns -1, 0, or 1 when the stored unsigned key is less than, equal to, or greater than the argument field at offset 0x24. 0x006EE420 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>om::TRbTree&lt;audio::SeqBuss, 0&gt;::Comp&lt;audio::SeqBuss, 0, om::Name&lt;om::CaseSensitive32BitKey&gt;&gt;::vfunc_00 (PC, 29 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006ED680"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006ED680</id>
-    <updated>2026-12-16T16:08:01Z</updated>
-    <summary>Returns -1, 0, or 1 when the stored unsigned key is less than, equal to, or greater than the argument field at offset 0x10. 0x006ED680 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
