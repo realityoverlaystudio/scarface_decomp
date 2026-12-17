@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,297 of 23,819 functions matched (93.61%). NOT COMPLETE YET.
-// The 1,522 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,298 of 23,819 functions matched (93.61%). NOT COMPLETE YET.
+// The 1,521 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -878955,7 +878955,129 @@ Class_006ABE70* Class_006ABE70::sub_006ABE70(int a1)
     return this;
 }
 
-// [TODO] 0x006ABEC0 pure3d::ParticleSphereGenerator::vfunc_08 (846 B)
+// ============================================================================
+// [VERIFIED] pure3d::ParticleSphereGenerator::vfunc_08 (0x006ABEC0, 846 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Emits particles along random directions from a sphere or its center.
+// ============================================================================
+// bin: pc
+// va: 0x006ABEC0
+// tool: OpenAI Codex GPT-6
+// what: Emits particles along random directions from a sphere or its center.
+namespace pure3d {
+struct Matrix;
+struct Vec {
+    float x,y,z;
+    void AddScaled(const Vec& v,float f) { x+=v.x*f; y+=v.y*f; z+=v.z*f; }
+    void Sub(const Vec& a,const Vec& b) { x=a.x-b.x; y=a.y-b.y; z=a.z-b.z; }
+    void sub_00660720(const Matrix&);
+    float sub_006605D0();
+    void scale(float f) { x*=f; y*=f; z*=f; }
+    void add(const Vec& v) { x+=v.x; y+=v.y; z+=v.z; }
+};
+
+struct Matrix {
+    float basis[12];
+    Vec origin;
+};
+
+struct Random {
+    unsigned a,b;
+    float sub_0060D800();
+};
+extern "C" Random DAT_00859CF4;
+extern "C" void sub_00662D00(float,float,float,float*,float*,float*);
+struct Sink {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual bool vfunc_20(const Vec&, const Vec&,float);
+    char m_Field04[312];
+    float m_Field13C;
+};
+
+struct ParticleSphereGenerator {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual unsigned vfunc_08(unsigned,const Matrix&,const Matrix&,float,Sink*);
+    char m_Field04[44];
+    float base[2],scale[2];
+};
+unsigned ParticleSphereGenerator::vfunc_08(unsigned count,const Matrix& first,const Matrix& last,float dt,Sink* sink) {
+    if(!count) return 0;
+    unsigned made=0;
+    float p0=scale[0]*base[0];
+    float p1=scale[1]*base[1];
+    Vec pos=first.origin;
+    Vec step; step.Sub(last.origin,pos);
+    float inv=1.f/count;
+    step.scale(inv);
+    dt*=inv;
+    step.scale(1.f-sink->m_Field13C);
+    float time=0;
+    if(p0!=0.f) {
+        for(unsigned i=0;i<count;i++) {
+            float a=DAT_00859CF4.sub_0060D800()*3.1415927f;
+            float b=DAT_00859CF4.sub_0060D800()*3.1415927f;
+            float dist = (float)(DAT_00859CF4.sub_0060D800() * p1);
+            float x,y,z;
+            sub_00662D00(p0,a,b,&x,&y,&z);
+            Vec dir={x,y,z};
+            dir.sub_00660720(first);
+            Vec out=dir;
+            dir.sub_006605D0();
+            out.add(pos);
+            out.AddScaled(dir,dist);
+            if(!sink->vfunc_20(dir,out,time)) break;
+            ++made;
+            pos.add(step);
+            time+=dt;
+        }
+    } else {
+        for(unsigned i=0;i<count;i++) {
+            float a=DAT_00859CF4.sub_0060D800()*3.1415927f;
+            float b=DAT_00859CF4.sub_0060D800()*3.1415927f;
+            float dist = (float)(DAT_00859CF4.sub_0060D800() * p1);
+            Vec dir;
+            sub_00662D00(1.f,a,b,&dir.x,&dir.y,&dir.z);
+            dir.sub_00660720(first);
+            dir.sub_006605D0();
+            Vec out = {
+                (float)((float)(dir.x*dist)+first.origin.x),
+                (float)((float)(dir.y*dist)+first.origin.y),
+                (float)((float)(dir.z*dist)+first.origin.z)
+            };
+            if(!sink->vfunc_20(dir,out,0.f)) break;
+            ++made;
+        }
+    }
+    return made;
+}
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::ParticleSphereGenerator::vfunc_09 (0x006AC210, 34 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4

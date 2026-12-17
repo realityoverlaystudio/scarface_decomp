@@ -5,8 +5,15 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T06:57:28Z</updated>
+  <updated>2026-12-17T07:18:17Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>pure3d::ParticleSphereGenerator::vfunc_08 (PC, 846 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006ABEC0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006ABEC0</id>
+    <updated>2026-12-17T07:18:17Z</updated>
+    <summary>Emits particles along random directions from a sphere or its center. 0x006ABEC0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_11 (PC, 812 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006CD0C0"/>
@@ -349,12 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x006680D0</id>
     <updated>2026-12-17T02:46:59Z</updated>
     <summary>Finds the last folder separator in the source path, copies the file name after it to dest, and returns its length 0x006680D0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::pddiBaseContext::vfunc_04 (PC, 79 bytes) by fyreic</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00658E10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00658E10</id>
-    <updated>2026-12-17T02:46:59Z</updated>
-    <summary>Advances the context's frame counter, stores its float value, then runs the two virtual frame methods. 0x00658E10 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
