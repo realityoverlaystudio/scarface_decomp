@@ -203,7 +203,7 @@ MortarObject* MortarObject::vfunc_01(int a1)
 // ============================================================================
 // [VERIFIED] MortarObject::vfunc_08 (0x00607100, 1523 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
-// What it does: Mortar shell per-frame update: decays speed from the owner's drag, builds a velocity from direction, acceleration and optional homing, moves the shell, sweeps o
+// What it does: Updates the mortar shell’s speed and direction, checks for impacts and water crossings, and detonates it when the fuse expires.
 // ============================================================================
 // bin: pc
 // va: 0x00607100

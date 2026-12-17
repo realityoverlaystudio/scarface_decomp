@@ -5,28 +5,28 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T12:32:23Z</updated>
+  <updated>2026-12-17T12:38:32Z</updated>
   <author><name>Scarface decomp contributors</name></author>
   <entry>
     <title>pure3d::TextureFontLoader::vfunc_06 (PC, 1908 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0069AA20"/>
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0069AA20</id>
-    <updated>2026-12-17T12:32:23Z</updated>
-    <summary>Loads a texture font chunk. Reads the name and returns early if the store already has that font. Otherwise creates the font, finds or creates its shader, reads 0x0069AA20 in the PC version, matched byte for byte with its original.</summary>
+    <updated>2026-12-17T12:38:32Z</updated>
+    <summary>Loads a texture font, its shader and textures, then reads glyph metrics and kerning pairs and selects a default glyph. 0x0069AA20 in the PC version, matched byte for byte with its original.</summary>
   </entry>
   <entry>
     <title>sub_0065B6B0 (PC, 1371 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0065B6B0"/>
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0065B6B0</id>
-    <updated>2026-12-17T12:32:21Z</updated>
-    <summary>Uploads shader constants to the graphics device unless both skip flags are set: four light directions rotated into the inverse view-projection, the scaled ambie 0x0065B6B0 in the PC version, matched byte for byte with its original.</summary>
+    <updated>2026-12-17T12:38:29Z</updated>
+    <summary>Uploads light directions, colours and fade settings to the graphics device for the current shader. 0x0065B6B0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
   <entry>
     <title>MortarObject::vfunc_08 (PC, 1523 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00607100"/>
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00607100</id>
-    <updated>2026-12-17T12:32:20Z</updated>
-    <summary>Mortar shell per-frame update: decays speed from the owner's drag, builds a velocity from direction, acceleration and optional homing, moves the shell, sweeps o 0x00607100 in the PC version, matched byte for byte with its original.</summary>
+    <updated>2026-12-17T12:38:29Z</updated>
+    <summary>Updates the mortar shell’s speed and direction, checks for impacts and water crossings, and detonates it when the fuse expires. 0x00607100 in the PC version, matched byte for byte with its original.</summary>
   </entry>
   <entry>
     <title>sub_005F8760 (PC, 1462 bytes) by RRutherrfordd (Founder)</title>

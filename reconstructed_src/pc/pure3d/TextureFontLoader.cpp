@@ -10,7 +10,7 @@
 // ============================================================================
 // [VERIFIED] pure3d::TextureFontLoader::vfunc_06 (0x0069AA20, 1908 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /Zp4
-// What it does: Loads a texture font chunk. Reads the name and returns early if the store already has that font. Otherwise creates the font, finds or creates its shader, reads
+// What it does: Loads a texture font, its shader and textures, then reads glyph metrics and kerning pairs and selects a default glyph.
 // ============================================================================
 // bin: pc
 // va: 0x0069AA20

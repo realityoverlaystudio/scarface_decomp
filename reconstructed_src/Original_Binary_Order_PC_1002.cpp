@@ -657533,7 +657533,7 @@ void __cdecl sub_006070B0(void)
 // ============================================================================
 // [VERIFIED] MortarObject::vfunc_08 (0x00607100, 1523 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
-// What it does: Mortar shell per-frame update: decays speed from the owner's drag, builds a velocity from direction, acceleration and optional homing, moves the shell, sweeps o
+// What it does: Updates the mortar shell’s speed and direction, checks for impacts and water crossings, and detonates it when the fuse expires.
 // ============================================================================
 // bin: pc
 // va: 0x00607100
@@ -793612,7 +793612,7 @@ void Class_0065B690::sub_0065B690(int value)
 // ============================================================================
 // [VERIFIED] sub_0065B6B0 (0x0065B6B0, 1371 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
-// What it does: Uploads shader constants to the graphics device unless both skip flags are set: four light directions rotated into the inverse view-projection, the scaled ambie
+// What it does: Uploads light directions, colours and fade settings to the graphics device for the current shader.
 // ============================================================================
 // bin: pc
 // va: 0x0065B6B0
@@ -863981,7 +863981,7 @@ TextureFont* TextureFont::vfunc_03(int a1)
 // ============================================================================
 // [VERIFIED] pure3d::TextureFontLoader::vfunc_06 (0x0069AA20, 1908 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /Zp4
-// What it does: Loads a texture font chunk. Reads the name and returns early if the store already has that font. Otherwise creates the font, finds or creates its shader, reads
+// What it does: Loads a texture font, its shader and textures, then reads glyph metrics and kerning pairs and selects a default glyph.
 // ============================================================================
 // bin: pc
 // va: 0x0069AA20

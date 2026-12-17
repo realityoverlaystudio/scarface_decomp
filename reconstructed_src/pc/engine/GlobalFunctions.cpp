@@ -530515,7 +530515,7 @@ void Class_0065B690::sub_0065B690(int value)
 // ============================================================================
 // [VERIFIED] sub_0065B6B0 (0x0065B6B0, 1371 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
-// What it does: Uploads shader constants to the graphics device unless both skip flags are set: four light directions rotated into the inverse view-projection, the scaled ambie
+// What it does: Uploads light directions, colours and fade settings to the graphics device for the current shader.
 // ============================================================================
 // bin: pc
 // va: 0x0065B6B0
