@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ParticleGenerator.cpp (1 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ParticleGenerator.cpp (2 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 1 of 2 functions matched (50.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 2 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -44,5 +42,68 @@ ParticleGenerator* ParticleGenerator::vfunc_03(int a1)
     return this;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::ParticleGenerator::vfunc_12 (0x006AC2A0, 315 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clamps the time to zero..one, then updates the generator frame index, interpolation fraction and interpolate flag when the time changed.
+// ============================================================================
+// bin: pc
+// va: 0x006AC2A0
+// tool: Claude Code (Claude Fable 5.1)
+// how: adapted from verified PC comparison 0x00687000 by RRutherrfordd (Founder), with the generator field layout and without the receiver callback
+// what: Clamps the time to zero..one, then updates the generator frame index, interpolation fraction and interpolate flag when the time changed.
+#define _DLL
+#include <math.h>
+namespace pure3d {
+struct ParticleGenerator {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12(float t);
+    int m_Field04[2];
+    bool interpolate;
+    float time, fraction;
+    unsigned count;
+    int index;
+};
+static inline bool nearEqual(float x,float y) {
+    union { float f; unsigned u; } delta;
+    delta.f=x-y;
+    delta.u &= 0x7fffffff;
+    return delta.f <= 0.00001f;
+}
+void ParticleGenerator::vfunc_12(float t) {
+    if(!(t>=0.f && t<=1.f)) t=t>1.f ? 1.f : 0.f;
+    if(!nearEqual(t,time)) {
+        if(count>1) {
+            float scaled=(int)(count-1)*t;
+            index=(int)floor((double)scaled);
+            time=t;
+            fraction=scaled-index;
+            if(nearEqual(fraction,1.f)) {
+                ++index;
+                interpolate=false;
+                fraction=0;
+            } else if(nearEqual(fraction,0.f)) interpolate=false;
+            else interpolate=true;
+        } else {
+            index=0;
+            time=0;
+            interpolate=true;
+            fraction=0;
+        }
+    }
+}
 }
 

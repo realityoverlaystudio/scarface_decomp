@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15755 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15756 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,755 of 16,952 functions matched (92.94%). NOT COMPLETE YET.
-// The 1,197 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,756 of 16,952 functions matched (92.94%). NOT COMPLETE YET.
+// The 1,196 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -596770,6 +596770,61 @@ void sub_006DFCC0(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8
   if (p) {
     p->v22();
   }
+}
+
+// ============================================================================
+// [VERIFIED] sub_006DFD00 (0x006DFD00, 322 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies up to 16 chars of a name (or a default name if null/empty), uppercases it, finds its resource entry (loading it on demand if enabled), then allocates and
+// ============================================================================
+// bin: pc
+// va: 0x006DFD00
+// tool: Claude Code (Claude Fable 5.1)
+// how: comparison with verified PC sub_006DFE80 by dnb4ever (shared lock/lookup/retry pattern and 284-byte entry table)
+// what: Copies up to 16 chars of a name (or a default name if null/empty), uppercases it, finds its resource entry (loading it on demand if enabled), then allocates and constructs a 0x24-byte request for that resource, storing the pointer (or 0) in the output.
+
+struct Obj {virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual signed char test();};
+struct Entry {Obj* volatile object;char pad[280];};
+extern "C" Entry DAT_0085AF24[];
+extern "C" char DAT_007F5B70,DAT_0085CD04;
+extern "C" int DAT_0085CD30;
+extern "C" const char DAT_0085CD1C[];
+extern "C" void __cdecl sub_006DF080(void*);
+extern "C" void __cdecl sub_006DF070(void*);
+extern "C" int __cdecl sub_006DF970(const char*);
+extern "C" void __cdecl sub_006DFAA0(const char*,int);
+extern "C" void* __cdecl sub_006E5480(unsigned int);
+extern "C" __declspec(dllimport) char* __cdecl strncpy(char*,const char*,unsigned int);
+extern "C" __declspec(dllimport) int __cdecl toupper(int);
+struct Request {
+char pad[0x24];
+Request* sub_006E5EE0(Obj*,int); // constructor (thiscall)
+};
+static __forceinline bool FindEntry(char* shortName, Entry*& outEntry) {
+int index=sub_006DF970(shortName);
+if(index!=-1 && (outEntry=&DAT_0085AF24[index])->object) return true;
+if(DAT_007F5B70) {
+sub_006DF070(&DAT_0085CD04);sub_006DFAA0(shortName,DAT_0085CD30);sub_006DF080(&DAT_0085CD04);
+index=sub_006DF970(shortName);
+if(index>-1 && (outEntry=&DAT_0085AF24[index])->object) return true;
+}
+return false;
+}
+extern "C" void __cdecl sub_006DFD00(Request** out,const char* input,int a) {
+char name[17];
+sub_006DF080(&DAT_0085CD04);
+const char* src=input;
+if(!input || !*input) src=DAT_0085CD1C;
+strncpy(name,src,16);
+name[16]=0;
+for(char* p=name;*p;++p) *p=(char)toupper(*p);
+Entry* entry;
+if(!FindEntry(name, entry)) {
+*out=0;sub_006DF070(&DAT_0085CD04);return;
+}
+Request* r=(Request*)sub_006E5480(sizeof(Request));
+*out=r?r->sub_006E5EE0(entry->object,a):0;
+sub_006DF070(&DAT_0085CD04);
 }
 
 // ============================================================================
