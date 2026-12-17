@@ -5,8 +5,22 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T07:50:36Z</updated>
+  <updated>2026-12-17T08:00:13Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>pure3d::ImageConverter::vfunc_02 (PC, 391 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A97D0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006A97D0</id>
+    <updated>2026-12-17T08:00:13Z</updated>
+    <summary>Copies several images into a shared surface and transfers the first image's palette. 0x006A97D0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0066F5F0 (PC, 217 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066F5F0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066F5F0</id>
+    <updated>2026-12-17T08:00:13Z</updated>
+    <summary>Samples a two-component key, interpolating between frames when enabled. 0x0066F5F0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_00705520 (PC, 1337 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00705520"/>
@@ -342,19 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x004C0880</id>
     <updated>2026-12-17T07:49:40Z</updated>
     <summary>Reads a decimal number such as "-12.345" from text and returns it as a float, or a not-a-number value when the text is empty or holds anything but digits and on 0x004C0880 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0049CB60 (PC, 307 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0049CB60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0049CB60</id>
-    <updated>2026-12-17T07:49:39Z</updated>
-    <summary>Fills the global holder's second slot once: looks the input's name up in the named resource table, converts the found entry's two strings with sub_0049C480 into 0x0049CB60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>renderer::PlugInRenderable::vfunc_16 (PC, 138 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00471330"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00471330</id>
-    <updated>2026-12-17T07:49:38Z</updated>
-    <summary>Makes a new 136-byte load request for this plug-in renderable on the engine library's heap, pointing it at the same +0x84 object the renderable uses; null when 0x00471330 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
