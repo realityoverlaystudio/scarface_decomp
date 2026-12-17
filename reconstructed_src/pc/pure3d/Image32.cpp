@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/Image32.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/Image32.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 7 functions matched (71.43%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -75,6 +75,73 @@ void Cls_0068BFC0::sub_0068BFC0(int a1, int a2) {
   m_10 = a2;
   OperatorDelete(old);
   m_20 = OperatorNew(m_10 * m_0c * 4);
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::Image32::vfunc_09 (0x0068C000, 219 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resizes a 32-bit-per-pixel image to a new width and height, keeping the pixels of the part that overlaps the old image and clearing the rest.
+// ============================================================================
+// bin: pc
+// va: 0x0068C000
+// what: Resizes a 32-bit-per-pixel image to a new width and height, keeping the pixels of the part that overlaps the old image and clearing the rest.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0068BDC0 (pure3d::Image8::vfunc_09), matched by dnb4ever
+// The Min helper and the row pitch local are what give the game's register choice (a1 in EBP, the new
+// buffer in ESI) and the un-shared size expressions (new: (w*h)*4; memset: (w*4)*h).
+extern "C" void* __cdecl OperatorNew(unsigned int n);
+extern "C" void __cdecl OperatorDelete(void* p);
+extern "C" void* memset(void* d, int c, unsigned int n);
+extern "C" void* memcpy(void* d, const void* s, unsigned int n);
+
+static inline int Min(int a, int b) { return a < b ? a : b; }
+
+namespace pure3d {
+
+class Image32
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09(int width, int height);
+    char m_pad04[0x8];
+    int m_Width;        // +0x0C
+    int m_Height;       // +0x10
+    char m_pad14[0xC];
+    unsigned* m_Pixels; // +0x20
+};
+
+void Image32::vfunc_09(int width, int height)
+{
+    int copyWidth = Min(m_Width, width);
+    int copyHeight = Min(m_Height, height);
+    int pitch = width * 4;
+    unsigned* pixels = (unsigned*)OperatorNew(width * height * 4);
+    memset(pixels, 0, pitch * height);
+    unsigned* old = m_Pixels;
+    if (old) {
+        unsigned* src = old;
+        unsigned* dst = pixels;
+        int rowBytes = copyWidth * 4;
+        for (int count = copyHeight; count > 0; --count) {
+            memcpy(dst, src, rowBytes);
+            dst = (unsigned*)((char*)dst + pitch);
+            src += m_Width;
+        }
+        m_Width = width;
+        m_Height = height;
+        OperatorDelete(m_Pixels);
+    }
+    m_Pixels = pixels;
+}
+
 }
 
 // ============================================================================

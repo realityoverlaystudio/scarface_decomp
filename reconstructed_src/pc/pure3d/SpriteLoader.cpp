@@ -1,13 +1,66 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/SpriteLoader.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/SpriteLoader.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 5 functions matched (80.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 5 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
 // ============================================================================
+
+// ============================================================================
+// [VERIFIED] pure3d::SpriteLoader::vfunc_09 (0x0068DA60, 490 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a sprite's name and header fields from the chunk, loads its image from a named file or an embedded chunk, names the result and marks whether the format fi
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0068DA60.cpp --va 0x0068DA60 --bin pc --match 'sub_0068DA60@'
+// bin: pc
+// va: 0x0068DA60
+// what: Reads a sprite's name and header fields from the chunk, loads its image from a named file or an embedded chunk, names the result and marks whether the format field was 1.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0068DC50 (pure3d::SpriteLoader::vfunc_10), matched by dnb4ever
+// how: read
+// note (w12): the dword fields are read through an inline helper that returns the value (ReadU32). That makes
+// flags/format plain locals (only the helper's temporary has its address taken), which gives the game's
+// register weights (result EBP, lengths/buffer EDI) and the game's load order before the +0x8c store.
+
+struct Stream {void sub_006EB050(void*,int,int,int);};
+struct Chunk {char pad[644];Stream*stream;bool sub_006EB110();int sub_006EB150();void* sub_006EB360();void sub_00438400(void*);void sub_006EB300();};
+struct Texture {virtual void d0();virtual void d1();virtual void d2();virtual void d3();virtual void d4();virtual void d5();virtual void setName(const char*);char pad[0x20];bool flag24;};
+struct tImageFactory {char pad[140];unsigned flags;Texture* sub_0068B1B0(const char*);Texture* sub_0068B260(void*,unsigned);};
+struct Obj {char pad[28];tImageFactory*factory;Texture*sub_0068DA60(Chunk*,int);};
+
+static inline unsigned ReadU32(Stream*s){unsigned v;s->sub_006EB050(&v,1,4,1);return v;}
+
+Texture* Obj::sub_0068DA60(Chunk*c,int) {
+ Texture*result=0;
+ unsigned char len;
+ char name[128];
+ unsigned flags,format;
+ c->stream->sub_006EB050(&len,1,1,1);
+ unsigned n=len;
+ c->stream->sub_006EB050(name,n,1,1);
+ name[n]=0;
+ flags=ReadU32(c->stream);
+ flags=ReadU32(c->stream);
+ flags=ReadU32(c->stream);
+ flags=ReadU32(c->stream);
+ format=ReadU32(c->stream);
+ format=ReadU32(c->stream);
+ bool one=format==1;
+ format=ReadU32(c->stream);
+ factory->flags=flags;
+ if(c->sub_006EB110()) {
+ do{
+ switch(c->sub_006EB150()) {
+ case 0x19003: {char file[256]; c->stream->sub_006EB050(&len,1,1,1);unsigned m=len;c->stream->sub_006EB050(file,m,1,1);file[m]=0;result=factory->sub_0068B1B0(file);break;}
+ case 0x19002: {flags=ReadU32(c->stream);void*buf=c->sub_006EB360();result=factory->sub_0068B260(buf,format);c->sub_00438400(buf);break;}
+ }
+ c->sub_006EB300();
+ }while(c->sub_006EB110());
+ if(result){result->setName(name);result->flag24=one;}
+ }
+ return result;
+}
 
 // ============================================================================
 // [VERIFIED] pure3d::SpriteLoader::vfunc_10 (0x0068DC50, 544 B)

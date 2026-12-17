@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/PointLight.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/PointLight.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -85,6 +83,142 @@ PointLight* PointLight::vfunc_03(int a1)
         sub_006E9810((int)this);
     }
     return this;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::PointLight::vfunc_11 (0x006895F0, 170 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: When the point light is enabled, fills a light parameter block (position, default direction, colour, type 1 and fixed ranges) and submits it with the input to t
+// ============================================================================
+// bin: pc
+// va: 0x006895F0
+// what: When the point light is enabled, fills a light parameter block (position, default direction, colour, type 1 and fixed ranges) and submits it with the input to the global renderer.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006893A0 (pure3d::DirectionalLight::vfunc_11), matched by dnb4ever
+// verify: python portal/agent.py check work/pc_006895F0_w8_3.cpp
+
+extern "C" void *DAT_00831684;
+
+struct LocalS {
+    char b0; // +0x00
+    char pad0[3];
+    int f4;    // +0x04
+    int f8;    // +0x08
+    int fc;    // +0x0c
+    int f10;   // +0x10
+    int f14;   // +0x14
+    float f18; // +0x18
+    float f1c; // +0x1c
+    float f20; // +0x20
+    int f24;   // +0x24
+    int f28;   // +0x28
+    int f2c;   // +0x2c
+    float f30; // +0x30
+    float f34; // +0x34
+    float f38; // +0x38
+    float f3c; // +0x3c
+};
+
+class CG {
+  public:
+    virtual void dv0();
+    virtual void dv1();
+    virtual void dv2();
+    virtual void dv3();
+    virtual void dv4();
+    virtual void dv5();
+    virtual void dv7();
+    virtual void dv6();
+    virtual void dv8();
+    virtual void dv9();
+    virtual void dv10();
+    virtual void dv11();
+    virtual void dv12();
+    virtual void dv13();
+    virtual void dv14();
+    virtual void dv15();
+    virtual void dv16();
+    virtual void dv17();
+    virtual void dv18();
+    virtual void dv19();
+    virtual void dv20();
+    virtual void dv21();
+    virtual void dv22();
+    virtual void dv23();
+    virtual void dv24();
+    virtual void dv25();
+    virtual void dv26();
+    virtual void dv28();
+    virtual void dv27();
+    virtual void dv29();
+    virtual void dv30();
+    virtual void dv31();
+    virtual void dv32();
+    virtual void dv33();
+    virtual void dv34();
+    virtual void dv35();
+    virtual void dv36();
+    virtual void dv38();
+    virtual void dv37();
+    virtual void dv39();
+    virtual void dv40();
+    virtual void dv41();
+    virtual void dv42();
+    virtual void dv43();
+    virtual void dv44();
+    virtual void slot45(void *a, LocalS *b, void *c);
+};
+
+namespace pure3d {
+
+class PointLight {
+  public:
+    char pad0[0xc];
+    char fc_flag; // +0x0c
+    char cd;      // +0x0d
+    char pad1[2];
+    int f10; // +0x10
+    char pad2[0x4];
+    int f18; // +0x18
+    int f1c; // +0x1c
+    int f20; // +0x20
+    int f24v; // +0x24
+    char pad3[0x2c];
+    int a54; // +0x54
+    int a58; // +0x58
+    int a5c; // +0x5c
+
+    void vfunc_11(void *a1);
+};
+
+void PointLight::vfunc_11(void *a1) {
+    if (fc_flag == 0)
+        return;
+    LocalS s;
+    char b = *(volatile char *)&cd;
+    int x = *(volatile int *)&f18;
+    s.b0 = b;
+    s.f8 = f10;
+    s.f10 = f1c;
+    s.f24 = a54;
+    s.fc = x;
+    s.f14 = f20;
+    s.f2c = a5c;
+    int y = a58;
+    int id = f24v;
+    CG *manager = (CG *)DAT_00831684;
+    s.f18 = 0.0f;
+    s.f1c = 0.0f;
+    s.f20 = 1.0f;
+    s.f30 = 0.0f;
+    s.f34 = 0.0f;
+    s.f38 = 0.0f;
+    s.f3c = 10000000.0f;
+    s.f4 = 1;
+    s.f28 = y;
+    manager->slot45((void *)id, &s, a1);
 }
 
 }

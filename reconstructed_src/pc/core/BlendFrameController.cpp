@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/BlendFrameController.cpp (16 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/BlendFrameController.cpp (17 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16 of 19 functions matched (84.21%). NOT COMPLETE YET.
-// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 17 of 19 functions matched (89.47%). NOT COMPLETE YET.
+// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -1216,6 +1216,69 @@ void BlendFrameController::vfunc_09()
         vfunc_30();
     else
         vfunc_31();
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::BlendFrameController::vfunc_14 (0x0066B000, 111 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clamps the input to the last blend entry's range, refreshes that entry's cached value from the virtual getter, and sets the entry's flag unless its mode is 3 or
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0066B000.cpp --va 0x0066B000 --bin pc --match 'vfunc_14@BlendFrameController@pure3d@'
+// bin: pc
+// va: 0x0066B000
+// what: Clamps the input to the last blend entry's range, refreshes that entry's cached value from the virtual getter, and sets the entry's flag unless its mode is 3 or 5.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0066A860 (pure3d::SimpleFrameController::vfunc_14), matched by dnb4ever
+// how: read
+
+// pure3d::BlendFrameController::vfunc_14 (PC 0x0066B000, 111 bytes): the SimpleFrameController clamp applied to the
+// last of the controller's 44-byte blend entries (count at +0x1C, entries from +0x20).
+
+namespace pure3d {
+
+struct BlendEntry {
+    float value;            // +0x00 (entry at +0x20)
+    float min;              // +0x04
+    float max;              // +0x08
+    char pad0C[0x0C];
+    float cached;           // +0x18
+    char pad1C[0x04];
+    int mode;               // +0x20
+    unsigned char flag;     // +0x24
+    char pad25[0x07];
+};                          // 0x2C
+
+class BlendFrameController {
+public:
+    virtual void vfunc_00(); virtual void vfunc_01(); virtual void vfunc_02(); virtual void vfunc_03();
+    virtual void vfunc_04(); virtual void vfunc_05(); virtual void vfunc_06(); virtual void vfunc_07();
+    virtual void vfunc_08(); virtual void vfunc_09(); virtual void vfunc_10(); virtual void vfunc_11();
+    virtual void vfunc_12(); virtual void vfunc_13(); virtual void vfunc_14(float a1); virtual void vfunc_15();
+    virtual void vfunc_16(); virtual void vfunc_17(); virtual void vfunc_18(); virtual void vfunc_19();
+    virtual void vfunc_20(); virtual void vfunc_21(); virtual float vfunc_22();
+    char pad04[0x18];
+    unsigned int m_Count;   // +0x1C
+    BlendEntry m_Entries[1];// +0x20
+};
+
+void BlendFrameController::vfunc_14(float a1)
+{
+    if (m_Count > 0) {
+        unsigned int last = m_Count - 1;
+        float v;
+        if (a1 >= m_Entries[last].min && a1 <= m_Entries[last].max) {
+            v = a1;
+        } else if (a1 > m_Entries[last].max) {
+            v = m_Entries[last].max;
+        } else {
+            v = m_Entries[last].min;
+        }
+        m_Entries[last].value = v;
+        m_Entries[last].cached = vfunc_22();
+        m_Entries[last].flag = (m_Entries[last].mode == 3 || m_Entries[last].mode == 5) ? 0 : 1;
+    }
 }
 
 }

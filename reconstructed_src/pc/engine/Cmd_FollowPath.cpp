@@ -125,21 +125,17 @@ void Cmd_FollowPath::vfunc_03(int a1, int a2)
 
 // ============================================================================
 // [VERIFIED] AICommands::Cmd_FollowPath::vfunc_01 (0x0053CC70, 291 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
-// verify: python portal/verify.py x --match '?vfunc_01@Cmd_FollowPath@'
-// AICommands::Cmd_FollowPath::vfunc_01 (PC 0x0053CC70, 291 bytes)
-// Starter code written from the disassembly. Names and types are guesses; rename and
-// retype them as you work it out. Calls and globals already use their real addresses.
-
-struct Object
-{
-    int sub_0051EC70();
-    void sub_0051EC80();
-    int sub_00541560(int);
-    int sub_00574010();
-    int sub_00575620();
-};
+// bin: pc
+// va: 0x0053CC70
+// what: Starts a character following a path group: picks the next path in the group, sets up the follow for the character's current way of moving (on foot, or the two vehicle modes), and swaps one flag on the character's target object, remembering the old value.
+// tool: Claude Fable 5.1 (Claude Code)
+// reviewer note (w5): the recorded text of RRutherrfordd (Founder) with the starter's gotos and register-named locals
+// replaced by the plain if-structure they stand for, and the three objects given their own classes. Kept from the
+// recorded text because the bytes need them: the found pointer in a local before the dynamic_cast (the call comes
+// before the RTTI pushes), and the Get08()/Get0C() getters (direct reads pick ecx/edx instead of eax/ecx).
+// verify: --match '?vfunc_01@Cmd_FollowPath@'
 
 class ScriptObject
 {
@@ -149,23 +145,46 @@ public:
 
 class PathGroup : public ScriptObject
 {
+public:
+    int sub_0051EC70();     // the current path index of the group (byte +0x65)
+    void sub_0051EC80();    // steps it on, wrapping at the count (+0x64)
+};
+
+// The object the character's handle at +0xE8 resolves to; +0x54B is the flag this command swaps.
+struct Class_00443A00
+{
+    char m_pad00[0x54B];
+    bool m_Field54B;
+};
+
+// The character the command drives.
+class Class_00575620
+{
+public:
+    int sub_00575620();                 // its current movement mode (1 on foot, 2 and 3 vehicle modes; -1 when none)
+    Class_00443A00* sub_00574010();
+};
+
+struct Class_00541560
+{
+    int sub_00541560(int id);           // finds the entry with this id in its list, or 0
 };
 
 extern "C" char DAT_007B8C70[];
 extern "C" char DAT_007BF710[];
-extern "C" int __cdecl sub_00443A30(int, int);
-extern "C" void __cdecl sub_00542410(int, int);
-extern "C" void __cdecl sub_005424B0(int, int);
-extern "C" void __cdecl sub_005424E0(int, int);
-extern "C" void __cdecl sub_00542610(int, int);
-extern "C" void __cdecl sub_00542640(int, int);
-extern "C" void __cdecl sub_005426B0(int, int);
-extern "C" void __cdecl sub_00542780(int, int);
-extern "C" void __cdecl sub_005427F0(int, int);
-extern "C" void __cdecl sub_00542820(int, int);
-extern "C" void __cdecl sub_00542850(int, int, int);
-extern "C" void __cdecl sub_00542970(int, int, int);
-extern "C" void __cdecl sub_005429E0(int, int, int);
+extern "C" ScriptObject* __cdecl sub_00443A30(int handle, int);
+extern "C" void __cdecl sub_00542410(Class_00575620*, int);
+extern "C" void __cdecl sub_005424B0(Class_00575620*, int);
+extern "C" void __cdecl sub_005424E0(Class_00575620*, int);
+extern "C" void __cdecl sub_00542610(Class_00575620*, int);
+extern "C" void __cdecl sub_00542640(Class_00575620*, int);
+extern "C" void __cdecl sub_005426B0(Class_00575620*, int);
+extern "C" void __cdecl sub_00542780(Class_00575620*, int);
+extern "C" void __cdecl sub_005427F0(Class_00575620*, int);
+extern "C" void __cdecl sub_00542820(Class_00575620*, int);
+extern "C" void __cdecl sub_00542850(Class_00575620*, int, int);
+extern "C" void __cdecl sub_00542970(Class_00575620*, int, int);
+extern "C" void __cdecl sub_005429E0(Class_00575620*, int, int);
 
 namespace AICommands {
 
@@ -173,57 +192,51 @@ class Cmd_FollowPath
 {
 public:
     virtual void vfunc_00();
-    virtual void vfunc_01(int a1, int a2);
+    virtual void vfunc_01(Class_00541560* a1, Class_00575620* character);
     char m_pad04[0x4];
-    int m_Field08; // +0x08
+    int m_Field08;              // +0x08  handle of the path group
     int Get08() { return m_Field08; }
-    int m_Field0C; // +0x0C
+    int m_Field0C;              // +0x0C  the path index taken from the group
     int Get0C() { return m_Field0C; }
     char m_pad10[0x5];
-    unsigned char m_Field15; // +0x15
+    bool m_Field15;             // +0x15  when set, the follow is given -1 instead of 1
     char m_pad16[0x2];
-    bool m_Field18; // +0x18
-    bool m_Field19; // +0x19
+    bool m_Field18;             // +0x18  the value put into the target's +0x54B flag
+    bool m_Field19;             // +0x19  the flag's old value, kept to restore it
 };
 
-void Cmd_FollowPath::vfunc_01(int a1, int a2)
+void Cmd_FollowPath::vfunc_01(Class_00541560* a1, Class_00575620* character)
 {
-    int r_ebx, r_esi, found, t21;
-    bool t22;
+    ScriptObject* found = sub_00443A30(Get08(), 0);
+    PathGroup* group = dynamic_cast<PathGroup*>(found);
+    if (group) {
+        m_Field0C = group->sub_0051EC70();
+        group->sub_0051EC80();
+    }
 
-    found = sub_00443A30(Get08(), 0);
-    r_esi = (int)dynamic_cast<PathGroup*>((ScriptObject*)found);
-    if (r_esi) {
-        m_Field0C = ((Object*)r_esi)->sub_0051EC70();
-        ((Object*)r_esi)->sub_0051EC80();
+    int mode = character->sub_00575620();
+    if (mode == 1 || a1->sub_00541560(3)) {
+        sub_005424E0(character, 3);
+        sub_00542850(character, Get08(), Get0C());
+        sub_005424B0(character, m_Field15 ? -1 : 1);
+        sub_00542410(character, 0);
     }
-    r_esi = a2;
-    r_ebx = ((Object*)a2)->sub_00575620();
-    if (r_ebx != 1) {
-        if (!((Object*)a1)->sub_00541560(3)) goto L_93;
+    if (mode == 2) {
+        sub_005426B0(character, 3);
+        sub_00542970(character, Get08(), Get0C());
+        sub_00542640(character, 0);
+        sub_00542610(character, m_Field15 ? -1 : 1);
+    } else if (mode == 3) {
+        sub_00542820(character, 2);
+        sub_005429E0(character, Get08(), Get0C());
+        sub_005427F0(character, m_Field15 ? -1 : 1);
+        sub_00542780(character, 0);
     }
-    sub_005424E0(r_esi, 3);
-    sub_00542850(r_esi, Get08(), Get0C());
-    sub_005424B0(r_esi, (m_Field15 ? -1 : 1));
-    sub_00542410(r_esi, 0);
-L_93:
-    if (r_ebx == 2) {
-        sub_005426B0(r_esi, 3);
-        sub_00542970(r_esi, Get08(), Get0C());
-        sub_00542640(r_esi, 0);
-        sub_00542610(r_esi, (m_Field15 ? -1 : 1));
-    } else {
-        if (r_ebx != 3) goto L_104;
-        sub_00542820(r_esi, 2);
-        sub_005429E0(r_esi, Get08(), Get0C());
-        sub_005427F0(r_esi, (m_Field15 ? -1 : 1));
-        sub_00542780(r_esi, 0);
-    }
-L_104:
-    t21 = ((Object*)r_esi)->sub_00574010();
-    t22 = m_Field18;
-    m_Field19 = *(bool*)(t21 + 1355);
-    *(bool*)(t21 + 1355) = t22;
+
+    Class_00443A00* target = character->sub_00574010();
+    bool value = m_Field18;
+    m_Field19 = target->m_Field54B;
+    target->m_Field54B = value;
 }
 
 }

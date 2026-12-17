@@ -9,7 +9,7 @@
 
 // ============================================================================
 // [VERIFIED] pure3d::CameraLoader::vfunc_06 (0x0069BA80, 430 B)
-// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// By: dnb4ever | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Creates a camera from streamed name, settings and vectors, forces unit scale for versions up to two, and outputs it with a name lookup result.
 // ============================================================================
 // bin: pc
@@ -18,11 +18,23 @@
 // tool: gpt-6.2-sol
 // how: read
 
+// w15rev2 (reviewer Claude Fable 5.1, 2026-12-17; the recorded text of dnb4ever, same bytes): the camera is made with
+// 'new pure3d::VectorCamera' (names.json: 0x006754C0 is pure3d::VectorCamera::VectorCamera; the library's operator
+// new is OperatorNew_Lib, 0x006E97D0) instead of a hand-written allocation, null test and constructor call through a
+// 'Raw' struct. Kept because the bytes need them: the Work frame struct (length at +3, the three vectors in the
+// order first/third/second) and the volatile reload of 'scale' into its own slot at +0xB0/+0xBE, a retail
+// load-and-store of the same dword whose source spelling is not known. The function is CameraLoader's virtual slot
+// 6 and never touches 'this', so the __stdcall free-function spelling gives the same bytes.
+// verify: python portal/verify.py reports/to_submit/pc_0069BA80.cpp --va 0x0069BA80 --bin pc --match 'sub_0069BA80@16'
+
 extern "C" void* OperatorNew_Lib(unsigned int);
 extern "C" int sub_006DC230(const char*, int);
 
 struct Vec { float x, y, z; };
-struct Iface {
+namespace pure3d {
+struct VectorCamera {   // names.json: 0x006754C0 is pure3d::VectorCamera::VectorCamera
+    VectorCamera();
+    static __forceinline void* operator new(unsigned n) throw() { return OperatorNew_Lib(n); }
     virtual void v0();
     virtual void v1();
     virtual void v2();
@@ -38,8 +50,10 @@ struct Iface {
     void sub_006756B0(const Vec*);
     void sub_006755D0(const Vec*);
     void sub_00675640(const Vec*);
+    char body[256 - 4];
 };
-struct Raw { Iface* sub_006754C0(); };
+}
+typedef pure3d::VectorCamera Iface;
 struct Mgr { void sub_006EB050(void*, int, int, int); };
 struct Obj {
     char pad[0x284];
@@ -60,8 +74,7 @@ extern "C" void __stdcall sub_0069BA80(Iface** out, int* res, Obj* o, int unused
     unsigned length = work.length;
     o->stream->sub_006EB050(work.name, length, 1, 1);
     work.name[length] = 0;
-    Raw* mem = (Raw*)OperatorNew_Lib(256);
-    Iface* p = mem ? mem->sub_006754C0() : 0;
+    Iface* p = new pure3d::VectorCamera;
     p->v6(work.name);
     o->stream->sub_006EB050(&work.version, 1, 4, 1);
     o->stream->sub_006EB050(&work.kind, 1, 4, 1);
