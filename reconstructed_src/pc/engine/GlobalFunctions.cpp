@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15762 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15763 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,762 of 16,952 functions matched (92.98%). NOT COMPLETE YET.
-// The 1,190 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,763 of 16,952 functions matched (92.99%). NOT COMPLETE YET.
+// The 1,189 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -239895,6 +239895,179 @@ void Self::sub_00502A90(Event* ev,int time,Vec motion)
         target.sub_00401190(ev->a);
         sub_004FB120(&target,&opt,&range);
     }
+}
+
+// ============================================================================
+// [VERIFIED] sub_005032E0 (0x005032E0, 1433 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects a nearby object, approaches its forward offset, and releases or uses it based on elapsed time and proximity.
+// ============================================================================
+// bin: pc
+// va: 0x005032E0
+// what: Selects a nearby object, approaches its forward offset, and releases or uses it based on elapsed time and proximity.
+// tool: GPT-6 Codex, Claude Fable 5.2
+// how: US PC retail disassembly, reset sequence adapted from dnb4ever's verified 0x004FF6C0.
+// Matched, 1433/1433 (/G7). The guarded do-while fixes the group reload branch.
+// Scoped Vec locals and by-value operator temporaries give the retail vector copy
+// scheduling and slot sharing. The arrival and invalid-object branches share one
+// handled exit, and the release branch clears and returns itself, which orders the
+// call setups.
+#define F(T,o) (*(T*)((char*)this+(o)))
+#define V(T,o) (*(volatile T*)((char*)this+(o)))
+typedef unsigned char Byte;
+struct Vec {
+    float x,y,z;
+    Vec() {}
+    Vec(float a,float b,float c):x(a),y(b),z(c) {}
+    Vec operator*(float s) const {return Vec(x*s,y*s,z*s);}
+    Vec operator+(const Vec& o) const {return Vec(x+o.x,y+o.y,z+o.z);}
+    Vec operator-(const Vec& o) const {return Vec(x-o.x,y-o.y,z-o.z);}
+    float sub_006605D0();
+    float sub_00401880();
+};
+struct Self;
+struct Object;
+extern "C" Object* sub_00443A00(int);
+struct Handle {int id; Object* get() {return sub_00443A00(id);} };
+struct Object {
+    char pad[16]; int id;
+    char pad2[0x54-20]; Vec forward; int pad3; Vec pos;
+    char pad4[0xe4-0x70]; Handle group;
+    char pad5[0x160-0xe8]; Byte active;
+    bool sub_005729B0();
+    int sub_00575460();
+    void sub_005772D0(int);
+    int sub_0060E7F0();
+    Self* sub_00574010();
+    void sub_0060E800(int);
+    void sub_00575160();
+};
+struct Group { char pad[0x30]; Object** list; int pad2; short count; };
+struct Event { char pad[0xd0]; Object* obj; char pad2[0xff-0xd4]; Byte handled; };
+struct Pair { int a,b; Pair() {} };
+struct Params {
+    Pair pair;
+    float tolerance;
+    char pad[9]; Byte flag; Byte pad2; Byte flag2;
+    char rest[20];
+    void sub_004FA510();
+};
+struct Game { char pad[0x2c]; int time; };
+struct State { bool sub_0044CBF0(); };
+struct Track { void sub_00509EF0(); };
+extern "C" Game* DAT_0080AC04;
+extern "C" Object* sub_004FA650(int,int);
+extern "C" Pair sub_004F98C0(float);
+extern "C" Object* sub_0060FBC0(Vec*,float);
+extern "C" void sub_0044F8E0(State*);
+inline float threshold() { return 0.7f*0.7f; }
+struct Self {
+    void sub_005032E0(Event*,unsigned,int);
+    bool sub_004FB670(Event*,unsigned);
+    void sub_00501A30(Vec*, Params*);
+    void sub_004FDA10(Object*);
+    __forceinline void reset() {
+        if (!F(Byte,0x54e)) {
+            F(Byte,0x549)=0;
+            F(Byte,0x551)=0;
+            F(Byte,0x54c)=0;
+            F(int,0xf4)=0;
+            F(int,0xf8)=0;
+            if(F(State*,0x9c)->sub_0044CBF0()) sub_0044F8E0(F(State*,0x9c));
+            V(int,0xe4)=0;
+            V(int,0xe0)=0;
+            V(int,0xdc)=0;
+            V(int,0xf0)=0;
+            V(int,0xec)=0;
+            V(int,0xe8)=0;
+            V(Byte,0x548)=0;
+            V(Byte,0xa0)=0;
+            V(float,0xe8)=-1000.f;
+            V(float,0xec)=-1000.f;
+            V(float,0xf0)=-1000.f;
+            V(Byte,0x54e)=0;
+            F(Track,0x2ac).sub_00509EF0();
+        }
+    }
+
+    Byte enabled() {return F(Byte,0x541);}
+};
+
+void Self::sub_005032E0(Event* ev,unsigned time,int)
+{
+    if (F(Byte,0x541)) {
+        if(F(Handle,0x84).get()->sub_005729B0()) {
+            if(ev->obj->active) return;
+            F(Handle,0x84).get()->sub_00575160();
+            sub_004FDA10(0);
+            return;
+        } else {
+            if(!F(Handle,0x224).get() && !F(Handle,0x31c).get()) return;
+            if(F(int,0x298)>0) {
+                if(sub_004FB670(ev,time) && time-F(unsigned,0x29c)<10000) {
+                    Object* obj=sub_004FA650(F(int,0x298),0);
+                    if(obj && obj->active && !obj->sub_00575460()) {
+                        Vec dir=obj->forward;
+                        dir.y=0;
+                        dir.sub_006605D0();
+                        Vec dest=dir*1.5f+obj->pos;
+                        Params opt;
+                        opt.sub_004FA510();
+
+                        opt.pair=sub_004F98C0(1.f);
+                        opt.tolerance=.25f;
+                        opt.flag2=0;
+                        opt.flag=1;
+                        sub_00501A30(&dest,&opt);
+                        const Vec& pos=F(Handle,0x84).get()->pos;
+                        float distance=Vec(pos.x-dest.x,0,pos.z-dest.z).sub_00401880();
+                        static float limit=threshold();
+                        if(distance<limit) {
+                            reset();
+                            int id=obj->id;
+                            F(Handle,0x84).get()->sub_005772D0(id);
+                            sub_004FDA10(0);
+                        }
+                    } else {
+                        reset();
+                        sub_004FDA10(0);
+                    }
+                    ev->handled=1;
+                    return;
+                }
+                if(time-F(unsigned,0x29c)>10000) F(Byte,0x541)=0;
+                sub_004FDA10(0);
+                return;
+            }
+            Vec& origin=F(Handle,0x84).get()->pos;
+            Object* nearObj=sub_0060FBC0(&origin,25.f);
+            if(!nearObj || !nearObj->active || nearObj->sub_0060E7F0() || nearObj->sub_00575460()) return;
+            Vec dir=nearObj->pos;
+            const Vec& own=F(Handle,0x84).get()->pos;
+            float distance=(dir-own).sub_00401880();
+            if(F(Handle,0x224).get()) {
+                Group* group=(Group*)F(Handle,0x224).get()->group.get();
+                if(group) {
+                    int i=0;
+                    if(i<group->count) {
+                        do {
+                            Object* other=group->list[(short)i];
+                            if(other==F(Handle,0x84).get()) continue;
+                            Self* s=other->sub_00574010();
+                            if(s && !s->enabled()) continue;
+                            if((dir-other->pos).sub_00401880()<distance) return;
+                        } while(++i < group->count);
+                    }
+                }
+            }
+            sub_004FDA10(nearObj);
+            return;
+        }
+    } else if(F(Handle,0x84).get()->sub_005729B0() && DAT_0080AC04->time-F(int,0x228)>5000) {
+        ev->obj->sub_0060E800(0);
+        F(Handle,0x84).get()->sub_00575160();
+    }
+    sub_004FDA10(0);
 }
 
 // ============================================================================

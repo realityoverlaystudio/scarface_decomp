@@ -1,13 +1,223 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, world/CharacterPropCollisionBroker.cpp (1 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, world/CharacterPropCollisionBroker.cpp (2 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 1 of 2 functions matched (50.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 2 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
 // ============================================================================
+
+// ============================================================================
+// [VERIFIED] CharacterPropCollisionBroker::vfunc_00 (0x00427460, 1141 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Handles character collisions with props and scales the response according to which characters are moving.
+// ============================================================================
+// bin: pc
+// va: 0x00427460
+// tool: Claude Code (Claude Fable 5.1), Codex (GPT-6), Claude Code (Claude Fable 5.2)
+// how: comparison 0x00428470 by dnb4ever (verified PC match) for the bounds init/copy idiom and accessor shapes; rest from the provided US PC disassembly
+// what: Resolves the two colliding characters from the collision event, bails out when the first is missing, inert or ignoring collisions, builds the contact bounds, then either pushes one or both characters apart (with scaling by which side is moving) or, when only one character is involved, notifies its prop and pushes it, and finally forwards the contact to the broker's second virtual; returns true only on the early special-prop push.
+
+struct Vec3 {
+    float x; /* off 0x0 */
+    float y; /* off 0x4 */
+    float z; /* off 0x8 */
+    Vec3() {}
+    Vec3(float fx, float fy, float fz) : x(fx), y(fy), z(fz) {}
+    Vec3 operator-() const { return Vec3(-x, -y, -z); }
+};
+
+/* velocity vector; trivially copied, measured by sub_00401880 */
+struct Vector3 {
+    float x; /* off 0x0 */
+    float y; /* off 0x4 */
+    float z; /* off 0x8 */
+    float sub_00401880();
+};
+
+struct Bounds {
+    float unk00; /* off 0x0 */
+    float unk04; /* off 0x4 */
+    float unk08; /* off 0x8 */
+    float unk0C; /* off 0xC */
+    float unk10; /* off 0x10 */
+    float unk14; /* off 0x14 */
+};
+
+struct Unk_00427460_B {
+    char pad_00[0x4]; /* off 0x0 */
+    Bounds unk04;     /* off 0x4 */
+};
+
+struct Unk_00427460_F {
+    char pad_00[0x22C]; /* off 0x0 */
+    int unk22C;         /* off 0x22C */
+};
+
+struct Unk_00427460_P;
+
+struct Unk_00427460_X {
+    bool sub_00402110();
+    void sub_00402880(Unk_00427460_P *);
+};
+
+struct Unk_00427460_O;
+
+struct Character {
+    char pad_00[0x1AC];     /* off 0x0 */
+    Unk_00427460_X *unk1AC; /* off 0x1AC */
+    char pad_1B0[0x270];    /* off 0x1B0 */
+    char unk420;            /* off 0x420 */
+    bool sub_00572890();
+    bool sub_00572C90();
+    bool sub_004019A0();
+    const Vector3 &sub_00572E60();
+    Unk_00427460_F *sub_00571640();
+    void sub_00571950(Unk_00427460_O *, const Vec3 &, float, const Bounds &);
+    void sub_00571920(Unk_00427460_O *, const Vec3 &, float, const Bounds &);
+    void sub_00575800(Character *);
+};
+
+struct Unk_00427460_A {
+    char pad_00[0x14]; /* off 0x0 */
+    Character *unk14;  /* off 0x14 */
+};
+
+struct Unk_00427460_P {
+    char pad_00[0x14]; /* off 0x0 */
+    void *unk14;       /* off 0x14 */
+    short sub_0041FEB0();
+};
+
+struct Event {
+    Unk_00427460_A *sub_00673C00();
+    Unk_00427460_P *sub_004979A0();
+    Unk_00427460_B *sub_00426B80();
+    Unk_00427460_O *sub_00426BA0();
+    Unk_00427460_O *sub_00426BF0();
+    Vec3 sub_00426C40();
+    float sub_00426F00();
+};
+
+extern "C" void *__cdecl sub_007027CC(void *, int, void *, void *, int);
+extern "C" bool __cdecl sub_00402A40(float, float, float);
+extern "C" char DAT_007B8C70[];
+extern "C" char DAT_007B8CBC[];
+extern "C" float DAT_007644EC;
+
+/* tests both velocities for rest; they are taken by value, and arguments evaluate right to left, so va is copied before vb */
+__forceinline void checkStill(Vector3 vb, Vector3 va, bool &zeroB, bool &zeroA)
+{
+    zeroA = sub_00402A40(va.sub_00401880(), 0.0f, 1.0e-5f);
+    zeroB = sub_00402A40(vb.sub_00401880(), 0.0f, 1.0e-5f);
+}
+
+struct CharacterPropCollisionBroker {
+    virtual bool vfunc_00(Event *ev);
+    virtual void vfunc_01(Character *, Unk_00427460_P *, Unk_00427460_O *);
+};
+
+bool CharacterPropCollisionBroker::vfunc_00(Event *ev)
+{
+    Character *a = ev->sub_00673C00()->unk14;
+    Character *b = 0;
+    if (ev->sub_004979A0()->sub_0041FEB0() == -1) {
+        void *other = ev->sub_004979A0()->unk14;
+        b = (Character *)sub_007027CC(other, 0, DAT_007B8C70, DAT_007B8CBC, 0);
+    }
+    if (!a) {
+        return false;
+    }
+    if (!a->unk420 && !b) {
+        return false;
+    }
+    if (a->sub_00572890()) {
+        return false;
+    }
+
+    Bounds bounds;
+    bounds.unk00 = 1.0e12f;
+    bounds.unk04 = 1.0e12f;
+    bounds.unk08 = 1.0e12f;
+    bounds.unk0C = -1.0e12f;
+    bounds.unk10 = -1.0e12f;
+    bounds.unk14 = -1.0e12f;
+    if (ev->sub_00426B80()) {
+        Bounds *src = &ev->sub_00426B80()->unk04;
+        bounds.unk00 = src->unk00;
+        bounds.unk04 = src->unk04;
+        bounds.unk08 = src->unk08;
+        bounds.unk0C = src->unk0C;
+        bounds.unk10 = src->unk10;
+        bounds.unk14 = src->unk14;
+    }
+
+    bool aIgnores = a->sub_00572C90();
+    if (b) {
+        if (!aIgnores && !b->sub_00572C90()) {
+            bool special = false;
+            if (a->sub_004019A0()) {
+                special = true;
+            } else if (b->sub_004019A0()) {
+                Character *t = a;
+                a = b;
+                b = t;
+                special = true;
+            }
+            if (special) {
+                Unk_00427460_X *xa = a->unk1AC;
+                Unk_00427460_X *xb = b->unk1AC;
+                if (xa && xb) {
+                    if (xa->sub_00402110() && !xb->sub_00402110()) {
+                        b->sub_00571950(ev->sub_00426BF0(), -ev->sub_00426C40(), ev->sub_00426F00(), bounds);
+                        return true;
+                    }
+                    if (!xa->sub_00402110() && xb->sub_00402110()) {
+                        a->sub_00571950(ev->sub_00426BA0(), ev->sub_00426C40(), ev->sub_00426F00(), bounds);
+                        return true;
+                    }
+                }
+            }
+            bool zeroA;
+            bool zeroB;
+            checkStill(b->sub_00572E60(), a->sub_00572E60(), zeroB, zeroA);
+            if (special) {
+                if ((!zeroA && (a->sub_00571640()->unk22C & 1)) || (zeroB && (b->sub_00571640()->unk22C & 1))) {
+                    a->sub_00571950(ev->sub_00426BA0(), ev->sub_00426C40(), ev->sub_00426F00() * DAT_007644EC, bounds);
+                } else {
+                    b->sub_00571950(ev->sub_00426BF0(), -ev->sub_00426C40(), ev->sub_00426F00() * DAT_007644EC, bounds);
+                }
+            } else {
+                float scale;
+                bool both = false;
+                if (zeroA && zeroB) {
+                    scale = 0.25f;
+                } else if (!zeroA && !zeroB) {
+                    both = true;
+                    scale = 0.25f;
+                } else {
+                    scale = 0.5f;
+                }
+                if (zeroA || both) {
+                    b->sub_00571950(ev->sub_00426BF0(), -ev->sub_00426C40(), ev->sub_00426F00() * scale, bounds);
+                }
+                if (zeroB || both) {
+                    a->sub_00571950(ev->sub_00426BA0(), ev->sub_00426C40(), ev->sub_00426F00() * scale, bounds);
+                }
+            }
+            b->sub_00575800(a);
+            a->sub_00575800(b);
+        }
+    } else if (!aIgnores) {
+        Unk_00427460_X *xa = a->unk1AC;
+        if (xa) {
+            xa->sub_00402880(ev->sub_004979A0());
+        }
+        a->sub_00571920(ev->sub_00426BA0(), ev->sub_00426C40(), ev->sub_00426F00(), bounds);
+    }
+    vfunc_01(a, ev->sub_004979A0(), ev->sub_00426BA0());
+    return false;
+}
 
 // ============================================================================
 // [VERIFIED] CharacterPropCollisionBroker::vfunc_01 (0x004278E0, 508 B)
