@@ -5,8 +5,57 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T14:15:15Z</updated>
+  <updated>2026-12-17T14:54:04Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>audio::Sequence::vfunc_06 (PC, 110 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006EDA30"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006EDA30</id>
+    <updated>2026-12-17T14:54:04Z</updated>
+    <summary>Copies the input record with its owning sequence, then requires a kind of 1 and two successful member checks. 0x006EDA30 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006E93A0 (PC, 162 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E93A0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E93A0</id>
+    <updated>2026-12-17T14:54:04Z</updated>
+    <summary>Starts a hash lookup by storing the key, masked bucket and odd step, then probes for a match, empty bucket or sentinel. 0x006E93A0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006A8750 (PC, 309 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A8750"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006A8750</id>
+    <updated>2026-12-17T14:54:03Z</updated>
+    <summary>Loads a PNG palette with optional transparency, creates an 8-bit image, and passes it each decoded row before finalizing it. 0x006A8750 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006967C0 (PC, 187 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006967C0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006967C0</id>
+    <updated>2026-12-17T14:54:03Z</updated>
+    <summary>Constructs a matrix-bearing object, setting default flags and unit scales and clearing its vectors and inherited fields. 0x006967C0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0053FCB0 (PC, 331 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0053FCB0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0053FCB0</id>
+    <updated>2026-12-17T14:54:02Z</updated>
+    <summary>Returns the current record's second value list and its length, the override list in special mode, or null when inactive or invalid. 0x0053FCB0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0052A8E0 (PC, 219 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0052A8E0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0052A8E0</id>
+    <updated>2026-12-17T14:54:02Z</updated>
+    <summary>Resolves a named entry, builds a condition from the alternate name or the entry name if it is empty, and returns the guarded result. 0x0052A8E0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0044E410 (PC, 173 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0044E410"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0044E410</id>
+    <updated>2026-12-17T14:54:01Z</updated>
+    <summary>Returns true if any of four objects passes a check with the point's height in range, or clears the output and returns false. 0x0044E410 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_006A6C80 (PC, 2008 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A6C80"/>
@@ -307,54 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x006AAE60</id>
     <updated>2026-12-17T07:50:24Z</updated>
     <summary>Interpolates two curves, updates a particle's vertical accumulator and position, then moves the position into the emitter's space, transforms it by the emitter' 0x006AAE60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0069C2A0 (PC, 506 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0069C2A0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0069C2A0</id>
-    <updated>2026-12-17T07:50:23Z</updated>
-    <summary>Loads a texture chunk's header and its image or volume child chunks, builds the texture and gives it the stored name. 0x0069C2A0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::SpriteLoader::vfunc_09 (PC, 490 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0068DA60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0068DA60</id>
-    <updated>2026-12-17T07:50:22Z</updated>
-    <summary>Reads a sprite's name and header fields from the chunk, loads its image from a named file or an embedded chunk, names the result and marks whether the format fi 0x0068DA60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0068C4D0 (PC, 490 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0068C4D0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0068C4D0</id>
-    <updated>2026-12-17T07:50:21Z</updated>
-    <summary>Reads a sprite's name and header fields from the chunk, loads its image from a named file or an embedded chunk, marks whether the format field was 1 and names t 0x0068C4D0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::Image32::vfunc_09 (PC, 219 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0068C000"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0068C000</id>
-    <updated>2026-12-17T07:50:19Z</updated>
-    <summary>Resizes a 32-bit-per-pixel image to a new width and height, keeping the pixels of the part that overlaps the old image and clearing the rest. 0x0068C000 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::PointLight::vfunc_11 (PC, 170 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006895F0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006895F0</id>
-    <updated>2026-12-17T07:50:18Z</updated>
-    <summary>When the point light is enabled, fills a light parameter block (position, default direction, colour, type 1 and fixed ranges) and submits it with the input to t 0x006895F0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00686920 (PC, 267 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00686920"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00686920</id>
-    <updated>2026-12-17T07:50:17Z</updated>
-    <summary>Constructor of the sprite particle emitter's settings block: unit scales and colour factors, zeroed counters and rates, a 10 and a 30 unit default, a -1 index, 0x00686920 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::DisplayList::vfunc_08 (PC, 382 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00686290"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00686290</id>
-    <updated>2026-12-17T07:50:16Z</updated>
-    <summary>Records one scene item in the current display slot: stores the combined or copied matrix and the scene and extra references, applies the scene's modifier to the 0x00686290 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

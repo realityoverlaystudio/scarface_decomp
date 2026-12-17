@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15771 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15777 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,771 of 16,952 functions matched (93.03%). NOT COMPLETE YET.
-// The 1,181 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,777 of 16,952 functions matched (93.07%). NOT COMPLETE YET.
+// The 1,175 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -77652,6 +77652,71 @@ void __cdecl sub_0044E3F0(int arg0, int arg1) {
     int value;
 
     sub_0044E360(arg0, (int)(&value), arg1, 0);
+}
+
+// ============================================================================
+// [VERIFIED] sub_0044E410 (0x0044E410, 173 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns true if any of four objects passes a check with the point's height in range, or clears the output and returns false.
+// ============================================================================
+// bin: pc
+// va: 0x0044E410
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0044E4C0 by dnb4ever.
+// what: Returns true if any of four objects passes a check with the point's height in range, or clears the output and returns false.
+
+struct Point {
+    float x; /* off 0x00 */
+    float y; /* off 0x04 */
+    float z; /* off 0x08 */
+};
+
+struct Result {
+    int unk00; /* off 0x00 */
+    int unk04; /* off 0x04 */
+    int unk08; /* off 0x08 */
+    int unk0C; /* off 0x0C */
+    int unk10; /* off 0x10 */
+    int unk14; /* off 0x14 */
+    int unk18; /* off 0x18 */
+    int unk1C; /* off 0x1C */
+    int unk20; /* off 0x20 */
+    int unk24; /* off 0x24 */
+    int unk28; /* off 0x28 */
+    int unk2C; /* off 0x2C */
+};
+
+struct Object {
+    bool sub_0044B100(const Point *center, float above, float below, const Point *point, bool arg4, Result *out);
+};
+
+extern "C" Object *DAT_0080FC44[4];
+
+extern "C" bool __cdecl sub_0044E410(const Point *center, float above, float below, const Point *point, bool arg4, Result *out) {
+    for (int index = 0; index < 4; index++) {
+        Object *object = DAT_0080FC44[index];
+        if (object != 0) {
+            if (object->sub_0044B100(center, above, below, point, arg4, out) &&
+                center->y - below <= point->y && above + center->y >= point->y) {
+                return true;
+            }
+        }
+    }
+    if (out != 0) {
+        out->unk00 = 0;
+        out->unk04 = 0;
+        out->unk08 = 0;
+        out->unk0C = 0;
+        out->unk1C = 0;
+        out->unk20 = 0;
+        out->unk24 = 0;
+        out->unk10 = 0;
+        out->unk14 = 0;
+        out->unk18 = 0;
+        out->unk2C = 0;
+        out->unk28 = 0;
+    }
+    return false;
 }
 
 // ============================================================================
@@ -272841,6 +272906,45 @@ Class_0052D910* Class_0052A840::sub_0052A840(Class_004F8050 condition)
 }
 
 // ============================================================================
+// [VERIFIED] sub_0052A8E0 (0x0052A8E0, 219 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resolves a named entry, builds a condition from the alternate name or the entry name if it is empty, and returns the guarded result.
+// ============================================================================
+// bin: pc
+// va: 0x0052A8E0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0052AA50 by dnb4ever.
+// what: Resolves a named entry, builds a condition from the alternate name or the entry name if it is empty, and returns the guarded result.
+
+#include <string.h>
+
+struct Object { virtual void add(); virtual void release(); };
+struct Class_0041EAA0 { int value; Class_0041EAA0(const char*); Class_0041EAA0(const Class_0041EAA0&); ~Class_0041EAA0(); };
+struct Ptr {
+ Object* p;
+ Ptr(const Ptr& s):p(0) { Object* v=s.p; if(v) {v->add();if(p)p->release();}p=v; }
+ ~Ptr() {if(p)p->release();p=0;}
+};
+extern "C" Ptr __cdecl sub_0052E9C0(int,Class_0041EAA0);
+struct Owner {
+ int value;
+ int sub_0052A420(const char*);
+ int sub_00529BE0(int);
+ int sub_00529590(int,int);
+ int sub_0052A640(int,Ptr);
+ int sub_0052A8E0(const char*,const char*);
+};
+int Owner::sub_0052A8E0(const char* a,const char* b) {
+ int entry=sub_0052A420(a);
+ int result=sub_00529590(entry,sub_00529BE0(1));
+ int length=strlen(b);
+ const char* name=length==0?a:b;
+ int initial=value;
+ Ptr condition=sub_0052E9C0(initial,Class_0041EAA0(name));
+ return sub_0052A640(result,condition);
+}
+
+// ============================================================================
 // [VERIFIED] sub_0052A9C0 (0x0052A9C0, 132 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Copies two optional names, resolves their entry, converts the input value, and submits it with the entry's counted reference.
@@ -290197,6 +290301,97 @@ int Class_0053FC80::sub_0053FC80()
     if (m_Field5C6) {
         return m_Field5B8;
     }
+    return 0;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0053FCB0 (0x0053FCB0, 331 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns the current record's second value list and its length, the override list in special mode, or null when inactive or invalid.
+// ============================================================================
+// bin: pc
+// va: 0x0053FCB0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0053FAB0 by dnb4ever.
+// what: Returns the current record's second value list and its length, the override list in special mode, or null when inactive or invalid.
+
+struct Rec {
+    char data[12];
+    signed char first;
+    signed char second;
+    char pad[2];
+};
+
+struct Ctx {
+    char head[0x64];
+    Rec records[30];
+    int firstValues[60];
+    int secondValues[56];
+    Rec special;
+    int specialFirst[60];
+    int specialSecond[40];
+    char gap5B4[12];
+    signed char count;
+    signed char firstEnd;
+    signed char secondEnd;
+    signed char index;
+    char gap5C4[2];
+    bool active;
+    char gap5C7;
+    bool active2;
+    char gap5C9[4];
+    bool mode;
+
+    Rec* current() {
+        if (!mode && (index < 0 || index >= count))
+            return 0;
+        if (mode)
+            return &special;
+        return &records[index];
+    }
+
+    Rec* sub_0053FA10();
+    int* sub_0053FCB0(int* length);
+};
+
+// Same-module helper, body inferred from its use here and the search in 0053FAB0;
+// not checked against retail 0053FA10. Finds the next record with a second list.
+Rec* Ctx::sub_0053FA10() {
+    Rec* record = current();
+    if (!record || mode)
+        return 0;
+    for (int n = (int)(record - records) + 1; n < count; ++n) {
+        if (records[n].second != -1)
+            return &records[n];
+    }
+    return 0;
+}
+
+int* Ctx::sub_0053FCB0(int* length) {
+    if (active || active2) {
+        Rec* record = current();
+        if (record) {
+            signed char start = record->second;
+            if (start != -1) {
+                if (mode) {
+                    int n;
+                    for (n = 0; n < 40; ++n) {
+                        if (!specialSecond[n])
+                            break;
+                    }
+                    *length = n;
+                    return specialSecond;
+                }
+                Rec* next = sub_0053FA10();
+                if (!next)
+                    *length = secondEnd - start;
+                else
+                    *length = next->second - start;
+                return &secondValues[record->second];
+            }
+        }
+    }
+    *length = 0;
     return 0;
 }
 
@@ -570194,6 +570389,74 @@ sub_00695DE0(a,n,c,d,e);
 }
 
 // ============================================================================
+// [VERIFIED] sub_006967C0 = pure3d::BillboardQuad::BillboardQuad (0x006967C0, 187 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Constructs a matrix-bearing object, setting default flags and unit scales and clearing its vectors and inherited fields.
+// ============================================================================
+// bin: pc
+// va: 0x006967C0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00698BE0 by dnb4ever.
+// what: Constructs a matrix-bearing object, setting default flags and unit scales and clearing its vectors and inherited fields.
+namespace math {
+struct Vector3 {
+    float x, y, z;
+    void set(float a, float b, float c) { x = a; y = b; z = c; }
+};
+struct Vector4 {
+    float x, y, z, w;
+    void set(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+};
+struct Matrix {
+    float m[16];
+    void sub_006608C0();
+};
+}
+
+struct Handle {
+    int value;
+    Handle() : value(-1) {}
+};
+
+struct Class_006683F0 {
+    virtual void f();
+    char pad04[8];
+    math::Vector3 f0c;
+    math::Vector3 f18;
+    math::Vector4 f24;
+    Class_006683F0();
+};
+
+struct Class_006967C0 : Class_006683F0 {
+    bool f34;
+    Handle f38;
+    math::Matrix matrix;
+    float f7c, f80;
+    int f84;
+    bool f88;
+    int f8c;
+    int f90;
+    math::Vector3 f94;
+    math::Vector4 fa0;
+    math::Vector3 fb0;
+    int fbc, fc0;
+    virtual void f() {}
+    Class_006967C0();
+};
+
+Class_006967C0::Class_006967C0()
+    : f34(true), f7c(1.0f), f80(1.0f), f84(0), f88(true), f8c(1), f90(0), fbc(0), fc0(0)
+{
+    matrix.sub_006608C0();
+    f94.set(0.0f, 0.0f, 0.0f);
+    fa0.set(1.0f, 1.0f, 1.0f, 1.0f);
+    fb0.set(0.0f, 0.0f, 0.0f);
+    f18.set(0.0f, 0.0f, 0.0f);
+    f0c.set(0.0f, 0.0f, 0.0f);
+    f24.set(0.0f, 0.0f, 0.0f, 0.0f);
+}
+
+// ============================================================================
 // [VERIFIED] sub_00696F00 = pure3d::BillboardCutOffQuad::BillboardCutOffQuad (0x00696F00, 127 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -579778,6 +580041,73 @@ static __declspec(noinline) void sub_006A85B0(void*info,void*png,Img*obj){
  obj->done();
 }
 extern "C" void wrapper(void*info,void*png,Img*obj){sub_006A85B0(info,png,obj);}
+
+// ============================================================================
+// [VERIFIED] sub_006A8750 (0x006A8750, 309 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Loads a PNG palette with optional transparency, creates an 8-bit image, and passes it each decoded row before finalizing it.
+// ============================================================================
+// bin: pc
+// va: 0x006A8750
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006A85B0 by dnb4ever.
+// what: Loads a PNG palette with optional transparency, creates an 8-bit image, and passes it each decoded row before finalizing it.
+
+extern "C" {
+unsigned long __cdecl sub_006B8AC0(void* png, void* info);
+unsigned long __cdecl sub_006B8AE0(void* png, void* info);
+int __cdecl sub_006B8B60(void* png, void* info, unsigned char** pal, int* num);
+unsigned long __cdecl sub_006B8A80(void* png, void* info, unsigned long flag);
+int __cdecl sub_006B8BA0(void* png, void* info, unsigned char** trans, int* num_trans, void* color);
+unsigned long __cdecl sub_006B8AA0(void* png, void* info);
+void __cdecl sub_006B8290(void* png, unsigned char* row, unsigned char* disp);
+void* __cdecl sub_006DC390(int flags, unsigned int size);
+void __cdecl sub_006DC520(void* p);
+}
+
+struct Img {
+    virtual void create(int width, int height, int bpp, int alpha, unsigned* palette, int flags);
+    virtual void v1();
+    virtual void row(unsigned char* data);
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void done();
+};
+
+static __declspec(noinline) void sub_006A8750(void* info, void* png, Img* obj) {
+    int w = sub_006B8AC0(png, info);
+    int h = sub_006B8AE0(png, info);
+    unsigned char* pal;
+    int num = 0;
+    sub_006B8B60(png, info, &pal, &num);
+    unsigned palette[256];
+    for (int i = 0; i < num; i++) {
+        unsigned char* p = pal + 3 * i;
+        palette[i] = (((((unsigned)p[0] | 0xffffff00) << 8) | p[1]) << 8) | p[2];
+    }
+    if (sub_006B8A80(png, info, 0x10) > 0) {
+        unsigned char* trans;
+        int ntrans;
+        sub_006B8BA0(png, info, &trans, &ntrans, 0);
+        for (int i = 0; i < ntrans; i++)
+            palette[i] = ((unsigned)trans[i] << 24) | (palette[i] & 0xffffff);
+    }
+    obj->create(w, h, 8, 0, palette, 0);
+    unsigned char* data = (unsigned char*)sub_006DC390(1, sub_006B8AA0(png, info));
+    for (int y = 0; y < h; y++) {
+        sub_006B8290(png, data, 0);
+        obj->row(data);
+    }
+    sub_006DC520(data);
+    obj->done();
+}
+
+extern "C" void wrapper(void* info, void* png, Img* obj) { sub_006A8750(info, png, obj); }
 
 // ============================================================================
 // [VERIFIED] sub_006A8DA0 (0x006A8DA0, 99 B)
@@ -608276,6 +608606,54 @@ int Class_006E9340::sub_006E9340()
         }
         return *(int*)(*(int*)r_edx+r_eax*4);
     }
+}
+
+// ============================================================================
+// [VERIFIED] sub_006E93A0 (0x006E93A0, 162 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Starts a hash lookup by storing the key, masked bucket and odd step, then probes for a match, empty bucket or sentinel.
+// ============================================================================
+// bin: pc
+// va: 0x006E93A0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006E9450 by dnb4ever.
+// what: Starts a hash lookup by storing the key, masked bucket and odd step, then probes for a match, empty bucket or sentinel.
+
+struct Tbl
+{
+    int** buckets;
+    int* keys;
+    int f8;
+    unsigned short mask;
+};
+
+class It
+{
+public:
+    Tbl* t;
+    int val;
+    int idx;
+    int inc;
+    int* sub_006E93A0(int key);
+};
+
+int* It::sub_006E93A0(int key)
+{
+    Tbl* table = t;
+    unsigned count = 0;
+    val = key;
+    idx = key & (table->mask - 1);
+    unsigned step = ((key & 0x1fc00) | 0x200u) >> 9;
+    inc = step;
+    while (t->buckets[idx])
+    {
+        if (table->keys[idx] == key) break;
+        if (table->buckets[idx] == &table->f8) break;
+        if (++count > (unsigned)(table->mask - 1)) return 0;
+        idx += step;
+        idx &= table->mask - 1;
+    }
+    return table->buckets[idx];
 }
 
 // ============================================================================
