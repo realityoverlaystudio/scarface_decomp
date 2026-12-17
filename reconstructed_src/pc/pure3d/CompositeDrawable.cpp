@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/CompositeDrawable.cpp (14 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/CompositeDrawable.cpp (15 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 14 of 16 functions matched (87.50%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15 of 16 functions matched (93.75%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -666,6 +666,94 @@ void CompositeDrawable::vfunc_11()
 }
 
 }
+
+// ============================================================================
+// [VERIFIED] pure3d::CompositeDrawable::vfunc_12 (0x00693C20, 116 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces a shared reference and passes it to each nonempty child.
+// ============================================================================
+// bin: pc
+// va: 0x00693C20
+// tool: Codex (GPT-6)
+// what: Replaces a shared reference and passes it to each nonempty child.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Shared {
+    static void assign(Shared*& dest, Shared* value) {
+        if (value)
+            value->AddRef();
+        if (dest)
+            dest->Release();
+        dest = value;
+    }
+
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+};
+
+struct Child {
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_01() = 0;
+    virtual void vfunc_02() = 0;
+    virtual void vfunc_03() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_05() = 0;
+    virtual void vfunc_06() = 0;
+    virtual void vfunc_07() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_09() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_11() = 0;
+    virtual void vfunc_12(Shared*) = 0;
+};
+
+struct Entry {
+    Child* child;
+    int m_Field04;
+};
+
+struct Entries {
+    Entry* begin;
+    Entry* end;
+    unsigned short count() const { return end - begin; }
+    Entry& operator[](int i) { return begin[i]; }
+};
+
+struct Group {
+    char m_Field00[36];
+    Entries entries;
+};
+
+struct Receiver {
+    void sub_0066DB60(Shared*);
+};
+
+struct CompositeDrawable {
+    char m_Field00[64];
+    Shared* m_shared;
+    Group* m_group;
+    int m_Field48;
+    Receiver* m_receiver;
+
+    void vfunc_12(Shared* value);
+};
+
+void CompositeDrawable::vfunc_12(Shared* value)
+{
+    Shared::assign(m_shared, value);
+    if (m_receiver)
+        m_receiver->sub_0066DB60(m_shared);
+    unsigned short count = m_group->entries.count();
+    for (unsigned short i = 0; i < count; ++i) {
+        Child* child = m_group->entries[i].child;
+        if (child)
+            child->vfunc_12(m_shared);
+    }
+}
+
+} // namespace pure3d
 
 // ============================================================================
 // [VERIFIED] pure3d::CompositeDrawable::vfunc_15 (0x00693D80, 94 B)

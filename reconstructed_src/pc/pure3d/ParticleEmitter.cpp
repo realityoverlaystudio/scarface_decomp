@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ParticleEmitter.cpp (16 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ParticleEmitter.cpp (17 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16 of 17 functions matched (94.12%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 17 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -493,6 +491,99 @@ int ParticleEmitter::vfunc_38()
     return m_Field88;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::ParticleEmitter::vfunc_25 (0x00687000, 364 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates the emitter frame and interpolation amount for a time clamped between zero and one.
+// ============================================================================
+// bin: pc
+// va: 0x00687000
+// tool: OpenAI Codex GPT-6
+// what: Updates the emitter frame and interpolation amount for a time clamped between zero and one.
+#define _DLL
+#include <math.h>
+namespace pure3d {
+struct Receiver {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12(float);
+};
+struct ParticleEmitter {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25(float t);
+    char m_Field04[124];
+    Receiver* receiver;
+    int m_Field84[2];
+    unsigned count;
+    int index;
+    float fraction, time;
+    bool interpolate;
+};
+static inline bool nearEqual(float x,float y) {
+    union { float f; unsigned u; } delta;
+    delta.f=x-y;
+    delta.u &= 0x7fffffff;
+    return delta.f <= 0.00001f;
+}
+void ParticleEmitter::vfunc_25(float t) {
+    if(!(t>=0.f && t<=1.f)) t=t>1.f ? 1.f : 0.f;
+    if(!nearEqual(t,time)) {
+        if(count>1) {
+            float scaled=(int)(count-1)*t;
+            index=(int)floor((double)scaled);
+            time=t;
+            fraction=scaled-index;
+            if(nearEqual(fraction,1.f)) {
+                ++index;
+                interpolate=false;
+                fraction=0;
+            } else if(nearEqual(fraction,0.f)) interpolate=false;
+            else interpolate=true;
+        } else {
+            index=0;
+            time=0;
+            interpolate=true;
+            fraction=0;
+        }
+    }
+    if(receiver) receiver->vfunc_12(time);
+}
 }
 
 // ============================================================================
