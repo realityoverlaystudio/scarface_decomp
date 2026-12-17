@@ -403839,6 +403839,24 @@
       "ref": "unprotected",
       "what": "Loads a collision object, sets its name and enabled flag, and uses a default when its reference is missing.",
       "what_how": "human"
+    },
+    "pc:0x006CD0C0": {
+      "bin": "pc",
+      "va": "0x006CD0C0",
+      "size": 812,
+      "symbol": "ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_11",
+      "match": "vfunc_11@BroadPhaseDetectorSweepAndPrune@ravenphysics@@|vfunc_11@BroadPhaseDetectorSweepAndPrune@ravenphysics@",
+      "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4",
+      "source": "portal",
+      "verified_by": "RRutherrfordd (Founder)",
+      "tool_used": "OpenAI Codex GPT-6",
+      "verified_at": "2026-12-17 06:57:28",
+      "compiler": "13.10.3052",
+      "code": "// bin: pc\n// va: 0x006CD0C0\n// tool: OpenAI Codex GPT-6\n// what: Checks nearby boxes for overlaps by scanning outward from the midpoint of the query.\nnamespace ravenphysics {\nstruct Vec { float x,y,z; };\nstruct Box {\n    unsigned m_Field00[2];\n    Vec low,high;\n    char m_Field20[20];\n    unsigned flags,mask;\n    Vec center() const {\n        Vec c={static_cast<const volatile Vec&>(low).x+high.x,high.y+low.y,high.z+low.z};\n        c.x*=.5f; c.y*=.5f; c.z*=.5f;\n        return c;\n    }\n};\nextern \"C\" void sub_006C6150(Box*,Box*,void*);\n__forceinline void check(Box* q,Box* b,void* result) {\n    if(b->high.x>=q->low.x && b->low.x<=q->high.x &&\n       b->high.y>=q->low.y && b->low.y<=q->high.y &&\n       b->high.z>=q->low.z && b->low.z<=q->high.z && (b->mask&0x1ffffff))\n        sub_006C6150(q,b,result);\n}\nstruct BroadPhaseDetectorSweepAndPrune {\n    virtual void vfunc_00();\n    virtual void vfunc_01();\n    virtual void vfunc_02();\n    virtual void vfunc_03();\n    virtual void vfunc_04();\n    virtual void vfunc_05();\n    virtual void vfunc_06();\n    virtual void vfunc_07();\n    virtual void vfunc_08();\n    virtual void vfunc_09();\n    virtual void vfunc_10();\n    virtual void vfunc_11(Box*,void*,unsigned);\n    unsigned sub_006CD000(float);\n    char m_Field04[156];\n    Box** sorted;\n    Box** end;\n    int m_FieldA8[2];\n    Box** second;\n    Box** secondEnd;\n    int m_FieldB8[2];\n    float radius;\n};\nvoid BroadPhaseDetectorSweepAndPrune::vfunc_11(Box* q,void* result,unsigned flags) {\n    if(flags&1) {\n        for(unsigned i=0;i<unsigned(secondEnd-second);++i) {\n            Box* b=static_cast<volatile BroadPhaseDetectorSweepAndPrune*>(this)->second[i];\n            if(!(b->flags&4) && q->high.x<b->low.x) break;\n            check(q,b,result);\n        }\n    }\n    if(flags&2) {\n        float lo=q->low.x, hi=q->high.x;\n        // Taking the lower bound by reference preserves the load order in VC7.1.\n        const float& left=lo;\n        unsigned start=sub_006CD000((left+hi)*.5f);\n        if(start>0) {\n            unsigned i=start-1;\n            Box* b=sorted[i];\n            for(;;) {\n                if(!(b->flags&4)) {\n                    Vec c=b->center();\n                    if(!(c.x+radius>lo)) break;\n                }\n                check(q,b,result);\n                if(i<=0) break;\n                b=sorted[--i];\n            }\n        }\n        if(start!=unsigned(end-sorted)) {\n            unsigned i=start;\n            Box* b=static_cast<volatile BroadPhaseDetectorSweepAndPrune*>(this)->sorted[i];\n            for(;;) {\n                if(!(b->flags&4)) {\n                    Vec c=b->center();\n                    if(!(c.x-radius<hi)) break;\n                }\n                check(q,b,result);\n                if(++i>=unsigned(end-sorted)) break;\n                b=static_cast<volatile BroadPhaseDetectorSweepAndPrune*>(this)->sorted[i];\n            }\n        }\n    }\n}\n}",
+      "note": "",
+      "ref": "unprotected",
+      "what": "Checks nearby boxes for overlaps by scanning outward from the midpoint of the query.",
+      "what_how": "human"
     }
   },
   "reset": {

@@ -3,6 +3,18 @@
  "note": "Plain numbers in a function's code that fall inside the game file's own address range, so the checker would take them for hard-coded addresses (which never count as matched source). Each is listed for one function of one game file after someone looked at the original instructions and saw a number, with the reason. The checker lets that value through as an immediate operand of that function only; memory read or written at the value is still a hard-coded address.",
  "numbers": [
   {
+   "file": "Scarface.exe",
+   "va": "0x006AB4B0",
+   "value": "0x007FFFFF",
+   "why": "Retail AND at 0x006AB5F6, 0x006AB65F and 0x006AB6BE keeps the low 23 bits. OR with 0x3F800000 in the same register sets the exponent for a float in [1, 2)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006AB900",
+   "value": "0x007FFFFF",
+   "why": "Retail AND at 0x006ABA96, 0x006ABAFF, 0x006ABB5E, 0x006ABC2E and 0x006ABC70 keeps the low 23 bits. OR with 0x3F800000 in the same register sets the exponent for a float in [1, 2)."
+  },
+  {
    "file": "default.xbe",
    "va": "0x002A9610",
    "value": "0x0010FFFF",

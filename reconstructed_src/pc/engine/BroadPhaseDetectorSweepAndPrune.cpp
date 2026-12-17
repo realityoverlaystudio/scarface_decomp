@@ -1,13 +1,108 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/BroadPhaseDetectorSweepAndPrune.cpp (11 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/BroadPhaseDetectorSweepAndPrune.cpp (12 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 11 of 14 functions matched (78.57%). NOT COMPLETE YET.
-// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 12 of 14 functions matched (85.71%). NOT COMPLETE YET.
+// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
 // ============================================================================
+
+// ============================================================================
+// [VERIFIED] ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_11 (0x006CD0C0, 812 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Checks nearby boxes for overlaps by scanning outward from the midpoint of the query.
+// ============================================================================
+// bin: pc
+// va: 0x006CD0C0
+// tool: OpenAI Codex GPT-6
+// what: Checks nearby boxes for overlaps by scanning outward from the midpoint of the query.
+namespace ravenphysics {
+struct Vec { float x,y,z; };
+struct Box {
+    unsigned m_Field00[2];
+    Vec low,high;
+    char m_Field20[20];
+    unsigned flags,mask;
+    Vec center() const {
+        Vec c={static_cast<const volatile Vec&>(low).x+high.x,high.y+low.y,high.z+low.z};
+        c.x*=.5f; c.y*=.5f; c.z*=.5f;
+        return c;
+    }
+};
+extern "C" void sub_006C6150(Box*,Box*,void*);
+__forceinline void check(Box* q,Box* b,void* result) {
+    if(b->high.x>=q->low.x && b->low.x<=q->high.x &&
+       b->high.y>=q->low.y && b->low.y<=q->high.y &&
+       b->high.z>=q->low.z && b->low.z<=q->high.z && (b->mask&0x1ffffff))
+        sub_006C6150(q,b,result);
+}
+struct BroadPhaseDetectorSweepAndPrune {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11(Box*,void*,unsigned);
+    unsigned sub_006CD000(float);
+    char m_Field04[156];
+    Box** sorted;
+    Box** end;
+    int m_FieldA8[2];
+    Box** second;
+    Box** secondEnd;
+    int m_FieldB8[2];
+    float radius;
+};
+void BroadPhaseDetectorSweepAndPrune::vfunc_11(Box* q,void* result,unsigned flags) {
+    if(flags&1) {
+        for(unsigned i=0;i<unsigned(secondEnd-second);++i) {
+            Box* b=static_cast<volatile BroadPhaseDetectorSweepAndPrune*>(this)->second[i];
+            if(!(b->flags&4) && q->high.x<b->low.x) break;
+            check(q,b,result);
+        }
+    }
+    if(flags&2) {
+        float lo=q->low.x, hi=q->high.x;
+        // Taking the lower bound by reference preserves the load order in VC7.1.
+        const float& left=lo;
+        unsigned start=sub_006CD000((left+hi)*.5f);
+        if(start>0) {
+            unsigned i=start-1;
+            Box* b=sorted[i];
+            for(;;) {
+                if(!(b->flags&4)) {
+                    Vec c=b->center();
+                    if(!(c.x+radius>lo)) break;
+                }
+                check(q,b,result);
+                if(i<=0) break;
+                b=sorted[--i];
+            }
+        }
+        if(start!=unsigned(end-sorted)) {
+            unsigned i=start;
+            Box* b=static_cast<volatile BroadPhaseDetectorSweepAndPrune*>(this)->sorted[i];
+            for(;;) {
+                if(!(b->flags&4)) {
+                    Vec c=b->center();
+                    if(!(c.x-radius<hi)) break;
+                }
+                check(q,b,result);
+                if(++i>=unsigned(end-sorted)) break;
+                b=static_cast<volatile BroadPhaseDetectorSweepAndPrune*>(this)->sorted[i];
+            }
+        }
+    }
+}
+}
 
 // ============================================================================
 // [VERIFIED] ravenphysics::BroadPhaseDetectorSweepAndPrune::vfunc_13 (0x006CD3F0, 85 B)
