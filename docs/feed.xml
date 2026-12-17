@@ -5,8 +5,50 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T13:13:22Z</updated>
+  <updated>2026-12-17T13:53:15Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_006D9030 (PC, 1234 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D9030"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D9030</id>
+    <updated>2026-12-17T13:53:15Z</updated>
+    <summary>Builds a mesh from stream chunks, loading bounds, vertices, faces and 16-bit data, then widens collapsed Y and Z bounds. 0x006D9030 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006D2130 (PC, 1161 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D2130"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D2130</id>
+    <updated>2026-12-17T13:53:14Z</updated>
+    <summary>Tests a cylinder against a sphere and records a side, end-cap, or rim contact with its points, normal, and separation. 0x006D2130 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006AD3B0 (PC, 1547 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006AD3B0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006AD3B0</id>
+    <updated>2026-12-17T13:53:14Z</updated>
+    <summary>Builds an object from file chunks, filling indexed position, normal, UV and color lists and flagging each one found. 0x006AD3B0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0049EC40 (PC, 1117 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0049EC40"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0049EC40</id>
+    <updated>2026-12-17T13:53:13Z</updated>
+    <summary>Initializes the object, hashes four temporary names, joins a global list, and creates eight flagged children when given a source object. 0x0049EC40 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0047D350 (PC, 1121 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0047D350"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0047D350</id>
+    <updated>2026-12-17T13:53:12Z</updated>
+    <summary>Constructs the global loading object, then registers its named file handlers and numbered chunk loaders. 0x0047D350 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>renderer::VehicleLoader::vfunc_06 (PC, 1250 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0047A5B0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0047A5B0</id>
+    <updated>2026-12-17T13:53:12Z</updated>
+    <summary>Loads a named vehicle, finds its two models and eight skins, sets detail levels by distance, applies a random skin and outputs it. 0x0047A5B0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_005032E0 (PC, 1433 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005032E0"/>
@@ -314,47 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671B30</id>
     <updated>2026-12-17T07:50:11Z</updated>
     <summary>Reads a bool channel (frame numbers and a starting value that flips at every frame, packed one bit per frame) from a chunk file and returns it. 0x00671B30 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671A00 (PC, 289 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671A00"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671A00</id>
-    <updated>2026-12-17T07:50:10Z</updated>
-    <summary>Reads a string channel (frame numbers and a name for each, kept as its id) from a chunk file and returns it. 0x00671A00 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671590 (PC, 1135 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671590"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671590</id>
-    <updated>2026-12-17T07:50:09Z</updated>
-    <summary>Reads a vector channel chunk of one, two or three degrees of freedom (frame numbers, the per-frame values, and for the partial channels the axis and the default 0x00671590 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671460 (PC, 300 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671460"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671460</id>
-    <updated>2026-12-17T07:50:08Z</updated>
-    <summary>Reads a two-float channel (frame numbers and a pair of floats for each) from a chunk file and returns it. 0x00671460 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671C60 (PC, 300 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671C60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671C60</id>
-    <updated>2026-12-17T07:50:06Z</updated>
-    <summary>0x00671C60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671330 (PC, 300 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671330"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671330</id>
-    <updated>2026-12-17T07:50:06Z</updated>
-    <summary>0x00671330 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00671200 (PC, 300 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00671200"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671200</id>
-    <updated>2026-12-17T07:50:05Z</updated>
-    <summary>Reads an int channel (frame numbers and one int value for each) from a chunk file and returns it. 0x00671200 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
