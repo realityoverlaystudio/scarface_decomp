@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15760 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15762 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,760 of 16,952 functions matched (92.97%). NOT COMPLETE YET.
-// The 1,192 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,762 of 16,952 functions matched (92.98%). NOT COMPLETE YET.
+// The 1,190 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -451438,6 +451438,230 @@ void Class_005F8680::sub_005F8680()
 }
 
 // ============================================================================
+// [VERIFIED] sub_005F8760 (0x005F8760, 1462 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Tries to place two roadblock cars at an intersection and spawn officers if a car appeared.
+// ============================================================================
+// bin: pc
+// va: 0x005F8760
+// tool: Claude Code (Claude Fable 5.1), GPT-6 Codex
+// how: Built from the US PC disassembly of sub_005F8760 using the structure, Vector/Matrix/SpawnRecord idioms and layouts of the verified PC comparison 005F5160 by fyreic (retail.txt).
+// what: Tries to place two roadblock cars at an intersection and spawn officers if a car appeared.
+// Both officers use the first offset in the retail code.
+
+struct Vector
+{
+    float x, y, z;
+    Vector() {}
+    Vector(float a, float b, float c) : x(a), y(b), z(c) {}
+    Vector& operator=(const Vector& o) { x = o.x; y = o.y; z = o.z; return *this; }
+    Vector& operator+=(const Vector& o) { x += o.x; y += o.y; z += o.z; return *this; }
+    Vector& operator-=(const Vector& o) { x -= o.x; y -= o.y; z -= o.z; return *this; }
+    Vector& operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
+};
+
+__forceinline Vector operator-(const Vector& a, const Vector& b)
+{
+    return Vector(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+__forceinline Vector operator+(const Vector& a, const Vector& b)
+{
+    return Vector(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+struct Matrix
+{
+    float m[4][4];
+    void sub_006608C0();
+    void sub_00660D10(const Vector& direction, const Vector& up);
+    void sub_00661260(const Vector& in, Vector& out);
+};
+
+struct CVLoadObject
+{
+    char m_Pad00[4];
+    const char* m_Name;
+};
+
+struct WeaponTemplate
+{
+    const char* sub_00673C00();
+};
+
+struct SpawnRecord
+{
+    void sub_00604320();
+    const char* m_Name;
+    const char* m_Type;
+    int m_Field08;
+    const char* m_TemplateName;
+    const char* m_Weapon;
+    const char* m_Team;
+    unsigned char m_Field18;
+    bool m_Field19;
+    unsigned char m_Pad1A[2];
+};
+
+struct Intersection
+{
+    char m_Pad00[0x54];
+    Vector m_Direction;
+    char m_Pad60[0x34];
+    Vector m_Corners[4];
+    const Vector& GetCorner(int index) const { return m_Corners[index]; }
+};
+
+struct VehicleObject;
+struct CharacterObject;
+
+struct CVManager
+{
+    bool sub_004EBB60(const Vector& pos, int big);
+    VehicleObject* sub_004EDDF0(int type, void* spawner, SpawnRecord* desc,
+                                const Vector& pos, const Vector& dir, float speed,
+                                void* a7, void* a8, int a9,
+                                int a10, int a11, int a12, int a13, int a14, int a15);
+    CharacterObject* sub_004ED390(void* spawner, SpawnRecord* desc,
+                                  const Vector& pos, const Vector& dir,
+                                  int a5, int a6, int a7, int a8);
+};
+
+extern "C" CVManager* DAT_00822AF8;
+extern "C" void __cdecl sub_004BEC90(float angle, Vector& v);
+
+class CopSpawnObject
+{
+public:
+    int sub_005F8760(Intersection* intersection, int corner);
+    int sub_005FA9B0(int count);
+    int sub_005FA8A0(int count);
+    int sub_005FAAC0();
+
+    char m_Pad00[0x98];
+    CVLoadObject** m_CopTemplates;
+    char m_Pad9C[0x10];
+    CVLoadObject** m_CarTemplates;
+    char m_PadB0[0x10];
+    WeaponTemplate** m_WeaponTemplates;
+    char m_PadC4[0x2c];
+    int m_FieldF0;
+    int m_FieldF4;
+};
+
+int CopSpawnObject::sub_005F8760(Intersection* intersection, int corner)
+{
+    const Vector up(0.0f, 1.0f, 0.0f);
+    const Vector& c1 = intersection->GetCorner(corner);
+    const Vector& c2 = intersection->GetCorner((corner + 1) % 4);
+    Vector position = c2 - c1, direction;
+    position *= 0.5f;
+    position += c1;
+    direction = intersection->m_Direction;
+    float angle = (float)corner * -1.5707964f;
+    if (angle < 0.0f)
+        sub_004BEC90(angle, direction);
+
+    static const Vector carOffset1(-3.0f, 0.0f, -0.5f);
+    static const Vector carOffset2(3.0f, 0.0f, 0.5f);
+    static const Vector copOffset1(-1.0f, 0.0f, 0.5f);
+    static const Vector copOffset2(1.0f, 0.0f, 1.0f);
+    Vector dir1(0.0f, 0.0f, -1.0f);
+    Vector dir2(0.0f, 0.0f, -1.0f);
+    sub_004BEC90(-1.5707964f, dir1);
+    sub_004BEC90(1.5707964f, dir2);
+    Vector copPos1, copPos2;
+    Vector carPos1, carPos2;
+    Vector carDir1, carDir2;
+    Matrix matrix;
+    matrix.sub_006608C0();
+    matrix.sub_00660D10(direction, up);
+    matrix.sub_00661260(dir1, carDir1);
+    matrix.sub_00661260(dir2, carDir2);
+    matrix.sub_00661260(carOffset1, carPos1);
+    matrix.sub_00661260(carOffset2, carPos2);
+    carPos1 += position;
+    carPos2 += position;
+    matrix.sub_00661260(copOffset1, copPos1);
+    matrix.sub_00661260(copOffset2, copPos2);
+    copPos1 += position;
+    copPos2 += position;
+    CVManager* manager = DAT_00822AF8;
+    VehicleObject* vehicle1 = 0;
+    VehicleObject* vehicle2 = 0;
+    if (manager->sub_004EBB60(carPos1, 0) && manager->sub_004EBB60(carPos2, 0))
+    {
+        int index;
+        {
+            SpawnRecord car;
+            const char* carType = "";
+            index = sub_005FA9B0(1);
+            if (index >= 0)
+            {
+                car.sub_00604320();
+                car.m_Name = "SpawnedRoadblockCar1";
+                car.m_Type = carType;
+                car.m_TemplateName = m_CarTemplates[index]->m_Name;
+                vehicle1 = manager->sub_004EDDF0(1, this, &car, carPos1, carDir1,
+                                                 0, 0, 0, 0, 0, 0, -1, 0, 0, 0);
+                if (vehicle1)
+                {
+                    m_FieldF0++;
+                    m_FieldF4++;
+                }
+            }
+            index = sub_005FA9B0(1);
+            if (index >= 0)
+            {
+                car.sub_00604320();
+                car.m_Name = "SpawnedRoadblockCar2";
+                car.m_Type = carType;
+                car.m_TemplateName = m_CarTemplates[index]->m_Name;
+                vehicle2 = manager->sub_004EDDF0(1, this, &car, carPos2, carDir2,
+                                                 0, 0, 0, 0, 0, 0, -1, 0, 0, 0);
+                if (vehicle2)
+                {
+                    m_FieldF0++;
+                    m_FieldF4++;
+                }
+            }
+        }
+        {
+            SpawnRecord cop;
+            const char* copType = "Enemy";
+            index = sub_005FA8A0(1);
+            if (index > 0 && vehicle1)
+            {
+                cop.sub_00604320();
+                cop.m_Name = "SpawnedRoadblockPed1";
+                cop.m_Type = copType;
+                cop.m_Field18 = 1;
+                int weapon = sub_005FAAC0();
+                if (weapon >= 0)
+                    cop.m_Weapon = m_WeaponTemplates[weapon]->sub_00673C00();
+                cop.m_TemplateName = m_CopTemplates[index]->m_Name;
+                DAT_00822AF8->sub_004ED390(this, &cop, copPos1, direction, 1, 0, 0, 0);
+            }
+            index = sub_005FA8A0(1);
+            if (index > 0 && vehicle2)
+            {
+                cop.sub_00604320();
+                cop.m_Name = "SpawnedRoadblockPed2";
+                cop.m_Type = copType;
+                cop.m_Field18 = 1;
+                int weapon = sub_005FAAC0();
+                if (weapon >= 0)
+                    cop.m_Weapon = m_WeaponTemplates[weapon]->sub_00673C00();
+                cop.m_TemplateName = m_CopTemplates[index]->m_Name;
+                DAT_00822AF8->sub_004ED390(this, &cop, copPos1, direction, 1, 0, 0, 0);
+            }
+        }
+    }
+    if (vehicle1 != 0 || vehicle2 != 0)
+        return 1;
+    return 0;
+}
+
+// ============================================================================
 // [VERIFIED] sub_005F8E70 = GangNestSpawnObject::GangNestSpawnObject (0x005F8E70, 64 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -530286,6 +530510,440 @@ public:
 void Class_0065B690::sub_0065B690(int value)
 {
     m_Field92 = value != 0;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0065B6B0 (0x0065B6B0, 1371 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Uploads light directions, colours and fade settings to the graphics device for the current shader.
+// ============================================================================
+// bin: pc
+// va: 0x0065B6B0
+// tool: Claude Fable 5.1 (Claude Code) and OpenAI Codex GPT-6
+// how: adapted from the verified PC comparison 0x00705520 (sub_00705520, layered shader constant upload) by RRutherrfordd (Founder), compared by Claude Fable 5.1 (Claude Code) and OpenAI Codex GPT-6 against the US PC disassembly
+// what: Uploads shader constants to the graphics device unless both skip flags are set: four light directions rotated into the inverse view-projection, the scaled ambient light, the render colour and four light diffuse colours (or zero for missing lights). Then computes a fade amount (from the global fade fraction or the object's own level), fades the alpha or the RGB of a ones vector depending on the mode, and for mode 0 sends a grey fade colour to the owner's target before uploading the vector.
+
+namespace math
+{
+    struct Vector
+    {
+        float x, y, z;
+        void scale(float f)
+        {
+            x *= f;
+            y *= f;
+            z *= f;
+        }
+        float sub_006605D0();
+    };
+    struct Vector4
+    {
+        float x, y, z, w;
+        void set(float a, float b, float c, float d)
+        {
+            x = a;
+            y = b;
+            z = c;
+            w = d;
+        }
+    };
+    struct Matrix
+    {
+        float m[16];
+        void sub_006614D0(const Matrix&, const Matrix&);
+        void sub_006618C0();
+        void sub_00661260(const struct Vector*, struct Vector*) const;
+    };
+}
+extern "C"
+{
+    extern float DAT_007359B0, DAT_0072F994, DAT_0073837C, DAT_00763FFC;
+    extern float DAT_007EC4F0, DAT_007EC4F4, DAT_007EC4F8;
+    extern float DAT_007495E8, DAT_007EC4BC;
+    extern unsigned char DAT_00830A26, DAT_00830A27, DAT_00830A18;
+    extern float DAT_00830A1C;
+    struct AmbientColour
+    {
+        unsigned packed;
+        float sub_00649570();
+    };
+    extern AmbientColour DAT_00830A50;
+}
+
+struct Device
+{
+    virtual void __stdcall d0();
+    virtual void __stdcall d1();
+    virtual void __stdcall d2();
+    virtual void __stdcall d3();
+    virtual void __stdcall d4();
+    virtual void __stdcall d5();
+    virtual void __stdcall d6();
+    virtual void __stdcall d7();
+    virtual void __stdcall d8();
+    virtual void __stdcall d9();
+    virtual void __stdcall d10();
+    virtual void __stdcall d11();
+    virtual void __stdcall d12();
+    virtual void __stdcall d13();
+    virtual void __stdcall d14();
+    virtual void __stdcall d15();
+    virtual void __stdcall d16();
+    virtual void __stdcall d17();
+    virtual void __stdcall d18();
+    virtual void __stdcall d19();
+    virtual void __stdcall d20();
+    virtual void __stdcall d21();
+    virtual void __stdcall d22();
+    virtual void __stdcall d23();
+    virtual void __stdcall d24();
+    virtual void __stdcall d25();
+    virtual void __stdcall d26();
+    virtual void __stdcall d27();
+    virtual void __stdcall d28();
+    virtual void __stdcall d29();
+    virtual void __stdcall d30();
+    virtual void __stdcall d31();
+    virtual void __stdcall d32();
+    virtual void __stdcall d33();
+    virtual void __stdcall d34();
+    virtual void __stdcall d35();
+    virtual void __stdcall d36();
+    virtual void __stdcall d37();
+    virtual void __stdcall d38();
+    virtual void __stdcall d39();
+    virtual void __stdcall d40();
+    virtual void __stdcall d41();
+    virtual void __stdcall d42();
+    virtual void __stdcall d43();
+    virtual void __stdcall d44();
+    virtual int __stdcall get(int, void*);
+    virtual void __stdcall d46();
+    virtual void __stdcall d47();
+    virtual void __stdcall d48();
+    virtual void __stdcall d49();
+    virtual void __stdcall d50();
+    virtual void __stdcall d51();
+    virtual int __stdcall light(unsigned, void*);
+    virtual void __stdcall d53();
+    virtual void __stdcall d54();
+    virtual void __stdcall d55();
+    virtual void __stdcall d56();
+    virtual void __stdcall d57();
+    virtual void __stdcall d58();
+    virtual void __stdcall d59();
+    virtual void __stdcall d60();
+    virtual void __stdcall d61();
+    virtual void __stdcall d62();
+    virtual void __stdcall d63();
+    virtual void __stdcall d64();
+    virtual void __stdcall d65();
+    virtual void __stdcall d66();
+    virtual void __stdcall d67();
+    virtual void __stdcall d68();
+    virtual void __stdcall d69();
+    virtual void __stdcall d70();
+    virtual void __stdcall d71();
+    virtual void __stdcall d72();
+    virtual void __stdcall d73();
+    virtual void __stdcall d74();
+    virtual void __stdcall d75();
+    virtual void __stdcall d76();
+    virtual void __stdcall d77();
+    virtual void __stdcall d78();
+    virtual void __stdcall d79();
+    virtual void __stdcall d80();
+    virtual void __stdcall d81();
+    virtual void __stdcall d82();
+    virtual void __stdcall d83();
+    virtual void __stdcall d84();
+    virtual void __stdcall d85();
+    virtual void __stdcall d86();
+    virtual void __stdcall d87();
+    virtual void __stdcall d88();
+    virtual void __stdcall d89();
+    virtual void __stdcall d90();
+    virtual void __stdcall d91();
+    virtual void __stdcall d92();
+    virtual void __stdcall d93();
+    virtual int __stdcall set(int, const void*, int);
+};
+
+struct Holder
+{
+    char pad[16];
+    Device* device;
+};
+
+struct Render
+{
+    virtual void r0();
+    virtual void r1();
+    virtual void r2();
+    virtual void r3();
+    virtual void r4();
+    virtual void r5();
+    virtual void r6();
+    virtual void r7();
+    virtual void r8();
+    virtual void r9();
+    virtual void r10();
+    virtual void r11();
+    virtual void r12();
+    virtual void r13();
+    virtual void r14();
+    virtual void r15();
+    virtual void r16();
+    virtual void r17();
+    virtual void r18();
+    virtual void r19();
+    virtual void r20();
+    virtual void r21();
+    virtual const math::Matrix& matrix22();
+    virtual void r23();
+    virtual void r24();
+    virtual void r25();
+    virtual void r26();
+    virtual void r27();
+    virtual void r28();
+    virtual void r29();
+    virtual void r30();
+    virtual void r31();
+    virtual void r32();
+    virtual void r33();
+    virtual void r34();
+    virtual void r35();
+    virtual void r36();
+    virtual void r37();
+    virtual void r38();
+    virtual void r39();
+    virtual void r40();
+    virtual void r41();
+    virtual void r42();
+    virtual void r43();
+    virtual const unsigned* color(unsigned*);
+    char pad[0x21c-4];
+    Holder* holder;
+    void sub_0064BD40(int*, int);
+};
+
+struct Target
+{
+    virtual void t0();
+    virtual void t1();
+    virtual void t2();
+    virtual void t3();
+    virtual void t4();
+    virtual void t5();
+    virtual void t6();
+    virtual void t7();
+    virtual void t8();
+    virtual void t9();
+    virtual void t10();
+    virtual void t11();
+    virtual void t12();
+    virtual void t13();
+    virtual void t14();
+    virtual void t15();
+    virtual void t16();
+    virtual void t17();
+    virtual void t18();
+    virtual void t19();
+    virtual void t20();
+    virtual void t21();
+    virtual void t22();
+    virtual void t23();
+    virtual void t24();
+    virtual void t25();
+    virtual void t26();
+    virtual void t27();
+    virtual void t28();
+    virtual void t29();
+    virtual void t30();
+    virtual void t31();
+    virtual void t32();
+    virtual void t33();
+    virtual void t34();
+    virtual void t35();
+    virtual void t36();
+    virtual void t37();
+    virtual void t38();
+    virtual void t39();
+    virtual void t40();
+    virtual void t41();
+    virtual void t42();
+    virtual void t43();
+    virtual void t44();
+    virtual void t45();
+    virtual void t46();
+    virtual void t47();
+    virtual void t48();
+    virtual void t49();
+    virtual void t50();
+    virtual void t51();
+    virtual void t52();
+    virtual void t53();
+    virtual void t54();
+    virtual void t55();
+    virtual void t56();
+    virtual void __stdcall setColour(int, unsigned);
+};
+
+struct Owner
+{
+    char pad[4];
+    Target* target;
+};
+
+struct Self
+{
+    char pad[16];
+    Render* render;
+    Owner* owner;
+    int mode;
+    char pad2[0x38-0x1c];
+    int level;
+    void sub_0065B6B0();
+};
+
+struct tColour
+{
+    unsigned c;
+};
+
+static __declspec(noinline) void sub_006495D0(math::Vector4* self, tColour colour)
+{
+    register unsigned int r = (colour.c >> 16)&255, g = (colour.c >> 8)&255, b = colour.c&255, a = colour.c >> 24;
+    self->x = (float)r * DAT_007359B0;
+    self->y = (float)g * DAT_007359B0;
+    self->z = (float)b * DAT_007359B0;
+    self->w = (float)a * DAT_007359B0;
+}
+
+struct Light
+{
+    int type;
+    math::Vector4 diffuse, specular, ambient;
+    math::Vector position, direction;
+    float range, falloff, a0, a1, a2, theta, phi;
+};
+
+struct Work
+{
+    int indices[4];
+    math::Vector4 ones;
+    math::Vector scaled;
+    math::Vector4 zero;
+    unsigned color;
+    math::Vector dir1, dir3, dir2, dir0;
+    math::Vector rot3, rot2, rot1, rot0;
+    math::Vector4 converted;
+    math::Matrix inverse;
+    Light l0, l1, l3, l2;
+    math::Matrix product, view, projection;
+};
+
+void Self::sub_0065B6B0()
+{
+    Work f;
+    register Device* d = render->holder->device;
+
+    if (!DAT_00830A27 || !DAT_00830A26)
+    {
+        render->sub_0064BD40(f.indices, 0);
+        d->light(f.indices[0] == -1 ? 0 : f.indices[0], &f.l0);
+        d->light(f.indices[1] == -1 ? 0 : f.indices[1], &f.l1);
+        d->light(f.indices[2] == -1 ? 0 : f.indices[2], &f.l2);
+        d->light(f.indices[3] == -1 ? 0 : f.indices[3], &f.l3);
+        f.zero.set(0, 0, 0, 0);
+
+        if (!DAT_00830A26)
+        {
+            d->get(256, &f.view);
+            d->get(2, &f.projection);
+            f.product.sub_006614D0(f.view, f.projection);
+            f.inverse = f.product;
+            f.inverse.sub_006618C0();
+            f.dir0 = f.l0.direction;
+            f.dir1 = f.l1.direction;
+            f.dir2 = f.l2.direction;
+            f.dir3 = f.l3.direction;
+            f.inverse.sub_00661260(&f.dir0, &f.rot0);
+            f.inverse.sub_00661260(&f.dir1, &f.rot1);
+            f.inverse.sub_00661260(&f.dir2, &f.rot2);
+            f.inverse.sub_00661260(&f.dir3, &f.rot3);
+            f.rot0.sub_006605D0();
+            f.rot1.sub_006605D0();
+            f.rot2.sub_006605D0();
+            f.rot3.sub_006605D0();
+
+            f.scaled.x = DAT_007EC4F0;
+            f.scaled.y = DAT_007EC4F4;
+            f.scaled.z = DAT_007EC4F8;
+            f.scaled.scale(DAT_007495E8);
+
+            math::Vector ambient;
+            render->matrix22().sub_00661260(&f.scaled, &ambient);
+            f.inverse.sub_00661260(&ambient, &ambient);
+            ambient.scale(DAT_00830A50.sub_00649570() * DAT_007EC4BC);
+
+            d->set(42, &ambient, 1);
+            d->set(30, &f.rot0, 1);
+            d->set(33, &f.rot1, 1);
+            d->set(36, &f.rot2, 1);
+            d->set(39, &f.rot3, 1);
+        }
+
+        if (!DAT_00830A27)
+        {
+            sub_006495D0(&f.converted, *(const tColour*)render->color(&f.color));
+            d->set(29, &f.converted, 1);
+            d->set(32, f.indices[0] == -1 ? (void*)&f.zero : (void*)&f.l0.diffuse, 1);
+            d->set(35, f.indices[1] == -1 ? (void*)&f.zero : (void*)&f.l1.diffuse, 1);
+            d->set(38, f.indices[2] == -1 ? (void*)&f.zero : (void*)&f.l2.diffuse, 1);
+            d->set(41, f.indices[3] == -1 ? (void*)&f.zero : (void*)&f.l3.diffuse, 1);
+        }
+    }
+
+    float amount;
+    if (DAT_00830A18) amount = DAT_0073837C * DAT_00830A1C;
+    else
+    {
+        // Retail reads the sign separately and converts the signed word in memory.
+        // Add 2^32 for the upper half of the unsigned range.
+        int sign = *(const volatile int*)&level;
+        amount = (float)level;
+        if (sign < 0) amount += 4294967296.f;
+    }
+
+    f.ones.set(1.0f, 1.0f, 1.0f, 1.0f);
+    if (amount != DAT_0072F994)
+    {
+        switch (mode)
+        {
+        case 1:
+        case 7:
+            f.ones.w = DAT_00763FFC - DAT_007359B0 * amount;
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            f.ones.x = f.ones.y = f.ones.z = DAT_00763FFC - DAT_007359B0 * amount;
+            break;
+        }
+        if (mode == 0 && amount > DAT_0072F994)
+        {
+            Owner* o = owner;
+            // Repeating the conversion lets VC7.1 share a single _ftol2 result.
+            unsigned colour = (255u << 24)
+                | ((unsigned)(DAT_0073837C - amount) << 16)
+                | ((unsigned)(DAT_0073837C - amount) << 8)
+                | (unsigned)(DAT_0073837C - amount);
+            o->target->setColour(193, colour);
+        }
+    }
+    d->set(55, &f.ones, 1);
 }
 
 // ============================================================================
