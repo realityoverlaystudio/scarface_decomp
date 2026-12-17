@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/ScriptReader.cpp (10 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/ScriptReader.cpp (11 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 10 of 11 functions matched (90.91%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 11 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -575,6 +573,56 @@ void choreo::ScriptReader::sub_006479D0(const char*name,float*out,int*outLine){
  }
  if(!quoted&&type==3){
   *r->out=(float)atof(token);
+  if(r->line)*r->line=line;
+  r->ready=true;sub_00646530();
+ }
+}
+
+// ============================================================================
+// [VERIFIED] fight::ScriptReader::vfunc_13 (0x00647BC0, 519 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Queues a scoped string reference, resolves existing or literal values when possible, and records an error beyond 64 pending requests.
+// ============================================================================
+// bin: pc
+// va: 0x00647BC0
+// what: Queues a scoped string reference, resolves existing or literal values when possible, and records an error beyond 64 pending requests.
+// tool: OpenAI Codex, adapted from dnb4ever 0x006479D0
+// how: read
+
+extern "C" char DAT_00766D98[],DAT_00733980[],DAT_00766D70[];
+extern "C" unsigned __cdecl strlen(const char*);
+extern "C" __declspec(dllimport) double __cdecl atof(const char*);
+namespace fight{
+ void sub_006494F0(char*,unsigned,const char*);void sub_00649520(char*,unsigned,const char*);
+ struct Request{int scope;char name[256];char*out;int capacity;int*line;bool ready;char pad[3];};
+ struct ScriptReader{
+  char p0[12];int line;bool failed;char error[256];char p111[3];int errorLine,type;char token[256];int scope;char prefix[256];bool quoted;char p321[0x472F];int count,max;Request requests[64];
+  void vfunc_13(const char*,char*,int,int*);
+  int sub_00646760(const char*);int sub_006466F0(const char*);void sub_00646530();
+ };
+}
+extern "C" void sub_006465E0(fight::ScriptReader*,int,const char*,...);
+void fight::ScriptReader::vfunc_13(const char*name,char*out,int capacity,int*outLine){
+ struct Loc{unsigned len;char text[256];}q;
+ if(failed)return;
+ if(count>=64){sub_006494F0(error,256,DAT_00766D98);failed=true;errorLine=line;return;}
+ Request*r=&requests[count];
+ r->scope=scope;sub_006494F0(r->name,256,name);
+ r->out=out;r->capacity=capacity;r->line=outLine;r->ready=false;
+ ++count;if(max<count)max=count;
+ sub_006494F0(q.text,256,prefix);
+ q.len=strlen(q.text);
+ if(q.len)sub_00649520(q.text,256,DAT_00733980);
+ sub_00649520(q.text,256,name);
+ int i=sub_006466F0(q.text);
+ if(i>=0){sub_006465E0(this,*(int*)((char*)this+i*0x10c+0x434),DAT_00766D70,q.text);return;}
+ i=sub_00646760(q.text);
+ if(i>=0){
+  sub_006494F0(r->out,r->capacity,((char*)this+i*0x208)+0x544);
+  if(r->line)*r->line=*(int*)(((char*)this+i*0x208)+0x644);
+ }
+ if(!quoted&&type==4){
+  sub_006494F0(r->out,r->capacity,token);
   if(r->line)*r->line=line;
   r->ready=true;sub_00646530();
  }

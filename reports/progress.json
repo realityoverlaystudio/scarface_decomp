@@ -1,14 +1,14 @@
 {
   "schema": "scarface_progress_v1",
-  "updated_at": "2026-12-17 03:40:04",
+  "updated_at": "2026-12-17 04:33:56",
   "compiler": "Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86",
   "verified": {
-    "pc": 22272,
+    "pc": 22280,
     "xb": 13803,
     "proto": 12758,
     "ps2": 3793,
-    "total": 36075,
-    "bytes": 2842567,
+    "total": 36083,
+    "bytes": 2844696,
     "ps2_bytes": 36032,
     "stubs": 2230
   },
@@ -21,10 +21,10 @@
   },
   "source": {
     "member_functions": {
-      "pc": 6570,
+      "pc": 6571,
       "xb": 4996,
       "proto": 4794,
-      "total": 11566
+      "total": 11567
     },
     "shared_class": {
       "pc": 159,
@@ -40,13 +40,13 @@
     }
   },
   "described": {
-    "pc": 9493,
+    "pc": 9501,
     "xb": 4056,
     "proto": 2121,
     "ps2": 0,
-    "total": 13549,
+    "total": 13557,
     "how": {
-      "human": 5677,
+      "human": 5685,
       "read": 4534,
       "bound": 0,
       "shape": 2032,
@@ -58,19 +58,19 @@
     "10-19 B": 4289,
     "20-39 B": 10627,
     "40-79 B": 8050,
-    "80+ B": 9452
+    "80+ B": 9460
   },
   "contributors": {
-    "RRutherrfordd (Founder)": 39927,
+    "RRutherrfordd (Founder)": 39930,
     "NoahBPeterson": 6198,
-    "dnb4ever": 6026,
+    "dnb4ever": 6031,
     "fyreic": 196,
     "xRostro": 157,
     "lemiur": 122
   },
   "contributor_bytes": {
-    "RRutherrfordd (Founder)": 2021240,
-    "dnb4ever": 1028345,
+    "RRutherrfordd (Founder)": 2021676,
+    "dnb4ever": 1030038,
     "NoahBPeterson": 272592,
     "fyreic": 42187,
     "xRostro": 22567,
@@ -78,27 +78,27 @@
   },
   "unattributed": 0,
   "queue": {
-    "pc": 1547,
+    "pc": 1539,
     "xb": 0,
     "proto": 0,
     "ps2": 0,
-    "total": 1547,
+    "total": 1539,
     "tiers": {
       "TIER_1_QUICK": 4,
       "TIER_2_SMALL": 7,
       "TIER_3_MEDIUM": 24,
-      "TIER_4_LARGE": 1512
+      "TIER_4_LARGE": 1504
     },
-    "bytes": 944030,
+    "bytes": 941901,
     "stubs": 0
   },
   "good_first": [],
   "pc_game": {
-    "verified": 22272,
+    "verified": 22280,
     "functions": 23819,
-    "verified_bytes": 2147540,
+    "verified_bytes": 2149669,
     "bytes": 3091570,
-    "described": 9493,
+    "described": 9501,
     "readable": 227
   },
   "archived": {
