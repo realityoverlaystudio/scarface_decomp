@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15752 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15753 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,752 of 16,952 functions matched (92.92%). NOT COMPLETE YET.
-// The 1,200 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,753 of 16,952 functions matched (92.93%). NOT COMPLETE YET.
+// The 1,199 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -542535,6 +542535,58 @@ extern "C" int __fastcall sub_0066F150(char* value, int unused, int value2, int 
     *(int*)obj2 = *(int*)((char*)*(int*)((char*)(int)value + 0x18) + value3 * 4);
     return obj2;
 }
+
+// ============================================================================
+// [VERIFIED] sub_0066F5F0 (0x0066F5F0, 217 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples a two-component key, interpolating between frames when enabled.
+// ============================================================================
+// bin: pc
+// va: 0x0066F5F0
+// tool: GPT-6 Codex
+// how: Adapted from verified PC 0x0066FAB0 by RRutherrfordd (Founder) (OpenAI Codex GPT-6) using PC retail disassembly.
+// what: Samples a two-component key, interpolating between frames when enabled.
+
+namespace pure3d {
+
+struct PairKey {
+    float x, y;
+    void blend(const PairKey& a, const PairKey& b, float weight) {
+        x = a.x + (b.x - a.x) * weight;
+        y = a.y + (b.y - a.y) * weight;
+    }
+};
+
+struct PairChannel {
+    void* m_Field00;
+    int m_interpolate;
+    char m_Field08[12];
+    short* m_frames;
+    PairKey* m_keys;
+
+    bool sub_0066F060(float frame, int& first, int& next);
+    void sub_0066F5F0(float frame, PairKey& out);
+};
+
+void PairChannel::sub_0066F5F0(float frame, PairKey& out)
+{
+    int first, next;
+    if (sub_0066F060(frame, first, next) && m_interpolate) {
+        int index = static_cast<volatile int&>(first);
+        first = m_frames[index];
+        float delta = frame - first;
+        if (delta == 0.0f) {
+            out = m_keys[index];
+        } else {
+            float weight = delta / (m_frames[next] - m_frames[index]);
+            out.blend(m_keys[index], m_keys[next], weight);
+        }
+    } else {
+        out = m_keys[first];
+    }
+}
+
+} // namespace pure3d
 
 // ============================================================================
 // [VERIFIED] sub_0066FBB0 (0x0066FBB0, 192 B)

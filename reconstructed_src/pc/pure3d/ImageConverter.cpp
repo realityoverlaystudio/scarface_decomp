@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ImageConverter.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ImageConverter.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 4 functions matched (50.00%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -57,6 +57,166 @@ void* Class_006A9770::sub_006A9770(int* arr, int n, Holder_006A9770* o, int v)
     }
     in->vt14(v);
     return o;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::ImageConverter::vfunc_02 (0x006A97D0, 391 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies several images into a shared surface and transfers the first image's palette.
+// ============================================================================
+// bin: pc
+// va: 0x006A97D0
+// what: Copies several images into a shared surface and transfers the first image's palette.
+// tool: GPT-6 (Codex)
+
+// verify: python portal/verify.py pc_006A97D0.cpp --va 0x006A97D0 --bin pc --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
+// Retail behavior preserved. Failed creation with a status other than 1 clears
+// texture before the unconditional surface access, risking a null dereference.
+namespace pure3d {
+struct Device {
+    virtual void slot0();
+    virtual void slot1();
+    virtual int status();
+};
+struct Surface {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual int format();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void setPalette(int count, void* colors);
+    virtual void slot12();
+    virtual void* lock(int, int);
+    virtual void unlock(int);
+};
+
+struct Name {
+    int m_Field00;
+    Name& sub_00668370(const Name&);
+};
+
+struct Image {
+    int m_Field00[2];
+    Name m_Name;
+    int m_Width, m_Height, m_Bits, m_Field18, m_Field1C;
+};
+
+struct IndexedImage {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void* palette();
+};
+
+struct Texture {
+    virtual void slot0();
+    virtual void release();
+    int m_Field04;
+    Name m_Name;
+    Surface* m_Surface;
+    Texture* sub_0069BC50();
+    bool sub_0069BC70(int, int, int, int, int, int, int, int);
+    bool sub_0069BD00(int, int, int, int, int, int, int, int);
+};
+
+extern Device* DAT_0083167C;
+extern const char DAT_0076C550[], DAT_0076A3D0[], DAT_0076A398[], DAT_0076A358[];
+extern char DAT_007F3368[], DAT_007F3384[];
+extern bool sub_006DED30(const char*, const char*, unsigned);
+extern Texture* sub_006E97D0(unsigned);
+extern IndexedImage* sub_007027CC(Image*, int, char*, char*, int);
+
+struct ImageConverter {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void copyLayer(Image*, void*, int);
+    virtual void copyImage(Image*, void*);
+    Texture* sub_006A97D0(Image** images, int count, int options, int mode);
+};
+
+Texture* ImageConverter::sub_006A97D0(Image** images, int count, int options, int mode)
+{
+    Texture* memory = sub_006E97D0(sizeof(Texture));
+    Texture* texture = memory ? memory->sub_0069BC50() : 0;
+    if (images[0])
+        texture->m_Name.sub_00668370(images[0]->m_Name);
+
+    int width = images[0]->m_Width;
+    int height = images[0]->m_Height;
+    int param = images[0]->m_Field1C;
+    int bits;
+    int indexed;
+    if (images[0]->m_Bits == 8) {
+        bits = 8;
+        indexed = 1;
+    } else {
+        bits = 32;
+        indexed = 0;
+    }
+    if (!texture->sub_0069BD00(width, height, count, bits, param, options, indexed, mode)) {
+        switch (DAT_0083167C->status()) {
+        case 1:
+            break;
+        case 200:
+            if (sub_006DED30(DAT_0076A358, DAT_0076C550, 151))
+                __asm { int 3 }
+            texture->release();
+            texture = 0;
+            break;
+        case 201:
+            if (sub_006DED30(DAT_0076A398, DAT_0076C550, 156))
+                __asm { int 3 }
+            texture->release();
+            texture = 0;
+            break;
+        default:
+            if (sub_006DED30(DAT_0076A3D0, DAT_0076C550, 161))
+                __asm { int 3 }
+            texture->release();
+            texture = 0;
+            break;
+        }
+    }
+
+    Surface* surface = texture->m_Surface;
+    void* pixels = surface->lock(0, 0);
+    for (int i = 0; i < count; ++i)
+        copyLayer(images[i], pixels, i);
+    surface->unlock(0);
+    IndexedImage* indexedImage = sub_007027CC(images[0], 0, DAT_007F3368, DAT_007F3384, 0);
+    if (indexedImage) {
+        void* colors = indexedImage->palette();
+        texture->m_Surface->setPalette(256, colors);
+    }
+    return texture;
+}
 }
 
 // ============================================================================

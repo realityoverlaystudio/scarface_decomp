@@ -404856,6 +404856,42 @@
       "note": "",
       "what": "Uploads the layered shader's constants to the graphics device: four fixed vectors, the grey level, the scaled ambient light, the render colour, and the transfor",
       "what_how": "human"
+    },
+    "pc:0x0066F5F0": {
+      "bin": "pc",
+      "va": "0x0066F5F0",
+      "size": 217,
+      "symbol": "sub_0066F5F0",
+      "match": "sub_0066F5F0",
+      "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4",
+      "source": "portal",
+      "verified_by": "RRutherrfordd (Founder)",
+      "tool_used": "OpenAI Codex GPT-6",
+      "verified_at": "2026-12-17 08:00:13",
+      "compiler": "13.10.3052",
+      "code": "// bin: pc\n// va: 0x0066F5F0\n// tool: GPT-6 Codex\n// how: Adapted from verified PC 0x0066FAB0 by RRutherrfordd (Founder) (OpenAI Codex GPT-6) using PC retail disassembly.\n// what: Samples a two-component key, interpolating between frames when enabled.\n\nnamespace pure3d {\n\nstruct PairKey {\n    float x, y;\n    void blend(const PairKey& a, const PairKey& b, float weight) {\n        x = a.x + (b.x - a.x) * weight;\n        y = a.y + (b.y - a.y) * weight;\n    }\n};\n\nstruct PairChannel {\n    void* m_Field00;\n    int m_interpolate;\n    char m_Field08[12];\n    short* m_frames;\n    PairKey* m_keys;\n\n    bool sub_0066F060(float frame, int& first, int& next);\n    void sub_0066F5F0(float frame, PairKey& out);\n};\n\nvoid PairChannel::sub_0066F5F0(float frame, PairKey& out)\n{\n    int first, next;\n    if (sub_0066F060(frame, first, next) && m_interpolate) {\n        int index = static_cast<volatile int&>(first);\n        first = m_frames[index];\n        float delta = frame - first;\n        if (delta == 0.0f) {\n            out = m_keys[index];\n        } else {\n            float weight = delta / (m_frames[next] - m_frames[index]);\n            out.blend(m_keys[index], m_keys[next], weight);\n        }\n    } else {\n        out = m_keys[first];\n    }\n}\n\n} // namespace pure3d",
+      "note": "",
+      "ref": "unprotected",
+      "what": "Samples a two-component key, interpolating between frames when enabled.",
+      "what_how": "human"
+    },
+    "pc:0x006A97D0": {
+      "bin": "pc",
+      "va": "0x006A97D0",
+      "size": 391,
+      "symbol": "pure3d::ImageConverter::vfunc_02",
+      "match": "?vfunc_02@ImageConverter@pure3d@@|?sub_006A97D0@ImageConverter@pure3d@@",
+      "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4",
+      "source": "portal",
+      "verified_by": "RRutherrfordd (Founder)",
+      "tool_used": "OpenAI Codex GPT-6",
+      "verified_at": "2026-12-17 08:00:13",
+      "compiler": "13.10.3052",
+      "code": "// bin: pc\n// va: 0x006A97D0\n// what: Copies several images into a shared surface and transfers the first image's palette.\n// tool: GPT-6 (Codex)\n\n// verify: python portal/verify.py pc_006A97D0.cpp --va 0x006A97D0 --bin pc --flags \"/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4\"\n// Retail behavior preserved. Failed creation with a status other than 1 clears\n// texture before the unconditional surface access, risking a null dereference.\nnamespace pure3d {\nstruct Device {\n    virtual void slot0();\n    virtual void slot1();\n    virtual int status();\n};\nstruct Surface {\n    virtual void slot0();\n    virtual void slot1();\n    virtual void slot2();\n    virtual void slot3();\n    virtual int format();\n    virtual void slot5();\n    virtual void slot6();\n    virtual void slot7();\n    virtual void slot8();\n    virtual void slot9();\n    virtual void slot10();\n    virtual void setPalette(int count, void* colors);\n    virtual void slot12();\n    virtual void* lock(int, int);\n    virtual void unlock(int);\n};\n\nstruct Name {\n    int m_Field00;\n    Name& sub_00668370(const Name&);\n};\n\nstruct Image {\n    int m_Field00[2];\n    Name m_Name;\n    int m_Width, m_Height, m_Bits, m_Field18, m_Field1C;\n};\n\nstruct IndexedImage {\n    virtual void slot0();\n    virtual void slot1();\n    virtual void slot2();\n    virtual void slot3();\n    virtual void slot4();\n    virtual void slot5();\n    virtual void slot6();\n    virtual void slot7();\n    virtual void slot8();\n    virtual void slot9();\n    virtual void slot10();\n    virtual void slot11();\n    virtual void slot12();\n    virtual void slot13();\n    virtual void slot14();\n    virtual void slot15();\n    virtual void slot16();\n    virtual void slot17();\n    virtual void slot18();\n    virtual void slot19();\n    virtual void* palette();\n};\n\nstruct Texture {\n    virtual void slot0();\n    virtual void release();\n    int m_Field04;\n    Name m_Name;\n    Surface* m_Surface;\n    Texture* sub_0069BC50();\n    bool sub_0069BC70(int, int, int, int, int, int, int, int);\n    bool sub_0069BD00(int, int, int, int, int, int, int, int);\n};\n\nextern Device* DAT_0083167C;\nextern const char DAT_0076C550[], DAT_0076A3D0[], DAT_0076A398[], DAT_0076A358[];\nextern char DAT_007F3368[], DAT_007F3384[];\nextern bool sub_006DED30(const char*, const char*, unsigned);\nextern Texture* sub_006E97D0(unsigned);\nextern IndexedImage* sub_007027CC(Image*, int, char*, char*, int);\n\nstruct ImageConverter {\n    virtual void slot0();\n    virtual void slot1();\n    virtual void slot2();\n    virtual void slot3();\n    virtual void slot4();\n    virtual void slot5();\n    virtual void copyLayer(Image*, void*, int);\n    virtual void copyImage(Image*, void*);\n    Texture* sub_006A97D0(Image** images, int count, int options, int mode);\n};\n\nTexture* ImageConverter::sub_006A97D0(Image** images, int count, int options, int mode)\n{\n    Texture* memory = sub_006E97D0(sizeof(Texture));\n    Texture* texture = memory ? memory->sub_0069BC50() : 0;\n    if (images[0])\n        texture->m_Name.sub_00668370(images[0]->m_Name);\n\n    int width = images[0]->m_Width;\n    int height = images[0]->m_Height;\n    int param = images[0]->m_Field1C;\n    int bits;\n    int indexed;\n    if (images[0]->m_Bits == 8) {\n        bits = 8;\n        indexed = 1;\n    } else {\n        bits = 32;\n        indexed = 0;\n    }\n    if (!texture->sub_0069BD00(width, height, count, bits, param, options, indexed, mode)) {\n        switch (DAT_0083167C->status()) {\n        case 1:\n            break;\n        case 200:\n            if (sub_006DED30(DAT_0076A358, DAT_0076C550, 151))\n                __asm { int 3 }\n            texture->release();\n            texture = 0;\n            break;\n        case 201:\n            if (sub_006DED30(DAT_0076A398, DAT_0076C550, 156))\n                __asm { int 3 }\n            texture->release();\n            texture = 0;\n            break;\n        default:\n            if (sub_006DED30(DAT_0076A3D0, DAT_0076C550, 161))\n                __asm { int 3 }\n            texture->release();\n            texture = 0;\n            break;\n        }\n    }\n\n    Surface* surface = texture->m_Surface;\n    void* pixels = surface->lock(0, 0);\n    for (int i = 0; i < count; ++i)\n        copyLayer(images[i], pixels, i);\n    surface->unlock(0);\n    IndexedImage* indexedImage = sub_007027CC(images[0], 0, DAT_007F3368, DAT_007F3384, 0);\n    if (indexedImage) {\n        void* colors = indexedImage->palette();\n        texture->m_Surface->setPalette(256, colors);\n    }\n    return texture;\n}\n}",
+      "note": "",
+      "ref": "unprotected",
+      "what": "Copies several images into a shared surface and transfers the first image's palette.",
+      "what_how": "human"
     }
   },
   "reset": {
