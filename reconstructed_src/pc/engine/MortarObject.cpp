@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/MortarObject.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/MortarObject.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -200,6 +198,243 @@ MortarObject* MortarObject::vfunc_01(int a1)
         sub_0043CE70((int)this);
     }
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] MortarObject::vfunc_08 (0x00607100, 1523 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Mortar shell per-frame update: decays speed from the owner's drag, builds a velocity from direction, acceleration and optional homing, moves the shell, sweeps o
+// ============================================================================
+// bin: pc
+// va: 0x00607100
+// tool: Claude Code (Claude Fable 5.1), Codex (GPT-6)
+// how: comparison 00612DB0, 00454010 by dnb4ever
+// what: Mortar shell per-frame update: decays speed from the owner's drag, builds a velocity from direction, acceleration and optional homing, moves the shell, sweeps old to new position for a hit (ignoring the target's own owner), spawns impact effects, checks water crossing when flagged, releases held objects, and detonates when the fuse timer runs past its limit before calling the base update.
+
+struct Vec3 {
+    float x, y, z;
+    Vec3() {}
+    Vec3(float a, float b, float c) : x(a), y(b), z(c) {}
+    Vec3& operator=(const Vec3& v) { x=v.x; y=v.y; z=v.z; return *this; }
+    Vec3& operator+=(const Vec3& o) { x += o.x; y += o.y; z += o.z; return *this; }
+};
+inline Vec3 MakeVec3(float a, float b, float c) { return Vec3(a, b, c); }
+inline Vec3 operator*(float s, const Vec3& v) { return Vec3(s * v.x, s * v.y, s * v.z); }
+inline Vec3 operator+(const Vec3& a, const Vec3& b) { return Vec3(a.x + b.x, a.y + b.y, a.z + b.z); }
+
+typedef unsigned __int64 Key;
+struct Frame { int pad[2]; float step; float dt; };
+struct Thing;
+struct Inner { char pad[0x20]; Thing* thing; };
+struct Attach { char pad[0xbc]; Thing* thing; };
+struct Obj;
+struct Holder { char pad[0x14]; Obj* obj; };
+struct Typed { char pad[0x5c]; int type; };
+struct Result { Holder* a; Typed* b; Vec3 pos; Vec3 normal; int d8; int d9; int d10; int d11; };
+
+struct Rng { unsigned z, w; };
+extern "C" Rng* DAT_00831660;
+inline unsigned Rand(unsigned& z, unsigned& w)
+{
+    z = 36969 * (z & 65535) + (z >> 16);
+    w = 18000 * (w & 65535) + (w >> 16);
+    return (z << 16) + (w & 65535);
+}
+struct Obj {
+    virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();
+    virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1c();
+    virtual void v20(); virtual void v24(); virtual void v28(); virtual void v2c();
+    virtual void v30(); virtual void v34(); virtual void v38(); virtual void v3c();
+    virtual void v40(); virtual void v44(); virtual void v48(); virtual void v4c();
+    virtual void v50(); virtual void v54(); virtual void v58(); virtual void v5c();
+    virtual void v60(); virtual void v64(); virtual void v68(); virtual void v6c();
+    virtual void v70(); virtual void v74(); virtual void v78(); virtual void v7c();
+    virtual void v80(); virtual void v84(); virtual void v88(); virtual void v8c();
+    virtual void v90(); virtual void v94(); virtual void v98(); virtual void v9c();
+    virtual void va0(); virtual void va4(); virtual void va8(); virtual void vac();
+    virtual void vb0(); virtual void vb4(); virtual void vb8(); virtual void vbc();
+    virtual void vc0(); virtual void vc4(); virtual void vc8(); virtual void vcc();
+    virtual void vd0(); virtual void vd4(); virtual void vd8(); virtual void vdc();
+    virtual void ve0(); virtual void ve4(); virtual void ve8(); virtual void vec();
+    virtual void vf0(); virtual void vf4(); virtual void vf8(); virtual void vfc();
+    virtual void v100(); virtual void v104(); virtual void v108(); virtual void v10c();
+    virtual void v110(); virtual void v114(); virtual void v118(); virtual void v11c();
+    virtual void v120(); virtual void v124(); virtual void v128(); virtual void v12c();
+    virtual void v130(); virtual void v134(); virtual bool v138();
+    char pad0[0x17c];
+    float f180;
+    int pad1;
+    float f188;
+    float f18c;
+    char pad2[0x1ac - 0x190];
+    Attach* attach;
+    int sub_005777E0();
+    Obj* sub_005755D0();
+    Inner* sub_00636740();
+    Obj* sub_0060E630();
+    void sub_005E7FD0(int, int, void*, const Vec3&, const Vec3&);
+    bool sub_005E0570(const Vec3&, const Vec3&, Vec3&);
+};
+
+struct Probe {
+    int d[3];
+    void sub_00425E30(Typed*, int, int);
+    Vec3 sub_00425F30();
+    int sub_00426020();
+};
+
+struct Pool {
+    Obj* sub_004BF5D0(int);
+};
+
+extern "C" Obj* DAT_00825A78;
+extern "C" float DAT_00763E28;
+extern "C" float DAT_007DCE6C;
+extern "C" int DAT_0082C060;
+extern "C" int DAT_0082C064;
+extern "C" Pool DAT_0082FF08;
+extern "C" int DAT_0082FF0C;
+extern "C" const char DAT_0075D6C4[];
+
+Obj* sub_00443A00(int);
+void sub_00420830(Thing*, int);
+Key sub_004216C0(const char*);
+bool sub_00424050(Vec3*, Vec3*, Result*, Key, int, int, int, int, int);
+Obj* sub_005E8350();
+inline bool SameId(int id, int other) { return id && id == other; }
+
+struct MortarObject {
+    virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0c();
+    virtual void v10(); virtual void v14(); virtual void v18(); virtual void v1c();
+    virtual void v20(); virtual void v24(); virtual void v28(); virtual void v2c();
+    virtual void v30(); virtual void v34(); virtual void v38(); virtual void v3c();
+    virtual void v40(); virtual void v44(); virtual void v48(); virtual void v4c();
+    virtual void v50(); virtual void v54(); virtual void v58(); virtual void v5c();
+    virtual void v60(); virtual void v64(); virtual void v68(); virtual void v6c();
+    virtual void v70(); virtual void v74(const Vec3&);
+    char pad0[0x50];
+    Vec3 m_dir;
+    int pad1;
+    Vec3 m_pos;
+    char pad2[0x12c - 0x70];
+    int m_owner;
+    int pad3;
+    int m_target;
+    int m_h138;
+    float m_speed;
+    float m_f140;
+    float m_f144;
+    char m_b148;
+    char pad4[3];
+    Vec3 m_accel;
+
+    void sub_00606EA0(int, Vec3, Result*, int);
+    void sub_0060A5B0(Frame*);
+    void sub_00607100(Frame* f);
+};
+
+void MortarObject::sub_00607100(Frame* f)
+{
+    Obj* target = sub_00443A00(m_target);
+    bool noHoming = !(target && DAT_00825A78 && target == DAT_00825A78);
+
+    m_speed -= sub_00443A00(m_owner)->f180 * f->dt;
+    if (m_speed < DAT_00763E28)
+        m_speed = 10.0f;
+
+    const double speed = m_speed;
+    const float dt = f->dt;
+    Vec3 vel = (speed * dt) * m_dir;
+    vel += f->dt * m_accel;
+    m_f140 -= sub_00443A00(m_owner)->f188;
+    if (!noHoming)
+        vel.y += (m_f140 - sub_00443A00(m_owner)->f18c) * f->dt;
+
+    // Retail advances the shared state before each owner lookup, discarding the results.
+    Rand(DAT_00831660->z, DAT_00831660->w);
+    sub_00443A00(m_owner);
+    Rand(DAT_00831660->z, DAT_00831660->w);
+    sub_00443A00(m_owner);
+    Rand(DAT_00831660->z, DAT_00831660->w);
+    sub_00443A00(m_owner);
+
+    Vec3 oldPos = m_pos;
+    Vec3 newPos = m_pos + vel;
+    v74(newPos);
+
+    static Key key = 0;
+    if (!key)
+        key = sub_004216C0(DAT_0075D6C4);
+
+    Thing* t1 = 0;
+    if (target && target->attach) {
+        t1 = target->attach->thing;
+        if (t1)
+            sub_00420830(t1, 0);
+    }
+
+    Thing* t2 = 0;
+    int ownerId = 0;
+    if (target) {
+        ownerId = target->sub_005777E0();
+        if (ownerId && target->sub_005755D0()->sub_00636740()) {
+            t2 = target->sub_005755D0()->sub_00636740()->thing;
+            if (t2)
+                sub_00420830(t2, 0);
+        }
+    } else {
+        if (sub_00443A00(m_h138) && sub_00443A00(m_h138)->v138()) {
+            target = sub_00443A00(m_h138);
+            if (target->sub_0060E630() && target->sub_0060E630()->sub_00636740()) {
+                t2 = target->sub_0060E630()->sub_00636740()->thing;
+                if (t2)
+                    sub_00420830(t2, 0);
+            }
+        }
+    }
+
+    int hitThing = 0;
+    Result r;
+    if (sub_00424050(&oldPos, &newPos, &r, key, 0, 1, 1, 0, 1)) {
+        if (!(r.a && r.b && (r.b->type == DAT_0082C060 || r.b->type == DAT_0082C064)
+              && SameId(r.a->obj->sub_005777E0(), ownerId))) {
+            v74(r.pos);
+            Vec3 normal(0.0f, 1.0f, 0.0f);
+            if (r.d10) {
+                Probe c;
+                c.sub_00425E30(r.b, r.d9, 0);
+                normal = c.sub_00425F30();
+                Obj* fx = sub_005E8350();
+                if (fx) {
+                    hitThing = c.sub_00426020();
+                    fx->sub_005E7FD0(0x14, hitThing, &c, r.pos, MakeVec3(0.0f, 1.0f, 0.0f));
+                }
+            }
+            sub_00606EA0(hitThing, normal, &r, 1);
+        }
+    }
+
+    if (m_b148) {
+        if (newPos.y < oldPos.y) {
+            if (DAT_0082FF08.sub_004BF5D0(DAT_0082FF0C)) {
+                Vec3 hit = oldPos;
+                if (DAT_0082FF08.sub_004BF5D0(DAT_0082FF0C)->sub_005E0570(oldPos, newPos, hit)) {
+                    v74(hit);
+                    sub_00606EA0(5, MakeVec3(0.0f, 1.0f, 0.0f), 0, 1);
+                }
+            }
+        }
+    }
+
+    if (t2)
+        sub_00420830(t2, 1);
+    if (t1)
+        sub_00420830(t1, 1);
+
+    m_f144 += f->step;
+    if (m_f144 > DAT_007DCE6C)
+        sub_00606EA0(hitThing, MakeVec3(0.0f, 1.0f, 0.0f), 0, 0);
+    sub_0060A5B0(f);
 }
 
 // ============================================================================

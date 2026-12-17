@@ -5,8 +5,36 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T12:01:22Z</updated>
+  <updated>2026-12-17T12:32:23Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>pure3d::TextureFontLoader::vfunc_06 (PC, 1908 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0069AA20"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0069AA20</id>
+    <updated>2026-12-17T12:32:23Z</updated>
+    <summary>Loads a texture font chunk. Reads the name and returns early if the store already has that font. Otherwise creates the font, finds or creates its shader, reads 0x0069AA20 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0065B6B0 (PC, 1371 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0065B6B0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0065B6B0</id>
+    <updated>2026-12-17T12:32:21Z</updated>
+    <summary>Uploads shader constants to the graphics device unless both skip flags are set: four light directions rotated into the inverse view-projection, the scaled ambie 0x0065B6B0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>MortarObject::vfunc_08 (PC, 1523 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00607100"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00607100</id>
+    <updated>2026-12-17T12:32:20Z</updated>
+    <summary>Mortar shell per-frame update: decays speed from the owner's drag, builds a velocity from direction, acceleration and optional homing, moves the shell, sweeps o 0x00607100 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_005F8760 (PC, 1462 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005F8760"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F8760</id>
+    <updated>2026-12-17T12:32:20Z</updated>
+    <summary>Tries to place two roadblock cars at an intersection and spawn officers if a car appeared. 0x005F8760 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_0069FE90 (PC, 1697 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0069FE90"/>
@@ -328,33 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066B000</id>
     <updated>2026-12-17T07:50:03Z</updated>
     <summary>Clamps the input to the last blend entry's range, refreshes that entry's cached value from the virtual getter, and sets the entry's flag unless its mode is 3 or 0x0066B000 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00666F50 (PC, 262 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00666F50"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00666F50</id>
-    <updated>2026-12-17T07:50:02Z</updated>
-    <summary>Sets this 3x3 matrix to the product of two 3x3 matrices (computed into a copy, so either may be this one). 0x00666F50 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00660D10 (PC, 277 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00660D10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00660D10</id>
-    <updated>2026-12-17T07:50:00Z</updated>
-    <summary>Builds this matrix's three axes from a direction and a second vector: their cross product (or a perpendicular to the direction when the two are parallel), the c 0x00660D10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00656220 (PC, 257 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00656220"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00656220</id>
-    <updated>2026-12-17T07:49:59Z</updated>
-    <summary>Constructs the Direct3D texture from one input: builds the base, installs the virtual table, clears its state fields, stores the input and sets the default flag 0x00656220 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>LightsVolumeObject::vfunc_04 (PC, 537 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0063C910"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0063C910</id>
-    <updated>2026-12-17T07:49:57Z</updated>
-    <summary>When enabled, rebuilds the lights volume from up to 100 vector properties and a float: with the volume heap selected it makes a Box3D of them, keeps it, and reg 0x0063C910 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
