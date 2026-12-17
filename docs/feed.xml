@@ -5,8 +5,50 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T08:46:14Z</updated>
+  <updated>2026-12-17T12:01:22Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_0069FE90 (PC, 1697 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0069FE90"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0069FE90</id>
+    <updated>2026-12-17T12:01:22Z</updated>
+    <summary>Fetches the device's three matrices, builds projection/view/world-derived transposed matrices and a translation matrix from globals, fills a set of constant vec 0x0069FE90 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_005609C0 (PC, 1227 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005609C0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005609C0</id>
+    <updated>2026-12-17T12:01:21Z</updated>
+    <summary>Enters or leaves state 7, saving and restoring a linked vector and firing a pending callback. 0x005609C0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00560350 (PC, 1637 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00560350"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00560350</id>
+    <updated>2026-12-17T12:01:21Z</updated>
+    <summary>Selects state 0, 5 or 6 for a changed target, updates linked handles and applies transition effects. 0x00560350 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00502A90 (PC, 2119 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00502A90"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00502A90</id>
+    <updated>2026-12-17T12:01:20Z</updated>
+    <summary>Updates movement mode and handles an event based on range, relative motion and directional tests. 0x00502A90 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>StreamTriggerLoader::vfunc_06 (PC, 1109 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004B9460"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004B9460</id>
+    <updated>2026-12-17T12:01:20Z</updated>
+    <summary>Loads a streaming trigger from its names and points, computes its bounds and assigns its links. 0x004B9460 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>renderer::ShadowLoader::vfunc_06 (PC, 1125 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00475930"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00475930</id>
+    <updated>2026-12-17T12:01:19Z</updated>
+    <summary>Loads a shadow, configures its model and distance settings, and selects a character or vehicle decal when needed. 0x00475930 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_006DFD00 (PC, 322 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006DFD00"/>
@@ -314,47 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0063C910</id>
     <updated>2026-12-17T07:49:57Z</updated>
     <summary>When enabled, rebuilds the lights volume from up to 100 vector properties and a float: with the volume heap selected it makes a Box3D of them, keeps it, and reg 0x0063C910 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00630C00 (PC, 115 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00630C00"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00630C00</id>
-    <updated>2026-12-17T07:49:56Z</updated>
-    <summary>Destructor: when the collection owns its effects, fetches the effect manager and tells it to stop and clear with argument 0, then runs the inline Template base 0x00630C00 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00614D80 (PC, 706 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00614D80"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00614D80</id>
-    <updated>2026-12-17T07:49:54Z</updated>
-    <summary>Picks the camera focus for the component at +0x24 (the player's own position scaled, a fixed up vector, the stored offset or its mirror, or a targeted object's 0x00614D80 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00611420 (PC, 338 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00611420"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00611420</id>
-    <updated>2026-12-17T07:49:53Z</updated>
-    <summary>Makes the targeting settings object: its base script declaration, the default aim values and flags, and clears the four shared targeting globals. 0x00611420 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0060BEF0 (PC, 1010 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0060BEF0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0060BEF0</id>
-    <updated>2026-12-17T07:49:51Z</updated>
-    <summary>Builds the render instance for this object (model from the owning entity, flags, parent, owner, transform, draw-call pair), registers it, then applies and frees 0x0060BEF0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00605330 (PC, 191 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00605330"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00605330</id>
-    <updated>2026-12-17T07:49:49Z</updated>
-    <summary>Builds a WorldAmbienceSpawnObject: the SpawnObject base from the two arguments and its +0x78 member, then clears its counters and flags and sets the default dis 0x00605330 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005E9C10 (PC, 170 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005E9C10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005E9C10</id>
-    <updated>2026-12-17T07:49:48Z</updated>
-    <summary>Binary-searches a sorted array of 20-byte entries for the key's position and inserts a copy of the key there when the capacity allows. 0x005E9C10 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

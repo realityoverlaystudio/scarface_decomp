@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15756 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15760 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,756 of 16,952 functions matched (92.94%). NOT COMPLETE YET.
-// The 1,196 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,760 of 16,952 functions matched (92.97%). NOT COMPLETE YET.
+// The 1,192 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -239723,6 +239723,181 @@ void Obj::sub_005021C0(){
 }
 
 // ============================================================================
+// [VERIFIED] sub_00502A90 (0x00502A90, 2119 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates movement mode and handles an event based on range, relative motion and directional tests.
+// ============================================================================
+// bin: pc
+// va: 0x00502A90
+// what: Updates movement mode and handles an event based on range, relative motion and directional tests.
+// tool: GPT-6 Codex
+// how: US PC retail disassembly and verified 0x004FF480 by dnb4ever for the tracking reset.
+#include <math.h>
+#define F(T,o) (*(T*)((char*)this+(o)))
+#define V(T,o) (*(volatile T*)((char*)this+(o)))
+typedef unsigned char Byte;
+struct Pair { int a,b; };
+struct Vec {
+    union { struct {float x,y,z;}; Pair pair; };
+    __forceinline float project(const Vec& v) const { float horizontal=x*v.x+y*v.y; return horizontal+z*v.z; }
+    float sub_00401880();
+
+    __forceinline float dot(const Vec& v) const { return x*v.x+y*v.y+z*v.z; }
+};
+struct Object { bool sub_005729B0(); };
+struct Event {
+    Object* actor; int pad; Vec pos;
+    char pad2[0x58-0x14]; Vec a,b;
+    char pad3[0x88-0x70]; Vec dir;
+    int age; int pad4; float value;
+    char pad5[0xe0-0xa0]; float low,high,base;
+    char pad6[0xfc-0xec]; Byte flag; Byte pad7[2]; Byte handled;
+};
+struct Destination { Vec pos; int extra[2]; void sub_00401190(const Vec&); };
+struct Params {
+    Pair pair;
+    float tolerance;
+    char pad[9]; Byte flag; Byte pad2; Byte flag2;
+    char rest[20];
+    void sub_004FA510();
+};
+struct Range { float low,high,cap; Byte flag; };
+struct State { bool sub_0044CBF0(); };
+struct Track { void sub_00509EF0(); int sub_00673C00(); };
+extern "C" void sub_0044F8E0(State*);
+extern "C" int DAT_007C8B7C;
+extern "C" Pair* sub_005709A0(Pair*,int,float);
+extern "C" float sub_004029F0(float*,float*);
+extern "C" float sub_004029D0(float*,float*);
+struct Self {
+    void sub_00502A90(Event*,int,Vec);
+    bool sub_004FF8A0(Event*,int);
+    void sub_00501A30(Vec*, Params*);
+    void sub_004FB120(Destination*,Params*,Range*);
+    __forceinline void reset() {
+        if (!F(Byte,0x54e)) {
+            F(Byte,0x549)=0;
+            F(Byte,0x551)=0;
+            F(Byte,0x54c)=0;
+            F(int,0xf4)=0;
+            F(int,0xf8)=0;
+            if(F(State*,0x9c)->sub_0044CBF0()) sub_0044F8E0(F(State*,0x9c));
+            V(int,0xe4)=0;
+            V(int,0xe0)=0;
+            V(int,0xdc)=0;
+            V(int,0xf0)=0;
+            V(int,0xec)=0;
+            V(int,0xe8)=0;
+            V(Byte,0x548)=0;
+            V(Byte,0xa0)=0;
+            V(float,0xe8)=-1000.f;
+            V(float,0xec)=-1000.f;
+            V(float,0xf0)=-1000.f;
+            V(Byte,0x54e)=0;
+            F(Track,0x2ac).sub_00509EF0();
+        }
+    }
+
+};
+
+void Self::sub_00502A90(Event* ev,int time,Vec motion)
+{
+    bool update=sub_004FF8A0(ev,time);
+    bool canStop;
+    if(ev->handled) canStop=false;
+    else if(F(Track,0x2ac).sub_00673C00()) canStop=false;
+    else if(F(Byte,0x54e)) canStop=false;
+    else canStop=!ev->actor->sub_005729B0();
+    if(!update && !canStop) return;
+    float radius=F(float,0x34c);
+    struct {Vec center; Destination target;} path;
+    Vec& center=path.center;
+    center=F(Vec,0x340);
+    union {Vec delta; Range range;};
+    delta.x=center.x-ev->pos.x;
+    delta.y=center.y-ev->pos.y;
+    delta.z=center.z-ev->pos.z;
+    float x=ev->pos.x-center.x, y=ev->pos.y-center.y,z=ev->pos.z-center.z;
+    float r=x*x;
+    r+=z*z;
+    float dist=(float)sqrt(r+y*y);
+    if(((F(Byte,0x566) && ev->value<F(float,0x2a0)) ||
+        (!F(Byte,0x566) && (ev->flag || (ev->value>=ev->low && ev->value<F(float,0x2a0))))) &&
+        dist<radius && ev->age > -DAT_007C8B7C) {
+        if(canStop) {
+            reset();
+            F(int,0x33c)=0;
+            F(Byte,0x566)=0;
+            if(radius-dist<.5f && motion.sub_00401880()>1.e-5f && delta.sub_00401880()>1.e-5f &&
+                motion.project(delta)<0.f) ev->handled=1;
+        }
+        return;
+    }
+    if(!update) return;
+    float diff=ev->value-ev->base;
+    ev->handled=1;
+    int old=F(int,0x33c);
+    if(radius+1.f<dist) F(int,0x33c)=1;
+    else if(ev->age < -300 || diff>0.f ||
+        (F(float,0x2a0)-1.f>ev->value && F(float,0x2a0)>ev->high)) {
+        if(delta.dot(ev->dir)>0.f || radius-1.5f>dist) F(int,0x33c)=2;
+    } else {
+        if(delta.dot(ev->dir)<0.f || radius-1.5f>dist) F(int,0x33c)=3;
+    }
+    if(old!=F(int,0x33c) && old) reset();
+    if(F(int,0x33c)==1) {
+        float half=radius*.5f;
+        if(dist<half) {
+            reset();
+            F(int,0x33c)=0;
+            return;
+        }
+        Params opt;
+        opt.sub_004FA510();
+        opt.pair=*sub_005709A0(&motion.pair,2,1.f);
+        float tolerance=half-.1f;
+        opt.tolerance=0.f<tolerance ? tolerance:0.f;
+        opt.flag2=0;
+        opt.flag=1;
+        sub_00501A30(&center,&opt);
+    } else if(F(int,0x33c)==2) {
+        if(delta.dot(ev->dir)<0.f && radius-1.5f<dist) {
+            reset();
+            F(int,0x33c)=0;
+            return;
+        }
+        Params opt;
+        opt.sub_004FA510();
+        opt.pair=*sub_005709A0(&motion.pair,2,1.f);
+        opt.tolerance=0.f;
+        opt.flag2=0;
+        opt.flag=1;
+        sub_00501A30(&ev->b,&opt);
+        F(Byte,0x566)=1;
+    } else if(F(int,0x33c)==3) {
+        if(delta.dot(ev->dir)>0.f && radius-1.5f<dist) {
+            reset();
+            F(int,0x33c)=0;
+            return;
+        }
+        Params opt;
+        opt.sub_004FA510();
+        opt.pair=*sub_005709A0(&motion.pair,2,1.f);
+        opt.flag2=0;
+        opt.flag=1;
+        float b=5.f,a=10.f;
+
+        range.low=sub_004029F0(&ev->base,&a);
+        range.high=sub_004029D0(&ev->base,&b);
+        range.cap=100.f;
+        range.flag=0;
+        Destination& target=path.target;
+        target.sub_00401190(ev->a);
+        sub_004FB120(&target,&opt,&range);
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_005061E0 (0x005061E0, 387 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Handles an incoming record by resetting state, checking its direction, submitting a derived request, and recording completion flags.
@@ -313841,6 +314016,280 @@ extern "C" int DAT_008251A8;
 int __cdecl sub_005601F0(void)
 {
     return ((Object*)*(int*)(DAT_008251A8 + 176))->vfunc_16() + 48;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00560350 (0x00560350, 1637 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects state 0, 5 or 6 for a changed target, updates linked handles and applies transition effects.
+// ============================================================================
+// bin: pc
+// va: 0x00560350
+// what: Selects state 0, 5 or 6 for a changed target, updates linked handles and applies transition effects.
+// tool: OpenAI Codex GPT-6
+// how: Retail PC disassembly and verified 00560E90 by dnb4ever (gpt-6.1-sol).
+
+struct Vec {float x,y,z;};
+struct Transform { char pad[0x30]; Vec position; };
+struct Target {Target* sub_005755D0();};
+extern "C" Target* DAT_00825A78;
+extern "C" char DAT_007BC4F8[],DAT_007BC4DC[];
+extern "C" void sub_0046D130();
+extern "C" void __stdcall sub_00401A90(Vec*,int,int,void(*)());
+extern "C" bool sub_00561C20(Vec,Vec,int,int*,Vec*,Vec*);
+extern "C" void* sub_00516360(void*,int);
+struct Ext {
+ void sub_00562670();bool sub_00562440();void sub_0055DBC0();bool sub_0055DE10(void*,int,void*);void sub_00575070(void*);
+};
+struct Handle {int id;void sub_004BF5B0(void*);void sub_0055F0E0(void*);};
+struct Loc {char data[40];void sub_00437770(int,float);};
+extern "C" void* sub_00443A00(int);
+extern "C" void sub_004F65B0(int),sub_004F6530(int);
+struct Test{int pad;int type;};
+extern "C" Test* sub_00561320(void*,void*);
+extern "C" void* sub_007027CC(void*,int,const void*,const void*,int);
+extern "C" char DAT_007B8DD4[],DAT_007B8CBC[];
+struct VT {
+#define V(n) virtual void v##n();
+ V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7)
+ virtual void f8(Loc*);virtual void f9(Loc*);
+ V(10) V(11) V(12) V(13) V(14) V(15) virtual Transform* f16(); V(17) V(18) V(19)
+ V(20) V(21) V(22) V(23) V(24) V(25) V(26) V(27) V(28) virtual void f29(const Vec&);virtual void f30(const Vec&);
+ V(31) V(32) V(33) V(34) V(35) V(36) virtual void f37(void*);V(38)
+ virtual void f39(void*);virtual void f40();
+ char p4[0x2c];Ext* p30;Ext* p34;
+ char p38[0x1c];Vec v54;int p60;Vec v64;
+ float sub_00561710();void sub_005616B0(float);
+};
+struct Result {char pad[16];void* ptr;};
+struct Self :VT {
+ char p70[0x40];VT* b0;int b4;int b8;Handle bc;Handle c0;
+ VT* slots[9];int state;char pec[0x11];bool fd,fe;
+ void sub_0055F7D0(Vec*);
+ template<int index> __forceinline void change(bool copy);
+ bool sub_0055F080();
+ void sub_00560350(Target*,bool);
+};
+template<int index> __forceinline void Self::change(bool copy) {
+  int st=state;
+  if(st==index)return;
+  VT* old=slots[index];
+  VT* next=0;
+  bool changed=false;
+  if(st>=0 && st<9) {
+   next=slots[st];
+   changed=old!=next;
+  }
+  bool skip=false;
+  c0.sub_004BF5B0(0);
+  if(index==0) {
+   if(state==5 || state==6) {
+    Vec points[2];
+    sub_00401A90(points,12,2,sub_0046D130);
+    sub_0055F7D0(points);
+    Transform* t=b0->f16();
+    Vec first,second;
+    int result;
+    if(sub_00561C20(points[1],t->position,0,&result,&first,&second))skip=true;
+   }
+  } else if(sub_00443A00(bc.id)) {
+   void* p=((Result*)sub_00443A00(bc.id))->ptr;
+   c0.sub_0055F0E0(sub_00516360(p,0));
+  }
+  if(changed) {
+    switch(state){case 7:sub_004F65B0(7);break;case 8:sub_004F65B0(6);break;}
+    if(copy){
+     old->f29(next->v64);
+     old->f30(next->v54);
+     old->sub_005616B0(next->sub_00561710());
+    } else b4=0x5368d4a5;
+    if(fe){p30->sub_0055DBC0();fe=false;}
+    else if(!skip && sub_00561320(next,old)->type==1) {
+     if(p30->sub_0055DE10(next,0,old))fe=true;
+    }
+  }
+  state=index;fd=false;
+  if(sub_00443A00(b8)) {
+   Result*r=(Result*)sub_00443A00(b8);
+   slots[state]->f37(r->ptr);
+  }
+  void* ptr=0;
+  Result*r=(Result*)sub_00443A00(bc.id);
+  if(r)ptr=r->ptr;
+  old->f39(ptr);old->f40();
+  Ext* cast=(Ext*)sub_007027CC(sub_00443A00(bc.id),0,DAT_007B8DD4,DAT_007B8CBC,0);
+  if(cast && sub_0055F080())cast->sub_00575070(sub_00443A00(b8));
+  if(changed){
+   Loc l;l.sub_00437770(0,1.0f);f8(&l);f9(&l);
+  }
+}
+void Self::sub_00560350(Target* target,bool copy) {
+ if(!target && !sub_00443A00(bc.id) && state==7) {
+  target=DAT_00825A78;
+  if(target && target->sub_005755D0())target=target->sub_005755D0();
+ }
+ if(sub_00443A00(bc.id)==target)return;
+ bc.sub_004BF5B0(target);
+ if(sub_007027CC(target,0,DAT_007B8DD4,DAT_007B8CBC,0)) change<0>(copy);
+ else if(sub_007027CC(target,0,DAT_007B8DD4,DAT_007BC4F8,0)) change<5>(copy);
+ else if(sub_007027CC(target,0,DAT_007B8DD4,DAT_007BC4DC,0)) change<6>(copy);
+}
+
+// ============================================================================
+// [VERIFIED] sub_005609C0 (0x005609C0, 1227 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Enters or leaves state 7, saving and restoring a linked vector and firing a pending callback.
+// ============================================================================
+// bin: pc
+// va: 0x005609C0
+// what: Enters or leaves state 7, saving and restoring a linked vector and firing a pending callback.
+// tool: OpenAI Codex GPT-6
+// how: Retail PC disassembly and verified 00560E90 by dnb4ever (gpt-6.1-sol).
+
+struct Vec {
+ float x,y,z;
+ Vec sub_004018E0(const Vec&);
+};
+struct Body {
+ char pad[0x4c]; Vec value;
+ void sub_006C81F0(const Vec&);
+};
+struct Link {char pad[0x28]; Body* body;};
+struct Owner {Link* sub_00636740();};
+struct Manager {void sub_005867F0(); void sub_004F01B0(bool);};
+extern "C" {
+ extern int DAT_008251FC;
+ extern Vec DAT_008251F0;
+ static bool DAT_007CE736=true;
+ extern Manager* DAT_00822BC4;
+ extern char DAT_007C9160[], DAT_00746F4C[], DAT_00746F20[];
+ void sub_005ED1C0(bool),sub_00433DB0(bool),sub_004922D0(const char*,int,int,int,int);
+ Manager* sub_005868E0();
+}
+
+struct Ext {
+ void sub_00562670();bool sub_00562440();void sub_0055DBC0();bool sub_0055DE10(void*,int,void*);void sub_00575070(void*);
+};
+struct Handle {int id;void sub_004BF5B0(int);};
+struct Loc {char data[40];void sub_00437770(int,float);};
+extern "C" void* sub_00443A00(int);
+extern "C" void sub_004F65B0(int),sub_004F6530(int);
+struct Test{int pad;int type;};
+extern "C" Test* sub_00561320(void*,void*);
+extern "C" void* sub_007027CC(void*,int,const void*,const void*,int);
+extern "C" char DAT_007B8DD4[],DAT_007B8CBC[];
+struct VT {
+#define V(n) virtual void v##n();
+ V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7)
+ virtual void f8(Loc*);virtual void f9(Loc*);
+ V(10) V(11) V(12) V(13) V(14) V(15) V(16) V(17) V(18) V(19)
+ V(20) V(21) V(22) V(23) V(24) V(25) V(26) V(27) V(28) V(29)
+ V(30) V(31) V(32) V(33) V(34) V(35) V(36) virtual void f37(void*);V(38)
+ virtual void f39(void*);virtual void f40();
+ char p4[0x2c];Ext* p30;Ext* p34; char p38[0x1c]; Vec v54; int p60; Vec v64;
+ bool sub_005688A0(); void sub_00569320(); void sub_00568910(const Vec&);
+ void sub_00568960(const Vec&); float sub_00561710(); void sub_005689B0(float); void sub_0056A010();
+};
+struct Result {char pad[16];void* ptr;};
+struct Self :VT {
+ char p70[0x44];int b4;int b8;Handle bc;int c0;
+ VT* slots[9];int state;void (*callback)(void*);void* context; char pf4[9];bool fd,fe;
+ void sub_005609C0(bool,bool,bool,bool);
+ bool sub_0055F080();
+ void sub_00560350(void*,bool);
+};
+void Self::sub_005609C0(bool enable,bool option,bool mode,bool copy) {
+ if(!(DAT_008251FC & 1)) {
+  DAT_008251FC |= 1;
+  DAT_008251F0.x=0; DAT_008251F0.y=0; DAT_008251F0.z=0;
+ }
+ if(!slots[7])return;
+ if(enable) {
+  if(state!=7) {
+   if(!slots[7]->sub_005688A0()) {
+    if(callback){callback(context);callback=0;context=0;}
+   } else {
+    if(state==8)p34->sub_00562670();
+    int st=state;
+    if(st!=7) {
+     VT* old=slots[7];
+     bool changed=false;
+     if(st>=0 && st<9) {
+      VT* next=slots[st];
+      changed=old!=next;
+      if(changed) {
+       switch(st){case 7:sub_004F65B0(7);break;case 8:sub_004F65B0(6);break;}
+       sub_004F6530(7);
+       if(copy) {
+        old->sub_00569320();
+        old->sub_00568910(next->v64);
+        old->sub_00568960(next->v64.sub_004018E0(next->v54));
+        old->sub_005689B0(next->sub_00561710());
+        old->sub_0056A010();
+       } else
+       b4=0x5368d4a5;
+       if(fe){p30->sub_0055DBC0();fe=false;}
+       else if(sub_00561320(next,old)->type==1) {
+        if(p30->sub_0055DE10(next,0,old))fe=true;
+       }
+      }
+     }
+     state=7;fd=false;
+     if(!mode && sub_00443A00(b8)) {
+      Result*r=(Result*)sub_00443A00(b8);
+      slots[state]->f37(r->ptr);
+     }
+     void* ptr=0;
+     Result*r=(Result*)sub_00443A00(bc.id);
+     if(r)ptr=r->ptr;
+     old->f39(ptr);old->f40();
+     Ext* cast=(Ext*)sub_007027CC(sub_00443A00(bc.id),0,DAT_007B8DD4,DAT_007B8CBC,0);
+     if(cast && sub_0055F080())cast->sub_00575070(sub_00443A00(b8));
+     if(changed){
+      Loc l;l.sub_00437770(0,1.0f);f8(&l);f9(&l);
+     }
+   }
+    fd=option;
+    sub_005ED1C0(mode);
+    sub_00433DB0(mode);
+    DAT_007CE736=mode;
+    Owner* obj=(Owner*)sub_007027CC(sub_00443A00(bc.id),0,DAT_007B8DD4,DAT_007C9160,0);
+    if(!DAT_007CE736) {
+     sub_004922D0(DAT_00746F4C,0,0,0,-1);
+     if(obj && obj->sub_00636740() && obj->sub_00636740()->body) {
+      const Vec& saved=obj->sub_00636740()->body->value;
+      DAT_008251F0.x=saved.x;
+      DAT_008251F0.y=saved.y;
+      DAT_008251F0.z=saved.z;
+      Vec zero; zero.x=0; zero.y=0; zero.z=0;
+      Link* link=obj->sub_00636740();
+      link->body->sub_006C81F0(zero);
+     } else DAT_008251F0.x=DAT_008251F0.y=DAT_008251F0.z=0;
+    }
+    if(sub_005868E0())sub_005868E0()->sub_005867F0();
+   }
+  }
+ } else if(state==7) {
+  if(!DAT_007CE736) {
+   sub_004922D0(DAT_00746F20,0,0,0,-1);
+   Owner* obj=(Owner*)sub_007027CC(sub_00443A00(bc.id),0,DAT_007B8DD4,DAT_007C9160,0);
+   if(obj && obj->sub_00636740() && obj->sub_00636740()->body)
+   {
+    Link* link=obj->sub_00636740();
+    link->body->sub_006C81F0(DAT_008251F0);
+   }
+  }
+  DAT_008251F0.x=DAT_008251F0.y=DAT_008251F0.z=0;
+  DAT_007CE736=true;
+  fd=false;
+  void*p=sub_00443A00(bc.id);
+  bc.sub_004BF5B0(0);
+  sub_00560350(p,copy);
+  sub_005ED1C0(true);
+  sub_00433DB0(true);
+  if(callback){callback(context);callback=0;context=0;}
+ }
+ DAT_00822BC4->sub_004F01B0(enable);
 }
 
 // ============================================================================
@@ -571347,6 +571796,309 @@ int Class_0069FA70::sub_0069FA70()
     }
 L_5F:
     return r_eax;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0069FE90 (0x0069FE90, 1697 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Fetches the device's three matrices, builds projection/view/world-derived transposed matrices and a translation matrix from globals, fills a set of constant vec
+// ============================================================================
+// bin: pc
+// va: 0x0069FE90
+// tool: Claude Code (claude-fable-5-1) and OpenAI GPT-6 Codex
+// how: comparison 0x00708A00 verified PC match by dnb4ever (retail.txt); same Device/Object/Mid vtable layout and struct-of-locals pattern
+// what: Fetches the device's three matrices, builds projection/view/world-derived transposed matrices and a translation matrix from globals, fills a set of constant vectors (screen half-size, reciprocal size, colour from a packed global, light weights, near/far bounds) and uploads them all to the device shader constant slots.
+
+struct Vec3 {float x,y,z;};
+struct Vec4 {float x,y,z,w;};
+namespace math {struct Matrix {float m[16];void sub_00661650(const Matrix&,const Matrix&);void sub_00660F00();};}
+struct Device {virtual void __stdcall v0();
+virtual void __stdcall v1();
+virtual void __stdcall v2();
+virtual void __stdcall v3();
+virtual void __stdcall v4();
+virtual void __stdcall v5();
+virtual void __stdcall v6();
+virtual void __stdcall v7();
+virtual void __stdcall v8();
+virtual void __stdcall v9();
+virtual void __stdcall v10();
+virtual void __stdcall v11();
+virtual void __stdcall v12();
+virtual void __stdcall v13();
+virtual void __stdcall v14();
+virtual void __stdcall v15();
+virtual void __stdcall v16();
+virtual void __stdcall v17();
+virtual void __stdcall v18();
+virtual void __stdcall v19();
+virtual void __stdcall v20();
+virtual void __stdcall v21();
+virtual void __stdcall v22();
+virtual void __stdcall v23();
+virtual void __stdcall v24();
+virtual void __stdcall v25();
+virtual void __stdcall v26();
+virtual void __stdcall v27();
+virtual void __stdcall v28();
+virtual void __stdcall v29();
+virtual void __stdcall v30();
+virtual void __stdcall v31();
+virtual void __stdcall v32();
+virtual void __stdcall v33();
+virtual void __stdcall v34();
+virtual void __stdcall v35();
+virtual void __stdcall v36();
+virtual void __stdcall v37();
+virtual void __stdcall v38();
+virtual void __stdcall v39();
+virtual void __stdcall v40();
+virtual void __stdcall v41();
+virtual void __stdcall v42();
+virtual void __stdcall v43();
+virtual void __stdcall v44();
+virtual void __stdcall get(int,void*);
+virtual void __stdcall v46();
+virtual void __stdcall v47();
+virtual void __stdcall v48();
+virtual void __stdcall v49();
+virtual void __stdcall v50();
+virtual void __stdcall v51();
+virtual void __stdcall v52();
+virtual void __stdcall v53();
+virtual void __stdcall v54();
+virtual void __stdcall v55();
+virtual void __stdcall v56();
+virtual void __stdcall v57(int,int);
+virtual void __stdcall v58();
+virtual void __stdcall v59();
+virtual void __stdcall v60();
+virtual void __stdcall v61();
+virtual void __stdcall v62();
+virtual void __stdcall v63();
+virtual void __stdcall v64();
+virtual void __stdcall v65();
+virtual void __stdcall v66();
+virtual void __stdcall v67();
+virtual void __stdcall v68();
+virtual void __stdcall v69();
+virtual void __stdcall v70();
+virtual void __stdcall v71();
+virtual void __stdcall v72();
+virtual void __stdcall v73();
+virtual void __stdcall v74();
+virtual void __stdcall v75();
+virtual void __stdcall v76();
+virtual void __stdcall v77();
+virtual void __stdcall v78();
+virtual void __stdcall v79();
+virtual void __stdcall v80();
+virtual void __stdcall v81();
+virtual void __stdcall v82();
+virtual void __stdcall v83();
+virtual void __stdcall v84();
+virtual void __stdcall v85();
+virtual void __stdcall v86();
+virtual void __stdcall v87();
+virtual void __stdcall v88();
+virtual void __stdcall v89();
+virtual void __stdcall v90();
+virtual void __stdcall v91();
+virtual void __stdcall v92();
+virtual void __stdcall v93();
+virtual void __stdcall set(int,const void*,unsigned);};
+struct Mid {virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual int height();
+virtual int width();
+char p[12];Device* dev;};
+struct Object {virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17();
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28();
+virtual void v29();
+virtual void v30();
+virtual void v31();
+virtual void v32();
+virtual void v33();
+virtual void v34();
+virtual void v35();
+virtual void v36();
+virtual void v37();
+virtual void v38();
+virtual void v39();
+virtual void v40();
+virtual void v41();
+virtual void v42();
+virtual void v43();
+virtual void v44();
+virtual void v45();
+virtual void v46();
+virtual void v47();
+virtual void v48();
+virtual void v49();
+virtual void v50();
+virtual void v51();
+virtual void v52();
+virtual void v53();
+virtual void v54();
+virtual void v55();
+virtual void v56();
+virtual void v57();
+virtual void v58();
+virtual void v59();
+virtual void v60();
+virtual void v61();
+virtual void v62();
+virtual void v63();
+virtual void v64();
+virtual void v65();
+virtual void v66();
+virtual void v67();
+virtual void v68();
+virtual void v69();
+virtual void v70();
+virtual void v71();
+virtual void v72();
+virtual void v73();
+virtual void v74();
+virtual void v75();
+virtual void v76();
+virtual void v77();
+virtual void v78();
+virtual void v79();
+virtual void v80();
+virtual void v81();
+virtual void v82();
+virtual void v83();
+virtual void v84();
+virtual void v85();
+virtual void v86();
+virtual void v87();
+virtual void v88();
+virtual void bounds(Vec3*,float*,float*);
+char pad[0x218]; Mid* mid;
+};
+struct Class_0069FE90 {char p[0x25c];math::Matrix world;char p29c[0xd4];Vec4 v370,v380,v390,v3a0,v3b0,v3c0,v3d0,v3e0,v3f0,v400,v410,v420,v430,v440,v450;
+void sub_0069FE90();
+};
+extern "C" {extern Object* DAT_00859C7C;extern float DAT_00859C84,DAT_00859C88,DAT_00859C8C,DAT_00859C90,DAT_00859C94,DAT_00859C98;extern unsigned DAT_00830A50;extern float DAT_00763FFC,DAT_007359B0,DAT_0072FAC4;extern Vec4 DAT_007EC4F0,DAT_007F4488[33];}
+void Class_0069FE90::sub_0069FE90() {
+    Device* dev = DAT_00859C7C->mid->dev;
+    struct {
+        float nearV, farV;
+        Vec4 plane0, plane2, half, color, params, invSize, halfNeg, plane1, light, misc;
+        math::Matrix offset;
+        Vec4 depth;
+        union { Vec3 center; struct { float pad; math::Matrix transABO; } t; } u;
+        math::Matrix transAB, transWorld, ab, c, abo, a, b;
+    } w;
+    dev->v57(28, 1);
+    dev->get(256, &w.a);
+    dev->get(2, &w.b);
+    dev->get(3, &w.c);
+    w.ab.sub_00661650(w.a, w.c);
+    w.transWorld = world;
+    w.transWorld.sub_00660F00();
+    w.transAB = w.ab;
+    w.transAB.sub_00660F00();
+    w.offset.m[0] = 1.0f; w.offset.m[1] = 0.0f; w.offset.m[2] = 0.0f; w.offset.m[3] = DAT_00859C98;
+    w.offset.m[4] = 0.0f; w.offset.m[5] = 1.0f; w.offset.m[6] = 0.0f; w.offset.m[7] = DAT_00859C94;
+    w.offset.m[8] = 0.0f; w.offset.m[9] = 0.0f; w.offset.m[10] = 1.0f; w.offset.m[11] = DAT_00859C90;
+    w.offset.m[12] = DAT_00859C8C; w.offset.m[13] = DAT_00859C88; w.offset.m[14] = DAT_00859C84; w.offset.m[15] = 1.0f;
+    w.abo.sub_00661650(w.ab, w.offset);
+    w.u.t.transABO = w.abo;
+    w.u.t.transABO.sub_00660F00();
+    w.misc.x = 0.0f; w.misc.y = 1.0f; w.misc.z = 255.0f; w.misc.w = 0.5f;
+    w.params.x = 62.0f; w.params.y = 32.0f; w.params.z = 0.4f; w.params.w = 0.15915494309189535f;
+    w.light.x = 0.13f; w.light.y = 0.01f;
+    w.light.z = DAT_00763FFC / (v390.w + v390.z + v390.y + v390.x);
+    w.light.w = 32.0f;
+    w.color.x = (float)(int)((DAT_00830A50 >> 16) & 0xff) * DAT_007359B0;
+    w.color.y = (float)(int)((DAT_00830A50 >> 8) & 0xff) * DAT_007359B0;
+    w.color.z = (float)(int)(DAT_00830A50 & 0xff) * DAT_007359B0;
+    w.color.w = 1.0f;
+    dev->set(0, &w.misc, 1);
+    dev->set(1, &w.params, 1);
+    dev->set(2, &w.transWorld, 4);
+    dev->set(6, &w.transAB, 4);
+    dev->set(10, &v390, 1);
+    dev->set(11, &v3a0, 1);
+    dev->set(12, &v3b0, 1);
+    dev->set(13, &v3c0, 1);
+    dev->set(14, &v3d0, 1);
+    dev->set(15, &v420, 1);
+    dev->set(16, &v430, 1);
+    dev->set(17, &v440, 1);
+    dev->set(18, &v3e0, 1);
+    dev->set(19, &v3f0, 1);
+    dev->set(20, &v400, 1);
+    dev->set(21, &v410, 1);
+    dev->set(22, &v450, 1);
+    dev->set(23, &DAT_007EC4F0, 1);
+    dev->set(24, &w.color, 1);
+    dev->set(25, &w.light, 1);
+    dev->set(30, &w.u.t.transABO, 4);
+    float halfW = (float)(DAT_00859C7C->mid->width() / 2);
+    float halfH = (float)(-(DAT_00859C7C->mid->height() / 2));
+    w.half.x = halfW; w.half.y = halfH; w.half.z = 16777220.0f; w.half.w = 0.0f;
+    w.halfNeg.x = halfW; w.halfNeg.y = -halfH; w.halfNeg.z = 0.0f; w.halfNeg.w = 0.0f;
+    w.invSize.x = DAT_00763FFC / (float)DAT_00859C7C->mid->width();
+    w.invSize.y = DAT_00763FFC / (float)DAT_00859C7C->mid->height();
+    w.invSize.z = 0.0f; w.invSize.w = 0.0f;
+    dev->set(37, &w.halfNeg, 1);
+    dev->set(38, &w.half, 1);
+    dev->set(39, &w.invSize, 1);
+    dev->set(60, &v380, 1);
+    dev->set(61, &v370, 1);
+    dev->set(62, DAT_007F4488, 33);
+    w.plane0.x = 0.0f; w.plane0.y = 0.0f; w.plane0.z = 1.0f; w.plane0.w = 99.1f;
+    w.plane1.x = 0.0f; w.plane1.y = 1.0f; w.plane1.z = 0.0f; w.plane1.w = 99.2f;
+    w.plane2.x = 0.0f; w.plane2.y = 0.0f; w.plane2.z = 1.0f; w.plane2.w = 99.3f;
+    dev->set(55, &w.plane0, 1);
+    dev->set(56, &w.plane1, 1);
+    dev->set(57, &w.plane2, 1);
+    DAT_00859C7C->bounds(&w.u.center, &w.nearV, &w.farV);
+    w.depth.z = DAT_0072FAC4 / (w.farV + w.nearV);
+    w.depth.x = w.nearV;
+    w.depth.y = w.farV;
+    dev->set(49, &w.depth, 1);
 }
 
 // ============================================================================
