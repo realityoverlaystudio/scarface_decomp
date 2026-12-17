@@ -5,8 +5,22 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T12:38:32Z</updated>
+  <updated>2026-12-17T13:13:22Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_005032E0 (PC, 1433 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005032E0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005032E0</id>
+    <updated>2026-12-17T13:13:22Z</updated>
+    <summary>Selects a nearby object, approaches its forward offset, and releases or uses it based on elapsed time and proximity. 0x005032E0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>CharacterPropCollisionBroker::vfunc_00 (PC, 1141 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00427460"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00427460</id>
+    <updated>2026-12-17T13:13:21Z</updated>
+    <summary>Handles character collisions with props and scales the response according to which characters are moving. 0x00427460 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>pure3d::TextureFontLoader::vfunc_06 (PC, 1908 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0069AA20"/>
@@ -342,19 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00671200</id>
     <updated>2026-12-17T07:50:05Z</updated>
     <summary>Reads an int channel (frame numbers and one int value for each) from a chunk file and returns it. 0x00671200 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_0066FFC0 (PC, 192 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066FFC0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066FFC0</id>
-    <updated>2026-12-17T07:50:04Z</updated>
-    <summary>Samples an over-life attribute channel at a time: finds the key pair with sub_0066F060, returns the first value when the time sits on its key or interpolation i 0x0066FFC0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::BlendFrameController::vfunc_14 (PC, 111 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066B000"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066B000</id>
-    <updated>2026-12-17T07:50:03Z</updated>
-    <summary>Clamps the input to the last blend entry's range, refreshes that entry's cached value from the virtual getter, and sets the entry's flag unless its mode is 3 or 0x0066B000 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
