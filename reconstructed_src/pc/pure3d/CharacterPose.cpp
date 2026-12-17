@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/CharacterPose.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/CharacterPose.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -70,6 +68,69 @@ void Class_006697B0::sub_006697B0(Other_006697B0* a1)
     }
     m_Field1d &= 0xfe;
 }
+
+// ============================================================================
+// [VERIFIED] pure3d::CharacterPose::vfunc_11 (0x00669910, 176 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Restores the joint transforms and marks the pose as changed.
+// ============================================================================
+// bin: pc
+// va: 0x00669910
+// tool: Codex (GPT-6)
+// what: Restores the joint transforms and marks the pose as changed.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Quaternion {
+    float x, y, z, w;
+};
+
+struct Matrix {
+    float elements[4][4];
+    void sub_006608C0();
+};
+
+struct PoseData {
+    char m_Field00[16];
+    Quaternion* rotations;
+    Matrix* matrices;
+};
+
+struct CharacterPose {
+    char m_Field00[8];
+    PoseData* m_source;
+    unsigned m_revision;
+    Matrix* m_matrices;
+    Quaternion* m_rotations;
+    char m_Field18[4];
+    unsigned char m_jointCount, m_flags;
+    char m_Field1E[6];
+    Matrix* m_jointMatrices;
+    Quaternion* m_offsets;
+    unsigned char m_state;
+
+    void vfunc_11();
+};
+
+void CharacterPose::vfunc_11()
+{
+    for (unsigned i = 0; i < m_jointCount; ++i) {
+        m_rotations[i] = m_source->rotations[i];
+        m_jointMatrices[i] = m_source->matrices[i];
+        m_matrices[i].sub_006608C0();
+        if (m_offsets) {
+            Quaternion& offset = m_offsets[i];
+            offset.x = offset.y = offset.z = 0.0f;
+            offset.w = 1.0f;
+        }
+    }
+    m_state &= ~4;
+    m_flags |= 1;
+    ++m_revision;
+}
+
+} // namespace pure3d
 
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPose::vfunc_04 (0x00669B40, 17 B)

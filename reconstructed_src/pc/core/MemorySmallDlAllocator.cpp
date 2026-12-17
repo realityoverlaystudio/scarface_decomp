@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/MemorySmallDlAllocator.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/MemorySmallDlAllocator.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 6 functions matched (83.33%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 6 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -149,6 +147,88 @@ public:
 };
 
 MemorySmallDlAllocator::MemorySmallDlAllocator() {}                  // building one is what makes the compiler write its tables and the thunk
+}
+
+// ============================================================================
+// [VERIFIED] core::MemorySmallDlAllocator::vfunc_05 (0x006E1E00, 229 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Frees a block and resets the heap when the last allocation is released.
+// ============================================================================
+// bin: pc
+// va: 0x006E1E00
+// tool: OpenAI Codex GPT-6
+// what: Frees a block and resets the heap when the last allocation is released.
+
+#include <string.h>
+namespace core {
+struct Heap {
+    unsigned flags;
+    unsigned* table;
+    unsigned m_Field08[146];
+};
+struct ActiveHeap {
+    Heap* heap;
+    unsigned m_Field10, m_Field18, m_Field14;
+    unsigned* cursor;
+    unsigned m_Field34, tableSize;
+};
+static ActiveHeap DAT_0085CD58;
+void sub_006E1EF0(void*);
+void sub_006E1820(Heap*);
+
+class MemorySmallDlAllocator {
+    char m_Field04[8];
+    unsigned start, m_Field10, m_Field14, m_Field18;
+    unsigned cursor, tableSize;
+    Heap* heap;
+    unsigned allocations, bytesUsed, m_Field30, m_Field34;
+    char m_Field38[12];
+    bool reinitialize;
+    void sub_006E1B50();
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05(void* block);
+};
+
+void MemorySmallDlAllocator::vfunc_05(void* block)
+{
+    if (!block)
+        return;
+    DAT_0085CD58.heap = heap;
+    DAT_0085CD58.m_Field10 = m_Field10;
+    DAT_0085CD58.m_Field14 = m_Field14;
+    DAT_0085CD58.m_Field18 = m_Field18;
+    DAT_0085CD58.m_Field34 = m_Field34;
+    DAT_0085CD58.cursor = &cursor;
+    DAT_0085CD58.tableSize = tableSize;
+    unsigned short packed = static_cast<unsigned short*>(block)[-1];
+    unsigned size;
+    if (!packed)
+        size = 0;
+    else {
+        --packed;
+        size = ((unsigned(packed) >> 1) * 8u) | (packed & 1);
+    }
+    bytesUsed -= size & ~3u;
+    sub_006E1EF0(block);
+    if (--allocations == 0) {
+        cursor = start;
+        unsigned* table = heap->table;
+        memset(heap, 0, sizeof(Heap));
+        heap->table = table;
+        memset(heap->table, 0, tableSize * sizeof(unsigned));
+        if (reinitialize) {
+            sub_006E1B50();
+            Heap* active = DAT_0085CD58.heap;
+            sub_006E1820(active);
+            active->flags = (active->flags & 2) | 9;
+        }
+    }
+}
 }
 
 // ============================================================================

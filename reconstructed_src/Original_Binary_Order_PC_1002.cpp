@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,280 of 23,819 functions matched (93.54%). NOT COMPLETE YET.
-// The 1,539 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,289 of 23,819 functions matched (93.58%). NOT COMPLETE YET.
+// The 1,530 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -779507,7 +779507,97 @@ void pure3d::d3dContext::sub_006591C0(float* a, float* b, float* c, float* d)
     *d = m_Field14C->m_Field24.m_Field0C;
 }
 
-// [TODO] 0x00659200 pure3d::d3dContext::vfunc_38 (222 B)
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_38 (0x00659200, 222 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Temporarily changes drawing parameters and restores them after rendering.
+// ============================================================================
+// bin: pc
+// va: 0x00659200
+// tool: OpenAI Codex GPT-6
+// what: Temporarily changes drawing parameters and restores them after rendering.
+
+namespace pure3d {
+struct Matrix {
+    float elements[16];
+    void sub_006608C0();
+};
+struct Parameters { float x, y, z, w; };
+struct Settings { char m_Field00[0x24]; Parameters params; };
+struct Renderer { void sub_0065F380(unsigned, unsigned, unsigned, float, unsigned); };
+void sub_0065F870(unsigned, float);
+class d3dContext {
+    char m_Field04[0x148];
+    Settings* settings;
+    char m_Field150[0xb0];
+    Renderer* renderer;
+    char m_Field204;
+    bool drawing;
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18(int);
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23(int);
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26(int);
+    virtual int vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31();
+    virtual void vfunc_32();
+    virtual void vfunc_33();
+    virtual void vfunc_34();
+    virtual void vfunc_35();
+    virtual void vfunc_36();
+    virtual void vfunc_37();
+    virtual void vfunc_38(unsigned, unsigned, unsigned, unsigned, unsigned);
+};
+void d3dContext::vfunc_38(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e)
+{
+    drawing = true;
+    int mode = vfunc_27();
+    Parameters& current = settings->params;
+    Parameters saved = {current.x,current.y,current.z,current.w};
+    current.x = saved.x * 0.5f;
+    current.y = saved.x;
+    vfunc_26(2);
+    Matrix matrix;
+    matrix.sub_006608C0();
+    vfunc_23(0);
+    sub_0065F870(e, 1.0f);
+    renderer->sub_0065F380(a,b,c,saved.x * 0.75f,d);
+    vfunc_18(0);
+    current.x = saved.x;
+    current.y = saved.y;
+    current.z = saved.z;
+    current.w = saved.w;
+    vfunc_26(mode);
+    drawing = false;
+}
+}
+
 // [TODO] 0x006592E0 pure3d::d3dContext::vfunc_39 (113 B)
 // ============================================================================
 // [VERIFIED] pure3d::d3dContext::vfunc_40 (0x00659360, 72 B)
@@ -804599,7 +804689,69 @@ void Class_006698E0::sub_006698E0(int a1, int a2, int a3)
     memcpy((void*)a3, src, 64);
 }
 
-// [TODO] 0x00669910 pure3d::CharacterPose::vfunc_11 (176 B)
+// ============================================================================
+// [VERIFIED] pure3d::CharacterPose::vfunc_11 (0x00669910, 176 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Restores the joint transforms and marks the pose as changed.
+// ============================================================================
+// bin: pc
+// va: 0x00669910
+// tool: Codex (GPT-6)
+// what: Restores the joint transforms and marks the pose as changed.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Quaternion {
+    float x, y, z, w;
+};
+
+struct Matrix {
+    float elements[4][4];
+    void sub_006608C0();
+};
+
+struct PoseData {
+    char m_Field00[16];
+    Quaternion* rotations;
+    Matrix* matrices;
+};
+
+struct CharacterPose {
+    char m_Field00[8];
+    PoseData* m_source;
+    unsigned m_revision;
+    Matrix* m_matrices;
+    Quaternion* m_rotations;
+    char m_Field18[4];
+    unsigned char m_jointCount, m_flags;
+    char m_Field1E[6];
+    Matrix* m_jointMatrices;
+    Quaternion* m_offsets;
+    unsigned char m_state;
+
+    void vfunc_11();
+};
+
+void CharacterPose::vfunc_11()
+{
+    for (unsigned i = 0; i < m_jointCount; ++i) {
+        m_rotations[i] = m_source->rotations[i];
+        m_jointMatrices[i] = m_source->matrices[i];
+        m_matrices[i].sub_006608C0();
+        if (m_offsets) {
+            Quaternion& offset = m_offsets[i];
+            offset.x = offset.y = offset.z = 0.0f;
+            offset.w = 1.0f;
+        }
+    }
+    m_state &= ~4;
+    m_flags |= 1;
+    ++m_revision;
+}
+
+} // namespace pure3d
+
 // ============================================================================
 // [VERIFIED] pure3d::Pose::vfunc_04 (0x006699C0, 16 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -812482,7 +812634,281 @@ void Class_0066E5F0::sub_0066E5F0()
     sub_0043D6E0();
 }
 
-// [TODO] 0x0066E680 pure3d::AnimationLoader::vfunc_06 (1295 B)
+// ============================================================================
+// [VERIFIED] pure3d::AnimationLoader::vfunc_06 (0x0066E680, 1295 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Loads an animation, its channel groups and frame ranges, then sorts the groups.
+// ============================================================================
+// bin: pc
+// va: 0x0066E680
+// tool: OpenAI Codex GPT-6
+// Adapted from reports/parked/near_misses/pc_0066E680.cpp (Claude Opus 5.5).
+// what: Loads an animation, its channel groups and frame ranges, then sorts the groups.
+// Volatile accesses reproduce the observed load order for the memory pool and
+// repeated section pointer reads. The retail type qualifiers are unknown.
+
+#define _DLL
+#include <stdlib.h>
+#include <string.h>
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap);
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    float GetFloat()
+    {
+        float value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    unsigned char GetUChar()
+    {
+        unsigned char value;
+        stream->sub_006EB050(&value, 1, 1, 1);
+        return value;
+    }
+    void GetString(char* buffer)
+    {
+        int size = GetUChar();
+        stream->sub_006EB050(buffer, size, 1, 1);
+        buffer[size] = 0;
+    }
+};
+
+extern "C" void* __cdecl OperatorNew_Lib(unsigned int size);
+void* __cdecl OperatorNew(unsigned int size);
+int __cdecl SetCurrentHeap(int heap);
+extern "C" unsigned int __cdecl sub_006DC230(const char* name, int);   // a name's uid
+extern "C" int __cdecl sub_0066E4F0(const void* a, const void* b);
+extern "C" int __cdecl sub_0066E520(const void* a, const void* b);
+extern "C" unsigned int DAT_008316A0;
+
+class EntityStore;
+
+namespace pure3d {
+
+class Entity
+{
+public:
+    Entity() throw();
+    static void* operator new(unsigned int size) { return OperatorNew_Lib(size); }
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06(const char* name);   // +0x18: sets its name
+    int m_Field04;
+    int m_Field08;
+};
+
+// A block of memory that the animation's sections are carved from.
+class AnimationMemory
+{
+public:
+    virtual void vfunc_00();
+    char m_pad04[0x10];
+    unsigned int m_Used;                  // +0x14
+    char m_pad18[4];
+    char* volatile m_Base;                         // +0x1C
+
+    void* Allocate(unsigned int size)
+    {
+        if (size) {
+            unsigned int start = (m_Used + 3) & ~3;
+            void* block = m_Base + start;
+            m_Used = start + size;
+            return block;
+        }
+        return 0;
+    }
+};
+
+class AnimationGroup;
+
+struct AnimationSection
+{
+    unsigned int m_Name;
+    float m_Range[2][2];
+};
+
+class Animation : public Entity
+{
+public:
+    Animation()
+    {
+        m_Frames = 0;
+        m_Rate = 30.0f;
+        m_Cyclic = false;
+        m_Kind = 0;
+        m_Field1C = 0;
+        m_Field20 = 0;
+        m_GroupCount = 0;
+        m_Groups = 0;
+        m_Memory = 0;
+        m_Field30 = 0;
+        m_SectionCount = 0;
+        m_Sections = 0;
+    }
+    unsigned int m_Frames;                // +0x0C
+    float m_Rate;                         // +0x10
+    bool m_Cyclic;                        // +0x14
+    unsigned int m_Kind;                  // +0x18
+    unsigned int m_Field1C;               // +0x1C
+    unsigned int m_Field20;               // +0x20
+    int m_GroupCount;                     // +0x24
+    AnimationGroup** m_Groups;            // +0x28
+    AnimationMemory* m_Memory;            // +0x2C
+    char m_Field30;                       // +0x30
+    int m_SectionCount;                   // +0x34
+    AnimationSection* m_Sections;         // +0x38
+
+};
+
+class AnimationLoader
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06(Animation** object, unsigned int* uid, ChunkFile* file, EntityStore* store);
+    AnimationMemory* sub_0066E320(ChunkFile* file);
+    AnimationGroup* sub_0066E160(ChunkFile* file, EntityStore* store, AnimationMemory* memory);
+    char m_pad04[0x14];
+    unsigned int m_Field18;               // +0x18
+    int m_Heap;                           // +0x1C
+    int m_Field20;                        // +0x20
+};
+
+void AnimationLoader::vfunc_06(Animation** object, unsigned int* uid, ChunkFile* file, EntityStore* store)
+{
+    int heap = -1;
+    if (m_Heap != -1)
+        heap = SetCurrentHeap(m_Heap);
+    file->GetUInt();
+    char name[256];
+    file->GetString(name);
+    Animation* animation = new Animation;
+    animation->vfunc_06(name);
+    animation->m_Kind = file->GetUInt();
+    animation->m_Frames = file->GetUInt();
+    animation->m_Rate = file->GetFloat();
+    animation->m_Cyclic = file->GetUInt() == 1;
+    int mode = 1;
+    animation->m_Field20 = m_Field18;
+    int index = 0;
+    while (file->sub_006EB110()) {
+        switch (file->sub_006EB150()) {
+        case 0x121006:
+            if (!animation->m_GroupCount) {
+                AnimationMemory* memory = sub_0066E320(file);
+                animation->m_Memory = memory;
+                if (memory)
+                    memory->vfunc_00();
+                animation->m_SectionCount = m_Field20;
+            }
+            break;
+        case 0x121002: {
+            file->GetUInt();
+            int count = file->GetUInt();
+            animation->m_GroupCount = count;
+            if (count > 0) {
+                animation->m_Groups = (AnimationGroup**)OperatorNew(count * 4);
+                memset(animation->m_Groups, 0, animation->m_GroupCount * 4);
+                for (int i = 0; file->sub_006EB110() && i < animation->m_GroupCount; ++i) {
+                    file->sub_006EB150();
+                    animation->m_Groups[i] = sub_0066E160(file, store, animation->m_Memory);
+                    file->sub_006EB300();
+                }
+            }
+            break;
+        }
+        case 0x121008: {
+            unsigned int value = file->GetUInt();
+            DAT_008316A0 = value;
+            if (value > 0) {
+                if (value < 6)
+                    mode = value;
+                else
+                    mode = 1;
+            }
+            break;
+        }
+        case 0x121402:
+            file->GetUInt();
+            animation->m_Field1C = file->GetUInt();
+            break;
+        case 0x121401: {
+            if (!animation->m_Sections) {
+                AnimationMemory* memory = animation->m_Memory;
+                if (memory) {
+                    memory->vfunc_00();
+                    animation->m_Sections = (AnimationSection*)animation->m_Memory->Allocate(animation->m_SectionCount * sizeof(AnimationSection));
+                } else
+                    animation->m_Sections = (AnimationSection*)OperatorNew(animation->m_SectionCount * sizeof(AnimationSection));
+            }
+            char sectionName[256];
+            file->GetString(sectionName);
+            file->GetUInt();
+            animation->m_Sections[index].m_Name = sub_006DC230(sectionName, 0);
+            unsigned int ranges = file->GetUInt();
+            unsigned int j;
+            for (j = 0; j < ranges; ++j) {
+                float start = file->GetFloat();
+                static_cast<volatile Animation*>(animation)->m_Sections[index].m_Range[j][0] = start + 1.0f;
+                float end = file->GetFloat();
+                static_cast<volatile Animation*>(animation)->m_Sections[index].m_Range[j][1] = end + 1.0f;
+            }
+            for (; j < 2; ++j) {
+                static_cast<volatile Animation*>(animation)->m_Sections[index].m_Range[j][0] = 0.0f;
+                static_cast<volatile Animation*>(animation)->m_Sections[index].m_Range[j][1] = 0.0f;
+            }
+            ++index;
+            break;
+        }
+        }
+        file->sub_006EB300();
+    }
+    animation->m_Field30 = (char)mode;
+    if (animation->m_GroupCount > 0) {
+        switch (animation->m_Field20) {
+        case 1:
+            qsort(animation->m_Groups, animation->m_GroupCount, 4, sub_0066E4F0);
+            break;
+        case 0:
+            qsort(animation->m_Groups, animation->m_GroupCount, 4, sub_0066E520);
+            break;
+        }
+    }
+    if (m_Heap != -1)
+        SetCurrentHeap(heap);
+    *object = animation;
+    *uid = sub_006DC230(name, 0);
+}
+
+}
+
 // [TODO] 0x0066EB90 sub_0066EB90 (904 B)
 // ============================================================================
 // [VERIFIED] pure3d::Animation::vfunc_03 (0x0066EF20, 30 B)
@@ -836106,7 +836532,99 @@ void Class_00686F80::sub_00686F80()
     sub_00685FB0();
 }
 
-// [TODO] 0x00687000 pure3d::ParticleEmitter::vfunc_25 (364 B)
+// ============================================================================
+// [VERIFIED] pure3d::ParticleEmitter::vfunc_25 (0x00687000, 364 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates the emitter frame and interpolation amount for a time clamped between zero and one.
+// ============================================================================
+// bin: pc
+// va: 0x00687000
+// tool: OpenAI Codex GPT-6
+// what: Updates the emitter frame and interpolation amount for a time clamped between zero and one.
+#define _DLL
+#include <math.h>
+namespace pure3d {
+struct Receiver {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12(float);
+};
+struct ParticleEmitter {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25(float t);
+    char m_Field04[124];
+    Receiver* receiver;
+    int m_Field84[2];
+    unsigned count;
+    int index;
+    float fraction, time;
+    bool interpolate;
+};
+static inline bool nearEqual(float x,float y) {
+    union { float f; unsigned u; } delta;
+    delta.f=x-y;
+    delta.u &= 0x7fffffff;
+    return delta.f <= 0.00001f;
+}
+void ParticleEmitter::vfunc_25(float t) {
+    if(!(t>=0.f && t<=1.f)) t=t>1.f ? 1.f : 0.f;
+    if(!nearEqual(t,time)) {
+        if(count>1) {
+            float scaled=(int)(count-1)*t;
+            index=(int)floor((double)scaled);
+            time=t;
+            fraction=scaled-index;
+            if(nearEqual(fraction,1.f)) {
+                ++index;
+                interpolate=false;
+                fraction=0;
+            } else if(nearEqual(fraction,0.f)) interpolate=false;
+            else interpolate=true;
+        } else {
+            index=0;
+            time=0;
+            interpolate=true;
+            fraction=0;
+        }
+    }
+    if(receiver) receiver->vfunc_12(time);
+}
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::ParticleEmitter::vfunc_29 (0x00687170, 38 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -851278,7 +851796,94 @@ void CompositeDrawable::vfunc_11()
 
 }
 
-// [TODO] 0x00693C20 pure3d::CompositeDrawable::vfunc_12 (116 B)
+// ============================================================================
+// [VERIFIED] pure3d::CompositeDrawable::vfunc_12 (0x00693C20, 116 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces a shared reference and passes it to each nonempty child.
+// ============================================================================
+// bin: pc
+// va: 0x00693C20
+// tool: Codex (GPT-6)
+// what: Replaces a shared reference and passes it to each nonempty child.
+// Reconstructed from US retail PC instructions and portal task identity.
+
+namespace pure3d {
+
+struct Shared {
+    static void assign(Shared*& dest, Shared* value) {
+        if (value)
+            value->AddRef();
+        if (dest)
+            dest->Release();
+        dest = value;
+    }
+
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+};
+
+struct Child {
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_01() = 0;
+    virtual void vfunc_02() = 0;
+    virtual void vfunc_03() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_05() = 0;
+    virtual void vfunc_06() = 0;
+    virtual void vfunc_07() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_09() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_11() = 0;
+    virtual void vfunc_12(Shared*) = 0;
+};
+
+struct Entry {
+    Child* child;
+    int m_Field04;
+};
+
+struct Entries {
+    Entry* begin;
+    Entry* end;
+    unsigned short count() const { return end - begin; }
+    Entry& operator[](int i) { return begin[i]; }
+};
+
+struct Group {
+    char m_Field00[36];
+    Entries entries;
+};
+
+struct Receiver {
+    void sub_0066DB60(Shared*);
+};
+
+struct CompositeDrawable {
+    char m_Field00[64];
+    Shared* m_shared;
+    Group* m_group;
+    int m_Field48;
+    Receiver* m_receiver;
+
+    void vfunc_12(Shared* value);
+};
+
+void CompositeDrawable::vfunc_12(Shared* value)
+{
+    Shared::assign(m_shared, value);
+    if (m_receiver)
+        m_receiver->sub_0066DB60(m_shared);
+    unsigned short count = m_group->entries.count();
+    for (unsigned short i = 0; i < count; ++i) {
+        Child* child = m_group->entries[i].child;
+        if (child)
+            child->vfunc_12(m_shared);
+    }
+}
+
+} // namespace pure3d
+
 // ============================================================================
 // [VERIFIED] sub_00693CA0 (0x00693CA0, 212 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -902486,7 +903091,81 @@ MemoryDlAllocator::MemoryDlAllocator() {}                  // building one is wh
 }
 
 // [TODO] 0x006E0AD0 sub_006E0AD0 (215 B)
-// [TODO] 0x006E0BB0 core::MemoryDlAllocator::vfunc_05 (200 B)
+// ============================================================================
+// [VERIFIED] core::MemoryDlAllocator::vfunc_05 (0x006E0BB0, 200 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Frees a block and resets the heap when the last allocation is released.
+// ============================================================================
+// bin: pc
+// va: 0x006E0BB0
+// tool: OpenAI Codex GPT-6
+// what: Frees a block and resets the heap when the last allocation is released.
+
+#include <string.h>
+namespace core {
+struct Heap {
+    unsigned flags;
+    unsigned* table;
+    unsigned m_Field08[274];
+};
+struct ActiveHeap {
+    Heap* heap;
+    unsigned m_Field10, m_Field18, m_Field14;
+    unsigned* cursor;
+    unsigned m_Field34, tableSize;
+};
+static ActiveHeap DAT_0085CD3C;
+void sub_006E0AD0(void*);
+void sub_006E0680(Heap*);
+
+class MemoryDlAllocator {
+    char m_Field04[8];
+    unsigned start, m_Field10, m_Field14, m_Field18;
+    unsigned cursor, tableSize;
+    Heap* heap;
+    unsigned allocations, bytesUsed, m_Field30, m_Field34;
+    char m_Field38[12];
+    bool reinitialize;
+    void sub_006E0780();
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05(void* block);
+};
+
+void MemoryDlAllocator::vfunc_05(void* block)
+{
+    if (!block)
+        return;
+    DAT_0085CD3C.heap = heap;
+    DAT_0085CD3C.m_Field10 = m_Field10;
+    DAT_0085CD3C.m_Field14 = m_Field14;
+    DAT_0085CD3C.m_Field18 = m_Field18;
+    DAT_0085CD3C.m_Field34 = m_Field34;
+    DAT_0085CD3C.cursor = &cursor;
+    DAT_0085CD3C.tableSize = tableSize;
+    unsigned size = static_cast<unsigned*>(block)[-1];
+    bytesUsed -= size & ~3u;
+    sub_006E0AD0(block);
+    if (--allocations == 0) {
+        cursor = start;
+        unsigned* table = heap->table;
+        memset(heap, 0, sizeof(Heap));
+        heap->table = table;
+        memset(heap->table, 0, tableSize * sizeof(unsigned));
+        if (reinitialize) {
+            sub_006E0780();
+            Heap* active = DAT_0085CD3C.heap;
+            sub_006E0680(active);
+            active->flags = (active->flags & 2) | 9;
+        }
+    }
+}
+}
+
 // ============================================================================
 // [VERIFIED] core::MemoryDlAllocator::vfunc_04 (0x006E0C80, 133 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -903191,7 +903870,88 @@ void X::sub_006E1DB0() {
   }
 }
 
-// [TODO] 0x006E1E00 core::MemorySmallDlAllocator::vfunc_05 (229 B)
+// ============================================================================
+// [VERIFIED] core::MemorySmallDlAllocator::vfunc_05 (0x006E1E00, 229 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Frees a block and resets the heap when the last allocation is released.
+// ============================================================================
+// bin: pc
+// va: 0x006E1E00
+// tool: OpenAI Codex GPT-6
+// what: Frees a block and resets the heap when the last allocation is released.
+
+#include <string.h>
+namespace core {
+struct Heap {
+    unsigned flags;
+    unsigned* table;
+    unsigned m_Field08[146];
+};
+struct ActiveHeap {
+    Heap* heap;
+    unsigned m_Field10, m_Field18, m_Field14;
+    unsigned* cursor;
+    unsigned m_Field34, tableSize;
+};
+static ActiveHeap DAT_0085CD58;
+void sub_006E1EF0(void*);
+void sub_006E1820(Heap*);
+
+class MemorySmallDlAllocator {
+    char m_Field04[8];
+    unsigned start, m_Field10, m_Field14, m_Field18;
+    unsigned cursor, tableSize;
+    Heap* heap;
+    unsigned allocations, bytesUsed, m_Field30, m_Field34;
+    char m_Field38[12];
+    bool reinitialize;
+    void sub_006E1B50();
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05(void* block);
+};
+
+void MemorySmallDlAllocator::vfunc_05(void* block)
+{
+    if (!block)
+        return;
+    DAT_0085CD58.heap = heap;
+    DAT_0085CD58.m_Field10 = m_Field10;
+    DAT_0085CD58.m_Field14 = m_Field14;
+    DAT_0085CD58.m_Field18 = m_Field18;
+    DAT_0085CD58.m_Field34 = m_Field34;
+    DAT_0085CD58.cursor = &cursor;
+    DAT_0085CD58.tableSize = tableSize;
+    unsigned short packed = static_cast<unsigned short*>(block)[-1];
+    unsigned size;
+    if (!packed)
+        size = 0;
+    else {
+        --packed;
+        size = ((unsigned(packed) >> 1) * 8u) | (packed & 1);
+    }
+    bytesUsed -= size & ~3u;
+    sub_006E1EF0(block);
+    if (--allocations == 0) {
+        cursor = start;
+        unsigned* table = heap->table;
+        memset(heap, 0, sizeof(Heap));
+        heap->table = table;
+        memset(heap->table, 0, tableSize * sizeof(unsigned));
+        if (reinitialize) {
+            sub_006E1B50();
+            Heap* active = DAT_0085CD58.heap;
+            sub_006E1820(active);
+            active->flags = (active->flags & 2) | 9;
+        }
+    }
+}
+}
+
 // [TODO] 0x006E1EF0 sub_006E1EF0 (724 B)
 // ============================================================================
 // [VERIFIED] core::MemorySmallDlAllocator::vfunc_04 (0x006E21D0, 167 B)
@@ -921081,7 +921841,148 @@ public:
 CementLibrary::CementLibrary() {}                  // building one is what makes the compiler write its tables and the thunk
 }
 
-// [TODO] 0x006E6BE0 core::CementLibrary::vfunc_04 (419 B)
+// ============================================================================
+// [VERIFIED] core::CementLibrary::vfunc_04 (0x006E6BE0, 419 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Handles archive read callbacks and registers the library after a successful load.
+// ============================================================================
+// bin: pc
+// va: 0x006E6BE0
+// tool: OpenAI Codex GPT-6
+// what: Handles archive read callbacks and registers the library after a successful load.
+
+namespace core {
+struct Callback {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04(unsigned);
+};
+struct File {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04(void*, unsigned, int);
+    virtual void vfunc_05();
+    virtual void vfunc_06(unsigned);
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual unsigned vfunc_17(int);
+    virtual void vfunc_18();
+    virtual void vfunc_19(Callback*, unsigned);
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual int vfunc_23();
+    virtual bool vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual void vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31(int);
+};
+struct Primary { virtual void vfunc_00(); };
+struct Library : Primary {
+    bool sub_006E6790();
+    void sub_006E67D0(int);
+};
+struct Record { void sub_006E6A40(); };
+struct Registry {
+    Record* sub_006E6420(unsigned, unsigned);
+    void sub_006E6400(Library*);
+};
+void* sub_006DC3E0(unsigned, unsigned, unsigned);
+struct Header {
+    char m_Field00[0x24];
+    unsigned offset, size;
+    unsigned m_Field2C[2], count, m_Field38;
+};
+class CementLibrary : public Library, public Callback {
+    unsigned m_Field04, m_Field08, m_Field0C[2];
+    Registry* registry;
+    File* file;
+    unsigned state;
+    Header header;
+    void* data;
+    unsigned m_Field60[2];
+    Callback* callback;
+    unsigned context;
+    bool checkHeader;
+    unsigned allocator;
+    Library* owner() { return this; }
+public:
+    virtual void vfunc_04(unsigned stage);
+};
+
+void CementLibrary::vfunc_04(unsigned stage)
+{
+    if (state == 1) {
+        state = 2;
+        if (callback) {
+            callback->vfunc_04(context);
+            callback->vfunc_01();
+            callback = 0;
+            context = 0;
+        }
+        return;
+    }
+    if (stage == 0) {
+        if (!file->vfunc_24()) {
+            owner()->sub_006E67D0(2);
+            return;
+        }
+        file->vfunc_31(1);
+        file->vfunc_06(0);
+        file->vfunc_04(&header, sizeof(header), 1);
+        file->vfunc_19(this, 1);
+    } else if (stage == 1) {
+        if (file->vfunc_23() != 0)
+            return;
+        if (!owner()->sub_006E6790()) {
+            owner()->sub_006E67D0(2);
+            return;
+        }
+        data = sub_006DC3E0(allocator, header.size, 16);
+        file->vfunc_06(header.offset);
+        file->vfunc_04(data, header.size, 1);
+        file->vfunc_19(this, 2);
+    } else if (stage == 2) {
+        if (checkHeader) {
+            if (!file->vfunc_24()) {
+                owner()->sub_006E67D0(2);
+                return;
+            }
+            if (!owner()->sub_006E6790()) {
+                owner()->sub_006E67D0(2);
+                return;
+            }
+        } else if (file->vfunc_23() != 0) {
+            owner()->sub_006E67D0(2);
+            return;
+        }
+        file->vfunc_31(0);
+        if (header.count > 0) {
+            unsigned key = m_Field08;
+            registry->sub_006E6420(key, file->vfunc_17(16))->sub_006E6A40();
+        }
+        registry->sub_006E6400(owner());
+        owner()->sub_006E67D0(1);
+    }
+}
+}
+
 // ============================================================================
 // [VERIFIED] sub_006E6D90 = core::CementLibrary::OpenFileByHash (0x006E6D90, 137 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -942846,7 +943747,95 @@ extern "C" int __cdecl sub_006F51D0(int a1, int* a2, int* a3)
 }
 
 // [TODO] 0x006F5260 sub_006F5260 (298 B)
-// [TODO] 0x006F5390 audio::HalRadicalAdpcmDecodeStream::vfunc_11 (212 B)
+// ============================================================================
+// [VERIFIED] audio::HalRadicalAdpcmDecodeStream::vfunc_11 (0x006F5390, 212 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates the audio stream and decodes completed reads containing data.
+// ============================================================================
+// bin: pc
+// va: 0x006F5390
+// tool: OpenAI Codex GPT-6
+// what: Updates the audio stream and decodes completed reads containing data.
+
+namespace audio {
+struct Format {
+    unsigned encoding : 4;
+    unsigned channels : 5;
+    unsigned rate : 17;
+    unsigned bits : 5;
+    unsigned m_Field : 1;
+    void set(unsigned r, unsigned c) {
+        encoding = 0; channels = c; rate = r; bits = 16;
+    }
+};
+struct Stream {
+    virtual void vfunc_00();
+    virtual int vfunc_01();
+    virtual Format* vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual bool vfunc_08(unsigned*);
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+};
+unsigned sub_006F1410(Format*, unsigned);
+void sub_006F5260(void*, void*, unsigned, unsigned);
+
+class HalRadicalAdpcmDecodeStream {
+    Stream* source;
+    Format format;
+    void *bufferA, *bufferB;
+    unsigned m_Field14, readCount, state;
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+};
+void HalRadicalAdpcmDecodeStream::vfunc_11()
+{
+    source->vfunc_11();
+    switch (state) {
+    case 1:
+        switch (source->vfunc_01()) {
+        case 2: {
+            const Format& input = *source->vfunc_02();
+            format.set(input.rate, input.channels);
+            state = 2;
+            break;
+        }
+        case 3:
+            state = 5;
+            break;
+        }
+        break;
+    case 3:
+        unsigned count;
+        if (source->vfunc_08(&count)) {
+            readCount = count;
+            if (count > 0) {
+                unsigned length = sub_006F1410(source->vfunc_02(), count);
+                sub_006F5260(bufferA, bufferB, length, format.channels);
+            }
+            state = 4;
+        }
+        break;
+    }
+}
+}
+
 // ============================================================================
 // [VERIFIED] audio::HalRadicalAdpcmDecodeStream::vfunc_08 (0x006F5470, 65 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4

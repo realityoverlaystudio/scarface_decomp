@@ -3,7 +3,7 @@
 Functions that compile to almost the same bytes as the game, where two rounds of work (and in most cases the
 examiner's notes from older source) did not close the gap. Each file in `reports/parked/near_misses/` is
 the best source found, with what was tried, what is known and the exact instruction difference at the top.
-None of them is recorded: a function counts only when `portal/agent.py check` prints `MATCH`.
+A function counts only when `portal/agent.py check` prints `MATCH`.
 
 Pick one up the usual way: copy the file to `work/`, run `python portal/agent.py check work/xb_XXXXXXXX.cpp`,
 change one thing at a time. A fresh idea is worth more here than more of the same; the notes say what not to
@@ -126,7 +126,7 @@ files that contain it). They do not count toward the verified totals.
 | [0x000D9880](near_misses/xb_000D9880.cpp) Script::SetMaxNPCOneHandedWeaponUpperBodyTwistAngles | 38/68 | WO19: same shape as 0x0D9830. 1 build. |
 | [0x001E5C00](near_misses/xb_001E5C00.cpp) Script::PushTrafficConfig | 120/125 | 1 build + 7 probe spellings: the two looked-up pointers sit in ESI / EDI swapped (game: mov edi,eax; mov esi,edi) |
 | [PC 0x00691370](near_misses/pc_00691370.cpp) pure3d::ParticleSystemLoader: loads a particle system | 1057/1087 (/G7) | everything matches but the emitter loop: the game calls the settings' +0x10 before the emitter's +0x44 (ours the other way round), and two registers swapped where the frame-controller case releases the loaded object. 8 tries, listed in the file |
-| [PC 0x0066E680](near_misses/pc_0066E680.cpp) pure3d::AnimationLoader: loads an animation | 1015/1295 (/G7) | all but two spots match: the memory-pool allocation (register choice and store order) and how the frame-range stores form the section address. Tries listed in the file |
+| [PC 0x0066E680](near_misses/pc_0066E680.cpp) pure3d::AnimationLoader | 1295/1295 (/G7), **recorded** | [Verified implementation](../../reconstructed_src/pc/pure3d/AnimationLoader.cpp) with all 43 references checked. The linked draft preserves the earlier attempt. |
 | [PC 0x00692090](near_misses/pc_00692090.cpp) pure3d::DefaultParticleEmitterHandler: loads a sprite particle emitter | 1566/1594 (/G7) | code matches; only stack-slot choice differs (the spilled `this`, the shader caster and the header values sit one slot apart from the game's). Tries listed in the file |
 | [PC 0x00472680](near_misses/pc_00472680.cpp) renderer::ZonePkgLoader: loads a zone package | 659/660 -> 660/660, **matched 15 December 2026, waiting to be recorded** | nothing: the research swarm (T6) closed it with `ZonePkgLoader* self = this;` and the member call through `self->`, plus renderer::Renderable named `Class_00474BA0` and the class's operator new/delete on an empty base `Class_006E9810` (kept by the study, waiting in its reports/to_submit/). The file can go once the registry has it |
 | [PC 0x00698CE0](near_misses/pc_00698CE0.cpp) pure3d::BillboardObjectLoader: loads a billboard quad group | 1684/1772 (/G7) | code matches; register choice is one place off from the 0x1700B chunk on, and in the 0x121204 call. Tries listed in the file |

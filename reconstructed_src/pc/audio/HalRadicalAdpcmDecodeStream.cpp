@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/HalRadicalAdpcmDecodeStream.cpp (9 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/HalRadicalAdpcmDecodeStream.cpp (10 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 9 of 10 functions matched (90.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 10 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -36,6 +34,95 @@ void* HalRadicalAdpcmDecodeStream::vfunc_02()
     return &m_Field08;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] audio::HalRadicalAdpcmDecodeStream::vfunc_11 (0x006F5390, 212 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates the audio stream and decodes completed reads containing data.
+// ============================================================================
+// bin: pc
+// va: 0x006F5390
+// tool: OpenAI Codex GPT-6
+// what: Updates the audio stream and decodes completed reads containing data.
+
+namespace audio {
+struct Format {
+    unsigned encoding : 4;
+    unsigned channels : 5;
+    unsigned rate : 17;
+    unsigned bits : 5;
+    unsigned m_Field : 1;
+    void set(unsigned r, unsigned c) {
+        encoding = 0; channels = c; rate = r; bits = 16;
+    }
+};
+struct Stream {
+    virtual void vfunc_00();
+    virtual int vfunc_01();
+    virtual Format* vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual bool vfunc_08(unsigned*);
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+};
+unsigned sub_006F1410(Format*, unsigned);
+void sub_006F5260(void*, void*, unsigned, unsigned);
+
+class HalRadicalAdpcmDecodeStream {
+    Stream* source;
+    Format format;
+    void *bufferA, *bufferB;
+    unsigned m_Field14, readCount, state;
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+};
+void HalRadicalAdpcmDecodeStream::vfunc_11()
+{
+    source->vfunc_11();
+    switch (state) {
+    case 1:
+        switch (source->vfunc_01()) {
+        case 2: {
+            const Format& input = *source->vfunc_02();
+            format.set(input.rate, input.channels);
+            state = 2;
+            break;
+        }
+        case 3:
+            state = 5;
+            break;
+        }
+        break;
+    case 3:
+        unsigned count;
+        if (source->vfunc_08(&count)) {
+            readCount = count;
+            if (count > 0) {
+                unsigned length = sub_006F1410(source->vfunc_02(), count);
+                sub_006F5260(bufferA, bufferB, length, format.channels);
+            }
+            state = 4;
+        }
+        break;
+    }
+}
 }
 
 // ============================================================================

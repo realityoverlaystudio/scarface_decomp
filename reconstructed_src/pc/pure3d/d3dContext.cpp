@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (114 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (115 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 114 of 122 functions matched (93.44%). NOT COMPLETE YET.
-// The 8 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 115 of 122 functions matched (94.26%). NOT COMPLETE YET.
+// The 7 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -8432,6 +8432,97 @@ void pure3d::d3dContext::sub_006591C0(float* a, float* b, float* c, float* d)
     *b = m_Field14C->m_Field24.m_Field04;
     *c = m_Field14C->m_Field24.m_Field08;
     *d = m_Field14C->m_Field24.m_Field0C;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_38 (0x00659200, 222 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Temporarily changes drawing parameters and restores them after rendering.
+// ============================================================================
+// bin: pc
+// va: 0x00659200
+// tool: OpenAI Codex GPT-6
+// what: Temporarily changes drawing parameters and restores them after rendering.
+
+namespace pure3d {
+struct Matrix {
+    float elements[16];
+    void sub_006608C0();
+};
+struct Parameters { float x, y, z, w; };
+struct Settings { char m_Field00[0x24]; Parameters params; };
+struct Renderer { void sub_0065F380(unsigned, unsigned, unsigned, float, unsigned); };
+void sub_0065F870(unsigned, float);
+class d3dContext {
+    char m_Field04[0x148];
+    Settings* settings;
+    char m_Field150[0xb0];
+    Renderer* renderer;
+    char m_Field204;
+    bool drawing;
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18(int);
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23(int);
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26(int);
+    virtual int vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31();
+    virtual void vfunc_32();
+    virtual void vfunc_33();
+    virtual void vfunc_34();
+    virtual void vfunc_35();
+    virtual void vfunc_36();
+    virtual void vfunc_37();
+    virtual void vfunc_38(unsigned, unsigned, unsigned, unsigned, unsigned);
+};
+void d3dContext::vfunc_38(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e)
+{
+    drawing = true;
+    int mode = vfunc_27();
+    Parameters& current = settings->params;
+    Parameters saved = {current.x,current.y,current.z,current.w};
+    current.x = saved.x * 0.5f;
+    current.y = saved.x;
+    vfunc_26(2);
+    Matrix matrix;
+    matrix.sub_006608C0();
+    vfunc_23(0);
+    sub_0065F870(e, 1.0f);
+    renderer->sub_0065F380(a,b,c,saved.x * 0.75f,d);
+    vfunc_18(0);
+    current.x = saved.x;
+    current.y = saved.y;
+    current.z = saved.z;
+    current.w = saved.w;
+    vfunc_26(mode);
+    drawing = false;
+}
 }
 
 // ============================================================================

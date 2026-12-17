@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/CementLibrary.cpp (16 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/CementLibrary.cpp (17 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16 of 17 functions matched (94.12%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 17 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -670,6 +668,148 @@ public:
 };
 
 CementLibrary::CementLibrary() {}                  // building one is what makes the compiler write its tables and the thunk
+}
+
+// ============================================================================
+// [VERIFIED] core::CementLibrary::vfunc_04 (0x006E6BE0, 419 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Handles archive read callbacks and registers the library after a successful load.
+// ============================================================================
+// bin: pc
+// va: 0x006E6BE0
+// tool: OpenAI Codex GPT-6
+// what: Handles archive read callbacks and registers the library after a successful load.
+
+namespace core {
+struct Callback {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04(unsigned);
+};
+struct File {
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04(void*, unsigned, int);
+    virtual void vfunc_05();
+    virtual void vfunc_06(unsigned);
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual unsigned vfunc_17(int);
+    virtual void vfunc_18();
+    virtual void vfunc_19(Callback*, unsigned);
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual int vfunc_23();
+    virtual bool vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual void vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31(int);
+};
+struct Primary { virtual void vfunc_00(); };
+struct Library : Primary {
+    bool sub_006E6790();
+    void sub_006E67D0(int);
+};
+struct Record { void sub_006E6A40(); };
+struct Registry {
+    Record* sub_006E6420(unsigned, unsigned);
+    void sub_006E6400(Library*);
+};
+void* sub_006DC3E0(unsigned, unsigned, unsigned);
+struct Header {
+    char m_Field00[0x24];
+    unsigned offset, size;
+    unsigned m_Field2C[2], count, m_Field38;
+};
+class CementLibrary : public Library, public Callback {
+    unsigned m_Field04, m_Field08, m_Field0C[2];
+    Registry* registry;
+    File* file;
+    unsigned state;
+    Header header;
+    void* data;
+    unsigned m_Field60[2];
+    Callback* callback;
+    unsigned context;
+    bool checkHeader;
+    unsigned allocator;
+    Library* owner() { return this; }
+public:
+    virtual void vfunc_04(unsigned stage);
+};
+
+void CementLibrary::vfunc_04(unsigned stage)
+{
+    if (state == 1) {
+        state = 2;
+        if (callback) {
+            callback->vfunc_04(context);
+            callback->vfunc_01();
+            callback = 0;
+            context = 0;
+        }
+        return;
+    }
+    if (stage == 0) {
+        if (!file->vfunc_24()) {
+            owner()->sub_006E67D0(2);
+            return;
+        }
+        file->vfunc_31(1);
+        file->vfunc_06(0);
+        file->vfunc_04(&header, sizeof(header), 1);
+        file->vfunc_19(this, 1);
+    } else if (stage == 1) {
+        if (file->vfunc_23() != 0)
+            return;
+        if (!owner()->sub_006E6790()) {
+            owner()->sub_006E67D0(2);
+            return;
+        }
+        data = sub_006DC3E0(allocator, header.size, 16);
+        file->vfunc_06(header.offset);
+        file->vfunc_04(data, header.size, 1);
+        file->vfunc_19(this, 2);
+    } else if (stage == 2) {
+        if (checkHeader) {
+            if (!file->vfunc_24()) {
+                owner()->sub_006E67D0(2);
+                return;
+            }
+            if (!owner()->sub_006E6790()) {
+                owner()->sub_006E67D0(2);
+                return;
+            }
+        } else if (file->vfunc_23() != 0) {
+            owner()->sub_006E67D0(2);
+            return;
+        }
+        file->vfunc_31(0);
+        if (header.count > 0) {
+            unsigned key = m_Field08;
+            registry->sub_006E6420(key, file->vfunc_17(16))->sub_006E6A40();
+        }
+        registry->sub_006E6400(owner());
+        owner()->sub_006E67D0(1);
+    }
+}
 }
 
 // ============================================================================
