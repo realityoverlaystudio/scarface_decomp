@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15763 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15768 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,763 of 16,952 functions matched (92.99%). NOT COMPLETE YET.
-// The 1,189 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,768 of 16,952 functions matched (93.02%). NOT COMPLETE YET.
+// The 1,184 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -116391,6 +116391,288 @@ extern "C" void __fastcall sub_0047D2D0(Unk_0047D2D0 *self, int unused) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_0047D350 = OverlayFileHandler::OverlayFileHandler (0x0047D350, 1121 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Constructs the global loading object, then registers its named file handlers and numbered chunk loaders.
+// ============================================================================
+// bin: pc
+// va: 0x0047D350
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00467B60 by RRutherrfordd (Founder).
+// what: Constructs the global loading object, then registers its named file handlers and numbered chunk loaders.
+
+// Names and types are inferred from the retail disassembly and are provisional.
+
+extern "C" void* __cdecl memset(void*, int, unsigned int);
+#pragma intrinsic(memset)
+
+void* __cdecl sub_0043CE00(unsigned int);
+void* __cdecl sub_0043CE20(unsigned int, int);
+void* __cdecl sub_006E97D0(unsigned int);
+void* __cdecl sub_006E97E0(unsigned int, int);
+void __cdecl sub_004358E0(int);
+void __cdecl sub_00435D00();
+void __cdecl sub_00461AB0();
+void __cdecl sub_006CF3C0();
+void __cdecl sub_006DCA60(void*, int, int, int, int, const char*, int, int);
+
+extern "C" const char DAT_00738B64[];
+extern "C" const char DAT_00738B68[];
+extern "C" const char DAT_00738B6C[];
+extern "C" const char DAT_00738B70[];
+extern "C" const char DAT_00738B74[];
+extern "C" const char DAT_00738B78[];
+extern "C" const char DAT_00738B7C[];
+extern "C" const char DAT_00738B80[];
+extern "C" const char DAT_00738C08[];
+
+// Scoped heap selection, written under the name that carries its destructor's address
+class Class_0043C730
+{
+public:
+    Class_0043C730(int heap) { sub_0043C710(heap); }
+    void sub_0043C710(int);
+    ~Class_0043C730();
+    int m_00;
+};
+
+// Allocation family, written under the name that carries its operator delete's address
+class Class_006E9810
+{
+public:
+    static void* operator new(unsigned int size) { return sub_006E97D0(size); }
+    static void* operator new(unsigned int size, int heap) { return sub_006E97E0(size, heap); }
+    static void operator delete(void*);
+};
+
+// Reference-counted file handlers, each written under the name that carries its vtable's address
+class FileHandler : public Class_006E9810
+{
+public:
+    FileHandler() : m_04(0) {}
+    virtual void vfunc_00();
+    int m_04;
+};
+
+class Class_00738BC4 : public FileHandler
+{
+public:
+    virtual void vfunc_00();
+};
+
+class Class_00738BAC : public FileHandler
+{
+public:
+    virtual void vfunc_00();
+};
+
+class Class_00738BDC : public FileHandler
+{
+public:
+    virtual void vfunc_00();
+};
+
+class Class_00738BF4 : public FileHandler
+{
+public:
+    virtual void vfunc_00();
+};
+
+// Chunk loaders, each written under the name that carries its constructor's address
+class Class_0044B8A0 : public Class_006E9810
+{
+public:
+    Class_0044B8A0();
+    char m_unk00[0x14];
+};
+
+class Class_00456160 : public Class_006E9810
+{
+public:
+    Class_00456160();
+    char m_unk00[0x14];
+};
+
+class Class_0047DAF0 : public Class_006E9810
+{
+public:
+    Class_0047DAF0();
+    char m_unk00[0x14];
+};
+
+class Class_00441E40 : public Class_006E9810
+{
+public:
+    Class_00441E40();
+    char m_unk00[0x14];
+};
+
+class Class_00445A70 : public Class_006E9810
+{
+public:
+    Class_00445A70();
+    char m_unk00[0x14];
+};
+
+class Class_00488F50 : public Class_006E9810
+{
+public:
+    Class_00488F50();
+    char m_unk00[0x14];
+};
+
+class Class_00488F90 : public Class_006E9810
+{
+public:
+    Class_00488F90();
+    char m_unk00[0x14];
+};
+
+class Class_00489340 : public Class_006E9810
+{
+public:
+    Class_00489340();
+    char m_unk00[0x14];
+};
+
+class Class_005DD9D0 : public Class_006E9810
+{
+public:
+    Class_005DD9D0();
+    char m_unk00[0x14];
+};
+
+class Class_005DD9B0 : public Class_006E9810
+{
+public:
+    Class_005DD9B0();
+    char m_unk00[0x14];
+};
+
+class Class_0047C630 : public Class_006E9810
+{
+public:
+    Class_0047C630();
+    char m_unk00[0x14];
+};
+
+class LoaderRegistry
+{
+public:
+    void sub_006EA060(void* loader, unsigned int chunk);
+    void sub_006EA090(void* handler, const char* name);
+};
+
+extern "C" LoaderRegistry* DAT_0085CE58;
+
+// Growable block: start, write position and end of an allocated range
+class BlockBuffer
+{
+public:
+    BlockBuffer(int size)
+    {
+        m_00 = (char*)sub_0043CE00(size);
+        if (m_00) {
+            m_04 = m_00;
+            m_08 = m_00 + size;
+        } else {
+            m_04 = 0;
+            m_08 = 0;
+        }
+    }
+    char* m_00;
+    char* m_04;
+    char* m_08;
+    int m_0C;
+};
+
+class Class_004ACC00
+{
+public:
+    Class_004ACC00();
+    int m_00;
+    int m_04;
+    int m_08;
+};
+
+class Class_0047D350 : public Class_004ACC00
+{
+public:
+    Class_0047D350();
+    void sub_006E8960();
+    int m_0C;
+    int m_10;
+    unsigned char m_14;
+    BlockBuffer* m_18;
+    int m_1C[2];
+    Class_00738BC4* m_24;
+    Class_00738BAC* m_28;
+    Class_00738BDC* m_2C;
+    Class_00738BF4* m_30;
+    int* m_34;
+    int m_38;
+    bool m_3C;
+    bool m_3D;
+    bool m_3E;
+};
+
+extern "C" Class_0047D350* DAT_00811CE0;
+
+Class_0047D350::Class_0047D350()
+    : m_0C(0), m_10(0), m_14(0xFF), m_38(0), m_3C(false), m_3E(false)
+{
+    DAT_00811CE0 = this;
+
+    Class_0043C730 heap(15);
+
+    m_18 = new BlockBuffer(0x40);
+    sub_006DCA60(m_1C, 0x48, 0x100, 0, 15, DAT_00738C08, 4, 0);
+    sub_006E8960();
+
+    m_24 = new (15) Class_00738BC4;
+    m_24->vfunc_00();
+    DAT_0085CE58->sub_006EA090(m_24, DAT_00738B64);
+
+    m_28 = new (15) Class_00738BAC;
+    m_28->vfunc_00();
+    DAT_0085CE58->sub_006EA090(m_28, DAT_00738B68);
+    DAT_0085CE58->sub_006EA090(m_28, DAT_00738B6C);
+    DAT_0085CE58->sub_006EA090(m_28, DAT_00738B70);
+    DAT_0085CE58->sub_006EA090(m_28, DAT_00738B74);
+    DAT_0085CE58->sub_006EA090(m_28, DAT_00738B78);
+
+    m_2C = new (15) Class_00738BDC;
+    DAT_0085CE58->sub_006EA090(m_2C, DAT_00738B7C);
+
+    m_30 = new (15) Class_00738BF4;
+    DAT_0085CE58->sub_006EA090(m_30, DAT_00738B80);
+
+    m_34 = (int*)sub_0043CE20(0x400, 15);
+    memset(m_34, 0, 0x400);
+
+    sub_00461AB0();
+    sub_006CF3C0();
+
+    DAT_0085CE58->sub_006EA060(new (15) Class_0044B8A0, 0x8011000);
+    DAT_0085CE58->sub_006EA060(new (15) Class_00456160, 0x8011005);
+    DAT_0085CE58->sub_006EA060(new (15) Class_0047DAF0, 0xFFFF0000);
+    DAT_0085CE58->sub_006EA060(new (15) Class_00441E40, 0x8800181);
+    DAT_0085CE58->sub_006EA060(new (15) Class_00445A70, 0x8800180);
+    DAT_0085CE58->sub_006EA060(new (15) Class_00488F50, 0x9900190);
+    DAT_0085CE58->sub_006EA060(new (15) Class_00488F90, 0x9900191);
+    DAT_0085CE58->sub_006EA060(new Class_00489340, 0x8800104);
+    DAT_0085CE58->sub_006EA060(new Class_005DD9D0, 0x8800105);
+    DAT_0085CE58->sub_006EA060(new Class_005DD9B0, 0x8800112);
+    DAT_0085CE58->sub_006EA060(new Class_0047C630, 0x8800108);
+
+    {
+        Class_0043C730 inner(10);
+        sub_004358E0(10);
+        sub_00435D00();
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0047D7C0 (0x0047D7C0, 240 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Checks the pending item's type and state, updates or releases its references, and clears completed items.
@@ -148364,6 +148646,199 @@ void Class_0049EBA0::sub_0049EBA0() {
     m_FieldF4 = sub_006DC190(v3, 0);
     m_FieldEC = *((Obj*)&value)->sub_004182B0((int)DAT_0073AF18);
     m_FieldF0 = *((Obj*)&value)->sub_004182B0((int)DAT_0073AF18);
+}
+
+// ============================================================================
+// [VERIFIED] sub_0049EC40 = CarSoundPlayer::CarSoundPlayer (0x0049EC40, 1117 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Initializes the object, hashes four temporary names, joins a global list, and creates eight flagged children when given a source object.
+// ============================================================================
+// bin: pc
+// va: 0x0049EC40
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 004A4E90 by dnb4ever.
+// what: Initializes the object, hashes four temporary names, joins a global list, and creates eight flagged children when given a source object.
+
+struct Class_006EBBD0 {
+    int data[3];
+    Class_006EBBD0(int n) { sub_006EBBE0(n); }
+    ~Class_006EBBD0() { sub_006EBBD0(); }
+    void sub_006EBBE0(int);
+    void sub_006EBBD0();
+    int sub_006EB6D0();
+};
+
+extern "C" int sub_006DC190(int, int) throw(...);
+extern "C" Class_006EBBD0 *sub_006EE9B0() throw(...);
+extern "C" void *sub_004A5470(unsigned int) throw(...);
+
+inline int name_hash(int hash) { return sub_006DC190(hash, 0); }
+
+struct Class_00401250 {
+    int data[2];
+    Class_00401250();
+};
+
+struct Class_004A5480 {
+    void *operator new(unsigned int size) { return sub_004A5470(size); }
+    void operator delete(void *);
+};
+
+struct Class_004A61E0 : Class_004A5480 {
+    int field_00[21];
+    int field_54;
+    int field_58[8];
+    unsigned char field_78;
+    unsigned char flag_79_0 : 1;
+    Class_004A61E0(int, int, int);
+};
+
+struct Source {
+    virtual void vf00();
+    int field_04[41];
+    int field_A8[32];
+    int field_128;
+};
+
+struct Block {
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    bool field_18;
+    Block() : field_00(0), field_04(0), field_08(0), field_0C(0), field_10(0), field_14(0), field_18(false) {}
+};
+
+struct Slot {
+    int value;
+    Slot() : value(0) {}
+};
+
+struct Vector {
+    float x, y, z;
+    void clear() { x = y = z = 0.0f; }
+};
+
+struct Class_0049A7D0 {
+    Class_0049A7D0() {}
+    virtual ~Class_0049A7D0();
+};
+
+struct Class_0049EC40 : Class_0049A7D0 {
+    Class_0049EC40 *next;
+    Class_0049EC40 *prev;
+    Block block_0C;
+    Block block_28;
+    int field_44;
+    int field_48;
+    Vector field_4C;
+    Vector field_58;
+    Source *source;
+    int *field_68;
+    int *field_6C;
+    Class_004A61E0 *field_70;
+    Class_004A61E0 *field_74;
+    Class_004A61E0 *field_78;
+    Class_004A61E0 *field_7C;
+    Class_004A61E0 *field_80;
+    Class_004A61E0 *field_84;
+    Class_004A61E0 *field_88;
+    Class_004A61E0 *field_8C;
+    int field_90;
+    int field_94;
+    int field_98;
+    int field_9C;
+    int field_A0;
+    int field_A4;
+    int field_A8;
+    int field_AC;
+    int field_B0;
+    int field_B4;
+    int field_B8;
+    int field_BC;
+    int field_C0;
+    int field_C4;
+    float field_C8;
+    int field_CC;
+    int field_D0;
+    int field_D4;
+    int field_D8;
+    int field_DC;
+    int field_E0;
+    int field_E4;
+    int field_E8;
+    int field_EC;
+    int field_F0;
+    Slot field_F4;
+    Slot field_F8;
+    int field_FC;
+    Class_00401250 field_100;
+    Class_00401250 field_108;
+    Class_00401250 field_110;
+    int field_118;
+    bool field_11C;
+    unsigned char flag_11D_0 : 1;
+    unsigned char flag_11D_1 : 1;
+
+    Class_0049EC40(Source *);
+    virtual ~Class_0049EC40();
+    void sub_0049EBA0();
+};
+
+extern "C" Class_0049EC40 *DAT_0081CC28;
+
+Class_0049EC40::Class_0049EC40(Source *object)
+    : next(0), prev(0), field_44(0), field_48(0), source(object), field_68(0), field_6C(0),
+      field_70(0), field_74(0), field_78(0), field_7C(0), field_80(0), field_84(0), field_88(0), field_8C(0),
+      field_90(0), field_98(0), field_9C(0), field_A0(0), field_A4(0), field_A8(0), field_AC(0),
+      field_B0(0), field_B4(0), field_B8(0), field_BC(0), field_C8(1.0f), field_CC(0), field_D0(0), field_D4(0),
+      field_DC(0),
+      field_E4(name_hash(Class_006EBBD0(-1).sub_006EB6D0())),
+      field_E8(name_hash(Class_006EBBD0(-1).sub_006EB6D0())),
+      field_EC(name_hash(Class_006EBBD0(-1).sub_006EB6D0())),
+      field_F0(name_hash(Class_006EBBD0(-1).sub_006EB6D0())),
+      field_118(0), field_11C(false), flag_11D_0(0), flag_11D_1(0)
+{
+    next = DAT_0081CC28;
+    DAT_0081CC28 = this;
+    if (next) next->prev = this;
+
+    field_4C.clear();
+    field_58.clear();
+
+    if (source) {
+        sub_006EE9B0()->sub_006EB6D0();
+        source->vf00();
+        field_6C = source->field_A8;
+        field_68 = &source->field_128;
+
+        field_70 = new Class_004A61E0(1, 2, 6);
+        field_70->field_54 = 0;
+        field_74 = new Class_004A61E0(1, 2, 6);
+        field_74->field_54 = 0;
+        field_78 = new Class_004A61E0(1, 2, 6);
+        field_7C = new Class_004A61E0(1, 2, 6);
+        field_80 = new Class_004A61E0(1, 2, 6);
+        field_80->field_54 = 0;
+        field_84 = new Class_004A61E0(1, 2, 6);
+        field_84->field_54 = 0;
+        field_88 = new Class_004A61E0(1, 2, 6);
+        field_88->field_54 = 0;
+        field_8C = new Class_004A61E0(1, 2, 6);
+
+        field_70->flag_79_0 = 1;
+        field_74->flag_79_0 = 1;
+        field_78->flag_79_0 = 1;
+        field_7C->flag_79_0 = 1;
+        field_80->flag_79_0 = 1;
+        field_84->flag_79_0 = 1;
+        field_88->flag_79_0 = 1;
+        field_8C->flag_79_0 = 1;
+
+        sub_0049EBA0();
+    }
 }
 
 // ============================================================================
@@ -581626,6 +582101,214 @@ void Root::sub_006AD300(){
 }
 
 // ============================================================================
+// [VERIFIED] sub_006AD3B0 (0x006AD3B0, 1547 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds an object from file chunks, filling indexed position, normal, UV and color lists and flagging each one found.
+// ============================================================================
+// bin: pc
+// va: 0x006AD3B0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006D9AA0 by RRutherrfordd (Founder).
+// what: Builds an object from file chunks, filling indexed position, normal, UV and color lists and flagging each one found.
+struct Stream { void sub_006EB050(void*,int,int,int); };
+struct File {
+    char m_Field00[644];
+    Stream* stream;
+    bool sub_006EB110();
+    unsigned sub_006EB150();
+    void sub_006EB300();
+    unsigned read() {
+        unsigned value;
+        read(&value,1,sizeof(value));
+        return value;
+    }
+    void read(void* buffer,unsigned count,unsigned size) {
+        stream->sub_006EB050(buffer,count,size,1);
+    }
+};
+extern "C" void* sub_0043CE00(unsigned);
+struct Vector2 {
+    float x,y;
+};
+struct Vector3 {
+    float x,y,z;
+};
+struct Color {
+    short channel[4];
+    void sub_006AE5C0();
+    void sub_005E1BB0();
+};
+template<class T> struct Entry {
+    unsigned index;
+    T value;
+};
+// Both list types hold begin, end and capacity pointers; only the resize call differs by entry size.
+template<class T> struct List12 {
+    Entry<T>* first;
+    Entry<T>* last;
+    Entry<T>* limit;
+    void sub_006AD170(unsigned,const Entry<T>&);
+    Entry<T>* begin() { return first; }
+    Entry<T>& operator[](unsigned i) { return *(begin()+i); }
+};
+template<class T> struct List16 {
+    Entry<T>* first;
+    Entry<T>* last;
+    Entry<T>* limit;
+    void sub_006AD110(unsigned,const Entry<T>&);
+    Entry<T>* begin() { return first; }
+    Entry<T>& operator[](unsigned i) { return *(begin()+i); }
+};
+struct Object {
+    void* m_Field00;
+    unsigned m_Field04;
+    unsigned m_Field08;
+    unsigned m_Field0C;
+    unsigned flags;
+    List16<Vector3> positions;
+    List16<Vector3> normals;
+    List12<Vector2> uv0;
+    List12<Vector2> uv1;
+    List12<Vector2> uv2;
+    List12<Vector2> uv3;
+    List12<Color> color0;
+    List12<Color> color1;
+    Object* sub_006AD2A0();
+};
+// Four character tags as they appear in file byte order.
+enum {
+    TAG_POS =0x00534F50,
+    TAG_NRML=0x4C4D524E,
+    TAG_UV0 =0x00305655,
+    TAG_UV1 =0x00315655,
+    TAG_UV2 =0x00325655,
+    TAG_UV3 =0x00335655,
+    TAG_CLR0=0x30524C43,
+    TAG_CLR1=0x31524C43
+};
+struct Loader {
+    Object* sub_006AD3B0(File*,void*);
+};
+Object* Loader::sub_006AD3B0(File* file,void*) {
+    // Seven of the lists reuse one blank fill entry; the second color list has its own.
+    union { Entry<Vector3> vector3; Entry<Vector2> vector2; Entry<Color> color; } blank;
+    file->read();
+    Object* mem=(Object*)sub_0043CE00(sizeof(Object));
+    Object* object=mem?mem->sub_006AD2A0():0;
+    object->m_Field08=file->read();
+    object->m_Field0C=file->read();
+    while(file->sub_006EB110()) {
+        switch(file->sub_006EB150()) {
+        case 0x10F00: {
+            file->read();
+            switch(file->read()) {
+            case TAG_POS: {
+                unsigned count=file->read();
+                object->positions.sub_006AD110(count,blank.vector3);
+                for(unsigned i=0;i<count;i++) {
+                    object->positions[i].index=file->read();
+                    file->read(&object->positions[i].value,3,4);
+                }
+                object->flags|=0x10;
+                break;
+            }
+            case TAG_NRML: {
+                unsigned count=file->read();
+                object->normals.sub_006AD110(count,blank.vector3);
+                for(unsigned i=0;i<count;i++) {
+                    object->normals[i].index=file->read();
+                    file->read(&object->normals[i].value,3,4);
+                }
+                object->flags|=0x20;
+                break;
+            }
+            }
+            break;
+        }
+        case 0x10F01: {
+            file->read();
+            switch(file->read()) {
+            case TAG_UV0: {
+                unsigned count=file->read();
+                object->uv0.sub_006AD170(count,blank.vector2);
+                for(unsigned i=0;i<count;i++) {
+                    object->uv0[i].index=file->read();
+                    file->read(&object->uv0[i].value,2,4);
+                }
+                object->flags|=1;
+                break;
+            }
+            case TAG_UV1: {
+                unsigned count=file->read();
+                object->uv1.sub_006AD170(count,blank.vector2);
+                for(unsigned i=0;i<count;i++) {
+                    object->uv1[i].index=file->read();
+                    file->read(&object->uv1[i].value,2,4);
+                }
+                object->flags|=2;
+                break;
+            }
+            case TAG_UV2: {
+                unsigned count=file->read();
+                object->uv2.sub_006AD170(count,blank.vector2);
+                for(unsigned i=0;i<count;i++) {
+                    object->uv2[i].index=file->read();
+                    file->read(&object->uv2[i].value,2,4);
+                }
+                object->flags|=4;
+                break;
+            }
+            case TAG_UV3: {
+                unsigned count=file->read();
+                object->uv3.sub_006AD170(count,blank.vector2);
+                for(unsigned i=0;i<count;i++) {
+                    object->uv3[i].index=file->read();
+                    file->read(&object->uv3[i].value,2,4);
+                }
+                object->flags|=8;
+                break;
+            }
+            }
+            break;
+        }
+        case 0x10F02: {
+            file->read();
+            switch(file->read()) {
+            case TAG_CLR0: {
+                unsigned count=file->read();
+                blank.color.value.sub_006AE5C0();
+                object->color0.sub_006AD170(count,blank.color);
+                blank.color.value.sub_005E1BB0();
+                for(unsigned i=0;i<count;i++) {
+                    object->color0[i].index=file->read();
+                    file->read(&object->color0[i].value,4,2);
+                }
+                object->flags|=0x40;
+                break;
+            }
+            case TAG_CLR1: {
+                unsigned count=file->read();
+                Entry<Color> entry;
+                entry.value.sub_006AE5C0();
+                object->color1.sub_006AD170(count,entry);
+                entry.value.sub_005E1BB0();
+                for(unsigned i=0;i<count;i++) {
+                    object->color1[i].index=file->read();
+                    file->read(&object->color1[i].value,4,2);
+                }
+                object->flags|=0x80;
+                break;
+            }
+            }
+            break;
+        }
+        }
+        file->sub_006EB300();
+    }
+    return object;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006AD9C0 (0x006AD9C0, 95 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -592328,6 +593011,183 @@ extern "C" bool __cdecl sub_006D1FD0(Ctx*a,Body*b,Buf*out) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_006D2130 (0x006D2130, 1161 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Tests a cylinder against a sphere and records a side, end-cap, or rim contact with its points, normal, and separation.
+// ============================================================================
+// bin: pc
+// va: 0x006D2130
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006D1DC0 by dnb4ever.
+// what: Tests a cylinder against a sphere and records a side, end-cap, or rim contact with its points, normal, and separation.
+
+extern "C" double sqrt(double);
+
+extern "C" float DAT_0072f994;
+extern "C" float DAT_007495e8;
+extern "C" float DAT_00763ffc;
+extern "C" float DAT_0077131c;
+
+inline float absolute(float value) {
+    int bits = *(int*)&value & 0x7fffffff;
+    return *(float*)&bits;
+}
+
+inline float signOf(float value) {
+    float one = 1.0f;
+    *(int*)&one |= *(int*)&value & 0x80000000;
+    return one;
+}
+
+inline float square(float value) { return value * value; }
+
+struct Vec3 {
+    float x, y, z;
+
+    void sub_004205A0(const Vec3* origin, float amount, const Vec3* direction);
+    void sub_00660640();
+
+    float dot(const Vec3& v) const { return x * v.x + y * v.y + z * v.z; }
+    void subtract(const Vec3& a, const Vec3& b) {
+        x = a.x - b.x;
+        y = a.y - b.y;
+        z = a.z - b.z;
+    }
+    void add(const Vec3& v) {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+    }
+    void scale(float amount) {
+        x *= amount;
+        y *= amount;
+        z *= amount;
+    }
+    void setScaled(float amount, const Vec3& v) {
+        x = amount * v.x;
+        y = amount * v.y;
+        z = amount * v.z;
+    }
+    void addScaled(float amount, const Vec3& v) {
+        x += v.x * amount;
+        y += v.y * amount;
+        z += v.z * amount;
+    }
+    void setOffset(const Vec3& origin, float amount, const Vec3& v) {
+        x = origin.x + v.x * amount;
+        y = origin.y + v.y * amount;
+        z = origin.z + v.z * amount;
+    }
+};
+
+struct Cylinder {
+    Vec3 center;
+    Vec3 axis;
+    float halfLength;
+    float radius;
+};
+
+struct Sphere {
+    Vec3 center;
+    float radius;
+};
+
+struct CylinderBody {
+    char unknown_00[0x1c];
+    Cylinder shape;
+};
+
+struct SphereBody {
+    char unknown_00[0x1c];
+    Sphere shape;
+};
+
+struct Contact {
+    int data[18];
+    Contact* sub_00420E20(CylinderBody* a, Vec3* pointA, SphereBody* b, Vec3* pointB,
+                          float separation, Vec3* normal, int flag);
+};
+
+struct ContactList {
+    void sub_006C9180(Contact* contact);
+};
+
+extern "C" void sub_006D7DF0(Vec3* axis, Vec3* normal);
+
+extern "C" bool sub_006D2130(CylinderBody* a, SphereBody* b, ContactList* out) {
+    bool hit = false;
+    Vec3 delta;
+    delta.subtract(b->shape.center, a->shape.center);
+    Sphere* sphere = &b->shape;
+    Cylinder* cylinder = &a->shape;
+    float along = delta.dot(cylinder->axis);
+    float height = absolute(along);
+
+    Vec3 pointA;
+    pointA.setScaled(along, cylinder->axis);
+    Vec3 radial;
+    radial.subtract(delta, pointA);
+    float radialSquared = radial.dot(radial);
+
+    if (height > cylinder->halfLength + sphere->radius)
+        return false;
+    if (radialSquared > square(cylinder->radius + sphere->radius))
+        return false;
+
+    if (height <= cylinder->halfLength) {
+        float separation;
+        if (radialSquared <= DAT_0077131c) {
+            sub_006D7DF0(&cylinder->axis, &radial);
+            radial.sub_00660640();
+            separation = -(cylinder->radius + sphere->radius);
+        } else {
+            radial.scale(DAT_007495e8);
+            float distance = (float)sqrt(radialSquared);
+            float inverse = DAT_00763ffc / distance;
+            radial.scale(inverse);
+            separation = distance - (cylinder->radius + sphere->radius);
+        }
+        pointA.add(cylinder->center);
+        float inset = -cylinder->radius;
+        pointA.addScaled(inset, radial);
+        Vec3 pointB;
+        pointB.setOffset(sphere->center, sphere->radius, radial);
+        Contact contact;
+        out->sub_006C9180(contact.sub_00420E20(a, &pointA, b, &pointB, separation, &radial, 0));
+        hit = true;
+    } else if (radialSquared < square(cylinder->radius)) {
+        Vec3 normal = cylinder->axis;
+        if (along >= DAT_0072f994)
+            normal.scale(DAT_007495e8);
+        Vec3 pointB;
+        pointB.setOffset(sphere->center, sphere->radius, normal);
+        pointA.add(cylinder->center);
+        pointA.addScaled((float)sqrt(radialSquared), radial);
+        float separation = height - (cylinder->radius - sphere->radius);
+        Contact contact;
+        out->sub_006C9180(contact.sub_00420E20(a, &pointA, b, &pointB, separation, &normal, 0));
+        hit = true;
+    } else {
+        pointA.sub_004205A0(&cylinder->center, signOf(along) * cylinder->halfLength, &cylinder->axis);
+        pointA.addScaled(cylinder->radius / (float)sqrt(radialSquared), radial);
+        Vec3 normal;
+        normal.subtract(pointA, sphere->center);
+        float gapSquared = normal.dot(normal);
+        if (gapSquared <= square(sphere->radius)) {
+            float gap = (float)sqrt(gapSquared);
+            normal.scale(DAT_00763ffc / gap);
+            Vec3 pointB;
+            pointB.sub_004205A0(&sphere->center, sphere->radius, &normal);
+            float separation = gap - sphere->radius;
+            Contact contact;
+            out->sub_006C9180(contact.sub_00420E20(a, &pointA, b, &pointB, separation, &normal, 0));
+            hit = true;
+        }
+    }
+    return hit;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006D27B0 (0x006D27B0, 117 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Combines two cyclically selected matrix rows weighted by stored components, optionally negating the first weight.
@@ -593706,6 +594566,128 @@ void __cdecl sub_006D9000(int a1, int a2)
     ((Base_006EB150*)a1)->sub_006EB150();
     ((Obj_006D9000*)a1)->m_Field284->sub_006EB050(a2, 3, 4, 1);
     ((Base_006EB300*)a1)->sub_006EB300();
+}
+
+// ============================================================================
+// [VERIFIED] sub_006D9030 (0x006D9030, 1234 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /Zp4
+// What it does: Builds a mesh from stream chunks, loading bounds, vertices, faces and 16-bit data, then widens collapsed Y and Z bounds.
+// ============================================================================
+// bin: pc
+// va: 0x006D9030
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006C88C0 by dnb4ever.
+// what: Builds a mesh from stream chunks, loading bounds, vertices, faces and 16-bit data, then widens collapsed Y and Z bounds.
+
+struct Stream{void sub_006EB050(void*,unsigned,unsigned,int);};
+struct Reader{
+ char pad[0x284];Stream*s;
+ bool sub_006EB110();unsigned sub_006EB150();void sub_006EB300();
+ unsigned readLong(){unsigned v;s->sub_006EB050(&v,1,4,1);return v;}
+ unsigned short readWord(){unsigned short v;s->sub_006EB050(&v,1,2,1);return v;}
+ void read(void*p,unsigned n,unsigned size){s->sub_006EB050(p,n,size,1);}
+};
+struct sub_0046D130{
+ float x,y,z;
+ sub_0046D130(){}
+ sub_0046D130(float a,float b,float c):x(a),y(b),z(c){}
+ sub_0046D130 operator-(const sub_0046D130&o)const{return sub_0046D130(x-o.x,y-o.y,z-o.z);}
+ float&operator[](int i){return (&x)[i];}
+};
+typedef sub_0046D130 Vec;
+struct Box{Vec min,max;};
+struct Face{unsigned short v[3],flags;};
+struct BigFace{Face face;unsigned short n[4];};
+struct MeshData{
+ char pad[8];
+ Vec*verts;
+ unsigned short*words;
+ void*faces;
+ unsigned short numVerts,numFaces;
+ bool large;
+ Box box;
+ Vec scale;
+};
+struct Mesh{
+ char pad[0x1c];
+ MeshData*data;
+ char pad20[0x88];
+ Mesh*sub_006C7A50();
+ Face*face(unsigned short i){return data->large?&((BigFace*)data->faces+i)->face:(Face*)data->faces+i;}
+};
+extern void(*DAT_00859D74)(Reader*,Mesh*);
+inline float absolute(float f){*(unsigned*)&f&=0x7fffffff;return f;}
+inline float axisScale(float f){return absolute(f)>=0.00001f?65535.0f/f:0.0f;}
+
+Mesh*sub_006D9030(Reader*r){
+ r->readLong();
+ Mesh*memory=(Mesh*)operator new(sizeof(Mesh));
+ Mesh*mesh=memory?memory->sub_006C7A50():0;
+ MeshData*data=mesh->data;
+ r->readLong();
+ r->readLong();
+ r->read(&data->box.min,3,4);
+ r->read(&data->box.max,3,4);
+ Vec d=data->box.max-data->box.min;
+ data->scale.x=axisScale(d.x);
+ data->scale.y=axisScale(d.y);
+ data->scale.z=axisScale(d.z);
+ while(r->sub_006EB110()){
+  switch(r->sub_006EB150()){
+  case 0x7000006:{
+   unsigned short n=(unsigned short)r->readLong();
+   if(!data->large){
+    data->numFaces=n;
+    data->faces=new Face[n];
+   }
+   for(unsigned i=0;i<data->numFaces;i++){
+    Face*f=mesh->face((unsigned short)i);
+    f->v[0]=r->readWord();
+    f->v[1]=r->readWord();
+    f->v[2]=r->readWord();
+    unsigned short bits=r->readWord();
+    f->flags=(unsigned short)(bits>>3|bits<<13);
+   }
+   break;
+  }
+  case 0x7000003:
+   data->numVerts=(unsigned short)r->readLong();
+   data->verts=new Vec[data->numVerts];
+   r->read(data->verts,data->numVerts*3,4);
+   break;
+  case 0x7000007:
+   data->large=true;
+   data->numFaces=(unsigned short)r->readLong();
+   if(data->large)data->faces=new BigFace[data->numFaces];
+   {for(unsigned i=0;i<data->numFaces;i++){
+    BigFace*f=(BigFace*)data->faces+i;
+    f->n[0]=r->readWord();
+    f->n[1]=r->readWord();
+    f->n[2]=r->readWord();
+    r->readWord();
+   }}
+   break;
+  case 0x7016000:
+   if(DAT_00859D74)DAT_00859D74(r,mesh);
+   break;
+  case 0x7000008:{
+   unsigned n=r->readLong();
+   data->words=new unsigned short[n];
+   r->read(data->words,n,2);
+   break;
+  }
+  }
+  r->sub_006EB300();
+ }
+ Box&box=data->box;
+ for(unsigned i=2;i>0;i--){
+  if(box.max[i]<=box.min[i]){
+   if(box.min[i]==0.0f)box.max[i]=box.min[i]+0.00001f;
+   else if(box.min[i]>0.0f)box.max[i]=box.min[i]*1.0001f;
+   else box.max[i]=box.min[i]*0.9999f;
+  }
+ }
+ return mesh;
 }
 
 // ============================================================================
