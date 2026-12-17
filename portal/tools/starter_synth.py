@@ -337,6 +337,19 @@ class Local(E):
         return getattr(cx, "local_alias", {}).get(self.name, self.name)
 
 
+class SlotView(Local):
+    """An integer copy and an x87 access can address the same four bytes."""
+    def __init__(self, name: str, kind: str):
+        super().__init__(name)
+        self.kind = kind
+
+    def t(self, cx):
+        return self.kind
+
+    def r(self, cx):
+        return f"(*({self.kind}*)&{super().r(cx)})"
+
+
 class Var(E):
     def __init__(self, name: str, typ: str = "int"):
         self.name, self.typ = name, typ
@@ -582,6 +595,18 @@ class Un(E):
 
     def kids(self):
         return (self.a,)
+
+
+class FloatMath(Un):
+    """A unary x87 instruction replaces ST(0) without popping a value."""
+    atomic = True
+
+    def t(self, cx):
+        return "double" if self.a.t(cx) == "double" else "float"
+
+    def r(self, cx):
+        suffix = "" if self.t(cx) == "double" else "f"
+        return f"{self.op}{suffix}({self.a.r(cx)})"
 
 
 class BoolMask(E):
@@ -1363,6 +1388,9 @@ class Lifter:
         self.frame_top: Optional[int] = None   # depth before the first frame allocation, below saved registers
         self.temp_esp = False
         self.integer_division = False
+        self.slot_views = False
+        self.x87_unordered = False
+        self.float_math = False
         self.aligned_frame = False
         self.cdecl_frame = False
         self.stack_hints: Optional[Set[str]] = None
@@ -1396,6 +1424,8 @@ class Lifter:
         self.eh_args: Dict[int, dict] = {}      # argument number -> a class object passed by value
         self.cdtor: Optional[str] = None        # "ctor" / "dtor": a constructor or destructor with a frame
         self.eh_ptr_slot: Optional[int] = None  # where it keeps `this` for the clean-up code
+        self.mixed_cdtor = False
+        self.cdtor_slot: Optional[str] = None
         self.eh_alias: Dict[int, E] = {}
         self.eh_base: Optional[dict] = None     # the frame's object for the base class
         self.eh_members: Dict[int, dict] = {}   # member offset -> the frame's object for it
@@ -1502,9 +1532,19 @@ class Lifter:
                 f" for {len(objs)} object(s) with destructors (reports/eh_frames_pc.json)" if objs else
                 ": something in it has a destructor, and the code must build the same things in the same order"))
             ptr = [o for o in objs if o.get("kind") == "pointer" and "at" in o and not o.get("then")]
-            if ptr and len(ptr) == len(objs) and len({o["at"] for o in ptr}) == 1 and not self.names["template"] \
+            # A local guard, by-value argument or second saved pointer can share
+            # the frame with this. Only a negative first pointer slot is a
+            # candidate. The lift must actually store this there to keep it.
+            single = len(ptr) == len(objs) and len({o["at"] for o in ptr}) == 1
+            if not single and ptr and str(ptr[0]["at"]).startswith("-"):
+                if self.eh_hints is not None:
+                    self.eh_hints.add("mixed_cdtor")
+                if self.mixed_cdtor:
+                    self.cdtor_slot = ptr[0]["at"]
+                    ptr = [o for o in ptr if o["at"] == self.cdtor_slot]
+            if (single or self.cdtor_slot is not None) and not self.names["template"] \
                     and not getattr(self, "no_cdtor", False):
-                # every object is `this` or a member of it: a constructor (it only builds them) or a destructor
+                # Every selected pointer is `this` or a member of it: a constructor (it only builds them) or a destructor
                 # (it calls their destructors itself)
                 ends = {int(o["calls"], 16) for o in ptr if "calls" in o}
                 called = {int(x.ext[4:], 16) for x in ins if x.mn == "call" and x.ext
@@ -2034,6 +2074,12 @@ class Lifter:
                 self.locals.setdefault(name, kind if m.size != 1 else "uchar")
                 if not getattr(self, "_taking_address", False):
                     self.local_direct.add(name)
+                    if (m.size == 4 and {kind, self.locals[name]} == {"float", "int"}
+                            and name not in self.eh_local):
+                        if self.stack_hints is not None:
+                            self.stack_hints.add("slot_views")
+                        if self.slot_views:
+                            return SlotView(name, kind)
                 return Local(name)
             return None
         size = m.size
@@ -2519,6 +2565,8 @@ class Lifter:
                         slot = self.eh_state_slot + 4 + int(o["at"], 16)
                         self.eh_deletes.setdefault(slot, []).append(o)
                     if self.cdtor and o.get("kind") == "pointer" and not o.get("then"):
+                        if self.cdtor_slot is not None and o["at"] != self.cdtor_slot:
+                            continue
                         self.eh_ptr_slot = self.eh_state_slot + 4 + int(o["at"], 16)
                         if "member" in o:
                             self.eh_members[int(o["member"])] = dict(o, built=False)
@@ -3305,6 +3353,15 @@ class Lifter:
         pair = {0x41: {"==": (">", False), "!=": (">", True), "np": ("<=", False), "p": ("<=", True)},
                 0x45: {"==": (">", False), "!=": (">", True), "np": ("<=", False), "p": ("<=", True)},
                 0x05: {"==": (">=", False), "!=": (">=", True), "np": ("<", False), "p": ("<", True)}}
+        # C0 is set for both below and unordered. A strict "less than"
+        # loses the unordered case, while !(a >= b) preserves it.
+        if mask == 1 and op in ("==", "!=") and isinstance(b, Local):
+            if self.stack_hints is not None:
+                self.stack_hints.add("x87_unordered")
+            if self.x87_unordered:
+                c = Cmp(">=", a, b)
+                c.fpu, c.fnot = True, op == "!="
+                return c
         if mask in pair:
             got = pair[mask].get(op)
             if not got:
@@ -3827,6 +3884,12 @@ class Lifter:
 
     def do_fpu(self, x: Insn) -> bool:
         mn, ops = x.mn, x.ops
+        if self.float_math and mn in ("fsqrt", "fsin", "fcos", "fabs"):
+            top = self.st(0)
+            if top is None or isinstance(top, Unknown):
+                return False
+            self.fpu[-1:] = [FloatMath("fabs" if mn == "fabs" else mn[1:], top)]
+            return True
         if mn in ("fld", "fild"):
             if isinstance(ops[0], FpuReg):
                 v = self.st(ops[0].i)
@@ -5545,6 +5608,41 @@ def mixed_spill_readings(readings: Sequence[str]):
                 return
 
 
+def nested_argument_reading(cpp: str) -> str:
+    """Try a lookup nested in its consumer, allowing earlier pushes of the other arguments.
+
+    The intermediate EAX is overwritten by the outer call. Keep the capture of
+    the prior EAX and use a distinct receiver so no live value is lost.
+    """
+    if "r_eax = sub_" not in cpp:
+        return cpp
+
+    # A saved second argument and a simple value lookup feeding a member call.
+    cpp = re.sub(
+        r"^( +)(t\d+) = r_eax;\n\1r_eax = (m_Field[0-9A-F]+|a\d+|DAT_[0-9A-F]{8});\n"
+        r"\1r_eax = (sub_[0-9A-F]{8})\(r_eax\);\n"
+        r"\1r_eax = (\(\(Object\*\)r_(?:ebx|ecx|edx|esi|edi|ebp)\)->(?:sub_[0-9A-F]{8}|vfunc_\d+))\(r_eax, \2\);$",
+        r"\1\2 = r_eax;\n\1r_eax = \5(\4(\3), \2);", cpp, flags=re.M)
+    # A lookup feeding a runtime cast. All remaining arguments are constants.
+    return re.sub(
+        r"^( +)r_eax = (sub_[0-9A-F]{8}\(r_e\w+, 0\));\n"
+        r"\1r_eax = (sub_[0-9A-F]{8})\(r_eax, (0, \(int\)DAT_[0-9A-F]{8}, \(int\)DAT_[0-9A-F]{8}, 0)\);$",
+        r"\1r_eax = \3(\2, \4);", cpp, flags=re.M)
+
+
+def _nested_argument_sites(disasm: Sequence[str]) -> bool:
+    """A lookup result pushed immediately after popping only that lookup's arguments."""
+    for i in range(1, len(disasm) - 2):
+        if not disasm[i].endswith(("| add esp, 4", "| add esp, 8")):
+            continue
+        if "| call 0x" not in disasm[i - 1] or not disasm[i + 1].endswith("| push eax"):
+            continue
+        j = i + 2 + int("| mov ecx, " in disasm[i + 2])
+        if j < len(disasm) and "| call 0x" in disasm[j]:
+            return True
+    return False
+
+
 def branch_return_reading(cpp: str) -> Optional[str]:
     """VC7.1 may reverse two shared Boolean exits depending on branch spelling.
 
@@ -5618,6 +5716,8 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
                 pass
     if out and re.search(r"// TODO: i?div ", out[0]):
         add_reading(integer_division=True)
+    if out and re.search(r"// TODO: f(?:sqrt|sin|cos|abs)\b", out[0]):
+        add_reading(float_math=True)
     for reading in _expression_readings(disasm):
         for kw in (ordinary[:2] if reading == "reg_update" else ordinary):
             add_reading(**{reading: True}, **kw)
@@ -5714,6 +5814,14 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         if "records" in frame_hints:
             for flip in (False, True):
                 add_reading(flip_value=flip, frame_layout=True, frame_records=True)
+        if "mixed_cdtor" in eh_hints:
+            for kw in ({}, {"implicit_base": True}, {"eh_member_decl": True},
+                       {"implicit_base": True, "eh_member_decl": True}, {"ctor_inits": True},
+                       {"frame_layout": True}, {"eh_slot_reuse": True}):
+                add_reading(mixed_cdtor=True, **kw)
+        if "records" in frame_hints and "x87_unordered" in eh_hints:
+            for flip in (False, True):
+                add_reading(flip_value=flip, frame_layout=True, frame_records=True, x87_unordered=True)
         if "implicit_base" in eh_hints:
             start = len(out)
             add_reading(implicit_base=True)
@@ -5749,6 +5857,18 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
             for code in mixed_spill_readings(tuple(out)):
                 if code not in out:
                     out.append(code)
+        if _nested_argument_sites(disasm):
+            for base in out[:2]:
+                nested = nested_argument_reading(base)
+                if nested not in out:
+                    out.append(nested)
+        if key == "pc" and "slot_views" in eh_hints and "exception frame" not in out[0]:
+            start = len(out)
+            add_reading(slot_views=True)
+            if len(out) > start and "&local_" in out[0]:
+                grouped = ordered_frame_reading(out[start])
+                if grouped not in out:
+                    out.append(grouped)
     return out
 
 
@@ -6042,7 +6162,9 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
                _eh_hints: Optional[Set[str]] = None, eh_new_layout: bool = False,
                aligned_frame: bool = False, cdecl_frame: bool = False,
                frame_records: bool = False, _frame_hints: Optional[Set[str]] = None,
-               implicit_base: bool = False, integer_division: bool = False) -> str:
+               implicit_base: bool = False, integer_division: bool = False,
+               float_math: bool = False, x87_unordered: bool = False,
+               mixed_cdtor: bool = False, slot_views: bool = False) -> str:
     m = re.search(r"0x([0-9A-Fa-f]+)", va_label or "")
     va = int(m.group(1), 16) if m else None
     symbol = _constructor_label(symbol, va)
@@ -6093,6 +6215,9 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.local_records = {}
         lf.temp_esp = temp_esp
         lf.integer_division = integer_division
+        lf.slot_views = slot_views
+        lf.x87_unordered = x87_unordered
+        lf.float_math = float_math
         lf.aligned_frame = aligned_frame
         lf.cdecl_frame = cdecl_frame
         lf.stack_hints = _eh_hints
@@ -6102,6 +6227,7 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.eh_slot_reuse = eh_slot_reuse
         lf.eh_depth_fix = eh_depth_fix
         lf.implicit_base = implicit_base
+        lf.mixed_cdtor = mixed_cdtor
         lf.eh_hints = _eh_hints if lf.eh else None
         lf.has_vptr = lf.own_slot is not None
         lf.byte_ret = any(x.mn == "mov" and x.ops and isinstance(x.ops[0], Reg) and x.ops[0].name == "al" for x in insns)
@@ -6112,6 +6238,10 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
             lf.no_cdtor = no_cdtor
             lf.skip_locals = plain_locals
             lf.run()
+            if mixed_cdtor and (not lf.cdtor or lf.eh_ptr_slot not in lf.eh_alias):
+                raise ValueError("unconfirmed saved this pointer")
+            if mixed_cdtor and lf.cdtor == "dtor" and lf.max_arg_for_tail():
+                raise ValueError("a destructor cannot take arguments")
             # A vtable store may initialize a factory's result rather than this.
             if class_mapped and _eh_hints is not None and _class_map_pc().get(va, ("", ""))[1] == "vtable store" \
                     and "ecx" not in lf._read_before_write() and any(x.mn == "ret" and not x.ops for x in insns):
@@ -6143,6 +6273,8 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         text = f"// verify: python portal/verify.py x --match '{frag}'\n" + text
     if getattr(lf, "uses_string_h", False) and "#include <string.h>" not in text:
         text = with_include(text, "#include <string.h>")
+    if float_math and re.search(r"\b(?:sqrt|sin|cos|fabs)f?\(", text):
+        text = with_include(text, "#include <math.h>")
     if any(o.get("kind") == "static" for o in (lf.eh or {}).get("objects") or []):
         text = static_locals(text, lf.game)
     return frame_pointer(target, string_calls(new_expressions(zero_constants(erase_loops(text)))))
