@@ -1,20 +1,14 @@
-// PARKED at 137/1431 bytes on the byte count, Claude Opus 5.5, writer run 9 (2026-12-11). The byte count is low
-// because our build is 5 bytes longer and everything after shifts; the instruction-by-instruction diff has 169
-// differing lines out of about 600, almost all register choice and stack slots:
-//  - the game spills `this` to the stack at once and keeps the joint count in ebx; ours keeps `this` in ebx and
-//    the joint count in edi;
-//  - the game puts `name` at esp+0x58 and the joint name at esp+0x158; ours swaps them (the order of the
-//    declarations has no effect; nor does declaring them all at function scope);
-//  - the game passes the first name copy to the static helper 0x006685F0 in eax; ours passes it in edi.
-// What helped: an inline constructor for the names record (null-checked new), the helper as a static noinline
-// function and the three later copies as a forceinline one (the game inlines those three).
-// Tried without gain: int counts, a `self` alias for this, a bool local for the keep-names flag, setting `names`
-// before the name call.
 // bin: pc
 // va: 0x00668EC0
-// what: Loads a skeleton: its joints (name, parent and rest matrix), joint groups and their members, and
-// what: keeps a copy of every name when the loader is set to.
-// tool: Claude Opus 5.5
+// tool: OpenAI Codex GPT-6
+// Adapted from the earlier Claude Opus 5.5 draft at this path in c52ca2d.
+// Draft. The name-copy helpers reproduce the register choices and loop lengths.
+// Group and set count stack slots are exchanged, as are their later loop offsets.
+// Retried local lifetimes, count/loop helpers, buffer groupings and index order.
+// Separate name buffers with GetUInt for fields 10 and 14 fix the count slots,
+// but swap joint/group buffers and the two field reads (1417/1431).
+// Explicit byte offsets, read wrappers and control-flow changes did not improve this.
+// what: Loads a skeleton, its joints, groups and sets, and optionally keeps their names.
 
 #define _DLL
 #include <string.h>
@@ -151,18 +145,27 @@ namespace pure3d {
 
 static char* sub_006685F0(const char* text);
 
+__forceinline char* CopyString(char* destination, const char* text)
+{
+    char* p = destination;
+    char* result = p;
+    char c;
+    do {
+        c = *text++;
+        *p++ = c;
+    } while (c);
+    return result;
+}
+
 __forceinline char* CopyName(const char* text)
 {
     char* copy = (char*)OperatorNew(strlen(text) + 1);
-    strcpy(copy, text);
-    return copy;
+    return CopyString(copy, text);
 }
 
 static __declspec(noinline) char* sub_006685F0(const char* text)
 {
-    char* copy = (char*)OperatorNew(strlen(text) + 1);
-    strcpy(copy, text);
-    return copy;
+    return CopyName(text);
 }
 
 struct JointList
@@ -238,23 +241,28 @@ public:
 
 void SkeletonLoader::vfunc_06(content::LoadObject** object, unsigned int* uid, ChunkFile* file, ::EntityStore* store)
 {
-    char name[256];
-    file->GetString(name);
+    struct {
+        unsigned int field10, field14;
+        char name[256], jointName[256], groupName[256];
+    } scratch;
+    char setName[256];
+
+    file->GetString(scratch.name);
     file->GetUInt();
     unsigned int jointCount = file->GetUInt();
     unsigned int groupCount = file->GetUInt();
     unsigned int setCount = file->GetUInt();
     if (jointCount < 1) {
-        sub_005E1BB0(DAT_00768C90, name, jointCount);
+        sub_005E1BB0(DAT_00768C90, scratch.name, jointCount);
         return;
     }
     void* memory = Skeleton::operator new(0x4C);
     Skeleton* skeleton = memory ? ((Skeleton*)memory)->sub_00668C40(jointCount, groupCount, setCount) : 0;
-    skeleton->vfunc_06(name);
+    skeleton->vfunc_06(scratch.name);
     SkeletonNames* names = 0;
     if (m_KeepNames) {
         names = new SkeletonNames(skeleton);
-        names->m_Name = sub_006685F0(name);
+        names->m_Name = sub_006685F0(scratch.name);
         names->m_JointNames = (char**)OperatorNew(jointCount * 4);
         if (groupCount > 0) {
             names->m_GroupCount = groupCount;
@@ -270,33 +278,32 @@ void SkeletonLoader::vfunc_06(content::LoadObject** object, unsigned int* uid, C
     while (file->sub_006EB110()) {
         file->sub_006EB150();
         if (((ChunkFile2*)file)->sub_006EB350() == 0x23001) {
-            char jointName[256];
-            file->GetString(jointName);
-            skeleton->m_Uids[joint] = sub_006DC230(jointName, 0);
+            file->GetString(scratch.jointName);
+            skeleton->m_Uids[joint] = sub_006DC230(scratch.jointName, 0);
             skeleton->m_Parents[joint] = (unsigned short)file->GetUInt();
             file->GetData(skeleton->m_Matrices[joint], 16, 4);
             if (names)
-                names->m_JointNames[joint] = CopyName(jointName);
+                names->m_JointNames[joint] = CopyName(scratch.jointName);
             ++joint;
         } else if (((ChunkFile2*)file)->sub_006EB350() == 0x23002) {
             JointGroup* entry = &skeleton->m_Groups[group];
-            char groupName[256];
-            file->GetString(groupName);
-            entry->m_Uid = sub_006DC230(groupName, 0);
+            file->GetString(scratch.groupName);
+            entry->m_Uid = sub_006DC230(scratch.groupName, 0);
             unsigned int count = file->GetUInt();
             for (unsigned int i = 0; i < count; ++i)
                 entry->m_Members->m_Items[i] = file->GetUInt();
             if (names)
-                names->m_GroupNames[group] = CopyName(groupName);
+                names->m_GroupNames[group] = CopyName(scratch.groupName);
             ++group;
         } else if (((ChunkFile2*)file)->sub_006EB350() == 0x23003) {
             JointSet* entry = &skeleton->m_Sets[set];
-            char setName[256];
             ((ChunkFile2*)file)->sub_00441180(setName);
             entry->m_Uid = sub_006DC230(setName, 0);
             entry->m_Field0C = file->GetUInt();
-            entry->m_Field10 = file->GetUInt();
-            entry->m_Field14 = file->GetUInt();
+            file->GetData(&scratch.field10, 1, 4);
+            entry->m_Field10 = scratch.field10;
+            file->GetData(&scratch.field14, 1, 4);
+            entry->m_Field14 = scratch.field14;
             unsigned int count = file->GetUInt();
             for (unsigned int i = 0; i < count; ++i)
                 entry->m_Members->m_Items[i] = file->GetUInt();
@@ -310,7 +317,7 @@ void SkeletonLoader::vfunc_06(content::LoadObject** object, unsigned int* uid, C
     }
     skeleton->sub_00668520();
     *object = skeleton;
-    *uid = sub_006DC230(name, 0);
+    *uid = sub_006DC230(scratch.name, 0);
 }
 
 }
