@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/Cmd_FollowPath.cpp (3 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/Cmd_FollowPath.cpp (4 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 4 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -121,6 +119,111 @@ public:
 void Cmd_FollowPath::vfunc_03(int a1, int a2)
 {
     *(bool*)(((Object*)a2)->sub_00574010() + 1355) = m_Field19;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] AICommands::Cmd_FollowPath::vfunc_01 (0x0053CC70, 291 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// verify: python portal/verify.py x --match '?vfunc_01@Cmd_FollowPath@'
+// AICommands::Cmd_FollowPath::vfunc_01 (PC 0x0053CC70, 291 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+
+struct Object
+{
+    int sub_0051EC70();
+    void sub_0051EC80();
+    int sub_00541560(int);
+    int sub_00574010();
+    int sub_00575620();
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class PathGroup : public ScriptObject
+{
+};
+
+extern "C" char DAT_007B8C70[];
+extern "C" char DAT_007BF710[];
+extern "C" int __cdecl sub_00443A30(int, int);
+extern "C" void __cdecl sub_00542410(int, int);
+extern "C" void __cdecl sub_005424B0(int, int);
+extern "C" void __cdecl sub_005424E0(int, int);
+extern "C" void __cdecl sub_00542610(int, int);
+extern "C" void __cdecl sub_00542640(int, int);
+extern "C" void __cdecl sub_005426B0(int, int);
+extern "C" void __cdecl sub_00542780(int, int);
+extern "C" void __cdecl sub_005427F0(int, int);
+extern "C" void __cdecl sub_00542820(int, int);
+extern "C" void __cdecl sub_00542850(int, int, int);
+extern "C" void __cdecl sub_00542970(int, int, int);
+extern "C" void __cdecl sub_005429E0(int, int, int);
+
+namespace AICommands {
+
+class Cmd_FollowPath
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01(int a1, int a2);
+    char m_pad04[0x4];
+    int m_Field08; // +0x08
+    int Get08() { return m_Field08; }
+    int m_Field0C; // +0x0C
+    int Get0C() { return m_Field0C; }
+    char m_pad10[0x5];
+    unsigned char m_Field15; // +0x15
+    char m_pad16[0x2];
+    bool m_Field18; // +0x18
+    bool m_Field19; // +0x19
+};
+
+void Cmd_FollowPath::vfunc_01(int a1, int a2)
+{
+    int r_ebx, r_esi, found, t21;
+    bool t22;
+
+    found = sub_00443A30(Get08(), 0);
+    r_esi = (int)dynamic_cast<PathGroup*>((ScriptObject*)found);
+    if (r_esi) {
+        m_Field0C = ((Object*)r_esi)->sub_0051EC70();
+        ((Object*)r_esi)->sub_0051EC80();
+    }
+    r_esi = a2;
+    r_ebx = ((Object*)a2)->sub_00575620();
+    if (r_ebx != 1) {
+        if (!((Object*)a1)->sub_00541560(3)) goto L_93;
+    }
+    sub_005424E0(r_esi, 3);
+    sub_00542850(r_esi, Get08(), Get0C());
+    sub_005424B0(r_esi, (m_Field15 ? -1 : 1));
+    sub_00542410(r_esi, 0);
+L_93:
+    if (r_ebx == 2) {
+        sub_005426B0(r_esi, 3);
+        sub_00542970(r_esi, Get08(), Get0C());
+        sub_00542640(r_esi, 0);
+        sub_00542610(r_esi, (m_Field15 ? -1 : 1));
+    } else {
+        if (r_ebx != 3) goto L_104;
+        sub_00542820(r_esi, 2);
+        sub_005429E0(r_esi, Get08(), Get0C());
+        sub_005427F0(r_esi, (m_Field15 ? -1 : 1));
+        sub_00542780(r_esi, 0);
+    }
+L_104:
+    t21 = ((Object*)r_esi)->sub_00574010();
+    t22 = m_Field18;
+    m_Field19 = *(bool*)(t21 + 1355);
+    *(bool*)(t21 + 1355) = t22;
 }
 
 }

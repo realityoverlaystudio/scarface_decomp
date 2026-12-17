@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/FightBettingHUD.cpp (7 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/FightBettingHUD.cpp (8 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 7 of 8 functions matched (87.50%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 8 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -190,6 +188,68 @@ void X::sub_005A0630(){
   a160->sub_00438600(99,300);
   a164->sub_00438600(251,130);
   a168->sub_00438600(99,130);
+ }
+}
+
+// ============================================================================
+// [VERIFIED] FightBettingHUD::vfunc_01 (0x005A0750, 273 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+struct Color { unsigned char b, g, r, a; };
+extern "C" Color DAT_007D3EDC, DAT_007D3ED8;
+struct V {
+virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17();
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28();
+virtual void v29();
+virtual void v30();
+virtual void v31(unsigned char,unsigned char,unsigned char);
+virtual void v32();
+virtual void v33(int,int);
+void sub_00438600(int,int);
+void SetColor(Color c) { v31(c.r, c.g, c.b); }
+};
+struct FightBettingHUD {char pad[0x140];V*a140,*a144,*a148;char gap[16];V*a15c,*a160,*a164,*a168,*a16c,*a170,*a174,*a178;char gap2[16];int state;void vfunc_01();};
+void FightBettingHUD::vfunc_01(){
+ if(state==0){
+  state=1;
+  a174->SetColor(DAT_007D3EDC);
+  a178->SetColor(DAT_007D3ED8);
+  a140->v31(192,192,192);
+  a144->v31(255,255,255);
+  a16c->v33(43,81);
+  a170->v33(50,80);
+  a148->v33(135,100);
+  a15c->sub_00438600(251,130);
+  a160->sub_00438600(99,130);
+  a164->sub_00438600(251,300);
+  a168->sub_00438600(99,300);
  }
 }
 
