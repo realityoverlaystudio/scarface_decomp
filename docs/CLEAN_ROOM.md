@@ -5,41 +5,45 @@ same engine, that reached the public by a leak. It can inform this project only 
 [clean room](https://en.wikipedia.org/wiki/Clean-room_design). A reading session reads the material and
 writes down what it shows about the game's files and behaviour as a spec, in its own words. A separate
 writing session, which has never seen the material, writes the code fresh from that spec. Code and names
-from leaked material stay out ([PROVENANCE.md](PROVENANCE.md)). There is one recorded widening. Since
-2 December 2026, the 2003 *Hit & Run* reference pack may also bring method names and class shapes across
-the wall, and each one is marked `hnr-src-2003` (see below). In the roles below, "outside research" and
-"outside material" mean leaked material. Until 25 November 2026 they also meant published research that
-was written with leaked material at hand.
+from leaked material stay out ([PROVENANCE.md](PROVENANCE.md)). The same rules apply to *Scarface* and *The Simpsons: Hit & Run*.
+Published research is covered separately below.
 
-**What this does and doesn't cover.** The clean room is this one path: leaked material, read in a reading
-session, reaching the project only as specs. It does not make the project as a whole a clean-room
-reimplementation. A matching decompilation reads the original program, and every function is checked
-against the game's own machine code. So the project's claim is narrower and should be worded that way:
-**no leaked source code is in the repository, nor any code taken from it, nor any name taken from leaked
-*Scarface* material; since 2 December 2026, method names and class shapes taken from the leaked 2003
-*Hit & Run* development files are used through a clean-room reference pack and marked `hnr-src-2003`;
-whatever is learned from leaked material comes in only as specs that are checked before they are used
-(since 10 December 2026 the reader and the writer may be separate sessions of one contributor's AI
-assistant); published research whose authors had leaked source at hand is read, checked against the game
-and credited; you need your own copy of the game.** Don't describe the decompilation itself as
-"clean room".
+**Scope.** This process covers how information from leaked material reaches the project.
+It does not make the entire decompilation a clean-room reimplementation. We study the retail
+program directly and verify the compiled results against its machine code.
+
+<a id="hit-and-run"></a>
+
+### The Simpsons: Hit & Run
+
+Effective 17 December 2026, the founder authorizes new research on the 2003 development
+material under the same rules as Scarface source. The [roles](#roles) and review requirements
+below apply, including when one contributor runs separate AI sessions.
+
+1. A dedicated examiner may read the material privately and write a fresh spec in their own
+   words. Describe observable behavior and how to check it in Scarface. Distinguish hypotheses
+   from confirmed findings. Keep code, pseudocode, copied text, source-only identifiers and
+   copied declarations out of the handoff.
+2. A separate implementer who has never seen the material receives only the spec. Check it
+   before use, reject prohibited content and verify each relevant claim independently in the
+   retail game. If a claim cannot be confirmed, leave it out of the implementation.
+3. Record the spec, examiner, reviewer, implementer, evidence and affected functions in the
+   [record](#record). Disclose AI use and session separation. Submit only independently written
+   code that passes the usual verifier. A byte match alone does not establish provenance.
+
+The December reference pack, its tables, `hnr-src-2003` entries and SPEC-099 through SPEC-106
+remain unavailable for direct implementation. An examiner can revisit their topics through
+a newly written, checked spec. Do not restore removed names, layouts or matches on the strength
+of the old material. Reopened functions still need fresh implementation and verification.
 
 **What is not behind the wall.** Anything a contributor holds their own copy of is outside the wall: the
 game, prototype and review builds, other games, development kits and manuals, and whatever those discs
 carry, linker maps included. Anyone may read those directly, implementers too
 ([PROVENANCE.md](PROVENANCE.md)). The wall is for leaked material only.
 
-**Withdrawn on 15 December 2026.** By the founder's decision the project no longer uses anything from the pack: its 211 names (188 function names, 23 data names) are out of `reports/names.json`, the 97 PC matches and 20 archived Xbox and prototype matches whose code carried a name or declaration from it are taken out of the registries to be written again from the disassembly alone (`reports/reopened_matches.json`, kind `cleanroom`), and code that called those functions by a pack name calls them by address. Do not use a name or class shape from the pack, or a name from the specs SPEC-099 to SPEC-106 that came from the 2003 tree.
-
-**The 2003 Hit & Run reference pack, 2 to 15 December 2026.** By the founder's decision, method names, class
-layouts and chunk field lists from the leaked 2003 development files of *The Simpsons: Hit & Run* may be used
-through a reference pack written by one reader ([PROVENANCE.md](PROVENANCE.md#the-2003-hit--run-reference-pack)).
-It follows the clean room (one reader, a written pack in the reader's own words, no code, the implementer never
-opens the files) with one widening the earlier specs did not have: names and class shapes cross the wall. It is listed in
-the record below, and everything adopted from it is marked `hnr-src-2003`. **The reader also writes matching code**
-(founder's decision, 2 December 2026, to keep the work moving): such code draws only on the game's own file, its
-type information and the compiler, anything it does take from the pack is marked like anyone else's, and each
-round written that way is listed in the record.
+**Historical exception, 2–15 December 2026.** The former reference pack allowed marked names
+and class shapes to cross the boundary and permitted its reader to implement matches.
+Both exceptions ended on 15 December. The project removed 211 names and reopened 97 PC and 20 archived matches in `reports/reopened_matches.json`. See [the provenance history](PROVENANCE.md#the-2003-hit--run-reference-pack).
 
 **Published research, since 25 November 2026.** Until that date the project also kept published
 research behind the wall when its author had worked with leaked source open: *scarface-p3d* by aap and
@@ -124,8 +128,7 @@ long as each role is a **separate session**:
 This is a wall between sessions, not between people, because one contributor directs both. Say that
 plainly when you describe the project. It is a narrower claim than two people who never met.
 
-This is a wall between sessions, not between people: one contributor directs both. Say that plainly when
-describing the project; it is a narrower claim than two people who never met.
+One contributor can direct both sessions. Disclose that fact when describing the project.
 
 ## How the clean room is worked
 

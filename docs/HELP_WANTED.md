@@ -4,9 +4,9 @@ What is still wrong or unfinished, written so someone new can pick one thing and
 what is wrong, how to see it, and what "done" looks like. The numbers are from 13 November 2026.
 
 Before you start: read [CONTRIBUTING.md](CONTRIBUTING.md) and [PROVENANCE.md](PROVENANCE.md). You need your
-own copy of the game. Nothing here may come from leaked source code or leaked symbol files (the one stated exception is the
-labelled 2003 Hit & Run reference pack, see PROVENANCE.md), and no
-game files go into the repository. Say in [Discord](https://discord.gg/azvrtGBvau) what you are taking so
+own copy of the game. Research from leaked material, including *Hit & Run*, may inform work only
+through the [clean-room process](CLEAN_ROOM.md#hit-and-run). Keep game files out of the repository.
+Say in [Discord](https://discord.gg/azvrtGBvau) what you are taking so
 two people don't do the same thing.
 
 **What you need for each kind of job**

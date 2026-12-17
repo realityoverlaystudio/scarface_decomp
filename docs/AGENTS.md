@@ -94,12 +94,11 @@ spec in the same pull request.
 
 ### The clean-room rule
 
-Some of this knowledge came from research done next to the game's leaked source. Until 25 November 2026 it
-reached the project only as the specs in [docs/cleanroom](cleanroom), written in their own words. Leaked
-source and leaked symbol files still reach it only that way, with no exception. From 2 to 15 December 2026 there was one,
-the 2003 Hit & Run reference pack, now withdrawn ([PROVENANCE.md](PROVENANCE.md#the-2003-hit--run-reference-pack)), a
-clean-room look at that game's files which carries method names and class shapes taken from that game's leaked development files and is marked
-`hnr-src-2003` wherever it is used. If you write code from the specs:
+The [clean-room process](CLEAN_ROOM.md#hit-and-run) applies equally to Scarface and
+*The Simpsons: Hit & Run*. A separate examiner can study source and write a new, testable spec
+in their own words. As an implementer, review that spec before use and independently confirm
+each fact in Scarface. The old reference pack and SPEC-099 through SPEC-106 remain historical.
+A fresh spec may revisit those topics. If you write code from a spec, follow these rules.
 
 * don't open or search for leaked source or leaked symbol files, and don't paste in code from them.
   Since 25 November 2026 the published research itself (`scarface-p3d`, its notes and name lists, and
