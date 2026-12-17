@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15668 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15671 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,668 of 16,952 functions matched (92.43%). NOT COMPLETE YET.
-// The 1,284 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,671 of 16,952 functions matched (92.44%). NOT COMPLETE YET.
+// The 1,281 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -65241,6 +65241,69 @@ int Class_00442500::sub_00442500(const char* a1)
         }
     }
     return r;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00442580 (0x00442580, 122 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// Same machine code as sub_00442600 (PC 0x00442600), which was matched first;
+// its addresses and names were swapped for this function's.
+// bin: pc
+// va: 0x00442580
+// what: Returns the first lookup result for a nonzero key from this object or recursively searched compatible children, or zero if none is found.
+// tool: claude-haiku
+// how: read
+
+extern "C" char DAT_007BBEC4[];
+extern "C" char DAT_007B8C70[];
+extern "C" int __cdecl sub_00443A30(int a, int b);
+extern "C" int __cdecl sub_007027CC(int a, int b, int c, int d, int e);
+
+class Class_00442580
+{
+public:
+    int sub_00442580(int a1);
+    char m_pad00[0x10];
+    int m_Field10;
+    char m_pad14[0x1C];
+    int* m_Field30;
+    char m_pad34[0x4];
+    short m_Field38;
+};
+
+int Class_00442580::sub_00442580(int a1)
+{
+    int result, value, i, count;
+
+    result = 0;
+    if (a1 == 0) {
+        return result;
+    }
+    result = m_Field10;
+    result = sub_00443A30(a1, result);
+    value = result;
+    if (value == 0) {
+        result = m_Field38;
+        i = 0;
+        count = result;
+        if (result > 0) {
+            do {
+                short index = (short)i;
+                result = sub_007027CC(m_Field30[index], 0, (int)DAT_007B8C70, (int)DAT_007BBEC4, 0);
+                if (result != 0) {
+                    result = ((Class_00442580*)result)->sub_00442580(a1);
+                    value = result;
+                    if (value != 0) {
+                        break;
+                    }
+                }
+                i += 1;
+            } while (i < count);
+        }
+    }
+    result = value;
+    return result;
 }
 
 // ============================================================================
@@ -229146,6 +229209,69 @@ int __cdecl sub_004F7700(int a1)
     *(int*)(t2 + 28) = r_eax;
 L_6C:
     return r_eax;
+}
+
+// ============================================================================
+// [VERIFIED] sub_004F7780 = TutorialManager::TutorialManager (0x004F7780, 124 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Initializes the tutorial manager and registers its secondary interface.
+// ============================================================================
+// verify: python portal/verify.py x --match '??0TutorialManager@@'
+// TutorialManager::sub_004F7780 (PC 0x004F7780, 124 bytes)
+// Starter code written from the disassembly. Names and types are guesses; rename and
+// retype them as you work it out. Calls and globals already use their real addresses.
+// Note: it has a C++ exception frame for 1 object(s) with destructors (reports/eh_frames_pc.json).
+
+struct Object
+{
+    void sub_00430920(int, int, int);
+};
+
+extern "C" char DAT_0073D484[];
+extern "C" char DAT_0073E6F4[];
+int __cdecl sub_00430570(void);
+
+class Class_00436590
+{
+public:
+    virtual ~Class_00436590();
+};
+
+struct SecondaryBase
+{
+    virtual void secondary_method();
+};
+
+class TutorialManager : public Class_00436590, public SecondaryBase
+{
+public:
+    virtual void secondary_method();
+    TutorialManager();
+    int m_Field08; // +0x08
+    int m_Field0C; // +0x0C
+    int m_Field10; // +0x10
+    int m_Field14; // +0x14
+    int m_Field18; // +0x18
+    int m_Field1C; // +0x1C
+    int m_Field20; // +0x20
+    int m_Field24; // +0x24
+    int m_Field28; // +0x28
+    bool m_Field2C; // +0x2C
+};
+
+TutorialManager::TutorialManager()
+{
+    m_Field08 = 0;
+    m_Field0C = 0;
+    m_Field10 = 0;
+    m_Field14 = 0;
+    m_Field18 = 0;
+    m_Field1C = 0;
+    m_Field20 = 0;
+    m_Field24 = 0;
+    m_Field28 = 0;
+    m_Field2C = false;
+    ((Object*)sub_00430570())->sub_00430920(226, (int)(static_cast<SecondaryBase*>(this)), 0);
 }
 
 // ============================================================================
@@ -583233,6 +583359,73 @@ extern "C" bool sub_006D0EE0(Ent*arg0,Holder*obj,Buffer*out,void*arg3){
   for(unsigned short*p=t.begin;p!=end;++p){
    unsigned short w=*p;
    h->t->get(w)->sub_006DAF60(&c,h,*p,out);
+  }
+  if((Contact*)obj==out->end)return false;
+  Contact* p=(Contact*)obj;
+  do{
+   p->first.sub_006606D0(&h->world);
+   p->second.sub_006606D0(&h->world);
+   h->world.sub_00661260(&p->normal,&p->normal);
+   p->source=arg0;
+   Contact* next = (Contact*)(Holder* volatile&)obj + 1;
+   ++p;
+   bool more = next != out->end;
+   (Holder* volatile&)obj = (Holder*)next;
+   if (!more) break;
+  }while(true);
+  return true;
+ }
+ return false;
+}
+
+// ============================================================================
+// [VERIFIED] sub_006D1060 (0x006D1060, 376 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// Same machine code as sub_006D0EE0 (PC 0x006D0EE0), which was matched first;
+// its addresses and names were swapped for this function's.
+// verify: python portal/verify.py reports/to_submit/pc_006D1060.cpp --va 0x006D1060 --bin pc --match sub_006D1060
+// bin: pc
+// what: Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set.
+// va: 0x006D1060
+// tool: gpt-6.2-sol
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+struct Mat{float m[16];void sub_00661260(void*,void*);};
+struct Vec{float x,y,z;void sub_006606D0(Mat*);};
+struct Ent{char data[0x54];void sub_006C6890(Mat*);};
+struct Contact{int x;Ent* source;int x8;Vec first;char pad18[12];Vec second;int pad30;Vec normal;char pad40[8];};
+struct Buffer{Contact* begin;Contact* end;};
+struct Holder;
+struct Elem{void sub_006DB8D0(Ent*,Holder*,unsigned,Buffer*);};
+struct Table{char p[0x10];char*base;int p14;unsigned char flag;__forceinline Elem* get(unsigned short w){return(Elem*)(flag?base+w*16:base+w*8);}};
+struct Holder{char p[0x1c];Table*t;Mat world,local;unsigned char flag;};
+struct Tmp{int a,b;unsigned short*begin,*end;void sub_004E4360();};
+struct Glob{void sub_006D0D80(void*,Holder*,Tmp*);};
+extern "C" Glob DAT_00859DC8;
+extern "C" bool sub_006D1060(Ent*arg0,Holder*obj,Buffer*out,void*arg3){
+ Tmp t;t.sub_004E4360();
+ DAT_00859DC8.sub_006D0D80(arg3,obj,&t);
+ Holder*h=obj;
+ if(!h->flag){
+  register Contact* old=out->end;
+  unsigned short* end=t.end;
+  for(unsigned short*p=t.begin;p!=end;++p){
+   unsigned short w=*p;
+   h->t->get(w)->sub_006DB8D0(arg0,h,*p,out);
+  }
+  return old==out->end;
+ }
+ if (!(((int)t.end-(int)t.begin)&~1)) { _ReadWriteBarrier(); return false; }
+ {
+  obj=(Holder*)out->end;
+  Ent c=*arg0;
+  c.sub_006C6890(&h->local);
+  register unsigned short* end=t.end;
+  for(unsigned short*p=t.begin;p!=end;++p){
+   unsigned short w=*p;
+   h->t->get(w)->sub_006DB8D0(&c,h,*p,out);
   }
   if((Contact*)obj==out->end)return false;
   Contact* p=(Contact*)obj;
