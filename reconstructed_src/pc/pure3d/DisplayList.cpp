@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/DisplayList.cpp (3 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/DisplayList.cpp (4 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 4 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -78,6 +76,68 @@ void Manager::sub_00686060(Scene* scene,const Matrix* matrix,Ref* other){
   if(mod)item->Set(mod->Undo(item->Get()));
  }
  ++index;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::DisplayList::vfunc_08 (0x00686290, 382 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Records one scene item in the current display slot: stores the combined or copied matrix and the scene and extra references, applies the scene's modifier to the
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00686290.cpp --va 0x00686290 --bin pc --match 'sub_00686290@Manager'
+// bin: pc
+// va: 0x00686290
+// what: Records one scene item in the current display slot: stores the combined or copied matrix and the scene and extra references, applies the scene's modifier to the item, runs every active callback whose mask and key match it, undoes the modifier, and advances the slot index.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00686060 (pure3d::DisplayList::vfunc_07), matched by dnb4ever
+// how: read
+
+// pure3d::DisplayList::vfunc_08 (PC 0x00686290, 382 bytes): the vfunc_07 text without the camera block and with the item
+// index given as the second argument instead of a loop over the scene's items.
+
+struct Matrix { float m[16]; void sub_006614D0(const Matrix*, const Matrix*); };
+struct Ref { virtual void AddRef(); virtual void Release(); };
+struct Modifier { virtual void a(); virtual void b(); virtual void c(); virtual void d(); virtual int Apply(int); virtual int Undo(int); };
+struct Item {
+    virtual void a(); virtual void b(); virtual void c(); virtual void d(); virtual void e(); virtual void f(); virtual void g(); virtual unsigned Mask(); virtual void i(); virtual int Get(); virtual void Set(int);
+    int sub_006E9820();
+};
+struct Ent { Item* item; int pad[3]; };
+struct Scene : Ref { char pad[8]; Modifier* modifier; char pad2[0x2c]; int id; Scene* root; Ent* begin; Ent* end; };
+struct Renderer { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual const Matrix* GetMatrix(int); };
+struct RenderGlobal { Renderer* renderer; };
+extern "C" RenderGlobal* DAT_00831688;
+template<class T> struct Ptr {
+    T* p;
+    __forceinline void operator=(T* q) { if (q) q->AddRef(); if (p) p->Release(); p = q; }
+};
+struct Slot { Matrix matrix; Ptr<Scene> scene; Ptr<Ref> other; };
+struct Callback {
+    virtual void a(); virtual void b(); virtual void c(); virtual void d(); virtual void e(); virtual void f(); virtual void g(); virtual void Run(Slot*, unsigned, int);
+    int pad; unsigned char active; char pad2[3]; unsigned mask; int id;
+};
+struct Manager { int pad[3]; unsigned count, index; void* aux; Callback** callbacks; int p1, p2; Slot* slots; void sub_00686290(Scene*, unsigned, const Matrix*, Ref*); };
+void Manager::sub_00686290(Scene* scene, unsigned i, const Matrix* matrix, Ref* other)
+{
+    if (matrix) { Matrix& dst = slots[index].matrix; dst.sub_006614D0(matrix, DAT_00831688->renderer->GetMatrix(0)); }
+    else { Matrix& dst = slots[index].matrix; dst = *DAT_00831688->renderer->GetMatrix(0); }
+    slots[index].scene = scene;
+    slots[index].other = other;
+    int id = scene->id;
+    Item* item = scene->begin[i].item;
+    Modifier* mod = scene->modifier;
+    if (mod) item->Set(mod->Apply(item->Get()));
+    for (unsigned j = 0; j < count; j++) {
+        if (callbacks[j]->active == 1) {
+            unsigned mask = callbacks[j]->mask;
+            if (mask & item->Mask()) {
+                int key = callbacks[j]->id;
+                if (key == item->sub_006E9820()) callbacks[j]->Run(&slots[index], i, id);
+            }
+        }
+    }
+    mod = scene->modifier;
+    if (mod) item->Set(mod->Undo(item->Get()));
+    ++index;
 }
 
 // ============================================================================

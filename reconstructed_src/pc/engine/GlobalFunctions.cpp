@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15709 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15752 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,709 of 16,952 functions matched (92.67%). NOT COMPLETE YET.
-// The 1,243 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,752 of 16,952 functions matched (92.92%). NOT COMPLETE YET.
+// The 1,200 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -78328,6 +78328,69 @@ extern "C" short __fastcall sub_0044F660(Unk_0044F660 *arg0, void *, Unk_0044F66
 }
 
 // ============================================================================
+// [VERIFIED] sub_0044F710 (0x0044F710, 186 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns -1 when the probe point's height is negative, 0 when the flow record's type nibble excludes it, otherwise the stored radius minus the distance to the po
+// ============================================================================
+// bin: pc
+// va: 0x0044F710
+// what: Returns -1 when the probe point's height is negative, 0 when the flow record's type nibble excludes it, otherwise the stored radius minus the distance to the point, clamped at zero and converted by sub_00449720.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0044F660 (sub_0044F660), matched by dnb4ever
+// how: read
+
+// sub_0044F710 (PC 0x0044F710, 186 bytes): the 0x0044F660 shape with a negative-height early return of -1 instead of the
+// strength test, three stack arguments, and the clamped distance passed straight to sub_00449720.
+
+extern "C" float DAT_0072F994;
+extern "C" int sub_00449720(float v);
+extern "C" double sqrt(double);
+
+struct Unk_0044F710_3 {
+    unsigned char* unk00; /* off 0x0 */
+    unsigned short unk04; /* off 0x4 */
+};
+
+struct Unk_0044F710_2 {
+    char pad_00[0x24];
+    Unk_0044F710_3 unk24; /* off 0x24 */
+};
+
+struct Unk_0044F710_4 {
+    float unk00;
+    float unk04;
+    float unk08;
+};
+
+struct Unk_0044F710 {
+    float unk00;
+    float unk04;
+    float unk08;
+    float unk0C;          /* radius */
+    char pad_10[8];
+    unsigned char unk18;
+};
+
+extern "C" short __fastcall sub_0044F710(Unk_0044F710* arg0, void*, Unk_0044F710_2* arg2, unsigned short arg3,
+                                         Unk_0044F710_4* arg4) {
+    if (arg4->unk04 < DAT_0072F994)
+        return -1;
+    if (arg0->unk18) {
+        unsigned char value3 = 0;
+        if (arg2->unk24.unk00 && arg3 < arg2->unk24.unk04)
+            value3 = arg2->unk24.unk00[arg3] & 0xf;
+        if (value3 == 1)
+            return 0;
+    }
+    float dx = arg0->unk00 - arg4->unk00;
+    float dy = arg0->unk04 - arg4->unk04;
+    float dz = arg0->unk08 - arg4->unk08;
+    float d = (dz * dz + dx * dx) + dy * dy;
+    float value = arg0->unk0C - (float)sqrt((double)d);
+    return (short)sub_00449720(DAT_0072F994 < value ? value : 0.0f);
+}
+
+// ============================================================================
 // [VERIFIED] sub_0044F8E0 (0x0044F8E0, 82 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Removes every table entry whose key equals the given value, notifying the owner for each one removed.
@@ -88299,6 +88362,340 @@ void Self::sub_0045BF30(int){
 }
 
 // ============================================================================
+// [VERIFIED] sub_0045C070 (0x0045C070, 520 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Draws the display list's nodes in two passes, the flag choosing the translucent list (with opacity) or the plain one.
+// ============================================================================
+// bin: pc
+// va: 0x0045C070
+// what: Draws the display list's nodes in two passes, the flag choosing the translucent list (with opacity) or the plain one.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0045E030 (sub_0045E030), matched by dnb4ever: the same node loop, culled by sub_0045B110, run
+// twice inside a two-pass loop; the renderer::Display_List class comes from the game's own class information (lead).
+// The context is fetched inside each branch (the compiler hoists the common call above the test): that makes it two
+// variables, each lighter than `this`, which is what leaves `this` in EBP and the context on the stack.
+
+struct Renderable
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void Draw();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void SetAlpha(float alpha);
+};
+
+struct Scalar
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual float GetValue();
+};
+
+struct Backend
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void Begin(int);
+    virtual void End(int);
+    virtual void SetMatrix(int, void* matrix);
+};
+
+struct Scope
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual void vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31();
+    virtual void vfunc_32();
+    virtual void vfunc_33();
+    virtual void vfunc_34();
+    virtual void BeginPass(int pass);
+    virtual void EndPass(int pass);
+};
+
+struct Resources
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual void vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31();
+    virtual void vfunc_32();
+    virtual void vfunc_33();
+    virtual void vfunc_34();
+    virtual void vfunc_35();
+    virtual void vfunc_36();
+    virtual void vfunc_37();
+    virtual void vfunc_38();
+    virtual void vfunc_39();
+    virtual void vfunc_40();
+    virtual void vfunc_41();
+    virtual void vfunc_42();
+    virtual void vfunc_43();
+    virtual void vfunc_44();
+    virtual void vfunc_45();
+    virtual void vfunc_46();
+    virtual void vfunc_47();
+    virtual void vfunc_48();
+    virtual void vfunc_49();
+    virtual void vfunc_50();
+    virtual void vfunc_51();
+    virtual void vfunc_52();
+    virtual void vfunc_53();
+    virtual void vfunc_54();
+    virtual void vfunc_55();
+    virtual void vfunc_56();
+    virtual void vfunc_57();
+    virtual void vfunc_58();
+    virtual void vfunc_59();
+    virtual void vfunc_60();
+    virtual void vfunc_61();
+    virtual void vfunc_62();
+    virtual void vfunc_63();
+    virtual void vfunc_64();
+    virtual void vfunc_65();
+    virtual void vfunc_66();
+    virtual void vfunc_67();
+    virtual void vfunc_68();
+    virtual void vfunc_69();
+    virtual void vfunc_70();
+    virtual void vfunc_71();
+    virtual void vfunc_72();
+    virtual void vfunc_73();
+    virtual void vfunc_74();
+    virtual void vfunc_75();
+    virtual void vfunc_76();
+    virtual void vfunc_77();
+    virtual void vfunc_78();
+    virtual void vfunc_79();
+    virtual void vfunc_80();
+    virtual void vfunc_81();
+    virtual void vfunc_82();
+    virtual void vfunc_83();
+    virtual void vfunc_84();
+    virtual void vfunc_85();
+    virtual void vfunc_86();
+    virtual void vfunc_87();
+    virtual void vfunc_88();
+    virtual void vfunc_89();
+    virtual void vfunc_90();
+    virtual void vfunc_91();
+    virtual void vfunc_92();
+    virtual void vfunc_93();
+    virtual void vfunc_94();
+    virtual void vfunc_95();
+    virtual void vfunc_96();
+    virtual void vfunc_97();
+    virtual void vfunc_98();
+    virtual void vfunc_99();
+    virtual Scope* Get(int id);
+};
+
+struct Toggle
+{
+    void sub_0046B930(int);
+};
+
+struct Global
+{
+    char m_pad00[0x1C];
+    Toggle* m_Toggle;                   // +0x1C
+};
+
+struct Node
+{
+    Node* m_Next;                       // +0x00
+    int m_Field04;                      // +0x04
+    char m_Matrix[0x48];                // +0x08
+    Renderable** m_Ref;                 // +0x50
+    Scalar* m_Scalar;                   // +0x54
+};
+
+struct State
+{
+    char m_pad000[0x108];
+    Node* m_PlainList;                  // +0x108
+    char m_pad10C[0x2C];
+    Node* m_AlphaList;                  // +0x138
+};
+
+extern "C" Global* DAT_008111D0;
+extern "C" Resources* DAT_00831684;
+extern "C" Backend** DAT_00831688;
+extern "C" float DAT_0072F994;
+extern "C" int sub_00461AD0();
+
+namespace renderer {
+
+class Display_List
+{
+public:
+    bool sub_0045B110(int context, Renderable** ref, void* matrix);
+    void sub_0045C070(bool withAlpha);
+    char m_pad00[0x30];
+    State* m_State;                     // +0x30
+};
+
+void Display_List::sub_0045C070(bool withAlpha)
+{
+    DAT_008111D0->m_Toggle->sub_0046B930(1);
+    for (int pass = 0; pass < 2; pass++) {
+        Scope* scope = DAT_00831684->Get(0x10b);
+        scope->BeginPass(pass);
+        if (withAlpha) {
+            int context = sub_00461AD0();
+            Node* n = m_State->m_AlphaList;
+            if (n) {
+                Scope* list = DAT_00831684->Get(0x10b);
+                list->vfunc_04();
+                list->vfunc_06();
+                do {
+                    Renderable** ref = n->m_Ref;
+                    Renderable* captured = *ref;
+                    void* matrix = n->m_Matrix;
+                    if (sub_0045B110(context, ref, matrix)) {
+                        float v = n->m_Scalar->GetValue();
+                        if (!(v > DAT_0072F994)) v = 0;
+                        (*ref)->SetAlpha(v);
+                        (*DAT_00831688)->Begin(0);
+                        (*DAT_00831688)->SetMatrix(0, matrix);
+                        captured->Draw();
+                        (*DAT_00831688)->End(0);
+                        (*ref)->SetAlpha(0);
+                    }
+                    n = n->m_Next;
+                } while (n);
+                list->vfunc_05();
+                list->vfunc_07();
+            }
+        } else {
+            int context = sub_00461AD0();
+            Node* n = m_State->m_PlainList;
+            if (n) {
+                Scope* list = DAT_00831684->Get(0x10b);
+                list->vfunc_04();
+                list->vfunc_06();
+                do {
+                    Renderable** ref = n->m_Ref;
+                    Renderable* captured = *ref;
+                    void* matrix = n->m_Matrix;
+                    if (sub_0045B110(context, ref, matrix)) {
+                        (*DAT_00831688)->Begin(0);
+                        (*DAT_00831688)->SetMatrix(0, matrix);
+                        captured->Draw();
+                        (*DAT_00831688)->End(0);
+                    }
+                    n = n->m_Next;
+                } while (n);
+                list->vfunc_05();
+                list->vfunc_07();
+            }
+        }
+        scope->EndPass(pass);
+    }
+}
+
+}
+
+// ============================================================================
 // [VERIFIED] sub_0045C280 (0x0045C280, 305 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Runs two render passes over eligible nodes, applying each transform and clamped draw value and clearing that value afterward.
@@ -94406,6 +94803,45 @@ bool __cdecl sub_00462530(Arg*a){
  if(!a)return false;
  if(a->p4->kind!=4)return false;
  return a->p4->sub_00470CB0();
+}
+
+// ============================================================================
+// [VERIFIED] sub_004625D0 (0x004625D0, 163 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: With the game-object heap selected, returns the state prop's first entry from sub_00473FC0 when sub_00473FE0 reports a positive count, or 0 when the handle is n
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_004625D0.cpp --va 0x004625D0 --bin pc --match 'sub_004625D0'
+// bin: pc
+// va: 0x004625D0
+// what: With the game-object heap selected, returns the state prop's first entry from sub_00473FC0 when sub_00473FE0 reports a positive count, or 0 when the handle is null or not a state prop (type 0x10); the handle test is one inline check as in its neighbours.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00462680 (sub_00462680), matched by RRutherrfordd (Founder)
+// how: read
+
+// ScopedHeap, written under the name that carries its destructor's address
+class Class_0043C730
+{
+public:
+    Class_0043C730(int heap) { sub_0043C710(heap); }
+    void sub_0043C710(int);
+    ~Class_0043C730();
+    char m_pad00[0x4];
+};
+
+struct Manager { int sub_004675B0(int); };
+extern "C" Manager* DAT_008111D0;
+struct GameObject { char pad[0x54]; int m_Type; int sub_00473FE0(); int sub_00473FC0(int index); };
+struct Handle { int m_Field00; GameObject* m_Object; };
+static __forceinline bool IsStateProp(Handle* handle) { return handle && handle->m_Object->m_Type == 0x10; }
+
+int __cdecl sub_004625D0(Handle* handle)
+{
+    Class_0043C730 heap(DAT_008111D0->sub_004675B0(11));
+    if (!IsStateProp(handle)) return 0;
+    GameObject* obj = handle->m_Object;
+    int result = 0;
+    if (obj->sub_00473FE0() > 0) result = obj->sub_00473FC0(0);
+    return result;
 }
 
 // ============================================================================
@@ -101336,6 +101772,76 @@ extern "C" void OperatorDelete(void*);
 struct Array{int*p,*end;int unused;Array():p(0),end(0){}~Array(){if(p)OperatorDelete(p);}bool sub_00468D60(int,const int*);};
 struct Class_00468ED0{Class_00468ED0(int,int);virtual~Class_00468ED0();Array a;bool flag;int field14,field18;};
 Class_00468ED0::Class_00468ED0(int v,int n):flag(true),field14(v){v=0;a.sub_00468D60(n,&v);for(int i=0;i<n;++i)a.p[i]=0;field18=-1;}
+
+// ============================================================================
+// [VERIFIED] sub_00468F90 = renderer::GamePlayScene::GamePlayScene (0x00468F90, 181 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: GamePlayScene's constructor: builds the Scene base from the first two arguments, makes its load request from the fourth, keeps a reference to it, submits it and
+// ============================================================================
+// bin: pc
+// va: 0x00468F90
+// what: GamePlayScene's constructor: builds the Scene base from the first two arguments, makes its load request from the fourth, keeps a reference to it, submits it and clears the +0x1C value.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0046EB00 (renderer::DecalRenderable::DecalRenderable), matched by RRutherrfordd
+// verify: python portal/agent.py check work/pc_00468F90_w8_1.cpp --match '??0GamePlayScene@renderer@@'
+
+template <class T> inline void Assign(T*& slot, T* value)
+{
+    if (value)
+        value->vfunc_00();
+    if (slot)
+        slot->vfunc_01();
+    slot = value;
+}
+
+void __cdecl sub_004589D0(int);
+int __cdecl sub_006E97D0(int);
+
+// The engine libraries' allocator pair, named for the operator delete.
+class Class_006E9810
+{
+public:
+    static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
+    static void operator delete(void* p);
+};
+
+// The load request, named for its constructor (0x0045F110).
+class Class_0045F110 : public Class_006E9810
+{
+public:
+    Class_0045F110(int a1);
+    virtual void vfunc_00();            // takes a reference
+    virtual void vfunc_01();            // drops a reference
+    char m_pad04[0xC8];
+};
+
+namespace renderer {
+
+// Scene, named for its constructor and destructor.
+class Class_00468ED0_and_00468DD0
+{
+public:
+    Class_00468ED0_and_00468DD0(int a1, int a2);
+    virtual ~Class_00468ED0_and_00468DD0();
+    char m_pad04[0x18];
+};
+
+class GamePlayScene : public Class_00468ED0_and_00468DD0
+{
+public:
+    GamePlayScene(int a1, int a2, int a3, int a4);
+    int m_Field1C;                      // +0x1C
+    Class_0045F110* m_Field20;          // +0x20
+};
+
+GamePlayScene::GamePlayScene(int a1, int a2, int a3, int a4) : Class_00468ED0_and_00468DD0(a1, a2), m_Field20(0)
+{
+    Assign(m_Field20, new Class_0045F110(a4));
+    sub_004589D0((int)m_Field20);
+    m_Field1C = 0x80000000;
+}
+
+}
 
 // ============================================================================
 // [VERIFIED] sub_00469070 (0x00469070, 120 B)
@@ -146526,6 +147032,65 @@ extern "C" char DAT_0073AD8C[],DAT_0073AD64[];
 void sub_0049CA60(const char*arg){if(!DAT_0081CBF8->p){Obj*o=sub_0047E710(DAT_0073AD8C);if(o){void*p=0;{Class_006EB7A0 t(arg,1);const char*str=t.sub_006EB6D0();unsigned __int64 h=sub_006DC130(str,0,0);Desc d={DAT_0073AD64,(unsigned)(h>>32)};p=o->f4(&d,(unsigned)h);}if(p)DAT_0081CBF8->p=new Class_004A3300(&p);}}}
 
 // ============================================================================
+// [VERIFIED] sub_0049CB60 (0x0049CB60, 307 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Fills the global holder's second slot once: looks the input's name up in the named resource table, converts the found entry's two strings with sub_0049C480 into
+// ============================================================================
+// bin: pc
+// va: 0x0049CB60
+// what: Fills the global holder's second slot once: looks the input's name up in the named resource table, converts the found entry's two strings with sub_0049C480 into a three-word record, and builds the slot's object from that record.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0049CA60 (sub_0049CA60), matched by dnb4ever
+// how: read
+
+// sub_0049CB60 (PC 0x0049CB60, 307 bytes). The sibling of sub_0049CA60 for the holder's +0x120 slot:
+// same lookup (name-hashed through the 12-byte string type), then the two strings at +0x28 and +0x34 of
+// the found entry are converted and handed to the 0x218-byte object's constructor as a record.
+
+struct Desc { const char* name; unsigned high; };
+struct Obj { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void* f4(const Desc*, unsigned); };
+struct Class_006EB7A0 { Class_006EB7A0(const char*, int); const char* sub_006EB6D0(); void sub_006EBBD0(); ~Class_006EB7A0() { sub_006EBBD0(); } int data[3]; };
+struct Entry { char pad[0x28]; Class_006EB7A0 first; Class_006EB7A0 second; };   // strings at +0x28 and +0x34
+struct Record { Entry* entry; int first; int second; };
+struct Input { const char* name; };
+extern "C" void* memset(void*, int, unsigned);
+extern "C" Obj* sub_0047E710(const char*);
+extern "C" unsigned __int64 sub_006DC130(const char*, int, int);
+extern "C" int sub_0049C480(const char*);
+extern "C" void* sub_004A3450(unsigned);
+struct Class_004A3460 { static void* operator new(unsigned n) { return sub_004A3450(n); } static void operator delete(void*); };
+struct Class_004A3600 : public Class_004A3460 { Class_004A3600(Record*); char data[0x218]; };
+struct Holder { char pad[0x120]; Class_004A3600* p; };
+extern "C" Holder* DAT_0081CBF8;
+extern "C" char DAT_0073AD8C[], DAT_0073AD6C[];
+
+void sub_0049CB60(Input* arg)
+{
+    if (!DAT_0081CBF8->p) {
+        Obj* o = sub_0047E710(DAT_0073AD8C);
+        if (o) {
+            Record r;
+            memset(&r, 0, sizeof(r));
+            {
+                Class_006EB7A0 t(arg->name, 1);
+                const char* str = t.sub_006EB6D0();
+                unsigned __int64 h = sub_006DC130(str, 0, 0);
+                Desc d = { DAT_0073AD6C, (unsigned)(h >> 32) };
+                r.entry = (Entry*)o->f4(&d, (unsigned)h);
+            }
+            if (r.entry) {
+                Entry* e = r.entry;
+                const char* s = e->first.sub_006EB6D0();
+                if (s) r.first = sub_0049C480(s);
+                s = e->second.sub_006EB6D0();
+                if (s) r.second = sub_0049C480(s);
+                DAT_0081CBF8->p = new Class_004A3600(&r);
+            }
+        }
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0049CCA0 (0x0049CCA0, 131 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Tears down the global manager's current holder, releasing its sub-objects and calling its shutdown hook.
@@ -164100,7 +164665,7 @@ void Class_004B11D0::sub_004B11D0()
 
 // ============================================================================
 // [VERIFIED] sub_004B1220 (0x004B1220, 1058 B)
-// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: dnb4ever | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Initializes counters and defaults, allocates record tables and buffers, fills index arrays, and creates two configured sets.
 // ============================================================================
 // bin: pc
@@ -164110,13 +164675,22 @@ void Class_004B11D0::sub_004B11D0()
 // how: read
 // verify: python portal/verify.py reports/to_submit/pc_004B1220.cpp --va 0x004B1220 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4' --match '??0Class_004B1220@@QAE@I@Z'
 
+// w15rev4 (reviewer Claude Fable 5.1, 2026-12-17; the recorded text of dnb4ever, same bytes): the two arrays at +0x91C
+// and +0x10 are written as what they are, 'new(14) T[n]' of a class with a constructor and a destructor, so the
+// compiler itself writes the array cookie and the call to its eh vector constructor iterator (0x0070284D,
+// names.json) instead of the hand-rolled cookie store and the constructors declared as '__fastcall(void*)'
+// (their own matched texts are thiscall constructors; 0x005E1BB0 is the shared empty destructor). Kept because the
+// bytes need them: the volatile read of the record's old bit-field word ahead of the zero stores (plain
+// 'bits.a = DAT_007C66AC' puts the load after the first store, 1051/1058) and the volatile reads of
+// DAT_007BE7F0/DAT_007BE7EC in configure() (without them the loads are hoisted above the null test, 1076 bytes).
+
 extern "C" void* sub_0043CE20(unsigned,int);
 extern "C" void* sub_006DC390(int,unsigned);
 extern "C" void sub_005E9B40();
-extern "C" void __fastcall sub_004AFD80(void*);
-extern "C" void __fastcall sub_004AEE20(void*);
-extern "C" void __fastcall sub_005E1BB0(void*);
-extern "C" void __stdcall sub_0070284D(void*,unsigned,unsigned,void(__fastcall*)(void*),void(__fastcall*)(void*));
+// Two array element types: constructor 0x004AFD80 / 0x004AEE20, destructor the shared empty one at 0x005E1BB0.
+// new[] of them calls the compiler's eh vector constructor iterator (0x0070284D, names.json) with the array cookie.
+struct Class_004AFD80_and_005E1BB0 { char m_body[20]; Class_004AFD80_and_005E1BB0(); ~Class_004AFD80_and_005E1BB0(); };
+struct Class_004AEE20_and_005E1BB0 { char m_body[12]; Class_004AEE20_and_005E1BB0(); ~Class_004AEE20_and_005E1BB0(); };
 extern "C" unsigned DAT_007C66AC;
 extern "C" short DAT_007BE7EC;
 extern "C" unsigned short DAT_007BE7F0;
@@ -164238,10 +164812,7 @@ Class_004B1220(unsigned n);
 };
 Class_004B1220::Class_004B1220(unsigned n):n712(0),n918(0),p91c(0),n920(0),n924(n),n928(0),n92c(0),f2d78(0),b2d84(false),f2d88(1.0f),b2d8c(false),f2d90(0x15e),f2d94(-1),f2d98(-1),f2d9c(0) {
  sub_005E9B40();
- char*mem=(char*)sub_0043CE20(n*20+4,14);
- void*buf;
- if(mem){*(unsigned*)mem=n;buf=mem+4;sub_0070284D(buf,20,n,sub_004AFD80,sub_005E1BB0);}else buf=0;
- p91c=buf;
+ p91c=new(14) Class_004AFD80_and_005E1BB0[n];
  RecordTable* table = new(14) RecordTable;
  stats.a.p2cd0 = table ? table->records : 0;
  Rec8*q=new(14)Rec8[80];
@@ -164251,9 +164822,7 @@ Class_004B1220::Class_004B1220(unsigned n):n712(0),n918(0),p91c(0),n920(0),n924(
  for(int k=0;k<103;++k)bytes[k]=(unsigned char)k;
  b1d2c=255;
  v1.reserve(0x4b0);
- mem=(char*)sub_0043CE20(0x29f8,14);
- if(mem){*(unsigned*)mem=0x37f;buf=mem+4;sub_0070284D(buf,12,0x37f,sub_004AEE20,sub_005E1BB0);}else buf=0;
- p10=buf;
+ p10=new(14) Class_004AEE20_and_005E1BB0[0x37f];
  Rec16*t=new(14)Rec16[50];
  stats.a.p2d3c=t;
  v0.reserve(0x670);
@@ -175228,41 +175797,50 @@ Vector_sub_004BDF80::~Vector_sub_004BDF80()
 
 // ============================================================================
 // [VERIFIED] sub_004BDFE0 (0x004BDFE0, 125 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
-// sub_004BDFE0 (PC 0x004BDFE0, 125 bytes)
-// Starter code written from the disassembly. Names and types are guesses; rename and
-// retype them as you work it out. Calls and globals already use their real addresses.
-// Note: it has a C++ exception frame for 4 object(s) with destructors (reports/eh_frames_pc.json).
+// bin: pc
+// va: 0x004BDFE0
+// what: Sets up an empty list that takes its memory from the allocator with the given index.
+// tool: Claude Fable 5.1 (Claude Code)
+// reviewer note (w5): the recorded text of RRutherrfordd (Founder) with the names the matched destructor of this
+// container (pc:0x004BDF80) already uses; the recorded 'if (capacity) reserve(capacity)' is kept: without a call in the base
+// constructor's body the frame has 3 unwind states and the game's has 4 (checked).
 
-struct Object
+// The allocator interface: slot 0 is taken when a reference to it is made, slot 1 when the
+// reference goes away (the matched destructors pc:0x004BDF80 / pc:0x0052BF70 of this same
+// container name slot 1 Release and slot 5 Free).
+struct Allocator
 {
-    virtual void vfunc_00();
-    virtual void vfunc_01();
+    virtual void AddRef();
+    virtual void Release();
 };
 
-int __cdecl sub_006DC470(int);
+// Looks an allocator up in the game's table of allocators (16 bytes per entry) by index.
+Allocator* __cdecl sub_006DC470(int allocatorIndex);
 
-struct Class_004485B0
+// A counted reference to an allocator (its destructor is pc:0x004485B0).
+struct AllocatorRef
 {
-    Object* value;
-    Class_004485B0(Object* v) : value(v) { value->vfunc_00(); }
-    Class_004485B0(const Class_004485B0& r) : value(r.value) { value->vfunc_00(); }
-    ~Class_004485B0() { value->vfunc_01(); }
+    Allocator* m_Allocator;
+    AllocatorRef(Allocator* a) : m_Allocator(a) { m_Allocator->AddRef(); }
+    AllocatorRef(const AllocatorRef& r) : m_Allocator(r.m_Allocator) { m_Allocator->AddRef(); }
+    ~AllocatorRef() { m_Allocator->Release(); }
 };
 
+// A vector-like container owning a reference to its allocator (its destructor is Class_004BDF80).
 struct Class_004BDF80
 {
-    int m_Field00; // +0x00
-    int m_Field04; // +0x04
-    int m_Field08; // +0x08
-    Class_004485B0 m_Field0C;
-    void reserve(int);
-    Class_004BDF80(const Class_004485B0& arg, int capacity = 0) : m_Field0C(arg)
+    void* m_Begin;          // +0x00
+    void* m_End;            // +0x04
+    void* m_Capacity;       // +0x08
+    AllocatorRef m_Alloc;   // +0x0C
+    void reserve(int count);
+    Class_004BDF80(const AllocatorRef& alloc, int capacity = 0) : m_Alloc(alloc)
     {
-        m_Field00 = 0;
-        m_Field04 = 0;
-        m_Field08 = 0;
+        m_Begin = 0;
+        m_End = 0;
+        m_Capacity = 0;
         if (capacity) reserve(capacity);
     }
     ~Class_004BDF80();
@@ -175270,11 +175848,11 @@ struct Class_004BDF80
 
 struct Class_004BDFE0 : Class_004BDF80
 {
-    Class_004BDFE0(int a1);
+    Class_004BDFE0(int allocatorIndex);
 };
 
-Class_004BDFE0::Class_004BDFE0(int a1)
-    : Class_004BDF80(Class_004485B0((Object*)sub_006DC470(a1)))
+Class_004BDFE0::Class_004BDFE0(int allocatorIndex)
+    : Class_004BDF80(AllocatorRef(sub_006DC470(allocatorIndex)))
 {
 }
 
@@ -178801,6 +179379,71 @@ int __cdecl sub_004C0730(const char* a, const char* b, int n)
     int result = strncmp(ca, cb, n);
     sub_0043CE70(ca);
     sub_0043CE70(cb);
+    return result;
+}
+
+// ============================================================================
+// [VERIFIED] sub_004C0880 (0x004C0880, 328 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a decimal number such as "-12.345" from text and returns it as a float, or a not-a-number value when the text is empty or holds anything but digits and on
+// ============================================================================
+// bin: pc
+// va: 0x004C0880
+// what: Reads a decimal number such as "-12.345" from text and returns it as a float, or a not-a-number value when the text is empty or holds anything but digits and one point.
+// tool: Claude Fable 5.1 (Claude Code)
+
+extern "C" const float DAT_00730C8C;   // 0.1
+extern "C" const float DAT_0072FA30;   // 0.01
+extern "C" const float DAT_0073CB48;   // 0.001
+extern "C" const float DAT_00730DB0;   // 0.0001
+extern "C" const float DAT_0073C33C;   // 0.00001
+extern "C" const float DAT_0073CBA8;   // 0.000001
+float __cdecl sub_00662E10();          // the quiet NaN
+
+float __cdecl sub_004C0880(const char* s)
+{
+    if (!s || !*s) {
+        float nan = sub_00662E10();
+        return nan;
+    }
+    int intPart = 0;
+    int fracPart = 0;
+    int i = 0;
+    int fracDigits = 0;
+    bool negative = false;
+    bool beforePoint = true;
+    while (s[i] == ' ' || s[i] == '\t') i++;
+    if (s[i] == '-') {
+        negative = true;
+        i++;
+    }
+    for (const char* p = s + i; *p; ++p) {
+        char c = *p;
+        if (c == '.') {
+            beforePoint = false;
+            continue;
+        }
+        if (c < '0' || c > '9') {
+            float nan = sub_00662E10();
+            return nan;
+        }
+        if (beforePoint) {
+            intPart = intPart * 10 + (c - '0');
+        } else if (fracDigits < 6) {
+            fracDigits++;
+            fracPart = fracPart * 10 + (c - '0');
+        }
+    }
+    float result = (float)intPart;
+    switch (fracDigits) {
+    case 1: result += (float)fracPart * DAT_00730C8C; break;
+    case 2: result += (float)fracPart * DAT_0072FA30; break;
+    case 3: result += (float)fracPart * DAT_0073CB48; break;
+    case 4: result += (float)fracPart * DAT_00730DB0; break;
+    case 5: result += (float)fracPart * DAT_0073C33C; break;
+    case 6: result += (float)fracPart * DAT_0073CBA8; break;
+    }
+    if (negative) result = -result;
     return result;
 }
 
@@ -235995,32 +236638,44 @@ L_454:
 
 // ============================================================================
 // [VERIFIED] sub_004FE060 (0x004FE060, 888 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Selects and starts a behavior sequence or stores the integer result of a script query.
 // ============================================================================
+// verify: python portal/verify.py reports/to_revise/pc_004FE060.cpp --va 0x004FE060 --bin pc --match 'sub_004FE060'
 // bin: pc
 // va: 0x004FE060
 // what: Selects and starts a behavior sequence or stores the integer result of a script query.
 // how: PC selector, key guards, command calls and switch table. SPEC-120, inventory row 25. The selector and scratch storage were checked against the PC image.
 // tool: OpenAI Codex GPT-6 and the portal starter
 
+// w15rev3 (reviewer Claude Fable 5.1, 2026-12-17; the recorded text of RRutherrfordd (Founder), same bytes): the
+// sequence object is AICommandSequencer and its calls carry the names reports/names.json gives their addresses (the
+// script commands the start-up code registers on that class: Begin, Cmd_Engage, Wait_Indefinite, End, Execute,
+// Mod_DefendPosition, Mod_Stop, Mod_Shoot, Mod_UseCoverObject, Wait_Completion, Cmd_MoveToObject), and the
+// handle lookup is LookUpHandle. Kept because the bytes need them (probed): the
+// union of the handle and the radius (two plain locals: 866/888) and the volatile load of the saved handle
+// (plain 'saved = ref': 567/888).
+
 struct Point { float x, y, z; };
+struct AICommandSequencer   // names.json: the script commands registered on this class
+{
+    void End();
+    void sub_0053DA10(int);   // names.json calls 0x0053DA10 AddItemToCurrentGroup, an unqualified name the checker cannot tie to a member
+    void Mod_DefendPosition(Point, float);
+    void Mod_Shoot(int, int);
+    void Mod_Stop();
+    void Wait_Completion(int);
+    void Wait_Indefinite();
+    void Cmd_Engage(const char*);
+    void Cmd_MoveToObject(const char*, float, float, int);
+    void Mod_UseCoverObject(const char*);
+    int Begin(const char*);
+    int Execute();
+};
 struct Object
 {
     Point sub_0051C330();
-    void sub_0053D2A0();
-    void sub_0053DA10(int);
-    void sub_0053DE20(Point, float);
-    void sub_0053E690(int, int);
-    void sub_0053E840();
-    void sub_0053F3F0(int);
-    void sub_0053F670();
-    void sub_00540130(const char*);
-    void sub_005405D0(const char*, float, float, int);
-    void sub_00540A20(const char*);
-    int sub_00541C30(const char*);
-    int sub_00541CD0();
-    Object *sub_00574150();
+    AICommandSequencer *sub_00574150();
     void sub_00577040(int, int);
 };
 
@@ -236039,7 +236694,7 @@ extern "C" char DAT_0073EC50[];
 extern "C" char DAT_0073EC5C[];
 extern "C" char DAT_0073EC70[];
 
-extern "C" Object* __cdecl sub_00443A00(int);
+extern "C" Object* __cdecl LookUpHandle(int);   // names.json: 0x00443A00
 extern "C" const char* __cdecl sub_00492520(Object*, int, char*);
 int __cdecl sub_006DC230(char*, int);
 extern "C" void __cdecl sub_006DE930(char*, int, char*, int);
@@ -236058,13 +236713,13 @@ struct Class_004FE060 {
 
 void Class_004FE060::sub_004FE060()
 {
-    Object* actor = sub_00443A00(handle);
+    Object* actor = LookUpHandle(handle);
     int id = 0;
     static int key1 = sub_006DC230(DAT_0073EC70, 0);
     static int key2 = sub_006DC230(DAT_0073EC5C, 0);
     static int key3 = sub_006DC230(DAT_0073EC50, 0);
     static int key4 = sub_006DC230(DAT_0073EC38, 0);
-    Object* seq;
+    AICommandSequencer* seq;
 
     // The lookup puts the handle in the slot later used for the radius.
     union { float radius; int ref; };
@@ -236074,64 +236729,64 @@ void Class_004FE060::sub_004FE060()
     switch (choice) {
     case 1:
         seq = actor->sub_00574150();
-        id = seq->sub_00541C30(DAT_0073EC28);
-        seq->sub_00540130(DAT_0073EB98);
-        seq->sub_0053F670();
-        seq->sub_0053D2A0();
-        seq->sub_00541CD0();
+        id = seq->Begin(DAT_0073EC28);
+        seq->Cmd_Engage(DAT_0073EB98);
+        seq->Wait_Indefinite();
+        seq->End();
+        seq->Execute();
         break;
     case 2:
         sub_004FA330(actor, key1, &point);
         sub_004FA3A0(actor, key2, 5.0f, &radius);
         seq = actor->sub_00574150();
-        id = seq->sub_00541C30(DAT_0073EC18);
-        seq->sub_00540130(DAT_0073EB98);
+        id = seq->Begin(DAT_0073EC18);
+        seq->Cmd_Engage(DAT_0073EB98);
         if (radius > DAT_0072F994)
-            seq->sub_0053DE20(point, radius);
+            seq->Mod_DefendPosition(point, radius);
         else
-            seq->sub_0053E840();
+            seq->Mod_Stop();
         seq->sub_0053DA10(1);
-        seq->sub_0053F670();
-        seq->sub_0053D2A0();
-        seq->sub_00541CD0();
+        seq->Wait_Indefinite();
+        seq->End();
+        seq->Execute();
         break;
     case 4:
         actor->sub_00577040(5, 0);
         seq = actor->sub_00574150();
-        id = seq->sub_00541C30(DAT_0073EC08);
-        seq->sub_00540130(DAT_0073EB98);
-        seq->sub_0053F670();
-        seq->sub_0053D2A0();
-        seq->sub_00541CD0();
+        id = seq->Begin(DAT_0073EC08);
+        seq->Cmd_Engage(DAT_0073EB98);
+        seq->Wait_Indefinite();
+        seq->End();
+        seq->Execute();
         break;
     case 5: {
         sub_004FDB90(actor, key3, &ref);
         // A single load keeps the saved handle live across the formatting call.
         const int saved = *(const volatile int*)&ref;
         sub_006DE930(name, 14, DAT_0073EC04, saved);
-        Object *target = sub_00443A00(saved);
+        Object *target = LookUpHandle(saved);
         sub_004FA3A0(actor, key4, 3.0f, &radius);
         seq = actor->sub_00574150();
-        id = seq->sub_00541C30(DAT_0073EBF8);
+        id = seq->Begin(DAT_0073EBF8);
         if (target) {
-            seq->sub_005405D0(name, 1.0f, 0.5f, 0);
-            seq->sub_0053E690(1, 0);
+            seq->Cmd_MoveToObject(name, 1.0f, 0.5f, 0);
+            seq->Mod_Shoot(1, 0);
             seq->sub_0053DA10(1);
-            seq->sub_00540A20(name);
-            seq->sub_0053F3F0(-1);
+            seq->Mod_UseCoverObject(name);
+            seq->Wait_Completion(-1);
         }
-        seq->sub_00540130(DAT_0073EB98);
+        seq->Cmd_Engage(DAT_0073EB98);
         seq->sub_0053DA10(1);
         if (target) {
-            seq->sub_00540A20(name);
+            seq->Mod_UseCoverObject(name);
             if (radius > DAT_0073BAF0)
-                seq->sub_0053DE20(target->sub_0051C330(), radius);
+                seq->Mod_DefendPosition(target->sub_0051C330(), radius);
             else
-                seq->sub_0053E840();
+                seq->Mod_Stop();
         }
-        seq->sub_0053F670();
-        seq->sub_0053D2A0();
-        seq->sub_00541CD0();
+        seq->Wait_Indefinite();
+        seq->End();
+        seq->Execute();
         break;
     }
     case 6:
@@ -272354,41 +273009,50 @@ void Obj_0052BFE0::sub_0052BFE0(int a1) {
 
 // ============================================================================
 // [VERIFIED] sub_0052C040 (0x0052C040, 119 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
-// sub_0052C040 (PC 0x0052C040, 119 bytes)
-// Starter code written from the disassembly. Names and types are guesses; rename and
-// retype them as you work it out. Calls and globals already use their real addresses.
-// Note: it has a C++ exception frame for 4 object(s) with destructors (reports/eh_frames_pc.json).
+// bin: pc
+// va: 0x0052C040
+// what: Sets up an empty list on the game's default allocator (index 0) with two settings cleared to 0 and 8.
+// tool: Claude Fable 5.1 (Claude Code)
+// reviewer note (w5): the recorded text of RRutherrfordd (Founder) with the names the matched destructor of this
+// container (pc:0x0052BF70) already uses; the recorded 'if (capacity) reserve(capacity)' is kept: without a call in the base
+// constructor's body the frame has 3 unwind states and the game's has 4 (checked).
 
-struct Object
+// The allocator interface: slot 0 is taken when a reference to it is made, slot 1 when the
+// reference goes away (the matched destructors pc:0x004BDF80 / pc:0x0052BF70 of this same
+// container name slot 1 Release and slot 5 Free).
+struct Allocator
 {
-    virtual void vfunc_00();
-    virtual void vfunc_01();
+    virtual void AddRef();
+    virtual void Release();
 };
 
-int __cdecl sub_006DC470(int);
+// Looks an allocator up in the game's table of allocators (16 bytes per entry) by index.
+Allocator* __cdecl sub_006DC470(int allocatorIndex);
 
-struct Class_004485B0
+// A counted reference to an allocator (its destructor is pc:0x004485B0).
+struct AllocatorRef
 {
-    Object* value;
-    Class_004485B0(Object* v) : value(v) { value->vfunc_00(); }
-    Class_004485B0(const Class_004485B0& r) : value(r.value) { value->vfunc_00(); }
-    ~Class_004485B0() { value->vfunc_01(); }
+    Allocator* m_Allocator;
+    AllocatorRef(Allocator* a) : m_Allocator(a) { m_Allocator->AddRef(); }
+    AllocatorRef(const AllocatorRef& r) : m_Allocator(r.m_Allocator) { m_Allocator->AddRef(); }
+    ~AllocatorRef() { m_Allocator->Release(); }
 };
 
+// A vector-like container owning a reference to its allocator (its destructor is Class_0052BF70).
 struct Class_0052BF70
 {
-    int m_Field00; // +0x00
-    int m_Field04; // +0x04
-    int m_Field08; // +0x08
-    Class_004485B0 m_Field0C;
-    void reserve(int);
-    Class_0052BF70(const Class_004485B0& arg, int capacity = 0) : m_Field0C(arg)
+    void* m_Begin;          // +0x00
+    void* m_End;            // +0x04
+    void* m_Capacity;       // +0x08
+    AllocatorRef m_Alloc;   // +0x0C
+    void reserve(int count);
+    Class_0052BF70(const AllocatorRef& alloc, int capacity = 0) : m_Alloc(alloc)
     {
-        m_Field00 = 0;
-        m_Field04 = 0;
-        m_Field08 = 0;
+        m_Begin = 0;
+        m_End = 0;
+        m_Capacity = 0;
         if (capacity) reserve(capacity);
     }
     ~Class_0052BF70();
@@ -272402,7 +273066,7 @@ struct Class_0052C040 : Class_0052BF70
 };
 
 Class_0052C040::Class_0052C040()
-    : Class_0052BF70(Class_004485B0((Object*)sub_006DC470(0)))
+    : Class_0052BF70(AllocatorRef(sub_006DC470(0)))
 {
     m_Field10 = 0;
     m_Field14 = 8;
@@ -302097,6 +302761,100 @@ float Self::sub_0054D060(float unused){
   }
  }
  return DAT_007495E8;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0054D110 (0x0054D110, 512 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Finds the nearest point to the given position across a bounded run of the object's path points (20-byte entries indexed by a short), returning the distance, pos
+// ============================================================================
+// bin: pc
+// va: 0x0054D110
+// what: Finds the nearest point to the given position across a bounded run of the object's path points (20-byte entries indexed by a short), returning the distance, position, segment index and offset along the segment.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00556440 (sub_00556440), matched by RRutherrfordd
+// verify: python portal/agent.py check work/pc_0054D110_w8_3.cpp
+
+extern "C" float DAT_0072F994; // 0.0 in the retail image
+extern "C" double __cdecl sqrt(double);
+
+struct Vector
+{
+    float x, y, z;
+    Vector() {}
+    Vector(float x, float y, float z) : x(x), y(y), z(z) {}
+    Vector& operator=(const Vector& v)
+    {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        return *this;
+    }
+    Vector operator+(const Vector& b) const { return Vector(x + b.x, y + b.y, z + b.z); }
+    Vector operator-(const Vector& b) const { return Vector(x - b.x, y - b.y, z - b.z); }
+    Vector operator*(float k) const { return Vector(x * k, y * k, z * k); }
+    float MagnitudeSqr() const { return x * x + y * y + z * z; }
+    float sub_006605D0();
+};
+
+struct Entry
+{
+    Vector pos;     // +0x00
+    int m_Field0C;
+    int m_Field10;
+};
+
+class Class_0054D110
+{
+public:
+    bool sub_0054D110(const Vector& point, int count, int& index, float& distance, Vector& nearest, float& offset);
+    __forceinline const Vector& GetPoint(short i) const { return m_Field38[i].pos; }
+    char pad[0x38];
+    Entry* m_Field38;   // +0x38
+    int m_Field3C;
+    short m_Field40;    // +0x40
+};
+
+bool Class_0054D110::sub_0054D110(const Vector& point, int count, int& index, float& distance, Vector& nearest, float& offset)
+{
+    distance = 0.0f;
+    offset = 0.0f;
+    nearest = Vector(0.0f, 0.0f, 0.0f);
+    float best = -1.0f;
+    int sum = index + count + 1;
+    int last = m_Field40 - 1;
+    int end = sum < last ? sum : last;
+    if (index >= end)
+        return false;
+
+    for (int i = index; i < end; ++i) {
+        Vector start = GetPoint((short)i);
+        Vector finish = GetPoint((short)(i + 1));
+        Vector direction = finish - start;
+        float length = direction.sub_006605D0();
+
+        // Project onto the segment. Product order preserves VC 7.1's x87 evaluation.
+        Vector delta = point - start;
+        float t = delta.x * direction.x + direction.y * delta.y + direction.z * delta.z;
+        if (t < DAT_0072F994)
+            t = DAT_0072F994;
+        else if (t > length)
+            t = length;
+
+        Vector candidate = start + direction * t;
+        float sqr = (candidate - point).MagnitudeSqr();
+        if (best < DAT_0072F994 || sqr < best) {
+            best = sqr;
+            nearest = candidate;
+            offset = t;
+            index = i;
+        }
+    }
+    if (best >= DAT_0072F994) {
+        distance = (float)sqrt(best);
+        return true;
+    }
+    return false;
 }
 
 // ============================================================================
@@ -378799,6 +379557,65 @@ ExoticsHUD2::~ExoticsHUD2()
 }
 
 // ============================================================================
+// [VERIFIED] sub_0059EC10 (0x0059EC10, 294 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Rebuilds the exotics HUD menu: one item per scripted entry, plus one child item per sub-entry of the selected entry, then updates the count and layout.
+// ============================================================================
+// bin: pc
+// va: 0x0059EC10
+// what: Rebuilds the exotics HUD menu: one item per scripted entry, plus one child item per sub-entry of the selected entry, then updates the count and layout.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x005B7EC0 (sub_005B7EC0), matched by dnb4ever
+// verify: python portal/verify.py reports/to_submit/pc_0059EC10.cpp --va 0x0059EC10 --bin pc --match sub_0059EC10@Obj
+
+// sub_0059EC10 (PC 0x0059EC10, 294 bytes)
+// scarface-p3d's coverage table puts it in ExoticsHUD2 (gameobject/hud); the items it makes are
+// ExoticsHUD2::ExoticsHUDMenuItemData (0x0059EB20 is that class's constructor in names.json).
+
+extern "C" __declspec(dllimport) int __cdecl atoi(const char*);
+extern "C" char DAT_0072F904[], DAT_0074CF70[], DAT_0074CE3C[];
+extern "C" void* __cdecl sub_0043CC30(const char*);
+extern "C" void* __cdecl sub_0043CE20(unsigned, void*);
+extern "C" const char* __cdecl sub_00491A70(const char*, ...);
+namespace Con { const char* __cdecl evaluate(const char*, int, int, int, int); }
+struct Item { Item* sub_0059EB20(int, int, bool); };
+struct List {
+    void sub_005C54F0();
+    void sub_005C51E0(Item*);
+    int sub_005DBF70();
+    void sub_005C5320();
+};
+struct Other { void sub_005C4DB0(int); };
+struct Obj {
+    char p[0x68]; List* list; Other* other;
+    void sub_0059EC10(int);
+};
+void Obj::sub_0059EC10(int selected) {
+    void* heap = sub_0043CC30(DAT_0072F904);
+    if (list) {
+        list->sub_005C54F0();
+        int count = atoi(Con::evaluate(DAT_0074CF70, 0, 0, 0, -1));
+        for (int i = 0; i < count; ++i) {
+            Item* memory = (Item*)sub_0043CE20(0x14, heap);
+            Item* item;
+            if (memory) item = memory->sub_0059EB20(i, -1, selected == i); else item = 0;
+            list->sub_005C51E0(item);
+            if (selected > -1 && selected == i) {
+                int children = atoi(sub_00491A70(DAT_0074CE3C, selected));
+                for (int j = 0; j < children; ++j) {
+                    Item* mem = (Item*)sub_0043CE20(0x14, heap);
+                    Item* node;
+                    if (mem) node = mem->sub_0059EB20(i, j, true); else node = 0;
+                    list->sub_005C51E0(node);
+                }
+            }
+        }
+        if (other) other->sub_005C4DB0(list->sub_005DBF70());
+        list->sub_005C5320();
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0059EE30 (0x0059EE30, 49 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -398828,6 +399645,64 @@ void Class_005BB4F0::sub_005BB4F0()
 }
 
 // ============================================================================
+// [VERIFIED] sub_005BB550 (0x005BB550, 223 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Decides whether an item may go in a slot by reading three numbers for it from the game's text tables and comparing them with the slot's state.
+// ============================================================================
+// bin: pc
+// va: 0x005BB550
+// what: Decides whether an item may go in a slot by reading three numbers for it from the game's text tables and comparing them with the slot's state.
+// tool: Claude Fable 5.1 (Claude Code)
+
+extern "C" __declspec(dllimport) int __cdecl atoi(const char*);
+extern "C" const char* __cdecl sub_00491A70(const char* fmt, ...);
+extern "C" char DAT_00751998[];
+extern "C" char DAT_00751AB0[];
+extern "C" char DAT_00751E78[];
+extern "C" char DAT_00751E9C[];
+extern "C" char DAT_00751EB8[];
+
+struct Entry_005BB550 {
+    int sub_005DBF70();
+};
+
+struct Item_005BB550 {
+    char m_pad00[0xC];
+    const char* m_Name;   // +0x0C
+    int m_Field10;        // +0x10
+    int m_Field14;        // +0x14
+};
+
+class Class_005BB550 {
+public:
+    char m_pad00[0xBC];
+    Entry_005BB550* m_FieldBC[1];   // +0xBC
+    void sub_005BB4F0();
+    bool sub_005BB550(Item_005BB550* a1, int a2, bool a3);
+};
+
+bool Class_005BB550::sub_005BB550(Item_005BB550* a1, int a2, bool a3)
+{
+    int v = m_FieldBC[a2]->sub_005DBF70();
+    int first = atoi(sub_00491A70(DAT_00751EB8, a2, a1->m_Name, a3));
+    int second = atoi(sub_00491A70(DAT_00751E9C, a2, a1->m_Name, a3));
+    if (!a3) {
+        if (first == -1) {
+            if (atoi(sub_00491A70(DAT_00751998, a2, a1->m_Name, DAT_00751AB0)) < 9) return true;
+        } else {
+            int third = atoi(sub_00491A70(DAT_00751E78, a2, a1->m_Name));
+            if (v < first) {
+                if (third < second) return true;
+                sub_005BB4F0();
+            }
+        }
+    } else {
+        if (a1->m_Field14 < second) return true;
+    }
+    return false;
+}
+
+// ============================================================================
 // [VERIFIED] sub_005BB6D0 (0x005BB6D0, 882 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Processes selected entries after funds and validity checks, deducts costs, updates quantities or lists, and refreshes menu state.
@@ -409448,6 +410323,101 @@ void Unk_005C9BA0::sub_005C9BA0() {
         unkB8->sub_005DB220(200.0f, 0.0f, 300.0f, 0.0f);
         unkB8->vfunc_02(1);
     }
+}
+
+// ============================================================================
+// [VERIFIED] sub_005C9C20 (0x005C9C20, 407 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Compares a queried balance (two totals subtracted) with a stored total, updates the signed-difference labels and the target display, starts an animation when th
+// ============================================================================
+// verify: python portal/agent.py check work/pc_005C9C20_w6_1.cpp
+// bin: pc
+// va: 0x005C9C20
+// what: Compares a queried balance (two totals subtracted) with a stored total, updates the signed-difference labels and the target display, starts an animation when they differ, and refreshes a second label from the live difference.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x005CA4B0 (sub_005CA4B0), matched by dnb4ever
+// how: read
+
+struct Service{int sub_00430580(int,int);};
+extern "C" Service*sub_00430570();
+namespace Con{const char*evaluate(const char*,int,int,int,int);}
+extern "C" bool IsNonEmptyNonExcludedName(const char*);
+extern "C" char*sub_00437A40(int,const char*,const char*);
+extern "C" char DAT_007546B8[],DAT_0072FC64[],DAT_0074CF2C[],DAT_00733A08[];
+struct V{
+virtual void v0();
+virtual void v1();
+virtual void v2(int);
+virtual void v3(int);
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7(const char*,const char*,const char*);
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17(int);
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28();
+virtual void v29();
+virtual void v30();
+virtual void v31();
+virtual void v32();
+virtual void v33();
+virtual void v34();
+virtual void v35();
+virtual void v36();
+virtual void v37();
+virtual void v38();
+virtual void v39(const char*,int,int);
+ void sub_00438190(int);void sub_005DB310(int);void sub_005DB220(float,float,float,float);
+};
+struct Self{
+ char p0[0x74];V*f74;char p78[0x14];V*f8c;char p90[4];V*f94;char p98[0x20];V*fb8;char pbc[0x24];V*fe0;int fe4,fe8;
+ void sub_005C9C20();void sub_005CAA20();
+};
+void Self::sub_005C9C20(){
+ if(!f74)return;
+ Service*g=sub_00430570();
+ int now=g->sub_00430580(18,0);
+ now-=g->sub_00430580(17,0);
+ int old=g->sub_00430580(8,0);
+ if(IsNonEmptyNonExcludedName(Con::evaluate(DAT_007546B8,0,0,0,-1)))now=0;
+ int delta=now-old;
+ const char*prefix=DAT_0072FC64;
+ if(delta>0)prefix=DAT_0074CF2C;else if(delta<0)prefix=DAT_00733A08;
+ if(old!=now){
+  if(f94){
+   int mag=delta;if(mag<0)mag=-mag;
+   f94->v39(sub_00437A40(mag,prefix,DAT_0072FC64),0,1);
+   f94->v17(1);
+  }
+  if(fe0){fe0->sub_00438190(fe8);fe0->v17(1);}
+  f74->v3(now);
+  if(fb8){fb8->sub_005DB310(0);fb8->sub_005DB220(0,200,200,0);fb8->v2(0);}
+ }else sub_005CAA20();
+ int live=g->sub_00430580(18,0);
+ live-=g->sub_00430580(8,0);
+ if(live){
+  if(live<0)live=-live;
+  const char*text=sub_00437A40(live,prefix,DAT_0072FC64);
+  if(f8c)f8c->v39(text,0,1);
+ }
 }
 
 // ============================================================================
@@ -438464,6 +439434,60 @@ InstanceObject::~InstanceObject()
 }
 
 // ============================================================================
+// [VERIFIED] sub_005E9C10 (0x005E9C10, 170 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Binary-searches a sorted array of 20-byte entries for the key's position and inserts a copy of the key there when the capacity allows.
+// ============================================================================
+// bin: pc
+// va: 0x005E9C10
+// what: Binary-searches a sorted array of 20-byte entries for the key's position and inserts a copy of the key there when the capacity allows.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x004B2300 (sub_004B2300), matched by dnb4ever
+// verify: python portal/agent.py check work/pc_005E9C10_w8_1.cpp
+struct Elem { unsigned int d0; unsigned int d1; unsigned int d2; unsigned int d3; unsigned int d4; __forceinline bool operator<(const Elem& v) const { return d0<v.d0; } };
+struct Vec { Elem* begin; Elem* end; Elem* cap; void sub_005E96B0(Elem*,int); };
+
+
+extern "C" Elem* sub_005E9C10(Vec* v, const Elem* key)
+{
+    Elem* low = v->begin;
+    Elem* high = v->end;
+    Elem* mid = low + ((high - low) >> 1);
+    if (mid != 0)
+    {
+        Elem* prev;
+        while (mid < high)
+        {
+            prev = mid;
+            if (*mid < *key)
+            {
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid;
+            }
+            mid = low + ((high - low) >> 1);
+            if (prev != mid)
+            {
+                continue;
+            }
+            break;
+        }
+    }
+    if (v->end + 1 > v->cap)
+    {
+        return v->end;
+    }
+    v->sub_005E96B0(mid,1);
+    if (mid)
+    {
+        *mid = *key;
+    }
+    return mid;
+}
+
+// ============================================================================
 // [VERIFIED] sub_005E9EC0 (0x005E9EC0, 332 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Updates or queues a named object's draw-distance entry and child settings, then sends the squared distance to its lookup record.
@@ -459673,6 +460697,85 @@ Class_006052A0::~Class_006052A0()
 }
 
 // ============================================================================
+// [VERIFIED] sub_00605330 = WorldAmbienceSpawnObject::WorldAmbienceSpawnObject (0x00605330, 191 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds a WorldAmbienceSpawnObject: the SpawnObject base from the two arguments and its +0x78 member, then clears its counters and flags and sets the default dis
+// ============================================================================
+// bin: pc
+// va: 0x00605330
+// what: Builds a WorldAmbienceSpawnObject: the SpawnObject base from the two arguments and its +0x78 member, then clears its counters and flags and sets the default distances (1.0, 60.0 and 40.0).
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0055DD70 (sub_0055DD70), matched by RRutherrfordd (Founder)
+// verify: python portal/verify.py reports/to_submit/pc_00605330.cpp --va 0x00605330 --bin pc --match '??0WorldAmbienceSpawnObject@@'
+
+// WorldAmbienceSpawnObject::WorldAmbienceSpawnObject (PC 0x00605330, 191 bytes)
+// Note: it has a C++ exception frame for 1 object(s) with destructors (reports/eh_frames_pc.json).
+// The flag bits at +0xB4 are written between m_FieldAC and m_FieldB8, and the constant stores come before
+// them: the register-source stores rise above the constant stores, and the merged flag store keeps its
+// place after the constants (screened with cl.exe /FAs).
+
+struct Field78
+{
+    void sub_00604320();
+};
+
+class __declspec(novtable) SpawnObject
+{
+public:
+    SpawnObject(int a1, int a2) { sub_00604520(a1, a2); }
+    void sub_00604520(int, int);
+    ~SpawnObject();
+    virtual void vfunc_00();
+};
+
+class WorldAmbienceSpawnObject : public SpawnObject
+{
+public:
+    WorldAmbienceSpawnObject(int a1, int a2);
+    char m_pad04[0x74];
+    Field78 m_Field78; // +0x78
+    char m_pad79[0x1B];
+    int m_Field94; // +0x94
+    int m_Field98; // +0x98
+    int m_Field9C; // +0x9C
+    float m_FieldA0; // +0xA0
+    float m_FieldA4; // +0xA4
+    float m_FieldA8; // +0xA8
+    int m_FieldAC; // +0xAC
+    bool m_FieldB0; // +0xB0
+    bool m_FieldB1; // +0xB1
+    bool m_FieldB2; // +0xB2
+    unsigned char m_FieldB3; // +0xB3
+    unsigned char m_FlagB4_0 : 1; // +0xB4 bit 0
+    unsigned char m_FlagB4_1 : 1; // +0xB4 bit 1
+    unsigned char m_FlagB4_2 : 1; // +0xB4 bit 2
+    unsigned char m_FlagB4_3 : 1; // +0xB4 bit 3
+    int m_FieldB8; // +0xB8
+};
+
+WorldAmbienceSpawnObject::WorldAmbienceSpawnObject(int a1, int a2)
+    : SpawnObject(a1, a2)
+{
+    m_Field78.sub_00604320();
+    m_Field94 = 0;
+    m_Field98 = 0;
+    m_Field9C = 0;
+    m_FieldAC = 0;
+    m_FieldA0 = 1.0f;
+    m_FieldA4 = 60.0f;
+    m_FieldA8 = 40.0f;
+    m_FieldB3 = 0x10;
+    m_FlagB4_0 = 0;
+    m_FlagB4_1 = 0;
+    m_FlagB4_2 = 1;
+    m_FlagB4_3 = 0;
+    m_FieldB8 = 0;
+    m_FieldB2 = false;
+    m_FieldB1 = false;
+    m_FieldB0 = false;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006054B0 (0x006054B0, 178 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Converts three float inputs to integers, divides the first two by ten, multiplies the third by ten and stores their low bytes.
@@ -466670,6 +467773,338 @@ StatePropObject::~StatePropObject()
 }
 
 // ============================================================================
+// [VERIFIED] sub_0060BEF0 (0x0060BEF0, 1010 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds the render instance for this object (model from the owning entity, flags, parent, owner, transform, draw-call pair), registers it, then applies and frees
+// ============================================================================
+// bin: pc
+// va: 0x0060BEF0
+// what: Builds the render instance for this object (model from the owning entity, flags, parent, owner, transform, draw-call pair), registers it, then applies and frees the pending options.
+// tool: Claude Fable 5.1 (Claude Code)
+// draft by Dnb4ever (PR #512), finished by Claude Fable 5.1 (Claude Code)
+// verify: python portal/verify.py reports/to_submit/pc_0060BEF0.cpp --va 0x0060BEF0 --bin pc
+struct Self;
+struct Vec
+{
+    float x, y, z;
+    Vec(const Vec& r):x(r.x), y(r.y), z(r.z) {}
+};
+
+extern "C"
+{
+    extern int DAT_007C6480, DAT_0082CBA0, DAT_0082CBAC;
+    extern unsigned char DAT_0082CBA8, DAT_0082C8BC[];
+    extern int DAT_0082C8B8[];
+    extern char DAT_0073A638[];
+    extern unsigned DAT_007DDA00;
+    void* __cdecl sub_004ACCB0(unsigned);
+    void __cdecl OperatorDelete(void*);
+    void __cdecl sub_00492520(Self*, int, const char*);
+    void __cdecl sub_004227A0(void*, void*, const Vec*);
+}
+
+struct Class_0043C710_and_0043C730
+{
+    int previousHeap;
+    Class_0043C710_and_0043C730(int);
+    ~Class_0043C710_and_0043C730();
+};
+
+struct Obj
+{
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29(Self*);
+    char pad[30];
+    bool active;
+    char p23;
+    char vec[0x110];
+    unsigned link;
+    char p138[56];
+    unsigned flags;
+    int isActive() const {
+        return active;
+    }
+};
+
+extern "C" Obj* __cdecl sub_00443A00(unsigned);
+extern "C" Obj* __cdecl sub_00427230(unsigned, int);
+struct Handle
+{
+    unsigned id;
+    void sub_004BF5B0(Obj*);
+    Obj* get() {
+        return sub_00443A00(id);
+    }
+};
+
+extern "C" Handle DAT_0082CBC0;
+struct Extra
+{
+    void sub_006C8230(void*);
+};
+
+struct Options
+{
+    char pad[12];
+    float a, b;
+    unsigned char active;
+    char p15[3];
+    Vec pos, col;
+    void sub_004AEF00();
+};
+
+struct Allocator
+{
+    void sub_004AF6B0();
+};
+
+extern "C" Allocator* __stdcall sub_0042A180(Options*);
+struct Pair
+{
+    Self* owner;
+    int value;
+    void sub_004ACBF0();
+};
+
+struct Small
+{
+    void sub_004ACC70(int);
+};
+
+struct Class_004ACCD0
+{
+    static void operator delete(void*);
+};
+
+struct Class_004AE3C0 : Class_004ACCD0
+{
+    char pad[0xc4];
+    Small small;
+    char pC5[11];
+    void* data;
+    char rest[0x80];
+    static void* operator new(unsigned n) {
+        return sub_004ACCB0(n);
+    }
+    Class_004AE3C0(const Vec&);
+    void sub_004ACCF0(void*);
+    void sub_004ACF90(bool);
+    void sub_004ACD20(void*);
+    void sub_004ACF70(bool);
+    void sub_004AD0D0(Self*);
+    void sub_004ACD30(void*);
+    void sub_004ADEC0(void*);
+    void sub_004AED60(Handle*, Pair*);
+    void sub_004AED70(bool);
+    void sub_004AE1B0(bool);
+    void* getData() {
+        return data;
+    }
+    void sub_004ACD60();
+    void sub_004AD1B0(Vec*);
+    bool sub_004ACDF0();
+    Extra* sub_004ACDE0();
+};
+
+typedef int(__fastcall*Get)(Self*);
+typedef void(__fastcall*Set)(Self*, int, int);
+typedef void(__fastcall*NoArg)(Self*);
+typedef void(__fastcall*Add)(Obj*, int, Self*);
+#define F(T,o) (*(T*)((char*)this+(o)))
+struct Self
+{
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17(bool);
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual bool v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    char p[0xbc];
+    unsigned id;
+    int count;
+    Class_004AE3C0* renderer;
+    Handle handle;
+    char pD0[12];
+    int dc;
+    char pE0[48];
+    Vec pos;
+    Options* options;
+    char p120[8];
+    unsigned char flags128, flags129;
+    void sub_0060AAB0(int);
+    void sub_0060A450();
+    void sub_0060A880(float, float);
+    void sub_0060A400();
+    void sub_0060BEF0();
+};
+
+void Self::sub_0060BEF0()
+{
+    Class_0043C710_and_0043C730 guard(DAT_007C6480);
+    if (flags128&2) sub_0060AAB0(1);
+    Obj* src = sub_00443A00(id);
+    if (!src || !src->isActive()) return;
+    Class_004AE3C0* render;
+    Vec v(pos);
+    render = new Class_004AE3C0(v);
+    renderer = render;
+    if (!render) return;
+    ++DAT_0082CBA0;
+    renderer->sub_004ACCF0((char*) sub_00443A00(id)+0x24);
+    renderer->sub_004ACF90(((sub_00443A00(id)->flags>>25)&1) != 0);
+    Obj* parent = ((Handle*)((char*) sub_00443A00(id)+0x134))->get();
+    if (parent) renderer->sub_004ACD20((char*) parent+0x24);
+    renderer->sub_004ACF70(((flags129>>5)&1) != 0);
+    renderer->sub_004AD0D0(this);
+    renderer->sub_004ACD30((char*) this+0xa8);
+    void* matrix = (char*) this+0x34;
+    renderer->sub_004ADEC0(matrix);
+    Pair pair;
+    pair.sub_004ACBF0();
+    pair.value = dc;
+    pair.owner = this;
+    renderer->sub_004AED60((Handle*)((char*) this+0xcc), &pair);
+    if (count>0) renderer->small.sub_004ACC70(count);
+    v17(v46());
+    renderer->sub_004AED70((flags128>>7) != 0);
+    renderer->sub_004AE1B0(((flags128>>6)&1) != 0);
+    if (*((unsigned char*) sub_00443A00(id)+0x130)) {
+        if (!DAT_0082CBC0.get()) DAT_0082CBC0.sub_004BF5B0(sub_00427230(DAT_007DDA00, 0));
+        if (DAT_0082CBC0.get()) {
+            Obj* p = DAT_0082CBC0.get();
+            p->v29(this);
+        }
+    }
+    flags128 |= 2;
+    sub_0060A450();
+    if (!DAT_0082CBA8) sub_00492520(this, 1, DAT_0073A638);
+    else {
+        int i = DAT_0082CBAC;
+        DAT_0082C8BC[i*8] = 1;
+        int value = F(int, 0x10);
+        DAT_0082C8B8[i*2] = value;
+        DAT_0082CBAC = i+1;
+    }
+    sub_004227A0(renderer->getData(), matrix, &v);
+    renderer->sub_004ACD60();
+    v69();
+    Options* opt = options;
+    if (opt) {
+        if (opt->a > 0.0f) sub_0060A880(opt->a, opt->b);
+        if (options->active) {
+            Vec* p = &options->pos;
+            if (renderer) {
+                sub_0060A400();
+                renderer->sub_004AD1B0(p);
+            }
+            if (renderer->sub_004ACDF0()) {
+                Extra* extra = renderer->sub_004ACDE0();
+                extra->sub_006C8230(&options->col);
+            }
+        }
+        sub_0042A180(options)->sub_004AF6B0();
+        Options* p = options;
+        if (p) {
+            p->sub_004AEF00();
+            OperatorDelete(p);
+        }
+        options = 0;
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0060C2F0 (0x0060C2F0, 92 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Finds the upper-bound insertion position in a sorted object-pointer range using weighted distance and priority comparisons.
@@ -472164,6 +473599,141 @@ int Class_00611400::sub_00611400()
 }
 
 // ============================================================================
+// [VERIFIED] sub_00611420 = Targeting::Targeting (0x00611420, 338 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Makes the targeting settings object: its base script declaration, the default aim values and flags, and clears the four shared targeting globals.
+// ============================================================================
+// bin: pc
+// va: 0x00611420
+// what: Makes the targeting settings object: its base script declaration, the default aim values and flags, and clears the four shared targeting globals.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0062EA10 (VehicleDamageProperties constructor), matched by RRutherrfordd (Founder)
+// note: the seven defaults at +0xE4..+0xFC and the flags at +0x13C are written through inline Set/Reset members of
+// sub-structs: as plain member stores the compiler sinks the four float constants below the zero stores and hoists the
+// exception-slot reload above them (236/338 and 298/338). The grouping (4 + 3 + 3) is the compiler's; what the values
+// mean is not known, so the names are stand-ins.
+// verify: python portal/verify.py reports/to_submit/pc_00611420.cpp --va 0x00611420 --bin pc --match '??0Targeting@@'
+
+// The script-declaration base (a GameSetObject), named for its constructor and destructor addresses.
+class Class_00442A90_and_00442C20
+{
+public:
+    Class_00442A90_and_00442C20(int name, int allocator);
+    virtual ~Class_00442A90_and_00442C20();
+    char m_pad04[0x30 - 0x04];
+};
+
+// Eight entries and a count (0xA4 bytes), reset by its constructor.
+class Class_00614520
+{
+public:
+    Class_00614520();
+    char m_pad00[0xA4];
+};
+
+struct Obj_004BF590;
+
+// A key copied from an object, or 0 when there is none.
+class Class_004BF590
+{
+public:
+    Class_004BF590(const Obj_004BF590* object);
+    unsigned int m_Key;
+};
+
+struct Vector
+{
+    void Set(float sx, float sy, float sz) { x = sx; y = sy; z = sz; }
+    float x, y, z;
+};
+
+struct Vector4
+{
+    void Set(float sx, float sy, float sz, float sw) { x = sx; y = sy; z = sz; w = sw; }
+    float x, y, z, w;
+};
+
+// The targeting flags (+0x13C): a count and seven switches, cleared together.
+struct TargetingFlags
+{
+    void Reset()
+    {
+        m_Field13C = 0;
+        m_Field140 = false;
+        m_Field141 = false;
+        m_Field142 = false;
+        m_Field143 = false;
+        m_Field144 = false;
+        m_Field145 = true;
+        m_Field146 = true;
+    }
+    int m_Field13C;                     // +0x13C
+    bool m_Field140;                    // +0x140
+    bool m_Field141;                    // +0x141
+    bool m_Field142;                    // +0x142
+    bool m_Field143;                    // +0x143
+    bool m_Field144;                    // +0x144
+    bool m_Field145;                    // +0x145
+    bool m_Field146;                    // +0x146
+};
+
+extern "C" unsigned char DAT_0082CD80;
+extern "C" unsigned char DAT_0082CD81;
+extern "C" int DAT_0082CD78;
+extern "C" int DAT_0082CD7C;
+
+class Targeting : public Class_00442A90_and_00442C20
+{
+public:
+    Targeting(int name, int allocator);
+    virtual ~Targeting();
+    float m_Field30;                    // +0x30
+    float m_Field34;                    // +0x34
+    float m_Field38;                    // +0x38
+    Class_00614520 m_Field3C;           // +0x3C
+    Class_004BF590 m_FieldE0;           // +0xE0
+    Vector4 m_FieldE4;                  // +0xE4 (0, 1, 0, 0)
+    Vector m_FieldF4;                   // +0xF4 (1, 0, 0)
+    Vector m_Field100;                  // +0x100 (1, 0, 0)
+    int m_Field10C;                     // +0x10C
+    int m_Field110;                     // +0x110
+    int m_Field114;                     // +0x114
+    int m_Field118;                     // +0x118
+    int m_Field11C;                     // +0x11C
+    float m_Field120;                   // +0x120
+    float m_Field124;                   // +0x124
+    float m_Field128;                   // +0x128
+    float m_Field12C;                   // +0x12C
+    int m_Field130;                     // +0x130
+    int m_Field134;                     // +0x134
+    int m_Field138;                     // +0x138
+    TargetingFlags m_Flags;             // +0x13C
+};
+
+Targeting::Targeting(int name, int allocator)
+    : Class_00442A90_and_00442C20(name, allocator), m_Field30(1.0f), m_Field34(0.15f), m_Field38(2.0f), m_FieldE0(0)
+{
+    m_FieldE4.Set(0.0f, 1.0f, 0.0f, 0.0f);
+    m_FieldF4.Set(1.0f, 0.0f, 0.0f);
+    m_Field100.Set(1.0f, 0.0f, 0.0f);
+    m_Field10C = 0;
+    m_Field114 = 0;
+    m_Field118 = 0;
+    m_Field134 = 0;
+    m_Field138 = 0;
+    m_Field120 = 5.0f;
+    m_Field124 = 20.0f;
+    m_Field128 = 2.0f;
+    m_Field12C = 0.1f;
+    m_Flags.Reset();
+    DAT_0082CD81 = 0;
+    DAT_0082CD80 = 0;
+    DAT_0082CD78 = 0;
+    DAT_0082CD7C = 0;
+    m_Field130 = 450;
+}
+
+// ============================================================================
 // [VERIFIED] sub_00611580 (0x00611580, 293 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Checks player eligibility, consumes two selection flags, scores candidate targets, and updates or clears the held target.
@@ -475200,6 +476770,136 @@ int Class_00614CA0::sub_00614CA0() {
     m_Field44 = 0;
     m_Field48 = 0;
     return 0;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00614D80 (0x00614D80, 706 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Picks the camera focus for the component at +0x24 (the player's own position scaled, a fixed up vector, the stored offset or its mirror, or a targeted object's
+// ============================================================================
+// bin: pc
+// va: 0x00614D80
+// what: Picks the camera focus for the component at +0x24 (the player's own position scaled, a fixed up vector, the stored offset or its mirror, or a targeted object's position) and then updates the component.
+// tool: Claude Fable 5.1 (Claude Code)
+// draft by Dnb4ever (PR #512), finished by Claude Fable 5.1 (Claude Code)
+// verify: python portal/agent.py check work/pc_00614D80_w10_1.cpp
+struct Vec
+{
+    float x, y, z;
+    Vec() {} Vec(float a, float b, float c):x(a), y(b), z(c) {}
+};
+
+struct Matrix
+{
+    float m[16];
+};
+
+struct Obj
+{
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual bool check();
+    char pad[0x30];
+    Matrix mat;
+    bool sub_0058B690();
+    Obj* sub_005755D0();
+    Obj* sub_00636740();
+    bool sub_005729B0();
+    bool sub_005729C0();
+    bool sub_0057A8B0();
+    bool sub_0056B9D0();
+    bool sub_0056BB30();
+    bool sub_00610E00();
+    bool sub_00611360();
+    Obj* sub_005724F0();
+    bool sub_00572890();
+    Obj* sub_004BF5D0(int);
+    void sub_00613B10(const Vec*);
+    void sub_00613BC0(const Vec*);
+};
+
+extern "C"
+{
+    extern Obj* DAT_00825A78;
+    extern Obj DAT_0082CDF4;
+    extern int DAT_0082CDF8;
+    bool sub_005865E0();
+    Obj* sub_0056C6E0();
+    bool sub_00612C40(Obj*);
+    bool sub_00612C70(Obj*);
+    void sub_00611190(Obj*, Vec*, int);
+}
+
+struct Controller
+{
+    char pad[0x24];
+    char component[0xb4];
+    Vec offset, other;
+    void sub_00614CA0();
+    void sub_00614D80();
+};
+
+void Controller::sub_00614D80()
+{
+    Obj* p = DAT_00825A78;
+    if (((Obj*)((char*) p+0x2ac))->sub_0058B690()) {
+        Obj* a = p->sub_005755D0();
+        if (a) {
+            Obj* b = a->sub_00636740();
+            if (b) {
+                Matrix m = b->mat;
+                Vec d;
+                d.x = m.m[8] * 37.0f;
+                d.y = m.m[9] * 37.0f;
+                d.z = m.m[10] * 37.0f;
+                d.y *= 0.4f;
+                Vec v(m.m[12]+d.x, m.m[13]+d.y, m.m[14]+d.z);
+                ((Obj*) component)->sub_00613BC0(&v);
+            }
+        }
+    }
+    else if (p->sub_005729B0() || p->sub_005729C0() || sub_005865E0()) {
+        Vec v(0, 0, 1);
+        ((Obj*) component)->sub_00613B10(&v);
+    }
+    else if (p->sub_0057A8B0()) {
+        ((Obj*) component)->sub_00613B10(&offset);
+        Obj* a = sub_0056C6E0();
+        if (a && a->sub_0056B9D0() && a->sub_0056BB30()) {
+            Vec v(-offset.x, offset.y, offset.z);
+            ((Obj*) component)->sub_00613B10(&v);
+        }
+    }
+    else if (DAT_0082CDF4.sub_004BF5D0(DAT_0082CDF8)->sub_00610E00()) {
+        if (DAT_0082CDF4.sub_004BF5D0(DAT_0082CDF8)->sub_00611360()) {
+            Obj* a = DAT_0082CDF4.sub_004BF5D0(DAT_0082CDF8)->sub_005724F0();
+            Vec v = *(Vec*)((char*) a+0x64);
+            if (a->check()) v.y += 1.1f;
+            else if (sub_00612C40(a) || sub_00612C70(a)) sub_00611190(a, &v, 0);
+            ((Obj*) component)->sub_00613BC0(&v);
+        }
+    }
+    else if (p->sub_00572890())((Obj*) component)->sub_00613B10(&other);
+    else ((Obj*) component)->sub_00613B10(&offset);
+    sub_00614CA0();
 }
 
 // ============================================================================
@@ -496761,6 +498461,60 @@ Class_00630BC0* Class_00630BC0::sub_00630BC0(int a1, int a2)
     m_Field20 = 65535;
     m_Field00 = (int)DAT_007635FC;
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00630C00 = EffectCollectionTemplate::~EffectCollectionTemplate (0x00630C00, 115 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Destructor: when the collection owns its effects, fetches the effect manager and tells it to stop and clear with argument 0, then runs the inline Template base
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00630C00.cpp --va 0x00630C00 --bin pc --match '1EffectCollectionTemplate@'
+// bin: pc
+// va: 0x00630C00
+// what: Destructor: when the collection owns its effects, fetches the effect manager and tells it to stop and clear with argument 0, then runs the inline Template base destructor, which only runs ScriptObject's.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x004B2210 (sub_004B2210), matched by RRutherrfordd (Founder)
+// how: read
+
+// EffectCollectionTemplate::~EffectCollectionTemplate (PC 0x00630C00, 115 bytes).
+// The exception frame destroys the base with Template::~Template (0x00619F60), while the body stores Template's virtual table
+// (0x0073716C) and calls ScriptObject::~ScriptObject (0x00445550): Template's destructor is an inline empty one.
+
+class Manager {
+public:
+    void sub_0067CF20();
+    void sub_0067BFD0(int);
+};
+
+Manager* sub_0067BA30();
+
+class ScriptObject {
+public:
+    virtual ~ScriptObject();            // 0x00445550
+};
+
+class Template : public ScriptObject {
+public:
+    ~Template() {}
+};
+
+class EffectCollectionTemplate : public Template {
+public:
+    ~EffectCollectionTemplate();
+    char pad04[0x1E];
+    bool m_Field22;                     // +0x22
+    bool Owns() const { return m_Field22; }
+};
+
+EffectCollectionTemplate::~EffectCollectionTemplate()
+{
+    if (Owns()) {
+        Manager* m = sub_0067BA30();
+        if (m) {
+            m->sub_0067CF20();
+            m->sub_0067BFD0(0);
+        }
+    }
 }
 
 // ============================================================================
@@ -524952,6 +526706,90 @@ bool Obj::sub_00655B50(int width,int height,int depth,int kind,int levels,int ty
 }
 
 // ============================================================================
+// [VERIFIED] sub_00656220 (0x00656220, 257 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Constructs the Direct3D texture from one input: builds the base, installs the virtual table, clears its state fields, stores the input and sets the default flag
+// ============================================================================
+// bin: pc
+// va: 0x00656220
+// what: Constructs the Direct3D texture from one input: builds the base, installs the virtual table, clears its state fields, stores the input and sets the default flags and a mask of 15.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00655960 (sub_00655960, the two-argument constructor of the same class), matched by dnb4ever
+// verify: python portal/verify.py reports/to_submit/pc_00656220.cpp --va 0x00656220 --bin pc --match '??0Class_00656220@@'
+//
+// Plain fields throughout (no volatile): the two blocks of zero stores that follow the virtual table store
+// are member objects with inline constructors (the compiler keeps the vtable store ahead of inlined
+// constructor work), and the body's own stores follow in source order; the constant 1 for +0xCC and +0xEF
+// is then loaded right after the input is stored, as in the game.
+
+namespace pure3d
+{
+    struct __declspec(novtable) Class_0065C9B0
+    {
+        int m_Field04;
+        int m_Field08;
+        Class_0065C9B0();
+        virtual void vfunc_00();
+    };
+}
+
+struct Class_00656220 : pure3d::Class_0065C9B0
+{
+    void* m_Data;        // +0x0C
+    void* m_Field10;     // +0x10
+    int m_Field14;
+    int m_Field18;
+    char m_pad1C[0x54];
+    // +0x70: five words and a byte, cleared in order.
+    struct Block70
+    {
+        int m_Field00, m_Field04, m_Field08, m_Field0C, m_Field10;
+        char m_Field14, m_pad15[3];
+        Block70() : m_Field00(0), m_Field04(0), m_Field08(0), m_Field0C(0), m_Field10(0), m_Field14(0) {}
+    } m_Block70;
+    // +0x88: three groups of four words and a group of three, cleared last group first, each group from the end.
+    struct Block88
+    {
+        int m_Field00, m_Field04, m_Field08, m_Field0C;
+        int m_Field10, m_Field14, m_Field18, m_Field1C;
+        int m_Field20, m_Field24, m_Field28, m_Field2C;
+        int m_Field30, m_Field34, m_Field38;
+        Block88()
+        {
+            m_Field30 = 0; m_Field34 = 0; m_Field38 = 0;
+            m_Field0C = 0; m_Field08 = 0; m_Field04 = 0; m_Field00 = 0;
+            m_Field1C = 0; m_Field18 = 0; m_Field14 = 0; m_Field10 = 0;
+            m_Field2C = 0; m_Field28 = 0; m_Field24 = 0; m_Field20 = 0;
+        }
+    } m_Block88;
+    int m_FieldC4;
+    int m_FieldC8;
+    int m_FieldCC;
+    int m_FieldD0, m_FieldD4, m_FieldD8, m_FieldDC, m_FieldE0, m_FieldE4, m_FieldE8;
+    char m_FieldEC, m_FieldED, m_FieldEE, m_FieldEF;
+    char m_FieldF0, m_padF1[3];
+    int m_FieldF4;
+    int m_FieldF8;
+    Class_00656220(void* data);
+};
+
+Class_00656220::Class_00656220(void* data) : pure3d::Class_0065C9B0()
+{
+    m_Data = data;
+    m_FieldCC = 1;
+    m_FieldF4 = 15;
+    m_FieldEF = 1;
+    m_Field14 = 0;
+    m_Field18 = 0;
+    m_Field10 = 0;
+    m_FieldF8 = 0;
+    m_FieldC8 = 0;
+    m_FieldD0 = 0; m_FieldD4 = 0; m_FieldD8 = 0; m_FieldDC = 0; m_FieldE0 = 0; m_FieldE4 = 0;
+    m_FieldEC = 0; m_FieldED = 0; m_FieldEE = 0; m_FieldF0 = 0;
+    m_FieldE8 = 0;
+}
+
+// ============================================================================
 // [VERIFIED] sub_00656350 (0x00656350, 732 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Maps supported pixel formats and computes channel masks, shifts, adjustments, and whether the layout is 32-bit ARGB.
@@ -533374,6 +535212,70 @@ void Matrix::SetUniformScale(float scale)
 }
 
 // ============================================================================
+// [VERIFIED] sub_00660D10 (0x00660D10, 277 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds this matrix's three axes from a direction and a second vector: their cross product (or a perpendicular to the direction when the two are parallel), the c
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00660D10.cpp --va 0x00660D10 --bin pc
+// bin: pc
+// va: 0x00660D10
+// what: Builds this matrix's three axes from a direction and a second vector: their cross product (or a perpendicular to the direction when the two are parallel), the cross product of that with the direction, and the direction itself, each scaled to length one.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0046DAC0 (sub_0046DAC0), matched by dnb4ever
+//
+// Two things the bytes insist on, found with a scratch /FAs probe of ~50 spellings:
+//  - the rows are float storage read through a Vector cast (Row()): with Vector members the compiler keeps the
+//    freshly stored cross product on the x87 stack for the length test, the game reloads it from memory;
+//  - the copy into the third row reads the direction through its own reference (`front` below): through the
+//    parameter itself the second cross product's operands come out in the other order.
+
+struct Vector
+{
+    float x, y, z;
+    void sub_00660640();   // scales the vector to length one
+
+    __forceinline void Set(float a, float b, float c) { x = a; y = b; z = c; }
+    __forceinline float MagnitudeSqr() const { return x * x + y * y + z * z; }
+    __forceinline void CrossProduct(const Vector& a, const Vector& b)
+    {
+        float cx = a.y * b.z - a.z * b.y;
+        float cy = a.z * b.x - a.x * b.z;
+        float cz = a.x * b.y - a.y * b.x;
+        x = cx;
+        y = cy;
+        z = cz;
+    }
+    __forceinline Vector& operator=(const Vector& o) { x = o.x; y = o.y; z = o.z; return *this; }
+};
+
+class Matrix
+{
+public:
+    void sub_00660D10(const Vector& direction, const Vector& up);
+
+    __forceinline Vector& Row(int i) { return *(Vector*)m[i]; }
+
+    float m[3][4];
+};
+
+void Matrix::sub_00660D10(const Vector& direction, const Vector& up)
+{
+    Row(0).CrossProduct(up, direction);
+    if (Row(0).MagnitudeSqr() < 1e-5f) {
+        Row(0).Set(0.0f, -direction.z, direction.y);
+        if (Row(0).MagnitudeSqr() < 1e-5f) {
+            Row(0).Set(direction.z, 0.0f, -direction.x);
+        }
+    }
+    Row(1).CrossProduct(direction, Row(0));
+    const Vector& front = direction;
+    Row(2) = front;
+    Row(0).sub_00660640();
+    Row(1).sub_00660640();
+    Row(2).sub_00660640();
+}
+
+// ============================================================================
 // [VERIFIED] sub_00660E30 (0x00660E30, 195 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -535725,6 +537627,41 @@ void Class_00666EF0::sub_00666EF0(const Vector3& in, Vector3& out) const
     out.x = x;
     out.y = y;
     out.z = z;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00666F50 (0x00666F50, 262 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets this 3x3 matrix to the product of two 3x3 matrices (computed into a copy, so either may be this one).
+// ============================================================================
+// verify: python portal/agent.py check work/pc_00666F50_w7_1.cpp
+// bin: pc
+// va: 0x00666F50
+// what: Sets this 3x3 matrix to the product of two 3x3 matrices (computed into a copy, so either may be this one).
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006614D0 (sub_006614D0), matched by RRutherrfordd (Founder)
+
+// A 3x3 matrix stored by rows.
+class Matrix3
+{
+public:
+    void sub_00666F50(const Matrix3& a, const Matrix3& b);
+    float m[3][3];
+};
+
+void Matrix3::sub_00666F50(const Matrix3& a, const Matrix3& b)
+{
+    Matrix3 t;
+    t.m[0][0] = (a.m[0][0] * b.m[0][0]) + (a.m[0][1] * b.m[1][0]) + (a.m[0][2] * b.m[2][0]);
+    t.m[0][1] = (a.m[0][0] * b.m[0][1]) + (a.m[0][1] * b.m[1][1]) + (a.m[0][2] * b.m[2][1]);
+    t.m[0][2] = (a.m[0][0] * b.m[0][2]) + (a.m[0][1] * b.m[1][2]) + (a.m[0][2] * b.m[2][2]);
+    t.m[1][0] = (a.m[1][0] * b.m[0][0]) + (a.m[1][1] * b.m[1][0]) + (a.m[1][2] * b.m[2][0]);
+    t.m[1][1] = (a.m[1][0] * b.m[0][1]) + (a.m[1][1] * b.m[1][1]) + (a.m[1][2] * b.m[2][1]);
+    t.m[1][2] = (a.m[1][0] * b.m[0][2]) + (a.m[1][1] * b.m[1][2]) + (a.m[1][2] * b.m[2][2]);
+    t.m[2][0] = (a.m[2][0] * b.m[0][0]) + (a.m[2][1] * b.m[1][0]) + (a.m[2][2] * b.m[2][0]);
+    t.m[2][1] = (a.m[2][0] * b.m[0][1]) + (a.m[2][1] * b.m[1][1]) + (a.m[2][2] * b.m[2][1]);
+    t.m[2][2] = (a.m[2][0] * b.m[0][2]) + (a.m[2][1] * b.m[1][2]) + (a.m[2][2] * b.m[2][2]);
+    *this = t;
 }
 
 // ============================================================================
@@ -540739,6 +542676,67 @@ unsigned char *Class_0066FE00::sub_0066FE00(unsigned int arg0, unsigned char *ar
 }
 
 // ============================================================================
+// [VERIFIED] sub_0066FFC0 (0x0066FFC0, 192 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples an over-life attribute channel at a time: finds the key pair with sub_0066F060, returns the first value when the time sits on its key or interpolation i
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0066FFC0.cpp --va 0x0066FFC0 --bin pc --match 'sub_0066FFC0@'
+// bin: pc
+// va: 0x0066FFC0
+// what: Samples an over-life attribute channel at a time: finds the key pair with sub_0066F060, returns the first value when the time sits on its key or interpolation is off, otherwise interpolates the two 4-byte values with sub_0066FE60 by the fraction between the keys.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00671F00 (pure3d::CompressedQuaternionChannel<math::CompressedQuaternion8>::vfunc_05), matched by xRostro
+// how: read
+// note (w12): from the coordinator's coord_13; the key span is converted in its own float local before the division,
+// which puts the load of `out` after the fdivr as the game has it. sub_0066FE60 is a plain __cdecl with four stack
+// arguments (its body reads [esp+0x10..0x1c] after three pushes and returns with a bare ret).
+
+// sub_0066FFC0 (PC 0x0066FFC0, 192 bytes): the compressed-quaternion channel's sampler with 4-byte values copied straight
+// to the output and the pair interpolated by the cdecl helper sub_0066FE60(out, &a, &b, t); the key search is a plain call.
+
+extern "C" const float DAT_0072F994;
+extern "C" void __cdecl sub_0066FE60(int* out, int* a, int* b, float t);
+struct Obj {
+    int p0, mode;
+    char p8[8];
+    int count;
+    short* keys;        // +0x14
+    int* data;          // +0x18
+    __declspec(noinline) bool sub_0066F060(float, int*, int*);
+    void sub_0066FFC0(float, int*);
+};
+void Obj::sub_0066FFC0(float time, int* out)
+{
+    int first, second;
+    if (sub_0066F060(time, &first, &second) && mode) {
+        float delta = time - (float)keys[first];
+        if (delta == DAT_0072F994) { *out = data[first]; return; }
+        float span = (float)(keys[second] - keys[first]);
+        time = delta / span;
+        sub_0066FE60(out, &data[first], &data[second], time);
+    } else *out = data[first];
+}
+
+// The key search is defined here as in pc:0x00671F00, so the compiler can see that the pointers to first and second
+// do not escape it: the game reuses first's slot for the key's int->float conversion.
+bool Obj::sub_0066F060(float time, int* first, int* second)
+{
+    short* d = keys;
+    if ((float)d[0] >= time) { *second = 0; *first = 0; return false; }
+    int n = count;
+    if (!((float)d[n - 1] > time)) { *second = n - 1; *first = n - 1; return false; }
+    unsigned high = n - 1, low = 0, mid = (high + low) >> 1;
+    int k = (int)time;
+    for (;;) {
+        if (d[mid] > k) high = mid - 1;
+        else if (k < d[mid + 1]) { *first = mid; *second = mid + 1; return true; }
+        else if (d[mid] < k) low = mid + 1;
+        else high = mid - 1;
+        mid = (high + low) >> 1;
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_00670220 (0x00670220, 63 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Returns the first contained element that reports a match for the given value, or null if none does.
@@ -542180,6 +544178,842 @@ void Class_00671180::sub_00671180()
     ReleaseStorage();
 
     m_VTable = DAT_0076922C;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671200 (0x00671200, 300 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads an int channel (frame numbers and one int value for each) from a chunk file and returns it.
+// ============================================================================
+// verify: python portal/agent.py check work/pc_00671200_w7_1.cpp --match 'sub_00671200@'
+// bin: pc
+// va: 0x00671200
+// what: Reads an int channel (frame numbers and one int value for each) from a chunk file and returns it.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder)
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+class IntChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    IntChannel* sub_006706C0(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    int* m_Values;                       // +0x18
+};
+
+class DefaultChannelHandler
+{
+public:
+    IntChannel* sub_00671200(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+IntChannel* DefaultChannelHandler::sub_00671200(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    file->GetUInt();
+    unsigned int a08 = file->GetUInt();
+    unsigned int count = file->GetUInt();
+    IntChannel* channel;
+    if (!pool) {
+        void* memory = IntChannel::operator new(0x1C);
+        channel = memory ? ((IntChannel*)memory)->sub_006706C0(count, pool) : 0;
+    } else {
+        void* memory = pool->sub_0066DED0(0x1C, 7);
+        channel = memory ? ((IntChannel*)memory)->sub_006706C0(count, pool) : 0;
+    }
+    channel->m_Field08 = a08;
+    file->GetData(channel->m_Frames, count, 2);
+    file->GetData(channel->m_Values, count, 4);
+    while (file->sub_006EB110()) {
+        if (file->sub_006EB150() == 0x121110) {
+            file->GetUInt();
+            channel->m_Field04 = file->GetUInt();
+        }
+        file->sub_006EB300();
+    }
+    return channel;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671330 (0x00671330, 300 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// Same machine code as sub_00671200 (PC 0x00671200), which was matched first;
+// its addresses and names were swapped for this function's.
+// verify: python portal/agent.py check work/pc_00671330_w7_1.cpp --match 'sub_00671330@'
+// bin: pc
+// va: 0x00671330
+// what: Reads an int channel (frame numbers and one int value for each) from a chunk file and returns it.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder)
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+class IntChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    IntChannel* sub_006707A0(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    int* m_Values;                       // +0x18
+};
+
+class DefaultChannelHandler
+{
+public:
+    IntChannel* sub_00671330(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+IntChannel* DefaultChannelHandler::sub_00671330(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    file->GetUInt();
+    unsigned int a08 = file->GetUInt();
+    unsigned int count = file->GetUInt();
+    IntChannel* channel;
+    if (!pool) {
+        void* memory = IntChannel::operator new(0x1C);
+        channel = memory ? ((IntChannel*)memory)->sub_006707A0(count, pool) : 0;
+    } else {
+        void* memory = pool->sub_0066DED0(0x1C, 7);
+        channel = memory ? ((IntChannel*)memory)->sub_006707A0(count, pool) : 0;
+    }
+    channel->m_Field08 = a08;
+    file->GetData(channel->m_Frames, count, 2);
+    file->GetData(channel->m_Values, count, 4);
+    while (file->sub_006EB110()) {
+        if (file->sub_006EB150() == 0x121110) {
+            file->GetUInt();
+            channel->m_Field04 = file->GetUInt();
+        }
+        file->sub_006EB300();
+    }
+    return channel;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671460 (0x00671460, 300 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a two-float channel (frame numbers and a pair of floats for each) from a chunk file and returns it.
+// ============================================================================
+// verify: python portal/agent.py check work/pc_00671460_w7_1.cpp --match 'sub_00671460@'
+// bin: pc
+// va: 0x00671460
+// what: Reads a two-float channel (frame numbers and a pair of floats for each) from a chunk file and returns it.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder)
+// (the same shape as pc:0x00671200, w7's draft work/pc_00671200_w7_1.cpp)
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+class Float2Channel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    Float2Channel* sub_00670880(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    float* m_Values;                           // +0x18
+};
+
+class DefaultChannelHandler
+{
+public:
+    Float2Channel* sub_00671460(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+Float2Channel* DefaultChannelHandler::sub_00671460(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    file->GetUInt();
+    unsigned int a08 = file->GetUInt();
+    unsigned int count = file->GetUInt();
+    Float2Channel* channel;
+    if (!pool) {
+        void* memory = Float2Channel::operator new(0x1C);
+        channel = memory ? ((Float2Channel*)memory)->sub_00670880(count, pool) : 0;
+    } else {
+        void* memory = pool->sub_0066DED0(0x1C, 7);
+        channel = memory ? ((Float2Channel*)memory)->sub_00670880(count, pool) : 0;
+    }
+    channel->m_Field08 = a08;
+    file->GetData(channel->m_Frames, count, 2);
+    file->GetData(channel->m_Values, count * 2, 4);
+    while (file->sub_006EB110()) {
+        if (file->sub_006EB150() == 0x121110) {
+            file->GetUInt();
+            channel->m_Field04 = file->GetUInt();
+        }
+        file->sub_006EB300();
+    }
+    return channel;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671590 (0x00671590, 1135 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a vector channel chunk of one, two or three degrees of freedom (frame numbers, the per-frame values, and for the partial channels the axis and the default
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00671590.cpp --va 0x00671590 --bin pc --match 'sub_00671590@'
+// bin: pc
+// va: 0x00671590
+// what: Reads a vector channel chunk of one, two or three degrees of freedom (frame numbers, the per-frame values, and for the partial channels the axis and the default vector) from a chunk file and returns the new channel, or 0 for any other chunk.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder), through w7's IntChannel reader (reports/to_submit/pc_00671200.cpp)
+// note: the default vector is written through Vector's own inline Set and assignment operator; written as plain
+// member stores the compiler hoists the frames-pointer load above them (1081/1135).
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    unsigned int sub_006EB350();        // the current chunk's id
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    short GetShort()
+    {
+        short value;
+        stream->sub_006EB050(&value, 1, 2, 1);
+        return value;
+    }
+    float GetFloat()
+    {
+        float value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+struct Vector
+{
+    void Set(float sx, float sy, float sz) { x = sx; y = sy; z = sz; }
+    Vector& operator=(const Vector& o) { x = o.x; y = o.y; z = o.z; return *this; }
+    float x, y, z;
+};
+
+class Vector3DOFChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    Vector3DOFChannel* sub_00670BF0(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    Vector* m_Values;                    // +0x18
+};
+
+class Vector2DOFChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    Vector2DOFChannel* sub_00670AE0(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    int m_Axis;                          // +0x18 the constant axis
+    Vector m_Default;                    // +0x1C
+    float* m_Values;                     // +0x28 two floats a frame
+};
+
+class Vector1DOFChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    Vector1DOFChannel* sub_00670A00(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    int m_Axis;                          // +0x18 the animated axis
+    Vector m_Default;                    // +0x1C
+    float* m_Values;                     // +0x28 one float a frame
+};
+
+class DefaultChannelHandler
+{
+public:
+    void* sub_00671590(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+void* DefaultChannelHandler::sub_00671590(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    switch (file->sub_006EB350()) {
+    case 0x121104: {
+        file->GetUInt();
+        unsigned int a08 = file->GetUInt();
+        unsigned int count = file->GetUInt();
+        Vector3DOFChannel* channel;
+        if (!pool) {
+            void* memory = Vector3DOFChannel::operator new(0x1C);
+            channel = memory ? ((Vector3DOFChannel*)memory)->sub_00670BF0(count, pool) : 0;
+        } else {
+            void* memory = pool->sub_0066DED0(0x1C, 7);
+            channel = memory ? ((Vector3DOFChannel*)memory)->sub_00670BF0(count, pool) : 0;
+        }
+        channel->m_Field08 = a08;
+        file->GetData(channel->m_Frames, count, 2);
+        file->GetData(channel->m_Values, count * 3, 4);
+        while (file->sub_006EB110()) {
+            if (file->sub_006EB150() == 0x121110) {
+                file->GetUInt();
+                channel->m_Field04 = file->GetUInt();
+            }
+            file->sub_006EB300();
+        }
+        return channel;
+    }
+    case 0x121103: {
+        file->GetUInt();
+        unsigned int a08 = file->GetUInt();
+        int axis = file->GetShort();
+        float x = file->GetFloat();
+        float y = file->GetFloat();
+        float z = file->GetFloat();
+        unsigned int count = file->GetUInt();
+        Vector2DOFChannel* channel;
+        if (!pool) {
+            void* memory = Vector2DOFChannel::operator new(0x2C);
+            channel = memory ? ((Vector2DOFChannel*)memory)->sub_00670AE0(count, pool) : 0;
+        } else {
+            void* memory = pool->sub_0066DED0(0x2C, 7);
+            channel = memory ? ((Vector2DOFChannel*)memory)->sub_00670AE0(count, pool) : 0;
+        }
+        channel->m_Field08 = a08;
+        channel->m_Axis = axis;
+        channel->m_Default.Set(x, y, z);
+        file->GetData(channel->m_Frames, count, 2);
+        file->GetData(channel->m_Values, count * 2, 4);
+        while (file->sub_006EB110()) {
+            if (file->sub_006EB150() == 0x121110) {
+                file->GetUInt();
+                channel->m_Field04 = file->GetUInt();
+            }
+            file->sub_006EB300();
+        }
+        return channel;
+    }
+    case 0x121102: {
+        file->GetUInt();
+        unsigned int a08 = file->GetUInt();
+        int axis = file->GetShort();
+        Vector def;
+        file->GetData(&def, 3, 4);
+        unsigned int count = file->GetUInt();
+        Vector1DOFChannel* channel;
+        if (!pool) {
+            void* memory = Vector1DOFChannel::operator new(0x2C);
+            channel = memory ? ((Vector1DOFChannel*)memory)->sub_00670A00(count, pool) : 0;
+        } else {
+            void* memory = pool->sub_0066DED0(0x2C, 7);
+            channel = memory ? ((Vector1DOFChannel*)memory)->sub_00670A00(count, pool) : 0;
+        }
+        channel->m_Field08 = a08;
+        channel->m_Axis = axis;
+        channel->m_Default = def;
+        file->GetData(channel->m_Frames, count, 2);
+        file->GetData(channel->m_Values, count, 4);
+        while (file->sub_006EB110()) {
+            if (file->sub_006EB150() == 0x121110) {
+                file->GetUInt();
+                channel->m_Field04 = file->GetUInt();
+            }
+            file->sub_006EB300();
+        }
+        return channel;
+    }
+    }
+    return 0;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671A00 (0x00671A00, 289 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a string channel (frame numbers and a name for each, kept as its id) from a chunk file and returns it.
+// ============================================================================
+// verify: python portal/agent.py check work/pc_00671A00_w7_1.cpp --match 'sub_00671A00@'
+// bin: pc
+// va: 0x00671A00
+// what: Reads a string channel (frame numbers and a name for each, kept as its id) from a chunk file and returns it.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder)
+// (the same shape as pc:0x00671200, w7's draft work/pc_00671200_w7_1.cpp)
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    unsigned char GetUChar()
+    {
+        unsigned char value;
+        stream->sub_006EB050(&value, 1, 1, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+    void GetString(char* buffer)
+    {
+        int size = GetUChar();
+        GetData(buffer, size, 1);
+        buffer[size] = 0;
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+class Name
+{
+public:
+    unsigned int sub_006683C0(const char* name);   // sets it from a name (its uid)
+    unsigned int m_Uid;
+};
+
+class StringChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    StringChannel* sub_00670E50(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    Name* m_Values;                      // +0x18
+};
+
+class DefaultChannelHandler
+{
+public:
+    StringChannel* sub_00671A00(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+StringChannel* DefaultChannelHandler::sub_00671A00(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    file->GetUInt();
+    unsigned int a08 = file->GetUInt();
+    unsigned int count = file->GetUInt();
+    StringChannel* channel;
+    if (!pool) {
+        void* memory = StringChannel::operator new(0x1C);
+        channel = memory ? ((StringChannel*)memory)->sub_00670E50(count, pool) : 0;
+    } else {
+        void* memory = pool->sub_0066DED0(0x1C, 7);
+        channel = memory ? ((StringChannel*)memory)->sub_00670E50(count, pool) : 0;
+    }
+    channel->m_Field08 = a08;
+    file->GetData(channel->m_Frames, count, 2);
+    for (unsigned int i = 0; i < count; ++i) {
+        char name[256];
+        file->GetString(name);
+        channel->m_Values[i].sub_006683C0(name);
+    }
+    return channel;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671B30 (0x00671B30, 292 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a bool channel (frame numbers and a starting value that flips at every frame, packed one bit per frame) from a chunk file and returns it.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00671B30.cpp --va 0x00671B30 --bin pc --match 'sub_00671B30@'
+// bin: pc
+// va: 0x00671B30
+// what: Reads a bool channel (frame numbers and a starting value that flips at every frame, packed one bit per frame) from a chunk file and returns it.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder)
+// (the same shape as pc:0x00671200 and pc:0x00671A00, w7's drafts)
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    unsigned short GetUShort()
+    {
+        unsigned short value;
+        stream->sub_006EB050(&value, 1, 2, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+class BoolChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    BoolChannel* sub_00671000(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    unsigned int* m_Bits;                // +0x18, one bit per frame
+};
+
+class DefaultChannelHandler
+{
+public:
+    BoolChannel* sub_00671B30(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+BoolChannel* DefaultChannelHandler::sub_00671B30(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    file->GetUInt();
+    unsigned int a08 = file->GetUInt();
+    bool value = file->GetUShort() == 1;
+    unsigned int count = file->GetUInt();
+    BoolChannel* channel;
+    if (!pool) {
+        void* memory = BoolChannel::operator new(0x1C);
+        channel = memory ? ((BoolChannel*)memory)->sub_00671000(count + 1, pool) : 0;
+    } else {
+        void* memory = pool->sub_0066DED0(0x1C, 7);
+        channel = memory ? ((BoolChannel*)memory)->sub_00671000(count + 1, pool) : 0;
+    }
+    channel->m_Field08 = a08;
+    file->GetData(channel->m_Frames + 1, count, 2);
+    channel->m_Frames[0] = 0xFFFF;
+    unsigned int bit = 0;
+    unsigned int word = 0;
+    for (unsigned int i = 0; i < count + 1; ++i) {
+        if (value == true) {
+            channel->m_Bits[word] |= 1 << bit;
+        }
+        ++bit;
+        if (bit == 32) {
+            bit = 0;
+            ++word;
+        }
+        value = !value;
+    }
+    return channel;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] sub_00671C60 (0x00671C60, 300 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// Same machine code as sub_00671200 (PC 0x00671200), which was matched first;
+// its addresses and names were swapped for this function's.
+// verify: python portal/agent.py check work/pc_00671C60_w7_1.cpp --match 'sub_00671C60@'
+// bin: pc
+// va: 0x00671C60
+// what: Reads an int channel (frame numbers and one int value for each) from a chunk file and returns it.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00673260 (sub_00673260), matched by RRutherrfordd (Founder)
+
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int size, int swap) throw();
+};
+
+class ChunkFile
+{
+public:
+    bool sub_006EB110();                // chunks remain
+    unsigned int sub_006EB150();        // begins the next chunk; its id
+    void sub_006EB300();                // ends the chunk
+    char m_pad000[0x284];
+    DataStream* stream;                 // +0x284
+
+    unsigned int GetUInt()
+    {
+        unsigned int value;
+        stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+    void GetData(void* buffer, int count, int size)
+    {
+        stream->sub_006EB050(buffer, count, size, 1);
+    }
+};
+
+void* __cdecl OperatorNew(unsigned int size);
+
+class EntityStore;
+
+namespace pure3d {
+
+class ChannelPool
+{
+public:
+    void* sub_0066DED0(unsigned int size, int kind);   // allocates from the pool
+};
+
+class IntChannel
+{
+public:
+    static void* operator new(unsigned int size) { return OperatorNew(size); }
+    IntChannel* sub_006710F0(unsigned int count, ChannelPool* pool);   // the constructor
+    void* m_vtable;
+    unsigned int m_Field04;              // +0x04
+    unsigned int m_Field08;              // +0x08
+    char m_pad0C[0x8];
+    unsigned short* m_Frames;            // +0x14
+    int* m_Values;                       // +0x18
+};
+
+class DefaultChannelHandler
+{
+public:
+    IntChannel* sub_00671C60(ChunkFile* file, EntityStore* store, ChannelPool* pool);
+};
+
+IntChannel* DefaultChannelHandler::sub_00671C60(ChunkFile* file, EntityStore* store, ChannelPool* pool)
+{
+    file->GetUInt();
+    unsigned int a08 = file->GetUInt();
+    unsigned int count = file->GetUInt();
+    IntChannel* channel;
+    if (!pool) {
+        void* memory = IntChannel::operator new(0x1C);
+        channel = memory ? ((IntChannel*)memory)->sub_006710F0(count, pool) : 0;
+    } else {
+        void* memory = pool->sub_0066DED0(0x1C, 7);
+        channel = memory ? ((IntChannel*)memory)->sub_006710F0(count, pool) : 0;
+    }
+    channel->m_Field08 = a08;
+    file->GetData(channel->m_Frames, count, 2);
+    file->GetData(channel->m_Values, count, 4);
+    while (file->sub_006EB110()) {
+        if (file->sub_006EB150() == 0x121110) {
+            file->GetUInt();
+            channel->m_Field04 = file->GetUInt();
+        }
+        file->sub_006EB300();
+    }
+    return channel;
+}
+
 }
 
 // ============================================================================
@@ -545105,6 +547939,54 @@ public:
 void Class_00675A60::sub_00675A60()
 {
     m_Field8A &= 254;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00675B20 (0x00675B20, 198 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Scales the sprite about its origin: moves the origin to the centre, multiplies the transform by a scaling matrix built from the three values, marks the transfor
+// ============================================================================
+// bin: pc
+// va: 0x00675B20
+// what: Scales the sprite about its origin: moves the origin to the centre, multiplies the transform by a scaling matrix built from the three values, marks the transform changed and moves the origin back.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00675A70 (pure3d::frontend::Sprite::vfunc_18), matched by dnb4ever
+// verify: python portal/verify.py reports/to_submit/pc_00675B20.cpp --va 0x00675B20 --bin pc
+
+struct Matrix
+{
+    char m_data[0x40];
+    void sub_006608C0();
+    void sub_00660CB0(int a, int b, int c);
+    void sub_006614D0(Matrix* a, Matrix* b);
+};
+
+class Class_00675B20
+{
+public:
+    void sub_006735F0(short* p, short* q);
+    void sub_006759F0(float x, float y);
+    void sub_00675B20(int a1, int a2, int a3);
+    char m_pad00[0x48];
+    Matrix m_Field48;           // +0x48
+    char m_pad88[0x2];
+    unsigned char m_Field8A;    // +0x8A
+};
+
+void Class_00675B20::sub_00675B20(int a1, int a2, int a3)
+{
+    short s1;
+    short s2;
+    Matrix m;
+    sub_006735F0(&s1, &s2);
+    int n1 = -(int)s1;
+    int n2 = -(int)s2;
+    sub_006759F0((float)n1 * 0.5f, (float)n2 * 0.5f);
+    m.sub_006608C0();
+    m.sub_00660CB0(a1, a2, a3);
+    m_Field48.sub_006614D0(&m_Field48, &m);
+    m_Field8A |= 8;
+    sub_006759F0((float)(int)s1 * 0.5f, (float)(int)s2 * 0.5f);
 }
 
 // ============================================================================
@@ -552331,6 +555213,44 @@ extern "C" void __fastcall sub_0067E790(unsigned char* self, int unused, void* s
 }
 
 // ============================================================================
+// [VERIFIED] sub_0067E7E0 (0x0067E7E0, 37 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Multiplies the renderer's current matrix 0 by the object's matrix at +0x4C into the product matrix at +0x8C and returns that product (the camera's world matrix
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0067E7E0.cpp --va 0x0067E7E0 --bin pc
+// bin: pc
+// va: 0x0067E7E0
+// what: Multiplies the renderer's current matrix 0 by the object's matrix at +0x4C into the product matrix at +0x8C and returns that product (the camera's world matrix the display list reads its position from).
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0065A190 (pure3d::d3dContext::sub_0065A190), matched by RRutherrfordd (Founder); the renderer interface as in pc:0x00686060 (dnb4ever)
+// how: read
+// note (w12): the render context is taken into a local first. Read through the local, the renderer's virtual-table load
+// no longer joins the this->m_Context->renderer load chain, so it stays below the push of &m_Field4C (into EAX, free
+// after the push) as the game has it; read straight off `this` the compiler hoists it to the top into EDX (24/37).
+
+struct Matrix { float m[16]; void sub_006614D0(const Matrix* a, const Matrix* b); };
+struct Renderer { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual const Matrix* GetMatrix(int); };
+struct RenderGlobal { Renderer* renderer; };
+
+class Class_0067E7E0
+{
+public:
+    int m_Field00;
+    RenderGlobal* m_Context;   // +0x04
+    char m_pad08[0x44];
+    Matrix m_Field4C;          // +0x4C
+    Matrix m_Field8C;          // +0x8C the product
+    Matrix* sub_0067E7E0();
+};
+
+Matrix* Class_0067E7E0::sub_0067E7E0()
+{
+    RenderGlobal* context = m_Context;
+    m_Field8C.sub_006614D0(context->renderer->GetMatrix(0), &m_Field4C);
+    return &m_Field8C;
+}
+
+// ============================================================================
 // [VERIFIED] sub_0067E810 (0x0067E810, 7 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -556350,6 +559270,123 @@ Class_00686770* Class_00686770::sub_00686770(int a1)
 }
 
 // ============================================================================
+// [VERIFIED] sub_00686920 (0x00686920, 267 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Constructor of the sprite particle emitter's settings block: unit scales and colour factors, zeroed counters and rates, a 10 and a 30 unit default, a -1 index,
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00686920.cpp --va 0x00686920 --bin pc --match '0Class_00686920@'
+// bin: pc
+// va: 0x00686920
+// what: Constructor of the sprite particle emitter's settings block: unit scales and colour factors, zeroed counters and rates, a 10 and a 30 unit default, a -1 index, and two identity matrices.
+// tool: Claude Fable 5.1 (Claude Code)
+// note (w12): the stores are written in member order (the 1.0f fields interleaved with the zeros as the class lays them out);
+// the compiler then emits the 1.0f group first through ECX and keeps the zero register (EAX) from the top, as the game does.
+// The two bools at +0x114/+0x115 are a small flag struct cleared through its own inline method: as plain members their
+// stores are scheduled with the rest and the first identity call's lea rises above the whole zero group; as a struct
+// cleared through the method the lea stays two stores above the call, where the game has it.
+// how: read
+
+namespace math { class Matrix { public: void sub_006608C0(); float m[16]; }; }
+
+struct EmitterFlags
+{
+    bool m_Field00;
+    bool m_Field01;
+    __forceinline void Clear() { m_Field00 = false; m_Field01 = false; }
+};
+
+class Class_00686920
+{
+public:
+    Class_00686920();
+    int m_Field00;
+    int m_Field04;
+    math::Matrix m_Field08;     // +0x08
+    math::Matrix m_Field48;     // +0x48
+    int m_Field88;
+    int m_Field8C;
+    bool m_Field90;
+    char m_pad91[3];
+    int m_Field94;
+    int m_Field98;
+    int m_Field9C;
+    int m_FieldA0;
+    float m_FieldA4;
+    int m_FieldA8;
+    int m_FieldAC;
+    float m_FieldB0;
+    float m_FieldB4;
+    bool m_FieldB8;
+    char m_padB9[3];
+    float m_FieldBC;
+    int m_FieldC0;
+    float m_FieldC4;
+    float m_FieldC8;
+    int m_FieldCC;
+    float m_FieldD0;
+    float m_FieldD4;
+    float m_FieldD8;
+    float m_FieldDC;
+    int m_FieldE0;
+    int m_FieldE4;
+    int m_FieldE8;
+    int m_FieldEC;
+    float m_FieldF0;
+    float m_FieldF4;
+    int m_FieldF8;
+    float m_FieldFC;
+    int m_Field100;
+    float m_Field104;
+    int m_Field108;
+    float m_Field10C;
+    int m_Field110;
+    EmitterFlags m_Field114;    // +0x114
+};
+
+Class_00686920::Class_00686920()
+{
+    m_Field00 = 0;
+    m_Field88 = 0;
+    m_Field8C = 0;
+    m_Field90 = true;
+    m_Field94 = 0;
+    m_Field98 = 0;
+    m_Field9C = 0;
+    m_FieldA0 = 0;
+    m_FieldA4 = 1.0f;
+    m_FieldA8 = 0;
+    m_FieldAC = 0;
+    m_FieldB0 = 10.0f;
+    m_FieldB4 = 1.0f;
+    m_FieldB8 = false;
+    m_FieldBC = 30.0f;
+    m_FieldC0 = 0;
+    m_FieldC4 = 1.0f;
+    m_FieldC8 = 1.0f;
+    m_FieldCC = 0;
+    m_FieldD0 = 1.0f;
+    m_FieldD4 = 1.0f;
+    m_FieldD8 = 1.0f;
+    m_FieldDC = 1.0f;
+    m_FieldE0 = 0;
+    m_FieldE4 = 0;
+    m_FieldE8 = 0;
+    m_FieldEC = 0;
+    m_FieldF0 = 1.0f;
+    m_FieldF4 = 1.0f;
+    m_FieldF8 = 0;
+    m_FieldFC = 1.0f;
+    m_Field100 = 0;
+    m_Field104 = 1.0f;
+    m_Field108 = 0;
+    m_Field10C = 1.0f;
+    m_Field110 = -1;
+    m_Field114.Clear();
+    m_Field08.sub_006608C0();
+    m_Field48.sub_006608C0();
+}
+
+// ============================================================================
 // [VERIFIED] sub_00686A30 = pure3d::SpriteParticleEmitter::OverLifeAttributes::~OverLifeAttributes (0x00686A30, 92 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -560322,6 +563359,61 @@ width=yEnd;x=xStart;
 }
 }
 void wrapper(Object*p,unsigned*d,int x,int y,int w,int h,int pitch){Ptr q={p};sub_0068C310(q,d,x,y,w,h,pitch);}
+
+// ============================================================================
+// [VERIFIED] sub_0068C4D0 (0x0068C4D0, 490 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a sprite's name and header fields from the chunk, loads its image from a named file or an embedded chunk, marks whether the format field was 1 and names t
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0068C4D0.cpp --va 0x0068C4D0 --bin pc --match 'sub_0068C4D0@'
+// bin: pc
+// va: 0x0068C4D0
+// what: Reads a sprite's name and header fields from the chunk, loads its image from a named file or an embedded chunk, marks whether the format field was 1 and names the result.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0068DC50 (pure3d::SpriteLoader::vfunc_10), matched by dnb4ever
+// how: read
+// note (w12): same text as pc:0x0068DA60 (w12_1) with the factory at +0x14 and the flag stored before setName.
+// The dword fields are read through an inline helper that returns the value (ReadU32), which gives the game's
+// register weights (result EBP, lengths/buffer EDI) and the game's load order before the +0x8c store.
+
+struct Stream {void sub_006EB050(void*,int,int,int);};
+struct Chunk {char pad[644];Stream*stream;bool sub_006EB110();int sub_006EB150();void* sub_006EB360();void sub_00438400(void*);void sub_006EB300();};
+struct Texture {virtual void d0();virtual void d1();virtual void d2();virtual void d3();virtual void d4();virtual void d5();virtual void setName(const char*);char pad[0x20];bool flag24;};
+struct tImageFactory {char pad[140];unsigned flags;Texture* sub_0068B1B0(const char*);Texture* sub_0068B260(void*,unsigned);};
+struct Obj {char pad[20];tImageFactory*factory;Texture*sub_0068C4D0(Chunk*,int);};
+
+static inline unsigned ReadU32(Stream*s){unsigned v;s->sub_006EB050(&v,1,4,1);return v;}
+
+Texture* Obj::sub_0068C4D0(Chunk*c,int) {
+ Texture*result=0;
+ unsigned char len;
+ char name[128];
+ unsigned flags,format;
+ c->stream->sub_006EB050(&len,1,1,1);
+ unsigned n=len;
+ c->stream->sub_006EB050(name,n,1,1);
+ name[n]=0;
+ flags=ReadU32(c->stream);
+ flags=ReadU32(c->stream);
+ flags=ReadU32(c->stream);
+ flags=ReadU32(c->stream);
+ format=ReadU32(c->stream);
+ format=ReadU32(c->stream);
+ bool one=format==1;
+ format=ReadU32(c->stream);
+ factory->flags=flags;
+ if(c->sub_006EB110()) {
+ do{
+ switch(c->sub_006EB150()) {
+ case 0x19003: {char file[256]; c->stream->sub_006EB050(&len,1,1,1);unsigned m=len;c->stream->sub_006EB050(file,m,1,1);file[m]=0;result=factory->sub_0068B1B0(file);break;}
+ case 0x19002: {flags=ReadU32(c->stream);void*buf=c->sub_006EB360();result=factory->sub_0068B260(buf,format);c->sub_00438400(buf);break;}
+ }
+ c->sub_006EB300();
+ }while(c->sub_006EB110());
+ if(result){result->flag24=one;result->setName(name);}
+ }
+ return result;
+}
 
 // ============================================================================
 // [VERIFIED] sub_0068C960 = pure3d::ImageLoader::ImageLoader (0x0068C960, 84 B)
@@ -566356,6 +569448,121 @@ int Obj::sub_0069BFA0(Stream*s,Manager*m,int previous,int opt,int finalArg){
  if(n>0){if(!previous)result=self->factory->create(items,n,finalArg,0);else result=self->factory->update(items,n,previous,opt);}
  for(int i=0;i<n;++i)items[i]->release();
  OperatorDelete(items);return result;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0069C2A0 (0x0069C2A0, 506 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Loads a texture chunk's header and its image or volume child chunks, builds the texture and gives it the stored name.
+// ============================================================================
+// bin: pc
+// va: 0x0069C2A0
+// what: Loads a texture chunk's header and its image or volume child chunks, builds the texture and gives it the stored name.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0069BFA0 (sub_0069BFA0, the volume loader it calls) and pc:0x0069BD90 (sub_0069BD90, the image
+// loader it calls), both matched by dnb4ever: the same chunk-file reading helpers and chunk ids. The result pointer is
+// declared before the index: with the index declared first the two flags are written as immediates instead of from the
+// index's zero register (337/506).
+
+struct Texture
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void SetName(const char* name);
+};
+
+struct Reader
+{
+    void sub_006EB050(void* data, int count, int size, int flag);
+};
+
+struct Stream
+{
+    char m_pad000[0x284];
+    Reader* m_Reader;                   // +0x284
+    bool sub_006EB110();
+    int sub_006EB150();
+    void sub_006EB300();
+    __forceinline void text(char* out)
+    {
+        unsigned char n;
+        m_Reader->sub_006EB050(&n, 1, 1, 1);
+        int count = n;
+        m_Reader->sub_006EB050(out, count, 1, 1);
+        out[count] = 0;
+    }
+    __forceinline int word()
+    {
+        int n;
+        m_Reader->sub_006EB050(&n, 1, 4, 1);
+        return n;
+    }
+};
+
+struct Manager
+{
+    char m_pad00[0x8C];
+    int m_Field8C;                      // +0x8C
+    void sub_0068AED0(int, int, int, int);
+};
+
+struct Obj
+{
+    char m_pad00[0x14];
+    Manager* m_Manager;                 // +0x14
+    Texture* sub_0069BD90(Stream* s, Manager* m, Texture* previous, int index);
+    Texture* sub_0069BFA0(Stream* s, Manager* m, Texture* previous, int index, int last);
+    Texture* sub_0069C2A0(Stream* s);
+};
+
+Texture* Obj::sub_0069C2A0(Stream* s)
+{
+    char name[128];
+    s->text(name);
+    s->word();
+    s->word();
+    s->word();
+    int b = s->word();
+    int a = s->word();
+    int last = s->word();
+    if (last) last--;
+    int d = s->word();
+    int e = s->word();
+    int g = s->word();
+    m_Manager->m_Field8C = b;
+    m_Manager->sub_0068AED0(a, last, d, e);
+    Texture* result = 0;
+    int index = 0;
+    bool sawVolume = false;
+    bool sawImage = false;
+    while (s->sub_006EB110()) {
+        if (index > last) break;
+        switch (s->sub_006EB150()) {
+        case 0x19001:
+            if (!sawVolume) {
+                result = sub_0069BD90(s, m_Manager, result, index);
+                sawVolume = false;
+                sawImage = true;
+                index++;
+            }
+            break;
+        case 0x19004:
+            if (!sawImage) {
+                result = sub_0069BFA0(s, m_Manager, result, index, last);
+                sawVolume = true;
+                sawImage = false;
+                index++;
+            }
+            break;
+        }
+        s->sub_006EB300();
+    }
+    if (result) result->SetName(name);
+    return result;
 }
 
 // ============================================================================
@@ -575291,6 +578498,94 @@ void __cdecl sub_006AADD0(float dt, Class_002A4E00* object, Class_006AADD0* poin
 }
 
 // ============================================================================
+// [VERIFIED] sub_006AAE60 (0x006AAE60, 241 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Interpolates two curves, updates a particle's vertical accumulator and position, then moves the position into the emitter's space, transforms it by the emitter'
+// ============================================================================
+// verify: python portal/agent.py check work/pc_006AAE60_w7_1.cpp
+// bin: pc
+// va: 0x006AAE60
+// what: Interpolates two curves, updates a particle's vertical accumulator and position, then moves the position into the emitter's space, transforms it by the emitter's matrix and moves it back.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006AAD10 (sub_006AAD10), matched by dnb4ever
+
+__forceinline float lerp(float a,float b,float t) { return a+(b-a)*t; }
+extern "C" float DAT_007F4AEC;
+
+struct Rec
+{
+    char pad0[0x14];
+    float* volatile m14;
+    char pad18[8];
+    float* volatile m20;
+};
+
+struct MidM
+{
+    char pad[0x30];
+    float f30;
+    float f34;
+    float f38;
+};
+
+struct Other
+{
+    void sub_00660720(const MidM& m);   // transforms the position (f0, f4, f8) by the matrix as a point
+    float f0;
+    float f4;
+    float f8;
+    char pad0c[0x20];
+    float f2c;
+    float f30;
+    float f34;
+    char pad38[0x0c];
+    float f44;
+    short s48;
+};
+
+struct Obj
+{
+    char pad0[0xd8];
+    float fd8;
+    float fdc;
+    float fe0;
+    char pad1[0x138 - 0xe4];
+    MidM* m138;
+    char pad2[0x64];
+    float f1a0;
+    char pad3[0x4];
+    float f1a8;
+    char pad4[0x0c];
+    Rec* m1b8;
+};
+
+extern "C" void __cdecl sub_006AAE60(float f1, int idx, float f3, Obj* obj, Other* o)
+{
+    Rec* rec = obj->m1b8;
+    float A = obj->f1a8;
+    float* first = rec->m14;
+    float B = lerp(first[idx],first[idx+1],f3);
+    float* second = rec->m20;
+    float C = lerp(second[idx],second[idx+1],f3);
+    float D = C * (float)o->s48;
+    float V = D * obj->f1a0 * DAT_007F4AEC * f1 + o->f44;
+    o->f44 = V;
+    float s0 = B * o->f2c * A * f1 + o->f0;
+    o->f0 = s0;
+    float s2 = (B * o->f30 + o->f44) * A * f1 + o->f4;
+    o->f4 = s2;
+    float s3 = (A * (B * o->f34)) * f1 + o->f8;
+    o->f8 = s3;
+    o->f0 = s0 - obj->fd8;
+    o->f4 = s2 - obj->fdc;
+    o->f8 = s3 - obj->fe0;
+    o->sub_00660720(*obj->m138);
+    o->f0 = o->f0 + obj->fd8;
+    o->f4 = o->f4 + obj->fdc;
+    o->f8 = o->f8 + obj->fe0;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006AAF60 (0x006AAF60, 189 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Advances the object's motion over one time step, then applies a temporary offset around a call to its update.
@@ -575343,6 +578638,95 @@ extern "C" void __cdecl sub_006AAF60(float dt, Ctx2* c, Obj* o) {
     o->f0 = o->f0 + c->fd8;
     o->f4 = o->f4 + c->fdc;
     o->f8 = o->f8 + c->fe0;
+}
+
+// ============================================================================
+// [VERIFIED] sub_006AB020 (0x006AB020, 241 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// ============================================================================
+// Same machine code as sub_006AAE60 (PC 0x006AAE60), which was matched first;
+// its addresses and names were swapped for this function's.
+// verify: python portal/agent.py check work/pc_006AB020_w7_1.cpp
+// bin: pc
+// va: 0x006AB020
+// what: Interpolates two curves, updates a particle's vertical accumulator and position, then moves the position into the emitter's space, transforms it by the emitter's matrix and moves it back.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006AAD10 (sub_006AAD10), matched by dnb4ever
+
+__forceinline float lerp(float a,float b,float t) { return a+(b-a)*t; }
+extern "C" float DAT_007F4AEC;
+
+struct Rec
+{
+    char pad0[0x14];
+    float* volatile m14;
+    char pad18[8];
+    float* volatile m20;
+};
+
+struct MidM
+{
+    char pad[0x30];
+    float f30;
+    float f34;
+    float f38;
+};
+
+struct Other
+{
+    void sub_006606D0(const MidM& m);   // transforms the position (f0, f4, f8) by the matrix as a point
+    float f0;
+    float f4;
+    float f8;
+    char pad0c[0x20];
+    float f2c;
+    float f30;
+    float f34;
+    char pad38[0x0c];
+    float f44;
+    short s48;
+};
+
+struct Obj
+{
+    char pad0[0xd8];
+    float fd8;
+    float fdc;
+    float fe0;
+    char pad1[0x138 - 0xe4];
+    MidM* m138;
+    char pad2[0x64];
+    float f1a0;
+    char pad3[0x4];
+    float f1a8;
+    char pad4[0x0c];
+    Rec* m1b8;
+};
+
+extern "C" void __cdecl sub_006AB020(float f1, int idx, float f3, Obj* obj, Other* o)
+{
+    Rec* rec = obj->m1b8;
+    float A = obj->f1a8;
+    float* first = rec->m14;
+    float B = lerp(first[idx],first[idx+1],f3);
+    float* second = rec->m20;
+    float C = lerp(second[idx],second[idx+1],f3);
+    float D = C * (float)o->s48;
+    float V = D * obj->f1a0 * DAT_007F4AEC * f1 + o->f44;
+    o->f44 = V;
+    float s0 = B * o->f2c * A * f1 + o->f0;
+    o->f0 = s0;
+    float s2 = (B * o->f30 + o->f44) * A * f1 + o->f4;
+    o->f4 = s2;
+    float s3 = (A * (B * o->f34)) * f1 + o->f8;
+    o->f8 = s3;
+    o->f0 = s0 - obj->fd8;
+    o->f4 = s2 - obj->fdc;
+    o->f8 = s3 - obj->fe0;
+    o->sub_006606D0(*obj->m138);
+    o->f0 = o->f0 + obj->fd8;
+    o->f4 = o->f4 + obj->fdc;
+    o->f8 = o->f8 + obj->fe0;
 }
 
 // ============================================================================
@@ -575787,6 +579171,62 @@ ParticlePlaneGenerator::ParticlePlaneGenerator()
 }
 
 // ============================================================================
+// [VERIFIED] sub_006AC860 (0x006AC860, 290 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies a particle plane generator: its fields and name, a new pointer array of the same size, and shared references to the source's objects.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_006AC860.cpp --va 0x006AC860 --bin pc --match '??0ParticlePlaneGenerator@pure3d@@QAE@PBU01@@Z'
+// bin: pc
+// va: 0x006AC860
+// what: Copies a particle plane generator: its fields and name, a new pointer array of the same size, and shared references to the source's objects.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006AC670 (Copy::Copy, sub_006AC670), matched by dnb4ever
+// how: read
+
+namespace pure3d { struct Entity { Entity(); char bytes[8]; }; }
+struct Ref { virtual void add(); virtual void release(); };
+struct RefPtr {
+ Ref* p;
+ RefPtr& operator=(const RefPtr& o){ Ref* r=o.p; if(r) r->add(); if(p) p->release(); p=r; return *this; }
+};
+struct Str { int value; void sub_00668370(const Str*); };
+extern "C" char DAT_0076C73C[],DAT_0076C7F0[];
+extern "C" void* OperatorNew(unsigned);
+namespace pure3d {
+struct ParticlePlaneGenerator : Entity {
+ Str name; unsigned char flags; char padD[3];
+ int f10,f14; unsigned count; int f1c;
+ RefPtr ref; Ref** data; Ref** end; int f2c;
+ int f30,f34,f38,f3c,f40,f44,f48,f4c,f50,f54;
+ ParticlePlaneGenerator(const ParticlePlaneGenerator* src);
+};
+ParticlePlaneGenerator::ParticlePlaneGenerator(const ParticlePlaneGenerator* src){
+ *(void**)this=DAT_0076C73C;
+ flags=src->flags; f10=src->f10; f14=src->f14; count=src->count; f1c=src->f1c;
+ name.sub_00668370(&src->name);
+ *(void**)this=DAT_0076C7F0; ref.p=0;
+ unsigned n=src->count;
+ if(n>0){
+  Ref** p=(Ref**)OperatorNew(n*4);
+  data=p;
+  if(p){end=p+n;goto ready;}
+ }
+ data=0;end=0;
+ready:
+ f30=src->f30; f34=src->f34; f38=src->f38; f3c=src->f3c; f40=src->f40; f44=src->f44;
+ f48=src->f48; f4c=src->f4c; f50=src->f50; f54=src->f54;
+ ref=src->ref;
+ for(unsigned i=0;i<count;++i){
+  data[i]=0;
+  Ref* other=src->data[i]; Ref** slot=&data[i];
+  if(other)other->add();
+  if(*slot)(*slot)->release();
+  *slot=other;
+ }
+}
+}
+
+// ============================================================================
 // [VERIFIED] sub_006AC990 = pure3d::ParticlePlaneGenerator::~ParticlePlaneGenerator (0x006AC990, 100 B)
 // By: dnb4ever | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Releases held references and arrays for this object, then runs the base class cleanup.
@@ -575925,6 +579365,61 @@ ParticleSphereGenerator::ParticleSphereGenerator()
     m_Field30.Reset();
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] sub_006ACA60 (0x006ACA60, 254 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies a particle sphere generator: its fields and name, a new pointer array of the same size, and shared references to the source's objects.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_006ACA60.cpp --va 0x006ACA60 --bin pc --match '??0ParticleSphereGenerator@pure3d@@QAE@PBU01@@Z'
+// bin: pc
+// va: 0x006ACA60
+// what: Copies a particle sphere generator: its fields and name, a new pointer array of the same size, and shared references to the source's objects.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006AC670 (Copy::Copy, sub_006AC670), matched by dnb4ever
+// how: read
+
+namespace pure3d { struct Entity { Entity(); char bytes[8]; }; }
+struct Ref { virtual void add(); virtual void release(); };
+struct RefPtr {
+ Ref* p;
+ RefPtr& operator=(const RefPtr& o){ Ref* r=o.p; if(r) r->add(); if(p) p->release(); p=r; return *this; }
+};
+struct Str { int value; void sub_00668370(const Str*); };
+extern "C" char DAT_0076C73C[],DAT_0076C82C[];
+extern "C" void* OperatorNew(unsigned);
+namespace pure3d {
+struct ParticleSphereGenerator : Entity {
+ Str name; unsigned char flags; char padD[3];
+ int f10,f14; unsigned count; int f1c;
+ RefPtr ref; Ref** data; Ref** end; int f2c;
+ int f30,f34,f38,f3c;
+ ParticleSphereGenerator(const ParticleSphereGenerator* src);
+};
+ParticleSphereGenerator::ParticleSphereGenerator(const ParticleSphereGenerator* src){
+ *(void**)this=DAT_0076C73C;
+ flags=src->flags; f10=src->f10; f14=src->f14; count=src->count; f1c=src->f1c;
+ name.sub_00668370(&src->name);
+ *(void**)this=DAT_0076C82C; ref.p=0;
+ unsigned n=src->count;
+ if(n>0){
+  Ref** p=(Ref**)OperatorNew(n*4);
+  data=p;
+  if(p){end=p+n;goto ready;}
+ }
+ data=0;end=0;
+ready:
+ f30=src->f30; f34=src->f34; f38=src->f38; f3c=src->f3c;
+ ref=src->ref;
+ for(unsigned i=0;i<count;++i){
+  data[i]=0;
+  Ref* other=src->data[i]; Ref** slot=&data[i];
+  if(other)other->add();
+  if(*slot)(*slot)->release();
+  *slot=other;
+ }
+}
 }
 
 // ============================================================================
@@ -581003,6 +584498,51 @@ void Obj::sub_006C5AF0(Input* a1,Matrix* a2) {
     if(indices[i]<(unsigned short)a1->count) {
      local.sub_006614D0(a1->matrices+indices[i],a2);
      local.sub_00660FF0();
+     sub_006C54A0(ids[i],&local);
+    }
+   } while(++i<count);
+  }
+ }
+ sub_006C58E0();
+}
+
+// ============================================================================
+// [VERIFIED] sub_006C5BD0 (0x006C5BD0, 194 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Marks the state dirty, forwards each valid indexed matrix of the input to its mapped identifier (combined with an optional transform), then refreshes the table.
+// ============================================================================
+// bin: pc
+// va: 0x006C5BD0
+// what: Marks the state dirty, forwards each valid indexed matrix of the input to its mapped identifier (combined with an optional transform), then refreshes the table.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006C5AF0 (sub_006C5AF0), matched by dnb4ever
+// verify: python portal/agent.py check work/pc_006C5BD0_w8_1.cpp
+
+struct Matrix { char data[64]; void sub_006614D0(Matrix*,Matrix*); };
+struct Input { char pad[12]; unsigned int count; char pad10[8]; Matrix* matrices; };
+struct Obj {
+ char pad[36]; int* ids; volatile unsigned short* indices; int x; unsigned short count; short y; unsigned char flags;
+ void sub_006C54A0(int,Matrix*); void sub_006C58E0();
+ void sub_006C5BD0(Input*,Matrix*);
+};
+void Obj::sub_006C5BD0(Input* a1,Matrix* a2) {
+ Matrix local;
+ flags |= 6;
+ if(!a2) {
+  unsigned i=0;
+  if((unsigned short)i<count) {
+   do {
+    unsigned short idx=indices[i];
+    if(idx<a1->count) sub_006C54A0(ids[i],a1->matrices+idx);
+   } while(++i<count);
+   sub_006C58E0(); return;
+  }
+ } else {
+  unsigned i=0;
+  if(count>0) {
+   do {
+    if(indices[i]<a1->count) {
+     local.sub_006614D0(a1->matrices+indices[i],a2);
      sub_006C54A0(ids[i],&local);
     }
    } while(++i<count);
@@ -586496,6 +590036,139 @@ extern "C" bool sub_006D1060(Ent*arg0,Holder*obj,Buffer*out,void*arg3){
 }
 
 // ============================================================================
+// [VERIFIED] sub_006D11E0 (0x006D11E0, 407 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set.
+// ============================================================================
+// bin: pc
+// what: Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set.
+// va: 0x006D11E0
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006D0EE0 (sub_006D0EE0), matched by dnb4ever
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+struct Mat{float m[16];void sub_00661260(void*,void*);};
+struct Vec{float x,y,z;void sub_006606D0(Mat*);};
+struct Ent{char data[0x7c];void sub_006C69D0(Mat*);};
+struct Contact{int x;Ent* source;int x8;Vec first;char pad18[12];Vec second;int pad30;Vec normal;char pad40[8];};
+struct Buffer{Contact* begin;Contact* end;};
+struct Holder;
+struct Elem{void sub_006DB9F0(Ent*,Holder*,unsigned,Buffer*);};
+struct Table{char p[0x10];char*base;int p14;unsigned char flag;__forceinline Elem* get(unsigned short w){return(Elem*)(flag?base+w*16:base+w*8);}};
+struct Holder{char p[0x1c];Table*t;Mat world,local;unsigned char flag;};
+struct Tmp{int a,b;unsigned short*begin,*end;void sub_004E4360();};
+struct Glob{void sub_006D0D80(void*,Holder*,Tmp*);};
+extern "C" Glob DAT_00859DC8;
+extern "C" bool sub_006D11E0(Ent*arg0,Holder*obj,Buffer*out,void*arg3){
+ Tmp t;t.sub_004E4360();
+ DAT_00859DC8.sub_006D0D80(arg3,obj,&t);
+ Holder*h=obj;
+ Contact* old;
+ if(!h->flag){
+  old=out->end;
+  unsigned short* end=t.end;
+  for(unsigned short*p=t.begin;p!=end;++p){
+   unsigned short w=*p;
+   h->t->get(w)->sub_006DB9F0(arg0,h,*p,out);
+  }
+  return old==out->end;
+ }
+ if (!(((int)t.end-(int)t.begin)&~1)) { _ReadWriteBarrier(); return false; }
+ {
+  old=out->end;
+  Ent c=*arg0;
+  c.sub_006C69D0(&h->local);
+  register unsigned short* end=t.end;
+  for(unsigned short*p=t.begin;p!=end;++p){
+   unsigned short w=*p;
+   h->t->get(w)->sub_006DB9F0(&c,h,*p,out);
+  }
+  if(old==out->end)return false;
+  Contact* p=old;
+  do{
+   p->first.sub_006606D0(&h->world);
+   p->second.sub_006606D0(&h->world);
+   h->world.sub_00661260(&p->normal,&p->normal);
+   p->source=arg0;
+   Contact* next = (Contact* volatile&)old + 1;
+   ++p;
+   bool more = next != out->end;
+   (Contact* volatile&)old = next;
+   if (!more) break;
+  }while(true);
+  return true;
+ }
+ return false;
+}
+
+// ============================================================================
+// [VERIFIED] sub_006D1380 (0x006D1380, 376 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set.
+// ============================================================================
+// bin: pc
+// what: Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set.
+// va: 0x006D1380
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006D0EE0 (sub_006D0EE0), matched by dnb4ever
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+struct Mat{float m[16];void sub_00661260(void*,void*);};
+struct Vec{float x,y,z;void sub_006606D0(Mat*);};
+struct Ent{char data[0x38];void sub_006C6B60(Mat*);};
+struct Contact{int x;Ent* source;int x8;Vec first;char pad18[12];Vec second;int pad30;Vec normal;char pad40[8];};
+struct Buffer{Contact* begin;Contact* end;};
+struct Holder;
+struct Elem{void sub_006DBB70(Ent*,Holder*,unsigned,Buffer*);};
+struct Table{char p[0x10];char*base;int p14;unsigned char flag;__forceinline Elem* get(unsigned short w){return(Elem*)(flag?base+w*16:base+w*8);}};
+struct Holder{char p[0x1c];Table*t;Mat world,local;unsigned char flag;};
+struct Tmp{int a,b;unsigned short*begin,*end;void sub_004E4360();};
+struct Glob{void sub_006D0D80(void*,Holder*,Tmp*);};
+extern "C" Glob DAT_00859DC8;
+extern "C" bool sub_006D1380(Ent*arg0,Holder*obj,Buffer*out,void*arg3){
+ Tmp t;t.sub_004E4360();
+ DAT_00859DC8.sub_006D0D80(arg3,obj,&t);
+ Holder*h=obj;
+ if(!h->flag){
+  register Contact* old=out->end;
+  unsigned short* end=t.end;
+  for(unsigned short*p=t.begin;p!=end;++p){
+   unsigned short w=*p;
+   h->t->get(w)->sub_006DBB70(arg0,h,*p,out);
+  }
+  return old==out->end;
+ }
+ if (!(((int)t.end-(int)t.begin)&~1)) { _ReadWriteBarrier(); return false; }
+ {
+  obj=(Holder*)out->end;
+  Ent c=*arg0;
+  c.sub_006C6B60(&h->local);
+  register unsigned short* end=t.end;
+  for(unsigned short*p=t.begin;p!=end;++p){
+   unsigned short w=*p;
+   h->t->get(w)->sub_006DBB70(&c,h,*p,out);
+  }
+  if((Contact*)obj==out->end)return false;
+  Contact* p=(Contact*)obj;
+  do{
+   p->first.sub_006606D0(&h->world);
+   p->second.sub_006606D0(&h->world);
+   h->world.sub_00661260(&p->normal,&p->normal);
+   p->source=arg0;
+   Contact* next = (Contact*)(Holder* volatile&)obj + 1;
+   ++p;
+   bool more = next != out->end;
+   (Holder* volatile&)obj = (Holder*)next;
+   if (!more) break;
+  }while(true);
+  return true;
+ }
+ return false;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006D1500 (0x006D1500, 29 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -587240,6 +590913,83 @@ extern "C" int __cdecl sub_006D6C40(int a1, int a2, Vec_006D6C40* v)
     sub_006D6830(a2, a1, (int)v);
     int m = (int)(v->end - v->begin) / 72;
     return (unsigned int)n < (unsigned int)m;
+}
+
+// ============================================================================
+// [VERIFIED] sub_006D6CB0 (0x006D6CB0, 616 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Tests a ray (origin in EDI, direction in ESI) against the triangle whose three vertex pointers EDX gives, from either side, and writes the hit distance when the
+// ============================================================================
+// verify: python portal/agent.py check work/pc_006D6CB0_w6_3.cpp --match sub_006D6CB0@
+// bin: pc
+// va: 0x006D6CB0
+// what: Tests a ray (origin in EDI, direction in ESI) against the triangle whose three vertex pointers EDX gives, from either side, and writes the hit distance when the barycentric coordinates are valid.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00661AA0 (sub_00661AA0), matched by dnb4ever
+// adapted from pc:0x006D6F20 (sub_006D6F20), matched by dnb4ever
+// how: read
+// The callee is file-local and takes its arguments in registers; the matched caller sub_006D6F20 is kept below
+// so the compiler gives the callee the game's registers (edx = vertex pointers, esi = direction, edi = origin).
+
+extern "C" float DAT_00771364;
+extern "C" float DAT_0072F994;
+extern "C" float DAT_0072F548;
+
+struct Vec3 { float x, y, z; void sub_00401840(const Vec3*, const volatile Vec3*); };
+
+static __declspec(noinline) bool __cdecl sub_006D6CB0(const Vec3* p, const Vec3* n, const Vec3* const* tri, float* out)
+{
+    const Vec3* a = tri[0];
+    const Vec3* b = tri[1];
+    volatile Vec3 u = { b->x - a->x, b->y - a->y, b->z - a->z };
+    const Vec3* c = tri[2];
+    Vec3 v = { c->x - a->x, c->y - a->y, c->z - a->z };
+    Vec3 w = { v.z * n->y - v.y * n->z, v.x * n->z - v.z * n->x, v.y * n->x - v.x * n->y };
+    float dot = ((Vec3&)u).z * w.z + ((Vec3&)u).y * w.y + ((Vec3&)u).x * w.x;
+    volatile float t;
+    float rd;
+    Vec3 q, r;
+    if (dot > DAT_00771364) {
+        q.x = p->x - a->x; q.y = p->y - a->y; q.z = p->z - a->z;
+        t = q.z * w.z + q.y * w.y + q.x * w.x;
+        if (DAT_0072F994 > t) return false;
+        if (dot < t) return false;
+        r.x = q.y * ((Vec3&)u).z - q.z * ((Vec3&)u).y;
+        r.y = q.z * ((Vec3&)u).x - u.z * q.x;
+        r.z = q.x * ((Vec3&)u).y - q.y * ((Vec3&)u).x;
+        rd = r.z * n->z + r.y * n->y + r.x * n->x;
+        if (rd < DAT_0072F994) return false;
+        if (!(t + rd > dot)) goto success;
+        return false;
+    } else {
+        if (!(dot < DAT_0072F548)) goto fail;
+        q.x = p->x - a->x; q.y = p->y - a->y; q.z = p->z - a->z;
+        t = q.z * w.z + q.y * w.y + q.x * w.x;
+        if (t > DAT_0072F994) goto fail;
+        if (t < dot) goto fail;
+        r.sub_00401840(&q, &u);
+        rd = r.z * n->z + r.y * n->y + r.x * n->x;
+        if (rd > DAT_0072F994) goto fail;
+        if (t + rd < dot) goto fail;
+    }
+success:
+    *out = (r.z * v.z + r.y * v.y + r.x * v.x) / dot;
+    return true;
+fail:
+    return false;
+}
+
+// The caller (pc:0x006D6F20, matched by dnb4ever), kept so the static callee is compiled with its register arguments.
+struct Query { char pad[0x6c]; Vec3 origin, dir; float limit; void sub_006C70F0(float, void*, int); };
+struct Data { char pad[8]; Vec3* vertices; };
+struct Object { char pad[0x1c]; Data* data; };
+struct This_006D6F20 { unsigned short a, b, c; void sub_006D6F20(Query*, Object*, int); };
+void This_006D6F20::sub_006D6F20(Query* q, Object* o, int tag)
+{
+    const Vec3* tri[3]; Vec3* base = o->data->vertices;
+    tri[0] = &base[a]; tri[1] = &base[b]; tri[2] = &base[c];
+    float t;
+    if (sub_006D6CB0(&q->origin, &q->dir, tri, &t) && t >= DAT_0072F994 && t <= q->limit) q->sub_006C70F0(t, o, tag);
 }
 
 // ============================================================================
@@ -592776,6 +596526,55 @@ extern "C" bool __cdecl sub_006DFAA0(const char* name, int allocator)
     sub_006DF9E0(&drive, text, allocator);
     sub_006DF070(&DAT_0085CD04);
     return drive != 0;
+}
+
+// ============================================================================
+// [VERIFIED] sub_006DFB40 (0x006DFB40, 370 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resolves a parsed resource name, optionally loads a missing resource, then allocates and constructs a file object on it with the selected name part and the call
+// ============================================================================
+// verify: python portal/agent.py check work/pc_006DFB40_w6_1.cpp
+// bin: pc
+// va: 0x006DFB40
+// what: Resolves a parsed resource name, optionally loads a missing resource, then allocates and constructs a file object on it with the selected name part and the caller's open arguments.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006DFE80 (sub_006DFE80), matched by dnb4ever
+// how: read
+
+struct Obj {virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual signed char test();};
+struct Entry {Obj* volatile object;char pad[280];};
+struct File { File* sub_006E5350(Obj*, int, int, int, int, int, int, int, int); };
+extern "C" Entry DAT_0085AF24[];
+extern "C" char DAT_007F5B70,DAT_0085CD04;
+extern "C" int DAT_0085CD30;
+extern "C" void __cdecl sub_006DCB40(const char*,char*,char*,int*,int*);
+extern "C" void __cdecl sub_006DF080(void*);
+extern "C" void __cdecl sub_006DF070(void*);
+extern "C" int __cdecl sub_006DF970(const char*);
+extern "C" void __cdecl sub_006DFAA0(const char*,int);
+extern "C" File* __cdecl sub_006E4CC0(unsigned int);
+static __forceinline bool FindEntry(char* shortName, Entry*& outEntry) {
+sub_006DF080(&DAT_0085CD04);
+int index=sub_006DF970(shortName);
+if(index!=-1 && (outEntry=&DAT_0085AF24[index])->object) return true;
+if(DAT_007F5B70) {
+sub_006DF070(&DAT_0085CD04);sub_006DFAA0(shortName,DAT_0085CD30);sub_006DF080(&DAT_0085CD04);
+index=sub_006DF970(shortName);
+if(index>-1 && (outEntry=&DAT_0085AF24[index])->object) return true;
+}
+return false;
+}
+extern "C" void __cdecl sub_006DFB40(File** out,const char* input,int a3,int a4,int a5,int a6,int a7,int a8) {
+int n0=0,n1=0;char shortName[20],longName[260];
+sub_006DCB40(input,longName,shortName,&n1,&n0);
+Entry* entry;
+if(!FindEntry(shortName, entry)) {
+*out=0;sub_006DF070(&DAT_0085CD04);return;
+}
+int n=n1;if(entry->object->test()&0x80)n=n0;
+File* memory=sub_006E4CC0(360);
+*out=memory?memory->sub_006E5350(entry->object,n,a3,a4,a5,a6,a7,a8,1):0;
+sub_006DF070(&DAT_0085CD04);
 }
 
 // ============================================================================
@@ -600373,6 +604172,66 @@ int Class_006E8B20::sub_006E8B20(int a1) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_006E8B80 (0x006E8B80, 599 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Restores red-black tree balance after a deletion (byte colours) using recolouring and rotations, finishing with a black node.
+// ============================================================================
+// bin: pc
+// va: 0x006E8B80
+// what: Restores red-black tree balance after a deletion (byte colours) using recolouring and rotations, finishing with a black node.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x006F2600 (sub_006F2600), matched by dnb4ever
+// verify: python portal/agent.py check work/pc_006E8B80_w8_1.cpp --match sub_006E8B80@Tree
+
+struct Node { Node *left,*right,*parent; char color; };
+struct Tree {
+ Node *root; Node nil;
+ __forceinline void left(Node *x) {
+ Node *y=x->right; x->right=y->left;
+ if(y->left!=&nil)y->left->parent=x;
+ y->parent=x->parent;
+ if(x->parent==&nil)root=y;
+ else if(x==x->parent->left)x->parent->left=y;
+ else x->parent->right=y;
+ y->left=x; x->parent=y;
+ }
+ __forceinline void right(Node *x) {
+ Node *y=x->left; x->left=y->right;
+ if(y->right!=&nil)y->right->parent=x;
+ y->parent=x->parent;
+ if(x->parent==&nil)root=y;
+ else if(x==x->parent->left)x->parent->left=y;
+ else x->parent->right=y;
+ y->right=x; x->parent=y;
+ }
+ void sub_006E8B80(Node*x);
+};
+void Tree::sub_006E8B80(Node*x) {
+ while(x!=root && x->color==0) {
+ if(x==x->parent->left) {
+ Node*w=x->parent->right;
+ if(w->color==1){w->color=0;x->parent->color=1;left(x->parent);w=x->parent->right;}
+ if(w->left->color==0 && w->right->color==0){w->color=1;x=x->parent;}
+ else {
+ if(w->right->color==0){w->left->color=0;w->color=1;right(w);w=x->parent->right;}
+ w->color=x->parent->color;x->parent->color=0;w->right->color=0;
+ left(x->parent);x=root;
+ }
+ }else{
+ Node*w=x->parent->left;
+ if(w->color==1){w->color=0;x->parent->color=1;right(x->parent);w=x->parent->left;}
+ if(w->right->color==0 && w->left->color==0){w->color=1;x=x->parent;}
+ else {
+ if(w->left->color==0){w->right->color=0;w->color=1;left(w);w=x->parent->left;}
+ w->color=x->parent->color;x->parent->color=0;w->left->color=0;
+ right(x->parent);x=root;
+ }
+ }
+ }
+ x->color=0;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006E8DE0 (0x006E8DE0, 22 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -600747,49 +604606,62 @@ void Unk_006E9180::sub_006E9180(void) {
 
 // ============================================================================
 // [VERIFIED] sub_006E91B0 (0x006E91B0, 194 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Resizes a table, reinserts live entries and releases the old arrays.
 // ============================================================================
 // bin: pc
 // va: 0x006E91B0
-// tool: OpenAI Codex
-// what: Resizes a table, reinserts live entries and releases the old arrays.
+// what: Gives a hash table a new size: makes empty key and value arrays, puts every live entry from the old ones back in, and frees the old arrays.
+// tool: Claude Fable 5.1 (Claude Code)
 
-extern "C" void* __cdecl sub_0043CE00(unsigned);
-extern "C" void __cdecl sub_0043CE70(void*);
+// sub_006E91B0 (PC 0x006E91B0, 194 bytes)
+// The table's layout is the one its matched lookup 0x006E92A0 uses: values and keys side by side,
+// the address of m_Deleted marks a removed slot. The constructor 0x006E9550 calls this with the size.
 
-struct Class_006E91B0
+void* __cdecl OperatorNew(unsigned int size);
+void __cdecl OperatorDelete(void* block);
+
+// A table of values by key: values and keys side by side, size a power of two.
+class HashTable
 {
-    int* keys;
-    int* values;
-    int sentinel;
-    unsigned short capacity, m_Field0E, m_Field10;
-
-    void sub_006E95A0(int, int);
+public:
     void sub_006E91B0(int size);
+    void sub_006E95A0(unsigned int key, void* value);
+
+    void** m_Values;          // +0x00
+    unsigned int* m_Keys;     // +0x04
+    int m_Deleted;            // +0x08: its address marks a removed entry
+    unsigned short m_Size;    // +0x0C
+    unsigned short m_Count;   // +0x0E
+    unsigned short m_Field10; // +0x10
 };
 
-void Class_006E91B0::sub_006E91B0(int size)
+void HashTable::sub_006E91B0(int size)
 {
-    int* oldKeys = keys;
-    unsigned count = capacity;
-    int* oldValues = values;
+    void** oldValues = m_Values;
+    unsigned int* oldKeys = m_Keys;
+    unsigned int oldSize = m_Size;
+    unsigned int i;
 
-    capacity = (unsigned short)size;
-    keys = (int*)sub_0043CE00(capacity * 4);
-    values = (int*)sub_0043CE00(capacity * 4);
-    m_Field0E = m_Field10 = 0;
-    for (unsigned i = 0; i < capacity; ++i)
-        values[i] = keys[i] = 0;
-    if (oldKeys) {
-        int *k = oldKeys, *v = oldValues;
-        for (unsigned i = 0; i < count; ++i, ++k, ++v) {
-            int key = *k;
-            if (key && key != (int)&sentinel)
-                sub_006E95A0(*v, key);
+    m_Size = (unsigned short)size;
+    m_Values = (void**)OperatorNew(m_Size * sizeof(void*));
+    m_Keys = (unsigned int*)OperatorNew(m_Size * sizeof(unsigned int));
+    m_Field10 = 0;
+    m_Count = 0;
+    for (i = 0; i < m_Size; i++)
+    {
+        m_Values[i] = 0;
+        m_Keys[i] = 0;
+    }
+    if (oldValues)
+    {
+        for (i = 0; i < oldSize; i++)
+        {
+            if (oldValues[i] && oldValues[i] != &m_Deleted)
+                sub_006E95A0(oldKeys[i], oldValues[i]);
         }
-        sub_0043CE70(oldKeys);
-        sub_0043CE70(oldValues);
+        OperatorDelete(oldValues);
+        OperatorDelete(oldKeys);
     }
 }
 
@@ -623605,95 +627477,104 @@ void Class_00703850::sub_00703850() {
 
 // ============================================================================
 // [VERIFIED] sub_007038D0 (0x007038D0, 161 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
-// sub_007038D0 (PC 0x007038D0, 161 bytes)
-// Starter code written from the disassembly. Names and types are guesses; rename and
-// retype them as you work it out. Calls and globals already use their real addresses.
+// bin: pc
+// va: 0x007038D0
+// what: Resizes a vertex buffer to hold the given number of vertices: releases the old Direct3D buffer, then either creates a new one on the device or allocates system memory and queues the creation.
+// tool: Claude Fable 5.1 (Claude Code)
+// reviewer note (w5): the recorded text of RRutherrfordd (Founder) (starter register transcription) rewritten with the
+// Direct3D 9 interfaces in SDK order (slot 26 of the device is CreateVertexBuffer, slot 2 of a resource is Release),
+// malloc from the imported C run-time (reports/pc_imports.json: 0x0072F158 = msvcr71.dll malloc) and real members.
+#define _DLL
+#include <stdlib.h>
 
-struct Object
+struct IDirect3DVertexBuffer9
 {
-    virtual void vfunc_00();
-    virtual void vfunc_01();
-    virtual void __stdcall vfunc_02();
-    virtual void vfunc_03();
-    virtual void vfunc_04();
-    virtual void vfunc_05();
-    virtual void vfunc_06();
-    virtual void vfunc_07();
-    virtual void vfunc_08();
-    virtual void vfunc_09();
-    virtual void vfunc_10();
-    virtual void vfunc_11();
-    virtual void vfunc_12();
-    virtual void vfunc_13();
-    virtual void vfunc_14();
-    virtual void vfunc_15();
-    virtual void vfunc_16();
-    virtual void vfunc_17();
-    virtual void vfunc_18();
-    virtual void vfunc_19();
-    virtual void vfunc_20();
-    virtual void vfunc_21();
-    virtual void vfunc_22();
-    virtual void vfunc_23();
-    virtual void vfunc_24();
-    virtual void vfunc_25();
-    virtual int __stdcall vfunc_26(int, int, int, int, int, int);
+    virtual long __stdcall QueryInterface(void* riid, void** out);
+    virtual unsigned long __stdcall AddRef();
+    virtual unsigned long __stdcall Release();
 };
 
-extern "C" int DAT_0072F158;
-extern "C" void __cdecl sub_005E1BB0(int);
-extern "C" void __cdecl sub_00655210(int, int, int, int, int);
-extern "C" void __cdecl sub_00659E50(int, int);
-extern "C" void __cdecl sub_00659E70(int);
+struct IDirect3DDevice9
+{
+    virtual long __stdcall QueryInterface(void* riid, void** out);
+    virtual unsigned long __stdcall AddRef();
+    virtual unsigned long __stdcall Release();
+    virtual long __stdcall TestCooperativeLevel();
+    virtual unsigned int __stdcall GetAvailableTextureMem();
+    virtual long __stdcall EvictManagedResources();
+    virtual long __stdcall GetDirect3D(void** out);
+    virtual long __stdcall GetDeviceCaps(void* caps);
+    virtual long __stdcall GetDisplayMode(unsigned int swapChain, void* mode);
+    virtual long __stdcall GetCreationParameters(void* parameters);
+    virtual long __stdcall SetCursorProperties(unsigned int x, unsigned int y, void* bitmap);
+    virtual void __stdcall SetCursorPosition(int x, int y, unsigned int flags);
+    virtual int __stdcall ShowCursor(int show);
+    virtual long __stdcall CreateAdditionalSwapChain(void* parameters, void** swapChain);
+    virtual long __stdcall GetSwapChain(unsigned int index, void** swapChain);
+    virtual unsigned int __stdcall GetNumberOfSwapChains();
+    virtual long __stdcall Reset(void* parameters);
+    virtual long __stdcall Present(const void* source, const void* dest, void* window, const void* dirty);
+    virtual long __stdcall GetBackBuffer(unsigned int swapChain, unsigned int index, int type, void** surface);
+    virtual long __stdcall GetRasterStatus(unsigned int swapChain, void* status);
+    virtual long __stdcall SetDialogBoxMode(int enable);
+    virtual void __stdcall SetGammaRamp(unsigned int swapChain, unsigned int flags, const void* ramp);
+    virtual void __stdcall GetGammaRamp(unsigned int swapChain, void* ramp);
+    virtual long __stdcall CreateTexture(unsigned int w, unsigned int h, unsigned int levels, unsigned int usage, int format, int pool, void** texture, void** shared);
+    virtual long __stdcall CreateVolumeTexture(unsigned int w, unsigned int h, unsigned int d, unsigned int levels, unsigned int usage, int format, int pool, void** texture, void** shared);
+    virtual long __stdcall CreateCubeTexture(unsigned int edge, unsigned int levels, unsigned int usage, int format, int pool, void** texture, void** shared);
+    virtual long __stdcall CreateVertexBuffer(unsigned int length, unsigned int usage, unsigned int fvf, int pool, IDirect3DVertexBuffer9** buffer, void** shared);
+};
+
+// The vertex layout the buffer is for; +0x10 is the size of one vertex.
+struct VertexFormat
+{
+    char m_pad00[0x10];
+    int m_VertexSize;       // +0x10
+};
+
+void __cdecl sub_005E1BB0(long result);                                                      // checks a Direct3D result (empty in the retail build)
+bool __cdecl sub_00655210(int size, int flags, int, IDirect3DVertexBuffer9** buffer, void* memory);   // queues the buffer's creation
+void __cdecl sub_00659E50(IDirect3DVertexBuffer9* buffer, int size);                          // tells the resource tracker a buffer exists
+void __cdecl sub_00659E70(IDirect3DVertexBuffer9* buffer);                                   // ... and that one was released
 
 class Class_007038D0
 {
 public:
-    void sub_007038D0(int a1);
+    void sub_007038D0(int vertexCount);
     char m_pad00[0xC];
-    int m_Field0C; // +0x0C
+    IDirect3DDevice9* m_Device;         // +0x0C
     char m_pad10[0xC];
-    int m_Field1C; // +0x1C
+    int m_VertexCount;                  // +0x1C
     char m_pad20[0x10];
-    int m_Field30; // +0x30
+    IDirect3DVertexBuffer9* m_Buffer;   // +0x30
     char m_pad34[0x8];
-    int m_Field3C; // +0x3C
-    unsigned char m_Field40; // +0x40
+    VertexFormat* m_Format;             // +0x3C
+    bool m_Field40;                     // +0x40  set: create the Direct3D buffer at once; clear: system memory and a queued creation
     char m_pad41[0x3];
-    int m_Field44; // +0x44
+    void* m_Memory;                     // +0x44  the system-memory copy (malloc)
 };
 
-void Class_007038D0::sub_007038D0(int a1)
+void Class_007038D0::sub_007038D0(int vertexCount)
 {
-    int r_eax, r_edi, t3, t7, t9;
-
-    r_eax = a1;
-    r_edi = (int)(&m_Field30);
-    m_Field1C = a1;
-    r_eax = *(int*)r_edi;
-    if (r_eax) {
-        ((Object*)r_eax)->vfunc_02();
-        sub_00659E70(*(int*)r_edi);
+    m_VertexCount = vertexCount;
+    if (m_Buffer) {
+        m_Buffer->Release();
+        sub_00659E70(m_Buffer);
     }
-    r_eax = m_Field3C;
+    VertexFormat* format = m_Format;
     if (m_Field40) {
-        t3 = *(int*)(r_eax + 16);
-        r_eax = m_Field0C;
-        sub_005E1BB0(((Object*)r_eax)->vfunc_26(m_Field1C * t3, 8, 0, 1, r_edi, 0));
+        int vertexSize = format->m_VertexSize;
+        IDirect3DDevice9* device = m_Device;
+        sub_005E1BB0(device->CreateVertexBuffer(m_VertexCount * vertexSize, 8, 0, 1, &m_Buffer, 0));
     } else {
-        r_eax = *(int*)(r_eax + 16);
-        r_eax = ((int (__cdecl*)(int))DAT_0072F158)(m_Field1C * r_eax);
-        t7 = m_Field3C;
-        m_Field44 = r_eax;
-        t9 = r_eax;
-        r_eax = *(int*)(t7 + 16);
-        r_eax *= m_Field1C;
-        sub_00655210(r_eax, 520, 0, r_edi, t9);
+        int vertexSize = format->m_VertexSize;
+        void* memory = malloc(m_VertexCount * vertexSize);
+        m_Memory = memory;
+        sub_00655210(m_Format->m_VertexSize * m_VertexCount, 0x208, 0, &m_Buffer, memory);
     }
-    r_eax = *(int*)r_edi;
-    sub_00659E50(r_eax, *(int*)(m_Field3C + 16) * m_Field1C);
+    sub_00659E50(m_Buffer, m_Format->m_VertexSize * m_VertexCount);
 }
 
 // ============================================================================
@@ -624810,6 +628691,304 @@ void Foo::sub_007054B0(){
  Unk_007054B0_3* q = p->unk21c;
  Unk_007054B0_4* device = q->unk10;
  device->vtable[94](device,3,&arr,1);
+}
+
+// ============================================================================
+// [VERIFIED] sub_00705520 (0x00705520, 1337 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Uploads the layered shader's constants to the graphics device: four fixed vectors, the grey level, the scaled ambient light, the render colour, and the transfor
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00705520.cpp --va 0x00705520 --bin pc --match 'sub_00705520@Self'
+// bin: pc
+// va: 0x00705520
+// what: Uploads the layered shader's constants to the graphics device: four fixed vectors, the grey level, the scaled ambient light, the render colour, and the transformed direction and diffuse colour of four lights.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x00708350 (sub_00708350, the four-light constant upload), matched by gpt-6.2-sol
+// lead: the game's class map puts the function in pure3d::d3dLayeredShader (every caller is a method of it); `Self`
+// is kept as the matched neighbour's stand-in because nothing in the code itself names the class.
+
+namespace math {
+struct Vector{float x,y,z;void scale(float f){x*=f;y*=f;z*=f;}};
+struct Vector4 {float x,y,z,w;void set(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}Vector4(){}Vector4(float a,float b,float c,float d):x(a),y(b),z(c),w(d){}};
+struct Matrix{float m[16];void sub_006614D0(const Matrix&,const Matrix&);void sub_00661650(const Matrix&,const Matrix&);void sub_00660F00();void sub_006618C0();void Transform(const Vector4*,Vector4*);void sub_00661260(const struct Vector*,struct Vector*) const;};
+}
+extern "C" {
+extern float DAT_0073EDF0,DAT_007359B0,DAT_007FC020;
+extern float DAT_007EC4F0,DAT_007EC4F4,DAT_007EC4F8,DAT_007EC4A4,DAT_007EC4A8,DAT_007EC4AC;
+union Color {unsigned packed;unsigned char c[4];};extern Color DAT_00830A50;
+}
+struct Device{virtual void __stdcall d0();
+virtual void __stdcall d1();
+virtual void __stdcall d2();
+virtual void __stdcall d3();
+virtual void __stdcall d4();
+virtual void __stdcall d5();
+virtual void __stdcall d6();
+virtual void __stdcall d7();
+virtual void __stdcall d8();
+virtual void __stdcall d9();
+virtual void __stdcall d10();
+virtual void __stdcall d11();
+virtual void __stdcall d12();
+virtual void __stdcall d13();
+virtual void __stdcall d14();
+virtual void __stdcall d15();
+virtual void __stdcall d16();
+virtual void __stdcall d17();
+virtual void __stdcall d18();
+virtual void __stdcall d19();
+virtual void __stdcall d20();
+virtual void __stdcall d21();
+virtual void __stdcall d22();
+virtual void __stdcall d23();
+virtual void __stdcall d24();
+virtual void __stdcall d25();
+virtual void __stdcall d26();
+virtual void __stdcall d27();
+virtual void __stdcall d28();
+virtual void __stdcall d29();
+virtual void __stdcall d30();
+virtual void __stdcall d31();
+virtual void __stdcall d32();
+virtual void __stdcall d33();
+virtual void __stdcall d34();
+virtual void __stdcall d35();
+virtual void __stdcall d36();
+virtual void __stdcall d37();
+virtual void __stdcall d38();
+virtual void __stdcall d39();
+virtual void __stdcall d40();
+virtual void __stdcall d41();
+virtual void __stdcall d42();
+virtual void __stdcall d43();
+virtual void __stdcall d44();
+virtual int __stdcall get(int,void*);
+virtual void __stdcall d46();
+virtual void __stdcall d47();
+virtual void __stdcall d48();
+virtual void __stdcall d49();
+virtual void __stdcall d50();
+virtual void __stdcall d51();
+virtual int __stdcall light(unsigned,void*);
+virtual void __stdcall d53();
+virtual void __stdcall d54();
+virtual void __stdcall d55();
+virtual void __stdcall d56();
+virtual void __stdcall d57();
+virtual void __stdcall d58();
+virtual void __stdcall d59();
+virtual void __stdcall d60();
+virtual void __stdcall d61();
+virtual void __stdcall d62();
+virtual void __stdcall d63();
+virtual void __stdcall d64();
+virtual void __stdcall d65();
+virtual void __stdcall d66();
+virtual void __stdcall d67();
+virtual void __stdcall d68();
+virtual void __stdcall d69();
+virtual void __stdcall d70();
+virtual void __stdcall d71();
+virtual void __stdcall d72();
+virtual void __stdcall d73();
+virtual void __stdcall d74();
+virtual void __stdcall d75();
+virtual void __stdcall d76();
+virtual void __stdcall d77();
+virtual void __stdcall d78();
+virtual void __stdcall d79();
+virtual void __stdcall d80();
+virtual void __stdcall d81();
+virtual void __stdcall d82();
+virtual void __stdcall d83();
+virtual void __stdcall d84();
+virtual void __stdcall d85();
+virtual void __stdcall d86();
+virtual void __stdcall d87();
+virtual void __stdcall d88();
+virtual void __stdcall d89();
+virtual void __stdcall d90();
+virtual void __stdcall d91();
+virtual void __stdcall d92();
+virtual void __stdcall d93();
+virtual int __stdcall set(int,const void*,int);};
+struct Holder{char pad[16];Device*device;};
+struct Render{virtual void r0();
+virtual void r1();
+virtual void r2();
+virtual void r3();
+virtual void r4();
+virtual void r5();
+virtual void r6();
+virtual void r7();
+virtual void r8();
+virtual void r9();
+virtual void r10();
+virtual void r11();
+virtual void r12();
+virtual void r13();
+virtual void r14();
+virtual void r15();
+virtual void r16();
+virtual void r17();
+virtual void r18();
+virtual void r19();
+virtual void r20();
+virtual void r21();
+virtual const math::Matrix& matrix22();
+virtual void r23();
+virtual void r24();
+virtual void r25();
+virtual void r26();
+virtual void r27();
+virtual void r28();
+virtual void r29();
+virtual void r30();
+virtual void r31();
+virtual void r32();
+virtual void r33();
+virtual void r34();
+virtual void r35();
+virtual void r36();
+virtual void r37();
+virtual void r38();
+virtual void r39();
+virtual void r40();
+virtual void r41();
+virtual void r42();
+virtual void r43();
+virtual const unsigned* color(unsigned*);
+virtual void r45();
+virtual void r46();
+virtual void r47();
+virtual void r48();
+virtual void r49();
+virtual void r50();
+virtual void r51();
+virtual void r52();
+virtual void r53();
+virtual void r54();
+virtual void r55();
+virtual void r56();
+virtual void r57();
+virtual void r58();
+virtual void r59();
+virtual void r60();
+virtual void r61();
+virtual void r62();
+virtual void r63();
+virtual void r64();
+virtual void r65();
+virtual void r66();
+virtual void r67();
+virtual void r68();
+virtual void r69();
+virtual void r70();
+virtual void r71();
+virtual void r72();
+virtual void r73();
+virtual void r74();
+virtual void r75();
+virtual void r76();
+virtual void r77();
+virtual void r78();
+virtual void r79();
+virtual void r80();
+virtual void r81();
+virtual void r82();
+virtual void r83();
+virtual void r84();
+virtual void r85();
+virtual void r86();
+virtual void r87();
+virtual void r88();
+virtual void depth(float*,float*,float*);
+virtual void r90();
+virtual unsigned amount();
+virtual void r92();
+virtual void r93();
+virtual void r94();
+virtual void r95();
+virtual void r96();
+virtual void r97();
+virtual void r98();
+virtual void r99();
+virtual void r100();
+virtual void r101();
+virtual void r102();
+virtual void r103();
+virtual void r104();
+virtual void r105();
+virtual void r106();
+virtual bool enabled();
+virtual void r108();
+virtual void r109();
+virtual void r110();
+virtual void r111();
+virtual void r112();
+virtual void r113();
+virtual const math::Matrix& matrix();char pad[0x21c-4];Holder*holder;void sub_0064BD40(int*,int);};
+struct Self{char pad[16];Render*render;void sub_00705520();};
+extern "C"{extern float DAT_007495E8,DAT_007EC4BC,DAT_007EC4B0;}
+struct tColour{unsigned c;};
+static __declspec(noinline) void sub_006495D0(math::Vector4*self,tColour colour){
+ register unsigned int r=(colour.c>>16)&255,g=(colour.c>>8)&255,b=colour.c&255,a=colour.c>>24;
+ self->x=(float)r*DAT_007359B0;self->y=(float)g*DAT_007359B0;self->z=(float)b*DAT_007359B0;self->w=(float)a*DAT_007359B0;
+}
+struct Light {int type;math::Vector4 diffuse,specular,ambient;math::Vector position,direction;float range,falloff,a0,a1,a2,theta,phi;};
+struct Work{
+ math::Vector ambient;unsigned color;int indices[4];
+ math::Vector4 zero;
+ math::Vector scaled;
+ math::Vector4 ones;
+ math::Vector dir3,dir0,dir2,dir1;
+ math::Vector4 ramp,weights,grey;
+ math::Vector rot3,rot1,rot2,rot0;
+ math::Vector4 converted;
+ math::Matrix inverse;
+ Light l0,l1,l3,l2;
+ math::Matrix projection,view,product;
+};
+void Self::sub_00705520(){
+ Work f;
+ register Device*d=render->holder->device;
+ render->sub_0064BD40(f.indices,0);
+ d->light(f.indices[0]==-1?0:f.indices[0],&f.l0);
+ d->light(f.indices[1]==-1?0:f.indices[1],&f.l1);
+ d->light(f.indices[2]==-1?0:f.indices[2],&f.l2);
+ d->light(f.indices[3]==-1?0:f.indices[3],&f.l3);
+ f.zero.set(0,0,0,0);
+ sub_006495D0(&f.converted,*(const tColour*)render->color(&f.color));
+ d->get(256,&f.view);d->get(2,&f.projection);
+ f.product.sub_006614D0(f.view,f.projection);
+ f.inverse=f.product;f.inverse.sub_006618C0();
+ f.dir0=f.l0.direction;f.dir1=f.l1.direction;f.dir2=f.l2.direction;f.dir3=f.l3.direction;
+ f.inverse.sub_00661260(&f.dir0,&f.rot0);f.inverse.sub_00661260(&f.dir1,&f.rot1);
+ f.inverse.sub_00661260(&f.dir2,&f.rot2);f.inverse.sub_00661260(&f.dir3,&f.rot3);
+ f.scaled.x=DAT_007EC4F0;f.scaled.y=DAT_007EC4F4;f.scaled.z=DAT_007EC4F8;
+ f.scaled.scale(DAT_007495E8);
+ render->matrix22().sub_00661260(&f.scaled,&f.ambient);
+ f.inverse.sub_00661260(&f.ambient,&f.ambient);
+ unsigned packed=DAT_00830A50.packed;
+ int green=(int)((packed>>8)&255)*149;
+ packed &= 255;
+ int red=(int)packed*29;
+ int blue=DAT_00830A50.c[2]*76;
+ f.color=(green>>8)+(red>>8)+(blue>>8);
+ f.ambient.scale((float)(int)f.color*DAT_007359B0*DAT_007EC4BC);
+ f.ones.set(1.0f,1.0f,1.0f,1.0f);
+ f.ramp.set(0.0f,0.5f,1.0f,1000.0f);
+ f.grey.set(DAT_007EC4B0,DAT_007EC4B0,DAT_007EC4B0,1.0f);
+ f.weights.set(0.2968f,0.5943f,0.1176f,1.0f);
+ d->set(0,&f.ramp,1);d->set(7,&f.ones,1);d->set(8,&f.ones,1);d->set(18,&f.grey,1);d->set(19,&f.weights,1);
+ d->set(42,&f.ambient,1);d->set(29,&f.converted,1);d->set(30,&f.rot0,1);
+ d->set(32,f.indices[0]==-1?(void*)&f.zero:(void*)&f.l0.diffuse,1);
+ d->set(33,&f.rot1,1);
+ d->set(35,f.indices[1]==-1?(void*)&f.zero:(void*)&f.l1.diffuse,1);
+ d->set(36,&f.rot2,1);
+ d->set(38,f.indices[2]==-1?(void*)&f.zero:(void*)&f.l2.diffuse,1);
+ d->set(39,&f.rot3,1);
+ d->set(41,f.indices[3]==-1?(void*)&f.zero:(void*)&f.l3.diffuse,1);
 }
 
 // ============================================================================

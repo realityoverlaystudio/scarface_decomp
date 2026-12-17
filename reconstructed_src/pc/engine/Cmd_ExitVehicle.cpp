@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/Cmd_ExitVehicle.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/Cmd_ExitVehicle.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -35,6 +33,82 @@ extern "C" void __stdcall sub_0053C1A0(int unused, int obj)
         }
     }
     return;
+}
+
+// ============================================================================
+// [VERIFIED] AICommands::Cmd_ExitVehicle::vfunc_04 (0x0053C980, 209 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: AI command exit vehicle: tells whether the character can leave, given the seat the command names (one seat, or every seat but the driver's for 7, every seat for
+// ============================================================================
+// bin: pc
+// va: 0x0053C980
+// what: AI command exit vehicle: tells whether the character can leave, given the seat the command names (one seat, or every seat but the driver's for 7, every seat for 8): false while someone in that seat is still in a vehicle.
+// tool: Claude Fable 5.1 (Claude Code)
+// adapted from pc:0x0053CA60 (AICommands::Cmd_ExitVehicle::vfunc_02), matched by dnb4ever
+// verify: python portal/verify.py reports/to_submit/pc_0053C980.cpp --va 0x0053C980 --bin pc --match 'vfunc_04@Cmd_ExitVehicle@AICommands@'
+
+// AICommands::Cmd_ExitVehicle::vfunc_04 (PC 0x0053C980, 209 bytes)
+// The same seat walk as vfunc_02 (0x0053CA60) without the +0x284 test: instead of resetting each
+// occupant it returns false as soon as one is still in a vehicle, and `== 0` of the vehicle call
+// gives the neg/sbb/add tail. The no-vehicle case and the empty-seat case share the one `return true`
+// at the end (the seat walks keep their own): that shared exit is why EDI is saved in the prologue.
+
+struct Character;
+struct VehicleSeats { Character* sub_00637370(int seat); };
+struct Vehicle { VehicleSeats* sub_00636650(); };
+struct Character { Vehicle* sub_005755D0(); };
+
+namespace AICommands {
+
+class Cmd_ExitVehicle
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual bool vfunc_04(int a1, Character* character);
+    int m_Field04;  // +0x04
+    int m_Field08;  // +0x08: the seat
+};
+
+bool Cmd_ExitVehicle::vfunc_04(int a1, Character* character)
+{
+    Vehicle* vehicle = character->sub_005755D0();
+    if (vehicle) {
+        VehicleSeats* seats = vehicle->sub_00636650();
+        int seat = m_Field08;
+        if (seat != 6 && seat != 0) {
+            if (seat == 7) {
+                int index = 1;
+                do {
+                    Character* other = seats->sub_00637370(index);
+                    if (other && other->sub_005755D0())
+                        return false;
+                    index += 1;
+                } while (index < 6);
+                return true;
+            }
+            if (seat == 8) {
+                int index = 0;
+                do {
+                    Character* other = seats->sub_00637370(index);
+                    if (other && other->sub_005755D0())
+                        return false;
+                    index += 1;
+                } while (index < 6);
+                return true;
+            }
+            Character* other = seats->sub_00637370(seat);
+            if (other)
+                return other->sub_005755D0() == 0;
+        } else {
+            return character->sub_005755D0() == 0;
+        }
+    }
+    return true;
+}
+
 }
 
 // ============================================================================
