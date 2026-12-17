@@ -5,8 +5,29 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T00:08:50Z</updated>
+  <updated>2026-12-17T00:53:29Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_004F7780 (PC, 124 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004F7780"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004F7780</id>
+    <updated>2026-12-17T00:53:29Z</updated>
+    <summary>Initializes the tutorial manager and registers its secondary interface. 0x004F7780 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006D1060 (PC, 376 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D1060"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D1060</id>
+    <updated>2026-12-17T00:49:46Z</updated>
+    <summary>0x006D1060 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00442580 (PC, 122 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00442580"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00442580</id>
+    <updated>2026-12-17T00:47:28Z</updated>
+    <summary>0x00442580 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_0067BD70 (PC, 107 bytes) by dnb4ever</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0067BD70"/>
@@ -335,26 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F3810</id>
     <updated>2026-12-16T16:07:57Z</updated>
     <summary>Randomly selects items or conditionally deselects them to approach a requested count, then counts selected items with seven low state bits clear. 0x005F3810 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005EE440 (PC, 202 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005EE440"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005EE440</id>
-    <updated>2026-12-16T16:07:57Z</updated>
-    <summary>Conditionally submits a named request with stored data and invokes two helper routines, then clears the global trigger flag. 0x005EE440 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>EffectsObject::vfunc_04 (PC, 285 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005E8C60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005E8C60</id>
-    <updated>2026-12-16T16:07:56Z</updated>
-    <summary>Updates the base mode, resolves a missing object reference, and, when enabled, replaces a resource and passes it a data block from a table search. 0x005E8C60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005E81B0 (PC, 371 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005E81B0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005E81B0</id>
-    <updated>2026-12-16T16:07:56Z</updated>
-    <summary>Initializes the base object and default fields, clears its position, and allocates six records with zeroed positions and selected fields. 0x005E81B0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

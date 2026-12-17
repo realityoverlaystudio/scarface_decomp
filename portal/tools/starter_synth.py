@@ -1362,6 +1362,7 @@ class Lifter:
         self.frame_layout = False              # optional reading with holes between members and bounded buffers
         self.frame_top: Optional[int] = None   # depth before the first frame allocation, below saved registers
         self.temp_esp = False
+        self.integer_division = False
         self.aligned_frame = False
         self.cdecl_frame = False
         self.stack_hints: Optional[Set[str]] = None
@@ -1404,6 +1405,7 @@ class Lifter:
                                                 # a synthetic inline constructor of the member it builds
         self.eh_inline: List[dict] = []         # blocks extracted by that reading (validated again in render)
         self.eh_seg_prefix: List[S] = []        # statements before the current state segment (identity snapshot)
+        self.implicit_base = False
         self.eh_base_record = False             # the base class declared from the record alone (no ctor call seen)
         self.base: Optional[dict] = None        # the base class, once its constructor or destructor is seen
         self.own_vt = False                     # it stored its own class's vtable
@@ -2366,12 +2368,44 @@ class Lifter:
             if c is None:
                 return False
             return self.store(ops[0], c)
+        if self.integer_division and mn in ("div", "idiv") and self.i and self._simple_divisor(x):
+            # General EDX:EAX division needs a 64-bit operand. Only lift the
+            # common 32-bit patterns with a known high half and no intervening branch.
+            prev = self.insns[self.i - 1]
+            zero = prev.mn in ("xor", "sub") and len(prev.ops) == 2 and all(
+                isinstance(o, Reg) and o.name == "edx" for o in prev.ops)
+            if (mn == "idiv" and prev.mn == "cdq") or (mn == "div" and zero):
+                dividend = self.reg.get("eax")
+                divisor = self.value(ops[0])
+                if dividend is None or divisor is None or isinstance(dividend, Unknown) or isinstance(divisor, Unknown):
+                    return False
+                # Snapshot both inputs before assigning either output.
+                a, b = self.define(dividend), self.define(divisor)
+                if mn == "div":
+                    a = Cast("uint", a)
+                else:
+                    a = Cast("int", a) if a.t(self) == "uint" else a
+                    b = Cast("int", b) if b.t(self) == "uint" else b
+                self.set_reg("eax", Bin("/", a, b))
+                self.set_reg("edx", Bin("%", a, b))
+                self.flags = None
+                return True
         if mn == "cdq":
+            if self.integer_division and self.i + 1 < len(self.insns):
+                nxt = self.insns[self.i + 1]
+                if nxt.mn == "idiv" and self._simple_divisor(nxt):
+                    return True
             self.set_reg("edx", Unknown("edx (sign of eax)"))
             return False
         if mn.startswith("f"):
             return self.do_fpu(x)
         return False
+
+    def _simple_divisor(self, x: Insn) -> bool:
+        """Only a 32-bit divisor independent of the cleared or sign-extended high half."""
+        return (x.mn in ("div", "idiv") and x.off not in self.targets and len(x.ops) == 1
+                and isinstance(x.ops[0], (Reg, Mem)) and x.ops[0].size == 4
+                and "edx" not in _regs_in(x.ops[0]))
 
     def do_sse(self, x: Insn) -> bool:
         """Single-float SSE code: the registers hold float values, so it reads as plain float C++."""
@@ -2952,6 +2986,15 @@ class Lifter:
                 self.eh_declared.add(off)
                 self._member_class(off, int(o["calls"], 16), None, [])
 
+    def _base_register_setup(self, args: List[E]) -> bool:
+        """An instruction may initialize a register before the base constructor."""
+        return (self.implicit_base and self.eh_base is not None and self.eh_state == -1
+                and self.eh_base.get("state") == 0
+                and all(isinstance(st, SAssign) and st.op == "=" and isinstance(st.lhs, Var)
+                        and st.lhs.name.startswith("r_") and isinstance(st.rhs, (Arg, Num, This))
+                        for st in self.stmts)
+                and all(isinstance(a, (Arg, Num)) for a in args))
+
     def cdtor_call(self, x: Insn, obj: E, args: List[E]) -> bool:
         """In a constructor or destructor with an exception frame: the calls that build or destroy the base
         class and the members with destructors are the compiler's, made from the class's declaration."""
@@ -2963,13 +3006,18 @@ class Lifter:
                 if "calls" in o}
         if self.cdtor == "ctor":
             if isinstance(obj, This) and self.base is None and not self.own_vt and not self.sub_calls \
-                    and not self.stmts_real():
+                    and (not self.stmts_real() or self._base_register_setup(args)):
                 # the first thing a constructor does: its base class's constructor
                 self.flush()
                 bd = int(self.eh_base["calls"], 16) if self.eh_base and "calls" in self.eh_base else None
                 self.base = {"ctor": to, "dtor": bd,
                              "types": ["double" if a.t(self) in ("float", "double") else "int" for a in args]}
-                self.stmts.append(SInit(None, args))
+                # Only register copies with no side effects may precede the base call.
+                # The initializer cannot name any variable from the constructor body.
+                if self.implicit_base and self.stmts_real():
+                    self.stmts.insert(0, SInit(None, args))
+                else:
+                    self.stmts.append(SInit(None, args))
                 self.sub_calls += 1
                 self._after_hidden_call()
                 return True
@@ -5364,9 +5412,92 @@ def _expression_readings(disasm: Sequence[str]):
         yield "zero_arm"
     if ops.count("and") >= 2 and "jne" in branches:
         yield "int64test"
+    if any(re.search(r": (?:66 8[13]|80) .*\| cmp \[.+\], -", line) for line in disasm):
+        yield "narrow_cmp"
 
 
-def scalar_spill_reading(cpp: str) -> str:
+def secondary_base_reading(cpp: str) -> Optional[str]:
+    """A secondary base's vptr is overwritten when the derived object takes over.
+    Require consecutive distinct pointer stores just after the primary vptr,
+    and an address passed on without reading the overwritten field as data.
+    """
+    decl = "    int m_Field04; // +0x04\n"
+    ref = "(&m_Field04)"
+    if decl not in cpp or ref not in cpp or "SecondaryBase" in cpp:
+        return None
+    cls = re.search(r"^class \w+ : public Class_[0-9A-F]{8}\n\{\npublic:\n", cpp, re.M)
+    if not cls:
+        return None
+    stores = re.search(r"^    m_Field04 = \(int\)(DAT_[0-9A-F]{8});\n"
+                       r"    m_Field04 = \(int\)(DAT_[0-9A-F]{8});\n", cpp, re.M)
+    if not stores or stores[1] == stores[2]:
+        return None
+    body = cpp.replace(decl, "", 1).replace(stores[0], "", 1)
+    body = body.replace(ref, "(static_cast<SecondaryBase*>(this))")
+    if "m_Field04" in body:
+        return None
+    base = ("struct SecondaryBase\n{\n    virtual void secondary_method();\n};\n\n"
+            + cls[0].replace("\n{", ", public SecondaryBase\n{")
+            + "    virtual void secondary_method();\n")
+    return body.replace(cls[0], base, 1)
+
+
+def ordered_frame_reading(cpp: str, *, allocation: int = 0) -> str:
+    """Try a record spanning observed slots when a local address escapes.
+
+    Separately declared buffers and scalars can be reordered or promoted by
+    VC7.1. Keep each type and extent but place them in observed address order.
+    By default reserve gaps between known objects. A separate reading can
+    extend a trailing escaped array up to a known allocation boundary.
+    """
+    if "&local_" not in cpp or "exception frame" in cpp or re.search(r"\bframe\b", cpp):
+        return cpp
+    # Match only the lifter's top-level local declarations, not nested scopes.
+    decl = re.compile(r"^    ((?:unsigned )?(?:int|char|short)|float|double) "
+                      r"(local_\w+(?:\[\d+\])?(?:, \w+(?:\[\d+\])?)*);\n", re.M)
+    start = decl.search(cpp)
+    if not start:
+        return cpp
+    fields, names = [], set()
+
+    def collect(match):
+        kind, variables = match.groups()
+        width = {"char": 1, "short": 2, "double": 8}.get(kind.split()[-1], 4)
+        keep = []
+        for var in variables.split(", "):
+            local = re.fullmatch(r"(local_([0-9A-F]+))(?:\[(\d+)\])?", var)
+            if not local:
+                keep.append(var)
+                continue
+            names.add(local[1])
+            fields.append((int(local[2], 16), width, width * int(local[3] or 1), kind, var))
+        return f"    {kind} {', '.join(keep)};\n" if keep else ""
+
+    body = decl.sub(collect, cpp[start.start():])
+    escaped = set(re.findall(r"&\s*(local_[A-F0-9]+)\b", body))
+    if len(names) < 2 or len(fields) != len(names) or not names & escaped:
+        return cpp
+    fields.sort(reverse=True)
+    cursor = fields[0][0]
+    if cursor % 4:
+        return cpp
+    lines = ["    struct {"]
+    for off, width, length, kind, var in fields:
+        if off % min(width, 4) or off > cursor or length > off:
+            return cpp                  # overlapping slots or incompatible alignment
+        if off < cursor:
+            lines.append(f"        char gap_{cursor:X}[{cursor - off}];")
+        lines.append(f"        {kind} {var};")
+        cursor = off - length
+    if (allocation == fields[0][0] and cursor and "[" in var
+            and var.split("[", 1)[0] in escaped):
+        lines.append(f"        char gap_{cursor:X}[{cursor}];")
+    lines.append("    } frame;")
+    body = re.sub(r"\blocal_[A-F0-9]+\b", lambda m: "frame." + m[0] if m[0] in names else m[0], body)
+    return cpp[:start.start()] + "\n".join(lines) + "\n" + body
+
+
+def scalar_spill_reading(cpp: str, *, mixed: bool = False) -> str:
     """Try keeping scalar stack traffic that VC7.1 folds into registers.
 
     Only qualify the lifter's plain stack locals. Address-taken variables can
@@ -5390,8 +5521,44 @@ def scalar_spill_reading(cpp: str) -> str:
         plain = f"    {typ} {', '.join(keep)};\n" if keep else ""
         return plain + f"    volatile {typ} {', '.join(stack)};"
 
-    return re.sub(r"^    ((?:unsigned )?(?:int|float|double|short|char)) (local_[A-F0-9]+(?:, \w+)*);$",
-                  split_decl, cpp, flags=re.M)
+    # An array can share a declaration with scalars. Let split_decl leave its
+    # type and bound alone, even when it is the first declarator.
+    bound = r"(?:\[\d+\])?" if mixed else ""
+    return re.sub(r"^    ((?:unsigned )?(?:int|float|double|short|char)) "
+                  rf"(local_[A-F0-9]+{bound}(?:, \w+{bound})*);$", split_decl, cpp, flags=re.M)
+
+
+def mixed_spill_readings(readings: Sequence[str]):
+    """Try one extra layout alongside the original, without multiplying all options."""
+    first = readings[0]
+    if "exception frame" in first or "&local_" not in first:
+        return
+    for index, code in enumerate(readings):
+        if "    volatile " in code:
+            continue
+        if ".field_" not in code and not re.search(r"local_[A-F0-9]+\[\d+\]", code):
+            continue
+        result = scalar_spill_reading(code, mixed=True)
+        if result != code and result not in readings:
+            yield result
+            if index:
+                return
+
+
+def branch_return_reading(cpp: str) -> Optional[str]:
+    """VC7.1 may reverse two shared Boolean exits depending on branch spelling.
+
+    Keep both labels and both destinations. Use a negation of the entire test
+    so comparisons involving floating point retain their unordered behavior.
+    """
+    match = re.search(r"^    if \(([^\n]+)\) goto (L_[0-9A-F]+);\n"
+                      r"(L_[0-9A-F]+):\n    return (true|false);\n"
+                      r"\2:\n    return (true|false);$", cpp, re.M)
+    if not match or match[4] == match[5]:
+        return None
+    condition, taken, fall = match.group(1, 2, 3)
+    flipped = f"!({condition})"
+    return cpp[:match.start()] + f"    if ({flipped}) goto {fall};\n    goto {taken};\n" + cpp[match.start(3):]
 
 
 def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Sequence[str], relocs=None) -> List[str]:
@@ -5449,6 +5616,8 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
                     out.append(code)
             except Exception:
                 pass
+    if out and re.search(r"// TODO: i?div ", out[0]):
+        add_reading(integer_division=True)
     for reading in _expression_readings(disasm):
         for kw in (ordinary[:2] if reading == "reg_update" else ordinary):
             add_reading(**{reading: True}, **kw)
@@ -5545,13 +5714,41 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         if "records" in frame_hints:
             for flip in (False, True):
                 add_reading(flip_value=flip, frame_layout=True, frame_records=True)
+        if "implicit_base" in eh_hints:
+            start = len(out)
+            add_reading(implicit_base=True)
+            if "base_members" in eh_hints:
+                add_reading(implicit_base=True, eh_member_decl=True)
+                add_reading(implicit_base=True, eh_inline_ctor=True)
+            for base in out[start:]:
+                second = secondary_base_reading(base)
+                if second and second not in out:
+                    out.append(second)
+        for base in out[:4]:
+            inverted = branch_return_reading(base)
+            if inverted and inverted not in out:
+                out.append(inverted)
+        if "factory" in eh_hints and "new_value" in eh_hints:
+            add_reading(factory=True)
         if "new_layout" in eh_hints:
             for kw in ({}, {"real_ctors": True}, {"flip_value": True}):
                 add_reading(eh_new_layout=True, **kw)
         if key == "pc" and any("| sub esp," in line or line.endswith("| push ecx") for line in disasm[:8]):
+            ordered = ordered_frame_reading(out[0])
+            if ordered not in out:
+                out.append(ordered)
+                # A reservation before any pushes gives unambiguous bounds.
+                first = re.search(r"\| sub esp, (0x[\da-fA-F]+|\d+)$", disasm[0])
+                if first:
+                    bounded = ordered_frame_reading(out[0], allocation=int(first[1], 0))
+                    if bounded not in out:
+                        out.append(bounded)
             spilled = scalar_spill_reading(out[0])
             if spilled not in out:
                 out.append(spilled)
+            for code in mixed_spill_readings(tuple(out)):
+                if code not in out:
+                    out.append(code)
     return out
 
 
@@ -5839,12 +6036,13 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
                use_shapes: bool = False, eh_member_decl: bool = False,
                eh_inline_ctor: bool = False, dynamic_casts: bool = False,
                eh_slot_reuse: bool = False, eh_depth_fix: bool = False,
-               reg_update: bool = False, loopcounter: bool = False,
-               zero_arm: bool = False, int64test: bool = False,
+               reg_update: bool = False, loopcounter: bool = False, factory: bool = False,
+               zero_arm: bool = False, int64test: bool = False, narrow_cmp: bool = False,
                frame_layout: bool = False, temp_esp: bool = False,
                _eh_hints: Optional[Set[str]] = None, eh_new_layout: bool = False,
                aligned_frame: bool = False, cdecl_frame: bool = False,
-               frame_records: bool = False, _frame_hints: Optional[Set[str]] = None) -> str:
+               frame_records: bool = False, _frame_hints: Optional[Set[str]] = None,
+               implicit_base: bool = False, integer_division: bool = False) -> str:
     m = re.search(r"0x([0-9A-Fa-f]+)", va_label or "")
     va = int(m.group(1), 16) if m else None
     symbol = _constructor_label(symbol, va)
@@ -5852,13 +6050,24 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
     if thunk:
         return render_thunk(symbol, va_label, va, len(target), *thunk)
     game = (va_label or "").split(" 0x")[0].strip().lower() if " 0x" in (va_label or "") else ""
-    mapped_symbol = _apply_class_map(symbol, game, va)
+    mapped_symbol = symbol if factory else _apply_class_map(symbol, game, va)
     class_mapped = mapped_symbol != symbol
     symbol = mapped_symbol
     plain_locals = set()
     no_cdtor = False
     while True:
         insns = parse_disasm(disasm)
+        if narrow_cmp:
+            for x, y in zip(insns, insns[1:]):
+                if x.mn == "cmp" and y.mn in ("je", "jne") and len(x.ops) == 2 \
+                        and isinstance(x.ops[0], Mem) and isinstance(x.ops[1], Imm) and s32(x.ops[1].value) < 0:
+                    # A negative literal can lose its size prefix in the disassembly.
+                    # Compare as unsigned at the width encoded by the instruction.
+                    prefix = target[x.off:x.off + 2]
+                    size = 1 if prefix[:1] == b"\x80" else 2 if prefix in (b"\x66\x81", b"\x66\x83") else 0
+                    if size:
+                        x.ops[0].size = size
+                        x.ops[1].value &= (1 << (size * 8)) - 1
         insns = jump_tables(insns, target, va)
         attach_relocs(insns, target, va, relocs)
         mark_ftol(insns)
@@ -5871,6 +6080,7 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.real_ctors = real_ctors
         lf.use_shapes = use_shapes
         lf.reg_update = reg_update
+        lf.factory = factory
         lf.loopcounter = loopcounter
         lf.zeroarm = zero_arm
         lf.int64test = int64test
@@ -5882,6 +6092,7 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.frame_hints = _frame_hints
         lf.local_records = {}
         lf.temp_esp = temp_esp
+        lf.integer_division = integer_division
         lf.aligned_frame = aligned_frame
         lf.cdecl_frame = cdecl_frame
         lf.stack_hints = _eh_hints
@@ -5890,6 +6101,7 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.eh_new_layout = eh_new_layout
         lf.eh_slot_reuse = eh_slot_reuse
         lf.eh_depth_fix = eh_depth_fix
+        lf.implicit_base = implicit_base
         lf.eh_hints = _eh_hints if lf.eh else None
         lf.has_vptr = lf.own_slot is not None
         lf.byte_ret = any(x.mn == "mov" and x.ops and isinstance(x.ops[0], Reg) and x.ops[0].name == "al" for x in insns)
@@ -5900,6 +6112,10 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
             lf.no_cdtor = no_cdtor
             lf.skip_locals = plain_locals
             lf.run()
+            # A vtable store may initialize a factory's result rather than this.
+            if class_mapped and _eh_hints is not None and _class_map_pc().get(va, ("", ""))[1] == "vtable store" \
+                    and "ecx" not in lf._read_before_write() and any(x.mn == "ret" and not x.ops for x in insns):
+                _eh_hints.add("factory")
         else:
             lf.has_value = False
             lf.thiscall = lf.is_method
@@ -6622,6 +6838,15 @@ def render(lf: Lifter, symbol: str, va_label: str, n: int) -> str:
         scope_locals(lf, stmts)
     inits: List[S] = []
     if lf.cdtor == "ctor":
+        # A state-zero unwind record for this can describe an inlined base
+        # constructor. Its virtual destructor still supplies an unwind action.
+        if lf.base is None and lf.has_vptr and lf.eh_base and lf.eh_base.get("state") == 0 and "calls" in lf.eh_base:
+            if lf.eh_hints is not None:
+                lf.eh_hints.add("implicit_base")
+                if lf.eh_members:
+                    lf.eh_hints.add("base_members")
+            if lf.implicit_base:
+                lf.base = {"ctor": None, "dtor": int(lf.eh_base["calls"], 16), "types": []}
         lf.declare_eh_members()
         stmts, inits = cdtor_inits(stmts, getattr(lf, "eh_declared", ()) or ())
         # A call interleaved with body statements cannot always move to an
@@ -7103,8 +7328,18 @@ def _new_at(lf, d, stmts: List[S], k: int):
             and rest[0].rhs.d is c and isinstance(rest[1], SRet) and rest[1].fval is None and blk.kind == "if" \
             and k + 1 < len(stmts) and zero(stmts[k + 1], rest[0].lhs) \
             and all(isinstance(x, (SRet, SComment)) for x in stmts[k + 2:]) and getattr(lf, "cdtor", None) is None \
-            and not isinstance(rest[1].val, (Temp, Var)):
+            and not isinstance(rest[1].val, Temp):
         # if (p) { x = p->Ctor(); return; } x = 0; [return;]
+        if isinstance(rest[1].val, Var):
+            # The allocation may be stored into a member of the object being
+            # returned. Keep the common return only if both exits agree.
+            if k + 2 >= len(stmts) or not isinstance(stmts[k + 2], SRet) \
+                    or stmts[k + 2].fval is not None or not _same(lf, rest[1].val, stmts[k + 2].val):
+                return None
+            if lf.eh_hints is not None:
+                lf.eh_hints.add("new_value")
+            if not lf.factory:
+                return None
         res = [SAssign(rest[0].lhs, expr)]
         upto = k + 2
     elif len(rest) == 1 and isinstance(rest[0], SRet) and isinstance(rest[0].val, Temp) and rest[0].val.d is c:
