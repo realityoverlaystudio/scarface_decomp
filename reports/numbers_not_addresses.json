@@ -979,6 +979,126 @@
    "va": "0x006AAB60",
    "value": "0x00FFFFFF",
    "why": "Low 24 bits of the packed color; the high byte holds alpha. PC 1.00.2, and at +0x1D (#482)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006F0680",
+   "value": "0x01000004",
+   "why": "LayerTemplate entity type ID. Pushed at +0x15 as argument two to 0x006F04F0 and stored at this+0x2C by 0x006ED350. Compared as a key at 0x006ED080. PC 1.00.2 (#515)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006F6880",
+   "value": "0x01000103",
+   "why": "ListenerEffectWin32 entity type ID. Pushed at +0x15 as argument two to 0x006F6740 and stored at this+0x2C by 0x006ED350. Compared as a key at 0x006ED080. PC 1.00.2 (#515)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0055F600",
+   "value": "0x007FFFFF",
+   "why": "Mantissa mask at +0x9B. OR with 0x3F800000 forms a float in [1, 2). PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0066B630",
+   "value": "0x00445746",
+   "why": "Packed ASCII tag 'FWD' compared as a dispatch key at +0x37. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0066B630",
+   "value": "0x00584645",
+   "why": "Packed ASCII tag 'EFX' compared as a dispatch key at +0x17B and +0x35D. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0066B630",
+   "value": "0x00505845",
+   "why": "Packed ASCII tag 'EXP' compared as a dispatch key at +0x1BE. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0066B630",
+   "value": "0x00475142",
+   "why": "Packed ASCII tag 'BQG' compared as a dispatch key at +0x1D0. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0066B630",
+   "value": "0x004D4143",
+   "why": "Packed ASCII tag 'CAM' compared as a dispatch key at +0x1DC. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0066B630",
+   "value": "0x00584554",
+   "why": "Packed ASCII tag 'TEX' compared as a dispatch key at +0x355. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006764B0",
+   "value": "0x00FFFFFF",
+   "why": "Packed color mask at +0x1A3. The following shift by 24 and OR replace the alpha byte. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x00677220",
+   "value": "0x00FFFFFF",
+   "why": "Packed color mask at +0x13B. The following shift by 24 and OR replace the alpha byte. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0068AB10",
+   "value": "0x00FF0000",
+   "why": "Pixel channel mask at +0x4F. Bits 16–23 are isolated before the variable shift. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x00692090",
+   "value": "0x00415254",
+   "why": "Packed ASCII tag 'TRA' pushed at +0x54E for the lookup at 0x0066DF20. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x00692090",
+   "value": "0x00544F52",
+   "why": "Packed ASCII tag 'ROT' pushed at +0x55A and +0x55F for the lookup at 0x0066DF20. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x00692090",
+   "value": "0x00534956",
+   "why": "Packed ASCII tag 'VIS' pushed at +0x576 for the lookup at 0x0066DF20. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006A1CB0",
+   "value": "0x00524C43",
+   "why": "Packed ASCII tag 'CLR' pushed at +0x31 and +0x38 for the lookup at 0x0066DF20. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006A1CB0",
+   "value": "0x00524944",
+   "why": "Packed ASCII tag 'DIR' pushed at +0xA4 for the lookup at 0x0066DF20. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006AD3B0",
+   "value": "0x00534F50",
+   "why": "Packed ASCII tag 'POS' compared as a dispatch key at +0x4DB. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006AE880",
+   "value": "0x01050505",
+   "why": "Switch index data at +0x2DF in the 33-byte table at +0x2D4. The bounds check at +0x80 and byte lookup at +0x91 select one of six jump targets. Linear decoding mistakes it for an add immediate. PC 1.00.2 (#517)."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006AEE80",
+   "value": "0x01050505",
+   "why": "Switch index data at +0x2DF in the 33-byte table at +0x2D4. The bounds check at +0x80 and byte lookup at +0x91 select one of six jump targets. Linear decoding mistakes it for an add immediate. PC 1.00.2 (#517)."
   }
  ]
 }
