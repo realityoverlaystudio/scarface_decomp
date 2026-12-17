@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/TextureBuilder.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/TextureBuilder.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 7 functions matched (71.43%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -34,6 +34,76 @@ int Class_0068A6F0::sub_0068A6F0(int a1)
 {
     m_Field28 = a1;
     return a1;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::TextureBuilder::vfunc_01 (0x0068AB10, 304 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Converts one scanline of 32-bit pixels to the locked surface format and advances the row.
+// ============================================================================
+// bin: pc
+// va: 0x0068AB10
+// tool: OpenAI Codex GPT-6
+// how: Adapted from dnb4ever's verified 0x0068AC40 with US PC retail evidence.
+// what: Converts one scanline of 32-bit pixels to the locked surface format and advances the row.
+extern "C" void* memcpy(void* d, const void* s, unsigned int n);
+
+struct _pddiLockInfo {
+    int width;
+    int u04;
+    int bpp;
+    int u0c;
+    int u10;
+    bool directCopy;
+    int f18;
+    int f1c;
+    int f20;
+    int f24;
+    int f28;
+    int f2c;
+    int f30;
+    int f34;
+    unsigned int sub_0068A4D0(unsigned int c);
+};
+
+namespace pure3d {
+struct TextureBuilder {
+    virtual void vfunc_00();
+    int enable;
+    unsigned int* palette;
+    _pddiLockInfo* info;
+    int stride;
+    unsigned char* dst;
+    int rows;
+    virtual void vfunc_01(unsigned int* src);
+};
+
+void TextureBuilder::vfunc_01(unsigned int* src) {
+    if (enable == 0) return;
+    if (info->bpp == 0x10) {
+        unsigned short* d = (unsigned short*)dst;
+        for (int x = 0; x < info->width; x++) {
+            unsigned int p = *src;
+            unsigned int v = ((p & 0xff) >> info->f30) << info->f20;
+            v |= ((p & 0xff0000) >> info->f28) << info->f18;
+            v |= ((p & 0xff000000) >> info->f34) << info->f24;
+            v |= ((p & 0xff00) >> info->f2c) << info->f1c;
+            *d++ = (unsigned short)v;
+            src++;
+        }
+    } else if (info->bpp == 0x20) {
+        if (info->directCopy) {
+            memcpy(dst, src, info->width * 4);
+        } else {
+            unsigned int* d = (unsigned int*)dst;
+            for (int x = 0; x < info->width; x++) {
+                *d++ = info->sub_0068A4D0(*src++);
+            }
+        }
+    }
+    dst += stride;
+    rows++;
+}
 }
 
 // ============================================================================

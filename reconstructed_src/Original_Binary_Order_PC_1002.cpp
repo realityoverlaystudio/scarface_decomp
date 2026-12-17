@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,354 of 23,819 functions matched (93.85%). NOT COMPLETE YET.
-// The 1,465 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,357 of 23,819 functions matched (93.86%). NOT COMPLETE YET.
+// The 1,462 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -815526,7 +815526,43 @@ extern "C" int __fastcall sub_0066F150(char* value, int unused, int value2, int 
     return obj2;
 }
 
-// [TODO] 0x0066F180 sub_0066F180 (229 B)
+// ============================================================================
+// [VERIFIED] sub_0066F180 (0x0066F180, 229 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples signed integer values between adjacent animation keys when interpolation is enabled.
+// ============================================================================
+// bin: pc
+// va: 0x0066F180
+// tool: OpenAI Codex GPT-6
+// how: Retail disassembly, compared with xRostro's 0x00671F00 and the founder's 0x0066F5F0.
+// what: Samples signed integer values between adjacent animation keys when interpolation is enabled.
+extern "C" const float DAT_0072F994;
+struct IntChannel {
+    int unused, mode;
+    char pad[8];
+    int count;
+    short *keys;
+    int *data;
+    bool sub_0066F060(float, int*, int*);
+    void sub_0066F180(float, int*);
+};
+void IntChannel::sub_0066F180(float time, int *out) {
+    int first, second;
+    if (sub_0066F060(time, &first, &second) && mode) {
+        int index = static_cast<volatile int&>(first);
+        first = keys[index];
+        float delta = time - first;
+        if (delta == DAT_0072F994) {
+            *out = data[index];
+            return;
+        }
+        float count = (float)(keys[second] - keys[index]);
+        *out = (int)(delta * ((float)(data[second] - data[index]) / count)) + data[index];
+    } else {
+        *out = data[first];
+    }
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::Float1Channel::vfunc_02 (0x0066F270, 6 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -844941,7 +844977,76 @@ int Class_0068A6F0::sub_0068A6F0(int a1)
 }
 
 // [TODO] 0x0068A700 pure3d::TextureBuilder::vfunc_00 (1038 B)
-// [TODO] 0x0068AB10 pure3d::TextureBuilder::vfunc_01 (304 B)
+// ============================================================================
+// [VERIFIED] pure3d::TextureBuilder::vfunc_01 (0x0068AB10, 304 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Converts one scanline of 32-bit pixels to the locked surface format and advances the row.
+// ============================================================================
+// bin: pc
+// va: 0x0068AB10
+// tool: OpenAI Codex GPT-6
+// how: Adapted from dnb4ever's verified 0x0068AC40 with US PC retail evidence.
+// what: Converts one scanline of 32-bit pixels to the locked surface format and advances the row.
+extern "C" void* memcpy(void* d, const void* s, unsigned int n);
+
+struct _pddiLockInfo {
+    int width;
+    int u04;
+    int bpp;
+    int u0c;
+    int u10;
+    bool directCopy;
+    int f18;
+    int f1c;
+    int f20;
+    int f24;
+    int f28;
+    int f2c;
+    int f30;
+    int f34;
+    unsigned int sub_0068A4D0(unsigned int c);
+};
+
+namespace pure3d {
+struct TextureBuilder {
+    virtual void vfunc_00();
+    int enable;
+    unsigned int* palette;
+    _pddiLockInfo* info;
+    int stride;
+    unsigned char* dst;
+    int rows;
+    virtual void vfunc_01(unsigned int* src);
+};
+
+void TextureBuilder::vfunc_01(unsigned int* src) {
+    if (enable == 0) return;
+    if (info->bpp == 0x10) {
+        unsigned short* d = (unsigned short*)dst;
+        for (int x = 0; x < info->width; x++) {
+            unsigned int p = *src;
+            unsigned int v = ((p & 0xff) >> info->f30) << info->f20;
+            v |= ((p & 0xff0000) >> info->f28) << info->f18;
+            v |= ((p & 0xff000000) >> info->f34) << info->f24;
+            v |= ((p & 0xff00) >> info->f2c) << info->f1c;
+            *d++ = (unsigned short)v;
+            src++;
+        }
+    } else if (info->bpp == 0x20) {
+        if (info->directCopy) {
+            memcpy(dst, src, info->width * 4);
+        } else {
+            unsigned int* d = (unsigned int*)dst;
+            for (int x = 0; x < info->width; x++) {
+                *d++ = info->sub_0068A4D0(*src++);
+            }
+        }
+    }
+    dst += stride;
+    rows++;
+}
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::TextureBuilder::vfunc_02 (0x0068AC40, 375 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -873228,7 +873333,67 @@ bool __stdcall sub_006A1C80(Unk_006A1C80 *arg0) {
 }
 
 // [TODO] 0x006A1CB0 pure3d::LightAnimationController::vfunc_30 (425 B)
-// [TODO] 0x006A1E60 sub_006A1E60 (162 B)
+// ============================================================================
+// [VERIFIED] sub_006A1E60 (0x006A1E60, 162 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces the object's stored item with the given one (adding a reference to the new one and releasing the old one), then classifies the new item by asking sub_0
+// ============================================================================
+// bin: pc
+// va: 0x006A1E60
+// what: Replaces the object's stored item with the given one (adding a reference to the new one and releasing the old one), then classifies the new item by asking sub_007027CC whether it is of one of two named types: 2 for the first, 1 for the second, 0 if neither or if no item was given.
+// how: hand-written C++ from the retail PC disassembly; the add-ref/release/store part was compared against RRutherrfordd's verified PC comparison 00680F00 (same shape, different field offset); the type-classification tail is unique to this function
+// tool: Claude Code + claude-fable-5-1
+
+struct VObject {
+    virtual int Unk_00();
+    virtual int Unk_01();
+};
+
+extern "C" int sub_007027CC(VObject* obj, int a, char* b, char* c, int d);
+extern "C" char DAT_007F228C[];
+extern "C" char DAT_007F2FD4[];
+extern "C" char DAT_007F2FB4[];
+
+struct ItemHolderBase {
+    char pad[0x10];
+};
+
+struct ItemHolderCore {
+    char pad[0x98];
+    int m_itemType;
+    VObject* m_item;
+
+    void SetItem(VObject* obj)
+    {
+        if (obj != 0) {
+            obj->Unk_00();
+        }
+        if (m_item != 0) {
+            m_item->Unk_01();
+        }
+        m_item = obj;
+    }
+};
+
+struct ItemHolder : ItemHolderBase, ItemHolderCore {
+    void sub_006A1E60(VObject* obj);
+};
+
+void ItemHolder::sub_006A1E60(VObject* obj)
+{
+    SetItem(obj);
+    m_itemType = -1;
+    if (m_item != 0) {
+        if (sub_007027CC(m_item, 0, DAT_007F228C, DAT_007F2FD4, 0) != 0) {
+            m_itemType = 2;
+        } else {
+            m_itemType = sub_007027CC(m_item, 0, DAT_007F228C, DAT_007F2FB4, 0) != 0;
+        }
+    } else {
+        m_itemType = 0;
+    }
+}
+
 // [TODO] 0x006A1F10 pure3d::LightAnimationController::vfunc_31 (2013 B)
 // ============================================================================
 // [VERIFIED] pure3d::LightAnimationController::vfunc_03 (0x006A26F0, 63 B)
