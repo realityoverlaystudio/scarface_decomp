@@ -1,30 +1,30 @@
 {
   "schema": "scarface_progress_v1",
-  "updated_at": "2026-12-17 02:43:54",
+  "updated_at": "2026-12-17 02:47:01",
   "compiler": "Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86",
   "verified": {
-    "pc": 22239,
+    "pc": 22264,
     "xb": 13803,
     "proto": 12758,
     "ps2": 3793,
-    "total": 36042,
-    "bytes": 2838693,
+    "total": 36067,
+    "bytes": 2840891,
     "ps2_bytes": 36032,
     "stubs": 2230
   },
   "readable": {
-    "pc": 226,
+    "pc": 227,
     "xb": 153,
     "proto": 27,
     "ps2": 866,
-    "total": 379
+    "total": 380
   },
   "source": {
     "member_functions": {
-      "pc": 6563,
+      "pc": 6568,
       "xb": 4996,
       "proto": 4794,
-      "total": 11559
+      "total": 11564
     },
     "shared_class": {
       "pc": 159,
@@ -33,20 +33,20 @@
       "total": 3032
     },
     "named": {
-      "pc": 6349,
+      "pc": 6352,
       "xb": 2928,
       "proto": 2395,
-      "total": 9277
+      "total": 9280
     }
   },
   "described": {
-    "pc": 9468,
+    "pc": 9493,
     "xb": 4056,
     "proto": 2121,
     "ps2": 0,
-    "total": 13524,
+    "total": 13549,
     "how": {
-      "human": 5652,
+      "human": 5677,
       "read": 4534,
       "bound": 0,
       "shape": 2032,
@@ -55,16 +55,16 @@
   },
   "size_buckets": {
     "1-9 B": 3657,
-    "10-19 B": 4288,
+    "10-19 B": 4289,
     "20-39 B": 10627,
-    "40-79 B": 8043,
-    "80+ B": 9427
+    "40-79 B": 8050,
+    "80+ B": 9444
   },
   "contributors": {
     "RRutherrfordd (Founder)": 39922,
     "NoahBPeterson": 6198,
     "dnb4ever": 6023,
-    "fyreic": 171,
+    "fyreic": 196,
     "xRostro": 157,
     "lemiur": 122
   },
@@ -72,34 +72,34 @@
     "RRutherrfordd (Founder)": 2020392,
     "dnb4ever": 1027517,
     "NoahBPeterson": 272592,
-    "fyreic": 39989,
+    "fyreic": 42187,
     "xRostro": 22567,
     "lemiur": 6700
   },
   "unattributed": 0,
   "queue": {
-    "pc": 1580,
+    "pc": 1555,
     "xb": 0,
     "proto": 0,
     "ps2": 0,
-    "total": 1580,
+    "total": 1555,
     "tiers": {
-      "TIER_1_QUICK": 5,
+      "TIER_1_QUICK": 4,
       "TIER_2_SMALL": 7,
-      "TIER_3_MEDIUM": 31,
-      "TIER_4_LARGE": 1537
+      "TIER_3_MEDIUM": 24,
+      "TIER_4_LARGE": 1520
     },
-    "bytes": 947904,
+    "bytes": 945706,
     "stubs": 0
   },
   "good_first": [],
   "pc_game": {
-    "verified": 22239,
+    "verified": 22264,
     "functions": 23819,
-    "verified_bytes": 2143666,
+    "verified_bytes": 2145864,
     "bytes": 3091570,
-    "described": 9468,
-    "readable": 226
+    "described": 9493,
+    "readable": 227
   },
   "archived": {
     "proto": 12758,
