@@ -1362,6 +1362,9 @@ class Lifter:
         self.frame_layout = False              # optional reading with holes between members and bounded buffers
         self.frame_top: Optional[int] = None   # depth before the first frame allocation, below saved registers
         self.temp_esp = False
+        self.aligned_frame = False
+        self.cdecl_frame = False
+        self.stack_hints: Optional[Set[str]] = None
         self.temp_bases: List[int] = []        # depths after live mid-function allocations, innermost last
         self.arg_types: Dict[int, str] = {}
         self.max_arg = 0
@@ -1743,6 +1746,7 @@ class Lifter:
         self.ecx_set = False
         self.last_call: Optional[SDef] = None
         self.stack_ok = True
+        self.aligned_top = None
         self.ret_pop: Optional[int] = None
         self.calls_made = 0
         self.local_size = 0
@@ -1985,23 +1989,26 @@ class Lifter:
         return "int"
 
     # ---- memory ----
-    def stack_slot(self, m: Mem) -> Optional[int]:
-        if m.index is not None:
-            # An indexed access still names a frame slot (its base): record it so grouping and buffer
-            # room can see the slot exists (issue #435 3.2). Rendering goes through mem_indexed.
-            slot = None
-            if m.base == "esp" and self.stack_ok:
-                slot = m.disp - self.depth
-            elif m.base == "ebp" and self.frame is not None:
-                slot = m.disp - self.frame
-            if slot is not None and slot < 0:
-                self.indexed_slots.add(slot)
-            return None
-        if m.base == "esp":
-            return m.disp - self.depth if self.stack_ok else None
+    def _stack_base(self, m: Mem) -> Optional[int]:
+        if m.base == "esp" and self.stack_ok:
+            slot = m.disp - self.depth
+            top = getattr(self, "aligned_top", None)
+            if top is not None and slot >= -top:
+                return None  # unknown padding separates ESP from the caller's arguments
+            return slot
         if m.base == "ebp" and self.frame is not None:
             return m.disp - self.frame
         return None
+
+    def stack_slot(self, m: Mem) -> Optional[int]:
+        slot = self._stack_base(m)
+        if m.index is not None:
+            # An indexed access still names a frame slot (its base): record it so grouping and buffer
+            # room can see the slot exists (issue #435 3.2). Rendering goes through mem_indexed.
+            if slot is not None and slot < 0:
+                self.indexed_slots.add(slot)
+            return None
+        return slot
 
     def mem(self, m: Mem, kind: str, field_kind: Optional[str] = None) -> Optional[E]:
         if m.seg:
@@ -2052,13 +2059,8 @@ class Lifter:
         """An indexed access to a frame slot (`[esp+ecx*4]`, `[ebp+eax*4+8]`): an element of the local
         at the base slot (issue #435 3.2). Recorded as an array object through its address, so the
         declaration reserves the elements; unaligned bases keep the old TODO behaviour."""
-        if m.base == "esp" and self.stack_ok:
-            slot = m.disp - self.depth
-        elif m.base == "ebp" and self.frame is not None:
-            slot = m.disp - self.frame
-        else:
-            return None
-        if slot >= 0 or slot % 4:
+        slot = self._stack_base(m)
+        if slot is None or slot >= 0 or slot % 4:
             return None
         self.indexed_slots.add(slot)
         name = f"local_{-slot:X}"
@@ -3093,6 +3095,14 @@ class Lifter:
                 self.pushes.pop()
             return True
         if mn == "and":
+            # In a fixed EBP frame the unknown alignment gap is above every ESP
+            # local. Count depth from the aligned top, keeping arguments on EBP.
+            if self.aligned_frame and self.i == 2 and self.depth == self.frame == 4 \
+                    and isinstance(ops[1], Imm) and s32(ops[1].value) == -8 \
+                    and not any(isinstance(o, Mem) and o.base == "ebp" and o.disp < 0
+                                for y in self.insns for o in y.ops):
+                self.aligned_top = self.depth
+                return True
             self.stack_ok = False
             self.note("the stack is realigned (and esp); stack variables are left as TODOs")
             return True
@@ -3386,7 +3396,18 @@ class Lifter:
                 and isinstance(nxt.ops[1], Imm):
             nbytes = s32(nxt.ops[1].value)
             if self.local_size and nbytes == self.local_size:
-                cleanup = None                               # that is the frame going away, not arguments
+                # An add equal to the local frame size can release cdecl arguments
+                # instead. Only try it with enough pushes and work before the exit.
+                if len(self.pushes) * 4 >= nbytes:
+                    for y in self.insns[i + 2:]:
+                        if y.mn in ("ret", "retn", "leave", "jmp"):
+                            break
+                        if y.mn in ("push", "call"):
+                            if self.stack_hints is not None:
+                                self.stack_hints.add("cdecl_frame")
+                            if self.cdecl_frame:
+                                cleanup = nbytes // 4
+                            break
             elif self.local_size and nbytes == self.local_size + 4 * len(self.pushes):
                 cleanup = len(self.pushes)
             else:
@@ -4723,7 +4744,8 @@ def local_groups(lf) -> Dict[str, Tuple[str, int]]:
     (whose addresses are not) read or written one by one, is one object in the source: a vector the callee
     fills (`Vec3 v; Get(&v); Use(v.x, v.y, v.z)`). Kept as separate ints, the compiler puts the ones it can in
     registers and the frame comes out smaller. Written as `int local_C[3]` and `local_C[1]`, it stays whole.
-    The frame-layout reading includes holes between members, stopping at the last touched one."""
+    The frame-layout reading includes holes between members, stopping at the last touched one.
+    A further reading tries mixed int/float records and preserves unused space up to the next object."""
     slots = {int(n[6:], 16): n for n in lf.locals if re.fullmatch(r"local_[0-9A-F]+", n)}
     span = getattr(lf, "frame_layout", False)
     if span:
@@ -4737,22 +4759,47 @@ def local_groups(lf) -> Dict[str, Tuple[str, int]]:
         off = int(n[6:], 16)
         members = {n: 0}
         # Walk known offsets rather than every word of a potentially large buffer.
+        boundary = top if span else 0
         for o in (offsets if span else range(off - 4, 0, -4)):
             if span:
                 if o >= off:
                     continue
                 if o <= top or o in indexed or (off - o) % 4:
+                    boundary = max(top, o)
                     break
             m = slots.get(o)
             if m is None or m in lf.local_addr or m in out or (span and eh_object(lf, m)):
+                boundary = o
                 break
             members[m] = (off - o) // 4
-        if len(members) < 2:
-            continue
         kinds = {lf.locals[m] for m in members}
+        count = max(members.values()) + 1
+        if (span and lf.frame_top is not None and off not in indexed and off % 4 == 0
+                and kinds <= {"int", "float"} and boundary % 4 == 0 and off > boundary
+                and (len(members) > 1 or n in lf.local_direct)):
+            # A buffer used only by address already gets its full size in local_arrays.
+            room = (off - boundary) // 4
+            if getattr(lf, "frame_hints", None) is not None and (len(kinds) > 1 or room > count):
+                lf.frame_hints.add("records")
+            if getattr(lf, "frame_records", False):
+                count = room
+            if len(kinds) > 1 and getattr(lf, "frame_records", False):
+                fields = []
+                cursor = 0
+                for m, i in members.items():
+                    if i > cursor:
+                        fields.append(f"char gap_{cursor * 4:X}[{4 * (i - cursor)}];")
+                    fields.append(f"{lf.locals[m]} field_{4 * i:X};")
+                    out[m] = (f"{n}.field_{4 * i:X}", count)
+                    cursor = i + 1
+                if count > cursor:
+                    fields.append(f"char gap_{cursor * 4:X}[{4 * (count - cursor)}];")
+                lf.local_records[n] = "struct { " + " ".join(fields) + " }"
+                continue
+        if count < 2:
+            continue
         if len(kinds) != 1 or next(iter(kinds)) not in ("int", "float"):
             continue
-        count = max(members.values()) + 1
         for m, i in members.items():
             out[m] = (f"{n}[{i}]", count)
     return out
@@ -5319,6 +5366,34 @@ def _expression_readings(disasm: Sequence[str]):
         yield "int64test"
 
 
+def scalar_spill_reading(cpp: str) -> str:
+    """Try keeping scalar stack traffic that VC7.1 folds into registers.
+
+    Only qualify the lifter's plain stack locals. Address-taken variables can
+    bind to non-volatile parameters, and grouped storage already has a layout.
+    Leave both alone, along with register names sharing the declaration.
+    """
+    if "exception frame" in cpp or "local_" not in cpp:
+        return cpp
+    escaped = set(re.findall(r"&\s*(local_[A-F0-9]+)\b", cpp))
+
+    def split_decl(match):
+        typ, names = match.groups()
+        keep, stack = [], []
+        for name in names.split(", "):
+            if re.fullmatch(r"local_[A-F0-9]+", name) and name not in escaped:
+                stack.append(name)
+            else:
+                keep.append(name)
+        if not stack:
+            return match.group()
+        plain = f"    {typ} {', '.join(keep)};\n" if keep else ""
+        return plain + f"    volatile {typ} {', '.join(stack)};"
+
+    return re.sub(r"^    ((?:unsigned )?(?:int|float|double|short|char)) (local_[A-F0-9]+(?:, \w+)*);$",
+                  split_decl, cpp, flags=re.M)
+
+
 def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Sequence[str], relocs=None) -> List[str]:
     """The starter code and the other readings of the same instructions, for a tool that can compile
     each and keep the one that matches. Today the second reading differs in whether the function
@@ -5453,8 +5528,13 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         # Keep the original contiguous locals and stack treatment first. Only try each extra
         # reading when it can change something, and avoid taking a product of both options.
         stack_options = []
+        if "cdecl_frame" in eh_hints:
+            stack_options.append({"cdecl_frame": True})
+        if target.startswith(b"\x55\x8b\xec\x83\xe4\xf8"):
+            stack_options.append({"aligned_frame": True})
+        frame_hints: Set[str] = set()
         if "&local_" in out[0]:
-            stack_options.append({"frame_layout": True})
+            stack_options.append({"frame_layout": True, "_frame_hints": frame_hints})
         if any("| sub esp," in line for line in disasm) and any(
                 line.endswith("| push esp") or (line.endswith(", esp") and not line.endswith("| mov ebp, esp"))
                 for line in disasm):
@@ -5462,9 +5542,16 @@ def synthesize_variants(symbol: str, va_label: str, target: bytes, disasm: Seque
         for kw in stack_options:
             for flip in (False, True):
                 add_reading(flip_value=flip, **kw)
+        if "records" in frame_hints:
+            for flip in (False, True):
+                add_reading(flip_value=flip, frame_layout=True, frame_records=True)
         if "new_layout" in eh_hints:
             for kw in ({}, {"real_ctors": True}, {"flip_value": True}):
                 add_reading(eh_new_layout=True, **kw)
+        if key == "pc" and any("| sub esp," in line or line.endswith("| push ecx") for line in disasm[:8]):
+            spilled = scalar_spill_reading(out[0])
+            if spilled not in out:
+                out.append(spilled)
     return out
 
 
@@ -5732,6 +5819,20 @@ def member_order(cpp: str) -> str:
     return "\n".join(out)
 
 
+def _constructor_label(symbol: str, va: Optional[int]) -> str:
+    """Address listings can annotate a queue symbol with a constructor name.
+
+    Keep the queue identifier for the usual class lookup. Treating the entire
+    listing as C++ creates an invalid constructor or ambiguous helper symbols.
+    """
+    name, sep, alias = (symbol or "").partition(" = ")
+    if sep and va is not None and name == f"sub_{va:08X}":
+        parts = alias.split("::")
+        if len(parts) >= 2 and parts[-2] == parts[-1] and all(_ID.fullmatch(p) for p in parts):
+            return name
+    return symbol
+
+
 def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str], relocs=None,
                flip_value: bool = False, pass_this: bool = False, switch_goto: bool = False,
                ctor_inits: bool = False, base_stores: bool = False, real_ctors: bool = False,
@@ -5741,9 +5842,12 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
                reg_update: bool = False, loopcounter: bool = False,
                zero_arm: bool = False, int64test: bool = False,
                frame_layout: bool = False, temp_esp: bool = False,
-               _eh_hints: Optional[Set[str]] = None, eh_new_layout: bool = False) -> str:
+               _eh_hints: Optional[Set[str]] = None, eh_new_layout: bool = False,
+               aligned_frame: bool = False, cdecl_frame: bool = False,
+               frame_records: bool = False, _frame_hints: Optional[Set[str]] = None) -> str:
     m = re.search(r"0x([0-9A-Fa-f]+)", va_label or "")
     va = int(m.group(1), 16) if m else None
+    symbol = _constructor_label(symbol, va)
     thunk = adjustor_thunk(target, va)
     if thunk:
         return render_thunk(symbol, va_label, va, len(target), *thunk)
@@ -5773,8 +5877,14 @@ def synthesize(symbol: str, va_label: str, target: bytes, disasm: Sequence[str],
         lf.eh_member_decl = eh_member_decl
         lf.eh_inline_ctor = eh_inline_ctor
         lf.dynamic_casts = dynamic_casts
-        lf.frame_layout = frame_layout
+        lf.frame_layout = frame_layout or aligned_frame
+        lf.frame_records = frame_records
+        lf.frame_hints = _frame_hints
+        lf.local_records = {}
         lf.temp_esp = temp_esp
+        lf.aligned_frame = aligned_frame
+        lf.cdecl_frame = cdecl_frame
+        lf.stack_hints = _eh_hints
         lf.game = game
         lf.eh = eh_frame_for(lf.game, va)
         lf.eh_new_layout = eh_new_layout
@@ -7218,7 +7328,9 @@ def render_body(lf: Lifter, stmts: List[S], rt: str) -> List[str]:
             continue                              # declared where its constructor runs
         if name in groups:
             txt, cnt = groups[name]
-            if txt.endswith("[0]"):
+            if name in lf.local_records:
+                add_decl(lf.local_records[name], name)
+            elif txt.endswith("[0]"):
                 add_decl(lf.locals[name], f"{name}[{cnt}]")
             continue
         if name in arrays:
