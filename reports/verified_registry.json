@@ -403857,6 +403857,24 @@
       "ref": "unprotected",
       "what": "Checks nearby boxes for overlaps by scanning outward from the midpoint of the query.",
       "what_how": "human"
+    },
+    "pc:0x006ABEC0": {
+      "bin": "pc",
+      "va": "0x006ABEC0",
+      "size": 846,
+      "symbol": "pure3d::ParticleSphereGenerator::vfunc_08",
+      "match": "vfunc_08@ParticleSphereGenerator@pure3d@@|vfunc_08@ParticleSphereGenerator@pure3d@",
+      "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4",
+      "source": "portal",
+      "verified_by": "RRutherrfordd (Founder)",
+      "tool_used": "OpenAI Codex GPT-6",
+      "verified_at": "2026-12-17 07:18:17",
+      "compiler": "13.10.3052",
+      "code": "// bin: pc\n// va: 0x006ABEC0\n// tool: OpenAI Codex GPT-6\n// what: Emits particles along random directions from a sphere or its center.\nnamespace pure3d {\nstruct Matrix;\nstruct Vec {\n    float x,y,z;\n    void AddScaled(const Vec& v,float f) { x+=v.x*f; y+=v.y*f; z+=v.z*f; }\n    void Sub(const Vec& a,const Vec& b) { x=a.x-b.x; y=a.y-b.y; z=a.z-b.z; }\n    void sub_00660720(const Matrix&);\n    float sub_006605D0();\n    void scale(float f) { x*=f; y*=f; z*=f; }\n    void add(const Vec& v) { x+=v.x; y+=v.y; z+=v.z; }\n};\n\nstruct Matrix {\n    float basis[12];\n    Vec origin;\n};\n\nstruct Random {\n    unsigned a,b;\n    float sub_0060D800();\n};\nextern \"C\" Random DAT_00859CF4;\nextern \"C\" void sub_00662D00(float,float,float,float*,float*,float*);\nstruct Sink {\n    virtual void vfunc_00();\n    virtual void vfunc_01();\n    virtual void vfunc_02();\n    virtual void vfunc_03();\n    virtual void vfunc_04();\n    virtual void vfunc_05();\n    virtual void vfunc_06();\n    virtual void vfunc_07();\n    virtual void vfunc_08();\n    virtual void vfunc_09();\n    virtual void vfunc_10();\n    virtual void vfunc_11();\n    virtual void vfunc_12();\n    virtual void vfunc_13();\n    virtual void vfunc_14();\n    virtual void vfunc_15();\n    virtual void vfunc_16();\n    virtual void vfunc_17();\n    virtual void vfunc_18();\n    virtual void vfunc_19();\n    virtual bool vfunc_20(const Vec&, const Vec&,float);\n    char m_Field04[312];\n    float m_Field13C;\n};\n\nstruct ParticleSphereGenerator {\n    virtual void vfunc_00();\n    virtual void vfunc_01();\n    virtual void vfunc_02();\n    virtual void vfunc_03();\n    virtual void vfunc_04();\n    virtual void vfunc_05();\n    virtual void vfunc_06();\n    virtual void vfunc_07();\n    virtual unsigned vfunc_08(unsigned,const Matrix&,const Matrix&,float,Sink*);\n    char m_Field04[44];\n    float base[2],scale[2];\n};\nunsigned ParticleSphereGenerator::vfunc_08(unsigned count,const Matrix& first,const Matrix& last,float dt,Sink* sink) {\n    if(!count) return 0;\n    unsigned made=0;\n    float p0=scale[0]*base[0];\n    float p1=scale[1]*base[1];\n    Vec pos=first.origin;\n    Vec step; step.Sub(last.origin,pos);\n    float inv=1.f/count;\n    step.scale(inv);\n    dt*=inv;\n    step.scale(1.f-sink->m_Field13C);\n    float time=0;\n    if(p0!=0.f) {\n        for(unsigned i=0;i<count;i++) {\n            float a=DAT_00859CF4.sub_0060D800()*3.1415927f;\n            float b=DAT_00859CF4.sub_0060D800()*3.1415927f;\n            float dist = (float)(DAT_00859CF4.sub_0060D800() * p1);\n            float x,y,z;\n            sub_00662D00(p0,a,b,&x,&y,&z);\n            Vec dir={x,y,z};\n            dir.sub_00660720(first);\n            Vec out=dir;\n            dir.sub_006605D0();\n            out.add(pos);\n            out.AddScaled(dir,dist);\n            if(!sink->vfunc_20(dir,out,time)) break;\n            ++made;\n            pos.add(step);\n            time+=dt;\n        }\n    } else {\n        for(unsigned i=0;i<count;i++) {\n            float a=DAT_00859CF4.sub_0060D800()*3.1415927f;\n            float b=DAT_00859CF4.sub_0060D800()*3.1415927f;\n            float dist = (float)(DAT_00859CF4.sub_0060D800() * p1);\n            Vec dir;\n            sub_00662D00(1.f,a,b,&dir.x,&dir.y,&dir.z);\n            dir.sub_00660720(first);\n            dir.sub_006605D0();\n            Vec out = {\n                (float)((float)(dir.x*dist)+first.origin.x),\n                (float)((float)(dir.y*dist)+first.origin.y),\n                (float)((float)(dir.z*dist)+first.origin.z)\n            };\n            if(!sink->vfunc_20(dir,out,0.f)) break;\n            ++made;\n        }\n    }\n    return made;\n}\n}",
+      "note": "",
+      "ref": "unprotected",
+      "what": "Emits particles along random directions from a sphere or its center.",
+      "what_how": "human"
     }
   },
   "reset": {
