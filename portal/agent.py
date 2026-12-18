@@ -637,7 +637,8 @@ def cmd_packet(args) -> int:
     WORK.mkdir(exist_ok=True)
     out = WORK / f"{b}_{va:08X}.cpp"
     if not out.exists() or args.force:
-        body = entry["code"] if entry else best_starter(out, b, va, symbol, label, tb, lines, relocs)
+        body = entry["code"] if entry else best_starter(
+            out, b, va, symbol, label, tb, lines, relocs, branch_pass=args.branch_pass)
         out.write_text(f"// bin: {b}\n// va: 0x{va:08X}\n// what: \n// tool: \n\n{body.rstrip()}\n", encoding="utf-8")
         print(f"\nstarter written to {out.relative_to(ROOT)}")
     else:
@@ -645,7 +646,8 @@ def cmd_packet(args) -> int:
     return 0
 
 
-def best_starter(out: Path, b: str, va: int, symbol: str, label: str, tb: bytes, lines, relocs) -> str:
+def best_starter(out: Path, b: str, va: int, symbol: str, label: str, tb: bytes, lines, relocs, *,
+                 branch_pass: bool = False) -> str:
     """The starter: the instructions can be read more than one way (whether eax is returned, whether a
     function that never touches ecx is a member handing its `this` on), so with the compiler set up each
     reading is compiled and the one that comes closest is written. Without the compiler, the first."""
@@ -654,7 +656,8 @@ def best_starter(out: Path, b: str, va: int, symbol: str, label: str, tb: bytes,
         readings = synthesize_all(symbol, label, tb, lines, relocs=relocs)
     except Exception:
         readings = []
-    if len(readings) < 2:
+    branch_pass = branch_pass and b == "pc"
+    if not readings or (len(readings) == 1 and not branch_pass):
         return readings[0] if readings else synthesize_cpp(symbol, label, tb, lines, relocs=relocs)
     import msvc_verify as MV
     if MV.find_msvc71_bin() is None:
@@ -674,6 +677,17 @@ def best_starter(out: Path, b: str, va: int, symbol: str, label: str, tb: bytes,
             return code
         if r.get("ok") and r.get("matched_bytes", -1) > best_score:
             best, best_score = code, r["matched_bytes"]
+    if branch_pass and best_score >= 0:
+        from branch_starter import alternate
+        draft = alternate(best)
+        if draft:
+            text = f"// bin: {b}\n// va: 0x{va:08X}\n\n{draft.rstrip()}\n"
+            try:
+                ok, r, _, _ = check_many([(f"{out.stem}.branch", text)], jobs=1)[0]
+            except OSError:
+                return best
+            if ok or (r.get("ok") and r.get("matched_bytes", -1) > best_score):
+                return draft
     return best
 
 
@@ -937,6 +951,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("packet", help="everything known about one function, and a starter file in work/")
     p.add_argument("bin", choices=sorted(BINARIES))
     p.add_argument("va")
+    p.add_argument("--branch-pass", action="store_true",
+                   help="PC only: try one alternative branch layout on the best compiled starter")
     p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_packet)
     for name, fn, text in (("check", cmd_check, "compile a work file and compare it with the original"),

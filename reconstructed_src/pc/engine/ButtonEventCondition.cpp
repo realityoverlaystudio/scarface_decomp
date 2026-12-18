@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/ButtonEventCondition.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/ButtonEventCondition.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -79,5 +77,111 @@ ButtonEventCondition* ButtonEventCondition::vfunc_03(int a1)
         sub_006E9810((int)this);
     }
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] ButtonEventCondition::vfunc_15 (0x004107F0, 184 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns whether the event's player, or its linked player, has the condition's button active, selected by buttonType.
+// ============================================================================
+// bin: pc
+// va: 0x004107F0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Returns whether the event's player, or its linked player, has the condition's button active, selected by buttonType.
+
+class Player;
+
+class PlayerLink
+{
+public:
+    char unknown00[0x50];
+    Player* player;
+};
+
+class PlayerOwner
+{
+public:
+    PlayerLink* sub_00402180();
+};
+
+class ControllerState
+{
+public:
+    bool sub_00570B90();
+
+    short buttons[33];
+};
+
+class Player
+{
+public:
+    char unknown000[0x1AC];
+    PlayerOwner* owner;
+    ControllerState controller;
+};
+
+struct ConditionEvent
+{
+    int unknown00[7];
+    int playerId;
+};
+
+extern Player* sub_00443A00(int playerId);
+
+extern bool DAT_007CF9E4;
+
+class ButtonEventCondition
+{
+public:
+    virtual bool vfunc_15(ConditionEvent* event, bool useLinkedPlayer);
+
+    int unknown04;
+    int unknown08;
+    int unknown0C;
+    int buttonType;
+};
+
+bool ButtonEventCondition::vfunc_15(ConditionEvent* event, bool useLinkedPlayer)
+{
+    bool result = false;
+
+    if (event != 0)
+    {
+        Player* player = sub_00443A00(event->playerId);
+
+        if (useLinkedPlayer && player != 0)
+        {
+            PlayerLink* link = player->owner->sub_00402180();
+            if (link != 0)
+            {
+                player = link->player;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        if (player != 0)
+        {
+            ControllerState* pad = &player->controller;
+            int button = 0;
+
+            if (buttonType == 4)
+                return pad->sub_00570B90();
+
+            if (buttonType == 1)
+                button = 11;
+            else if (buttonType == 2)
+                button = 12;
+            else if (buttonType == 3)
+                button = DAT_007CF9E4 ? 20 : 32;
+
+            result = pad->buttons[button] == 1;
+        }
+    }
+
+    return result;
 }
 

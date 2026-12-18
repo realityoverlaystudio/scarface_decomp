@@ -1455,6 +1455,7 @@ def live_task(t: dict) -> dict:
             code = ps2_starter(t)
         out["starter_cpp"] = code or named_members(t, synthesize_cpp(t["symbol"], t["va"], tb or b"", out["disasm_lines"],
                                                                      relocs=starter_relocs(t, tb)))
+        out["branch_available"] = t["bin"] == "pc" and not code and t["status"] != "VERIFIED"
         out["starter_from"], out["starter_kind"] = src, kind
     out["server_now"] = now_ts()
     return show_elsewhere(out, t, out["server_now"])
@@ -2194,6 +2195,30 @@ def easy_targets(user: str, tried: dict) -> List[dict]:
                and not _held_by_someone_else(t, user) and tried.get(task_key(t)) != EASY_VERSION]
     out.sort(key=lambda t: (int(t["size"]), t["bin"] == "proto", t["fva_int"]))
     return out[:EASY_MAX] if EASY_MAX else out
+
+
+def branch_preview(t: dict, code: str, starter: str) -> dict:
+    """Compare generated code only. The editor and registry are untouched."""
+    from branch_starter import alternate
+    if (t["bin"] != "pc" or t["status"] == "VERIFIED"
+            or starter != code.replace("\r\n", "\n")):
+        return {"ok": True, "message": "This works on an unedited, generated PC starter only."}
+    draft = alternate(code)
+    if not draft:
+        return {"ok": True, "message": "No suitable pair of conditional exits in this starter."}
+    before = run_verify(t, code)
+    if not before.get("ok"):
+        return {"ok": False, "message": "Could not compile the starter. Use Compile & Verify for details."}
+    if before.get("verified"):
+        return {"ok": True, "message": "The starter already matches. Use Compile & Verify to record it."}
+    after = run_verify(t, draft)
+    if not after.get("ok"):
+        return {"ok": True, "message": "The alternate draft did not compile. No changes made."}
+    if after["matched_bytes"] <= before["matched_bytes"]:
+        return {"ok": True, "message": "The original starter scored at least as well. No changes made."}
+    return {"ok": True, "cpp_code": draft,
+            "message": f"Matching bytes improved from {before['matched_bytes']} to {after['matched_bytes']}. "
+                       "Review the draft and use Compile & Verify to check it."}
 
 
 def easy_codes(t: dict) -> List[str]:
@@ -4755,8 +4780,11 @@ class Handler(BaseHTTPRequestHandler):
             if not t:
                 return self._json({"ok": False, "error": "Function not found."}, 404)
             tb = target_bytes(t) or b""
-        return self._json({"ok": True, "cpp_code": named_members(t, synthesize_cpp(
-            t["symbol"], t["va"], tb, disassemble(tb), relocs=starter_relocs(t, tb)))})
+        code = named_members(t, synthesize_cpp(
+            t["symbol"], t["va"], tb, disassemble(tb), relocs=starter_relocs(t, tb)))
+        if body.get("branch_pass") is True:
+            return self._json(branch_preview(t, code, body.get("starter")))
+        return self._json({"ok": True, "cpp_code": code})
 
     def post_ai(self, body):
         self._json(ai_call(body))

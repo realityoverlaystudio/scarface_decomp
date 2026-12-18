@@ -1399,6 +1399,8 @@
                     <span class="label"><label for="wb-editor">C++</label> · Tab = 4 spaces · Ctrl+Enter compiles <span id="dirty-dot" class="dirty-dot" title="Unsaved changes">● unsaved</span></span>
                     <div class="tools">
                       <button type="button" class="btn-sm gold" onclick="copyStandaloneAiPrompt()">Copy AI prompt</button>
+                      <button type="button" id="branch-pass" class="btn-sm" hidden onclick="tryBranchLayout()"
+                              title="Compare the generated PC starter with one alternate layout. Only show an improvement.">Try branch layout</button>
                       <button type="button" class="btn-sm" onclick="resetEditorToCheckpoint()">Reset</button>
                       <button type="button" class="btn-sm" onclick="copyEditorCode()">Copy C++</button>
                     </div>
@@ -2927,6 +2929,28 @@
     }
   }
 
+  async function tryBranchLayout() {
+    const task = currentTask, button = $('branch-pass');
+    if (!task || button.disabled || isBusy) return;
+    if (editorDirty()) return setStatus('Branch layout needs the original starter. Your edits are safe.');
+    const starter = editorEl().value;
+    button.disabled = true;
+    setStatus('Checking branch layout with the local compiler...');
+    try {
+      const r = await postJson('/api/fast-synthesize', { id: task.id, branch_pass: true, starter });
+      if (currentTask !== task || isBusy || editorDirty() || editorEl().value !== starter) return;
+      if (r.ok && r.cpp_code && r.message) {
+        editorEl().value = r.cpp_code;
+        updateDirtyDot();
+      }
+      setStatus(r.message || r.error || 'Restart the portal to use this feature.');
+    } catch (err) {
+      if (currentTask === task) setStatus('Could not compare layouts. ' + err.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function resetEditorToCheckpoint() {
     if (!currentTask || isBusy) return;
     if (editorDirty() && !confirm('Discard your edits and reload the saved checkpoint code?')) return;
@@ -3318,6 +3342,7 @@
     $('wb-disasm-count').textContent = disLines.length + ' instructions';
 
     if (!keepEditor) setEditor(t.starter_cpp || '');
+    $('branch-pass').hidden = !t.branch_available;
     if (!same) $('compiler-err').style.display = 'none';
     updateCheckpointChip(t);
     if (!keepDiff) {
