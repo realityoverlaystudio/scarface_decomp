@@ -347,6 +347,14 @@ and its source stays open. And if you worked something out along the way (what a
 format, a name), come share it in the [Discord](https://discord.gg/azvrtGBvau) or a pull request: every
 finding helps the next person.
 
+## Support game preservation
+
+I'm RRutherrfordd, founder of Scarface Decomp. I work with other fans to preserve classic games by rebuilding their code.
+Optional tips help me pay for AI subscriptions, hardware and development tools for this and future open-source projects.
+Scarface Decomp stays free for everyone.
+
+[View the Game Preservation & Decompilation Fund on Ko-fi](https://ko-fi.com/rrutherrfordd)
+
 ## License and legal
 
 The code in this repository is licensed under the [GNU General Public License v3.0 or later](LICENSE),
