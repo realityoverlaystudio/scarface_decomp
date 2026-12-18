@@ -45,6 +45,21 @@ carry, linker maps included. Anyone may read those directly, implementers too
 and class shapes to cross the boundary and permitted its reader to implement matches.
 Both exceptions ended on 15 December. The project removed 211 names and reopened 97 PC and 20 archived matches in `reports/reopened_matches.json`. See [the provenance history](PROVENANCE.md#the-2003-hit--run-reference-pack).
 
+**Identifier review, 18 December 2026 ([#558](https://github.com/scarface-decomp/scarface_decomp/issues/558)).**
+The portal and CI check complete identifier spellings even when a submission has no origin
+label. The SHA-256 fingerprints in `portal/tools/withdrawn_identifiers.sha256` cover
+reviewed spellings from the withdrawal, including a standalone class. They omit duplicates
+and spellings with independent support. Matching just a common method or namespace is
+insufficient to establish a source. The screen is a review aid. It cannot certify provenance.
+
+If the check flags a reference to another function or data item, verify the destination
+against the retail game and use its address-based label. If the definition itself depends
+on withdrawn material, reopen it for independent reconstruction. Preserve its credit in
+`reports/reopened_matches.json`. A rename alone cannot clear such a definition.
+For a possible false positive, give maintainers the function address and independent
+evidence, without posting the withdrawn text. Review changes to the fingerprint file
+against that evidence and use synthetic names in regression tests.
+
 **Published research, since 25 November 2026.** Until that date the project also kept published
 research behind the wall when its author had worked with leaked source open: *scarface-p3d* by aap and
 the notes kept with it. Specs SPEC-001 to SPEC-012 were written under that rule, and the record below

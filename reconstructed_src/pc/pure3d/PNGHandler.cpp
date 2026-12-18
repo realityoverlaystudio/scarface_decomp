@@ -107,7 +107,7 @@ int png_get_image_width(void*,void*);int png_get_image_height(void*,void*);
 int png_get_PLTE(void*,void*,void*,int*);
 int png_get_tRNS(void*,void*,unsigned char**,int*,void*);
 unsigned png_get_rowbytes(void*,void*);
-void* radMemoryAlloc(int,unsigned);
+void* sub_006DC390(int,unsigned);
 void png_read_row(void*,void*,void*);void sub_006DC520(void*);
 void sub_006DC430(int,void*);
 void* memset(void*,int,unsigned);
@@ -128,8 +128,8 @@ static __declspec(noinline) void sub_006A85B0(void*info,void*png,Sink*obj){
   for(int i=0;i<ntrans;i++)palette.colors[i]=((unsigned)trans[i]<<24)|(palette.colors[i]&0xffffff);
  }
  obj->init(w,h,4,0,palette.colors,0);
- unsigned char*src=(unsigned char*)radMemoryAlloc(1,png_get_rowbytes(png,info));
- unsigned char*dst=(unsigned char*)radMemoryAlloc(1,w);
+ unsigned char*src=(unsigned char*)sub_006DC390(1,png_get_rowbytes(png,info));
+ unsigned char*dst=(unsigned char*)sub_006DC390(1,w);
  for(int y=0;y<h;y++){
   png_read_row(png,src,0);
   for(int x=0;x<w/2;x++){
@@ -153,7 +153,7 @@ png_get_tRNS(png,info,&alpha,&n,0);
 for(int i=0;i<n;++i)colors[i]=((unsigned)alpha[i]<<24)|(colors[i]&0xffffff);
 }
 s->init(width,height,8,0,colors,0);
-void* buf=radMemoryAlloc(1,png_get_rowbytes(png,info));
+void* buf=sub_006DC390(1,png_get_rowbytes(png,info));
 for(int j=0;j<height;++j){png_read_row(png,buf,0);s->row(buf);}
 sub_006DC520(buf);s->finish();
 }
@@ -164,7 +164,7 @@ volatile int bpp=(ct==6)*8+0x18;
 w=png_get_image_width(png_ptr,info_ptr);
 long h=png_get_image_height(png_ptr,info_ptr);
 cb->init(w,h,bpp,0,0,0);
-register unsigned char*buf=(unsigned char*)radMemoryAlloc(1,(png_get_rowbytes(png_ptr,info_ptr)));
+register unsigned char*buf=(unsigned char*)sub_006DC390(1,(png_get_rowbytes(png_ptr,info_ptr)));
 while(h>0) {
 do {png_read_row(png_ptr,buf,0);}while(0);
 cb->rowRaw(buf);--h;

@@ -36,7 +36,10 @@ false positives.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from functools import lru_cache
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Iterable, List, Optional, Sequence, Tuple
 
@@ -281,6 +284,36 @@ def _include_problem(arg: str) -> Optional[str]:
     return None
 
 
+# #558: match reviewed spellings without distributing the old name list.
+# A generic member or namespace is not evidence for a whole qualified name.
+_WITHDRAWN = frozenset(Path(__file__).with_name("withdrawn_identifiers.sha256")
+                       .read_text(encoding="ascii").splitlines())
+_NAME = re.compile(r"\b[A-Za-z_]\w*(?:\s*::\s*~?\s*[A-Za-z_]\w*)*")
+
+
+@lru_cache(maxsize=8192)
+def _fingerprint(spelling: str) -> str:
+    return hashlib.sha256(spelling.encode("utf-8")).hexdigest()
+
+
+def withdrawn_line(text: str) -> Optional[int]:
+    """First logical line containing a reviewed identifier, or None."""
+    for match in _NAME.finditer(text):
+        name = match.group()
+        if "::" not in name:
+            hit = _fingerprint(name) in _WITHDRAWN
+        else:
+            parts = re.sub(r"\s+", "", name).split("::")
+            # Check nested qualifiers and standalone classes too. Bound the
+            # window so a pathological chain cannot cause quadratic work.
+            hit = any(_fingerprint("::".join(parts[i:j])) in _WITHDRAWN
+                      for i in range(len(parts))
+                      for j in range(i + 1, min(i + 8, len(parts)) + 1))
+        if hit:
+            return text.count("\n", 0, match.start()) + 1
+    return None
+
+
 def _check_lines(code_lines: Sequence[str], scan_lines: Sequence[str], line_numbers: Sequence[int],
                  active: Optional[Sequence[bool]] = None, check_includes: bool = True) -> List[Violation]:
     found: List[Violation] = []
@@ -314,6 +347,15 @@ def _check_lines(code_lines: Sequence[str], scan_lines: Sequence[str], line_numb
             for w, why in FORBIDDEN_DECLSPEC_WORDS.items():
                 if w in words:
                     found.append(Violation(ln, "declspec:" + w, why + " are not allowed", snippet))
+    # _prepare has already removed comments and literals. Preserve empty
+    # lines for SDK headers so source locations still refer to the user file.
+    user_code = "\n".join(s if active is None or active[i] else ""
+                          for i, s in enumerate(scan_lines))
+    where = withdrawn_line(user_code)
+    if where is not None:
+        found.append(Violation(line_numbers[where - 1], "withdrawn-name",
+                               "Identifier held for clean-room review. Check its retail evidence "
+                               "or use an address-based reference for a call.", "[name withheld]"))
     return found
 
 
@@ -356,6 +398,8 @@ def format_violations(violations: Sequence[Violation], limit: int = 20) -> str:
     """Message for the compiler-error box in the Workbench."""
     if not violations:
         return ""
+    if any(v.rule == "withdrawn-name" for v in violations):
+        return "Clean-room review required.\n" + "\n".join(str(v) for v in violations[:limit])
     head = ("Genuine C++ policy: this submission uses constructs that are not allowed for VERIFIED status.\n"
             "Write ordinary C++ classes, structs and functions; inline assembly, raw byte emission and "
             "section/segment placement are rejected (the exceptions are a breakpoint, `__asm { int 3 }`, and a short x87 block around an "

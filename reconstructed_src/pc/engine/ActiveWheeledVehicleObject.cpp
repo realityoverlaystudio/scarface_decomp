@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/ActiveWheeledVehicleObject.cpp (15 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/ActiveWheeledVehicleObject.cpp (16 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15 of 17 functions matched (88.24%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 16 of 17 functions matched (94.12%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -1252,5 +1252,80 @@ int ActiveWheeledVehicleObject::vfunc_15(int a1) {
         result = sub_004A0320(result, a1);
     }
     return result;
+}
+
+// ============================================================================
+// [VERIFIED] ActiveWheeledVehicleObject::vfunc_17 (0x0063AEC0, 678 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Submits object state and four control entries' aggregate values to a report sink, optionally submitting an additional positioned entry.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0063AEC0.cpp --va 0x0063AEC0 --bin pc --match sub_0063AEC0@Obj
+// bin: pc
+// what: Submits object state and four control entries' aggregate values to a report sink, optionally submitting an additional positioned entry.
+// va: 0x0063AEC0
+// tool: claude-opus
+// how: read
+
+extern "C" {extern char DAT_007646A8[],DAT_0073B10C[];int sub_0049B8C0(const char*);}
+struct Config {int a,code;float factor;bool flag;};
+struct Model {char pad[8];Config cfg;};
+struct Control {char pad[8];Model* model;
+ void sub_004C3640(unsigned);float sub_004C3600(unsigned);bool sub_004C3560(unsigned);float sub_004C3590(unsigned);int sub_004C3670(unsigned);
+};
+struct IFace {virtual void v0();virtual const char* name(unsigned);};
+struct Props {IFace* iface;int value;};
+struct Property {char pad[8];Props* sub_004C6B90();};
+struct Meta {char pad[16];int id;};
+struct Vec3 {float x,y,z; Vec3(float a,float b,float c){x=a;y=b;z=c;}};
+struct Report {
+ void* pos;int id;void* dir;int unused;int code;float factor,minValue,amount,maxValue;int x24,speed,x2c;unsigned char byte30;char pad31[3];int x34;bool b38,b39,b3a;char pad3b;void* props;int x40,x44;
+};
+extern "C" {void sub_004A11E0(void*,Report*);void sub_004A02F0(void*,const char*,void*,const Vec3&,int,int);}
+struct Data {
+ char pad0[0x54];char dir[0x10];char pos[0x11c];unsigned char flags180;char pad181[0x47];int state;char pad1cc[0x2a9];unsigned char b475;char pad476[0xfe];int x574;int x578;
+};
+struct Obj {
+ char pad[16];Control* control;int key;void* sink;char pad1c[0x2c];Data data;char padd[0x634-sizeof(Data)];Property property;char pad684[0x58];unsigned char flags;
+ int sub_00636EF0();float sub_006365F0();bool sub_00636610();Meta* sub_004D1690();void sub_0063AEC0();
+};
+void Obj::sub_0063AEC0(){
+ Data* d=&data;
+ if(!sink || !control || !d)return;
+ if(key<0)key=sub_0049B8C0(DAT_007646A8);
+ Control* c=control;
+ for(unsigned i=0;i<4;++i)c->sub_004C3640(i);
+ Config* cfg=&c->model->cfg;
+ float factor=cfg->flag?1.0f:cfg->factor;
+ float minVal=0;
+ for(unsigned i=0;i<4;++i){float v=c->sub_004C3600(i);if(v<minVal)minVal=v;}
+ float amount=0;
+ for(unsigned i=0;i<4;++i){if(!c->sub_004C3560(i))amount+=0.25f;}
+ float maxVal=0;
+ for(unsigned i=0;i<4;++i){float v=c->sub_004C3590(i);if(v>maxVal)maxVal=v;}
+ int type=0;
+ for(unsigned i=0;i<4;++i){if(*property.sub_004C6B90()->iface->name(i)){type=c->sub_004C3670(i);break;}}
+ int id=sub_00636EF0();
+ property.sub_004C6B90();
+ int state=d->state;
+ bool bit3=(flags>>3)&1,bit2=(flags>>2)&1;
+ Report r;
+ void* pos=d->pos;
+ r.pos=pos;r.id=id;r.dir=d->dir;r.code=cfg->code;r.factor=factor;r.minValue=minVal;r.amount=amount;r.maxValue=maxVal;r.x24=d->x574;
+ r.speed=(int)sub_006365F0();
+ r.x44=d->x578;
+ r.x2c=type;
+ r.byte30=d->b475;
+ r.x34=state;
+ r.b38=bit3;
+ r.b39=bit2;
+ r.b3a=sub_00636610();
+ r.props=(char*)property.sub_004C6B90()+4;
+ r.x40=sub_004D1690()->id;
+ sub_004A11E0(sink,&r);
+ if((d->flags180&1) && !(d->flags180&2)){
+  int id2=sub_00636EF0();
+  Vec3 off(10.0f,0.0f,0.0f);
+  sub_004A02F0(sink,DAT_0073B10C,pos,off,id2,0);
+ }
 }
 

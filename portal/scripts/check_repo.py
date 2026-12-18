@@ -26,7 +26,7 @@ ROOT = PORTAL.parent                                  # the project folder
 sys.path.insert(0, str(PORTAL / "tools"))
 import registry_store as RS  # noqa: E402  (the live registry plus the archive)
 
-from cpp_policy import check_genuine_cpp  # noqa: E402
+from cpp_policy import check_genuine_cpp, withdrawn_line  # noqa: E402
 from registry_outputs import STATUS_END, STATUS_START, write_outputs  # noqa: E402
 from game_files import EXPECTED as ACCEPTED_GAME_FILES, REFERENCE_COPIES  # noqa: E402
 import names as NAMES  # noqa: E402
@@ -117,8 +117,14 @@ def check_registry(problems: list) -> dict:
         code = e.get("code") or ""
         if not code.strip():
             problems.append(f"{where}: no code recorded")
-        elif check_genuine_cpp(code):
-            problems.append(f"{where}: code fails the C++ policy (inline assembly, _emit, section pragmas, ...)")
+        else:
+            violations = check_genuine_cpp(code)
+            if any(v.rule == "withdrawn-name" for v in violations):
+                problems.append(f"{where}: identifier held for clean-room review")
+            elif violations:
+                problems.append(f"{where}: code fails the C++ policy (inline assembly, _emit, section pragmas, ...)")
+        if any(withdrawn_line(str(e.get(field) or "")) for field in ("match", "symbol")):
+            problems.append(f"{where}: symbol held for clean-room review")
     return reg
 
 
@@ -190,7 +196,15 @@ def check_names(problems: list) -> None:
         ex = {}
     for b, rows in (ex.get("starts") or {}).items():
         known.setdefault(b, set()).update(int(r["va"], 16) for r in rows if r.get("kind") in ("library", "bink"))
-    problems.extend(NAMES.problems(NAMES.load(path), known))
+    index = NAMES.load(path)
+    problems.extend(NAMES.problems(index, known))
+    for group in ("names", "data"):
+        rows = index.get(group)
+        if not isinstance(rows, dict):
+            continue
+        for key, row in rows.items():
+            if isinstance(row, dict) and withdrawn_line(str(row.get("name") or "")):
+                problems.append(f"reports/names.json {key}: identifier held for clean-room review")
     if "hnr-src-2003" in path.read_text(encoding="utf-8"):     # withdrawn on 2026-12-15 (docs/CLEAN_ROOM.md)
         problems.append("reports/names.json: holds a name from the withdrawn 2003 Hit & Run reference pack (hnr-src-2003)")
 

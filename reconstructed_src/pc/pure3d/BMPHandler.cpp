@@ -103,7 +103,7 @@ o->x30=s->read4();
 }
 
 struct Writer{virtual void create(int,int,int,int,void*,int);virtual void f1();virtual void row(void*);virtual void f3();virtual void f4();virtual void f5();virtual void f6();virtual void f7();virtual void f8();virtual void f9();virtual void finish();};
-extern "C" void* radMemoryAlloc(int,unsigned);
+extern "C" void* sub_006DC390(int,unsigned);
 extern "C" void sub_006DC520(void*);
 extern "C" void sub_0068CCF0(Stream*,Out*,Writer*);
 static __declspec(noinline) void sub_0068CE50(Stream* reader,Out* info,Writer* w) {
@@ -116,7 +116,7 @@ static __declspec(noinline) void sub_0068CE50(Stream* reader,Out* info,Writer* w
  reader->sub_006EAFA0(info->x8-reader->sub_0066E150());
  unsigned width=info->x10,skip=0;
  if((unsigned char)width&3)skip=4-(width&3);
- void*data=radMemoryAlloc(1,width);
+ void*data=sub_006DC390(1,width);
  for(int y=0;y<(int)info->x14;y++){
  reader->sub_006EB050(data,width,1,1);w->row(data);reader->sub_006EAFA0(skip);
  }
@@ -128,7 +128,7 @@ static __declspec(noinline) void sub_0068CA20(Out*params,Writer* volatile writer
  struct Locals{char pad[2];unsigned char g,b;int padding,y,width;unsigned char*buffer;}l;
  l.width=params->x10;l.padding=0;
  if((unsigned char)(-l.width)&3)l.padding=4-((-(unsigned)l.width)&3);
- l.buffer=(unsigned char*)radMemoryAlloc(1,l.width*4);
+ l.buffer=(unsigned char*)sub_006DC390(1,l.width*4);
  for(l.y=0;l.y<(int)params->x14;++l.y){
  for(int x=0;x<l.width;x++){
  unsigned char r;stream->sub_006EB050(&r,1,1,1);l.buffer[x*4]=r;

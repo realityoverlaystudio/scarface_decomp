@@ -147,7 +147,7 @@ extern "C" {
  void __cdecl sub_004BBDC0(char*, unsigned);
  void __cdecl sub_004BBE70(unsigned, unsigned, unsigned, char*);
  unsigned __int64 __cdecl sub_006DC130(char*, int, int);
- unsigned __cdecl radMemoryRoundUp(unsigned, unsigned);
+ unsigned __cdecl sub_006DEBB0(unsigned, unsigned);
  unsigned __cdecl sub_006EDCA0();
  void* __cdecl sub_006DC3E0(int, unsigned, int);
  void __cdecl sub_006DC450(int, void*);
@@ -201,7 +201,7 @@ static __declspec(noinline) void sub_004BC1B0(Entry* e, Node** item,bool async) 
    search.low=(unsigned)fileKey;
    Stream* loading=stream;
    unsigned alignment=loading->getAlignment();
-   unsigned size=radMemoryRoundUp(loading->getSize(),alignment);
+   unsigned size=sub_006DEBB0(loading->getSize(),alignment);
    unsigned area=sub_006EDCA0();
    unsigned extra=sub_006EDCA0();
    unsigned marker=sub_006EDCA0();
@@ -248,7 +248,7 @@ static __declspec(noinline) void sub_004BC1B0(Entry* e, Node** item,bool async) 
   {
    Stream* loading=stream;
    unsigned alignment=loading->getAlignment();
-   unsigned size=radMemoryRoundUp(loading->getSize(),alignment);
+   unsigned size=sub_006DEBB0(loading->getSize(),alignment);
    buffer=sub_006DC3E0(1,size,16);
    if(!buffer)goto clear;
    stream->start(buffer,size,1);
