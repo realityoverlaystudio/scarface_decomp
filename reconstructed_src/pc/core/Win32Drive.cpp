@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/Win32Drive.cpp (16 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/Win32Drive.cpp (17 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16 of 17 functions matched (94.12%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 17 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -437,6 +435,105 @@ int Win32Drive::vfunc_14(int arg0, int arg1, int arg2, int arg3, int arg4, int a
         return 1;
     }
     m_FieldCC = sub_006E7670(((int(__cdecl *)(void))DAT_0072F054)());
+    return 0;
+}
+
+} // namespace core
+
+// ============================================================================
+// [VERIFIED] core::Win32Drive::vfunc_15 (0x006E7AB0, 178 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Writes at an offset, extending the file first if needed, then refreshes the stored size and records the error state.
+// ============================================================================
+// bin: pc
+// va: 0x006E7AB0
+// tool: Claude Code (Claude Fable 5.2 and Opus)
+// how: US PC retail disassembly and verified 006E7A40 by RRutherrfordd (Founder).
+// what: Writes at an offset, extending the file first if needed, then refreshes the stored size and records the error state.
+// verify: python portal/verify.py reports/to_submit/pc_006E7AB0.cpp --va 0x006E7AB0 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4' --match 'vfunc_15@Win32Drive@core@@|vfunc_15@Win32Drive@core@' --size 178
+
+extern "C" __declspec(dllimport) unsigned long __stdcall GetLastError(void); // DAT_0072F054
+extern "C" __declspec(dllimport) int __stdcall SetEndOfFile(void *); // DAT_0072F074
+extern "C" __declspec(dllimport) int __stdcall WriteFile(void *, const void *, unsigned long, unsigned long *,
+                                                         void *); // DAT_0072F078
+extern "C" __declspec(dllimport) unsigned long __stdcall SetFilePointer(void *, long, long *,
+                                                                        unsigned long); // DAT_0072F07C
+extern "C" __declspec(dllimport) unsigned long __stdcall GetFileSize(void *, unsigned long *); // DAT_0072F088
+
+namespace core {
+
+class Win32Drive {
+  public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual int vfunc_14(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8);
+    virtual int vfunc_15(void *a1, int a2, int a3, unsigned long a4, const void *a5, unsigned long a6,
+                         unsigned long *a7, unsigned long *a8, int a9);
+    int sub_006E7670(unsigned long error);
+    char m_pad04[0xC8];
+    int m_FieldCC; // +0xCC
+    int m_FieldD0; // +0xD0
+    unsigned char m_FieldD4; // +0xD4
+};
+
+// Translates a Win32 error code into the drive's error state.
+__declspec(noinline) int Win32Drive::sub_006E7670(unsigned long error) {
+    switch (error) {
+    case 0:
+        return 0;
+    case 2:
+    case 3:
+    case 15:
+        return 1;
+    case 21:
+        return 2;
+    case 26:
+        return 11;
+    case 17:
+    case 34:
+        return 3;
+    case 11:
+    case 27:
+        return 5;
+    case 112:
+        return 7;
+    default:
+        return 8;
+    case 1167:
+        return 4;
+    case 1005:
+        return 6;
+    }
+}
+
+int Win32Drive::vfunc_15(void *arg0, int arg1, int arg2, unsigned long arg3, const void *arg4,
+                         unsigned long arg5, unsigned long *arg6, unsigned long *arg7, int arg8) {
+    if (!(m_FieldD4 & 1)) {
+        return 0;
+    }
+    unsigned long end = arg5 + arg3;
+    if (end > *arg7) {
+        SetFilePointer(arg0, end, 0, 0);
+        SetEndOfFile(arg0);
+    }
+    if (SetFilePointer(arg0, arg3, 0, 0) == arg3 && WriteFile(arg0, arg4, arg5, arg6, 0)) {
+        *arg7 = GetFileSize(arg0, 0);
+        m_FieldCC = 0;
+        return 1;
+    }
+    m_FieldCC = sub_006E7670(GetLastError());
     return 0;
 }
 

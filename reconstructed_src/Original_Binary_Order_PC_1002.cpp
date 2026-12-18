@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,500 of 23,819 functions matched (94.46%). NOT COMPLETE YET.
-// The 1,319 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,509 of 23,819 functions matched (94.50%). NOT COMPLETE YET.
+// The 1,310 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -16614,7 +16614,76 @@ SpeedCondition* SpeedCondition::vfunc_03(int a1)
     return this;
 }
 
-// [TODO] 0x00410170 SpeedCondition::vfunc_15 (268 B)
+// ============================================================================
+// [VERIFIED] SpeedCondition::vfunc_15 (0x00410170, 268 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns whether the magnitude of the target's velocity vector satisfies the configured comparison against a threshold.
+// ============================================================================
+// bin: pc
+// va: 0x00410170
+// tool: Claude Code (Fable 5.2 and Opus)
+// how: US PC retail disassembly and verified 004102A0 by dnb4ever.
+// what: Returns whether the magnitude of the target's velocity vector satisfies the configured comparison against a threshold.
+
+struct Vec3 {
+    float x, y, z;
+};
+
+struct C {
+    char pad0[0x10c];
+    Vec3 velocity;
+};
+
+struct B {
+    char pad0[0x178];
+    C* p178;
+};
+
+struct A {
+    char pad[0xc];
+    B* b;
+};
+
+extern "C" bool sub_00402A40(float a, float b, float c);
+extern "C" double sqrt(double);
+
+struct Self {
+    char pad[0x10];
+    int mode;
+    float r;
+
+    bool sub_00410170(A* a1, int a2);
+};
+
+bool Self::sub_00410170(A* a1, int a2) {
+    if (!a1) return 0;
+    B* b = a1->b;
+    if (!b) return 0;
+    C* c = b->p178;
+    if (!c) return 0;
+    float z = c->velocity.z;
+    float y = c->velocity.y;
+    float x = c->velocity.x;
+    const double len = sqrt(x * x + y * y + z * z);
+    const double& lenRef = len;
+    float speed = (float)lenRef;
+    switch (mode) {
+    case 0:
+        return speed < r;
+    case 1:
+        return speed <= r;
+    case 2:
+        return sub_00402A40(speed, r, 1e-5f);
+    case 3:
+        return !sub_00402A40(speed, r, 1e-5f);
+    case 4:
+        return speed >= r;
+    case 5:
+        return speed > r;
+    }
+    return 0;
+}
+
 // ============================================================================
 // [VERIFIED] DistanceToTargetCondition::vfunc_03 (0x00410280, 30 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -197156,7 +197225,39 @@ void sub_004A1930(Class_005E1BB0* first, int hole, int top, Class_005E1BB0 value
     first[hole].sub_00668370(value);
 }
 
-// [TODO] 0x004A19E0 sub_004A19E0 (239 B)
+// ============================================================================
+// [VERIFIED] sub_004A19E0 (0x004A19E0, 239 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Rotates a range of 4-byte objects so the middle one becomes the first (standard library helper).
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_004A19E0.cpp --va 0x004A19E0 --bin pc --match '?$_Rotate@' --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
+// bin: pc
+// va: 0x004A19E0
+// tool: Claude Code (Opus)
+// how: US PC retail disassembly and verified 00499280 by RRutherrfordd (Founder).
+// what: Rotates a range of 4-byte objects so the middle one becomes the first (standard library helper).
+
+#include <algorithm>
+
+// A 4-byte value type with a non-trivial copy, assignment and destructor; what it holds is not known yet.
+// In retail the copy constructor and the assignment reach the same function (their identical bodies were folded).
+class Class_00668370
+{
+public:
+    Class_00668370(const Class_00668370 &other);
+    Class_00668370 &operator=(const Class_00668370 &other) { return sub_00668370(other); }
+    ~Class_00668370();
+
+    // The out-of-line assignment body shared with the copy constructor.
+    Class_00668370 &sub_00668370(const Class_00668370 &other);
+
+private:
+    void *m_value;
+};
+
+// std::_Rotate for random-access iterators, instantiated for an array of Class_00668370 values.
+template void std::_Rotate<Class_00668370 *, int, Class_00668370>(Class_00668370 *, Class_00668370 *, Class_00668370 *, int *, Class_00668370 *);
+
 // ============================================================================
 // [VERIFIED] sub_004A1AD0 (0x004A1AD0, 87 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -234643,7 +234744,92 @@ void Ctrl::sub_004C22B0(Target* t, float* out, Params* p, Scale* s)
 }
 
 // [TODO] 0x004C2450 sub_004C2450 (358 B)
-// [TODO] 0x004C25C0 sub_004C25C0 (473 B)
+// ============================================================================
+// [VERIFIED] sub_004C25C0 (0x004C25C0, 473 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Steps two values toward body limits, derives a scaled drive with optional flagged correction, and passes on and stores the result.
+// ============================================================================
+// bin: pc
+// va: 0x004C25C0
+// tool: Claude Code (Opus)
+// how: US PC retail disassembly and verified 004C22B0 by dnb4ever.
+// what: Steps two values toward body limits, derives a scaled drive with optional flagged correction, and passes on and stores the result.
+
+extern "C" float DAT_0072F994;
+extern "C" float DAT_007495E8;
+extern "C" float DAT_00763FFC;
+extern "C" float DAT_0073C460;
+extern "C" float DAT_0075F8FC;
+extern "C" float DAT_00763E28;
+
+float __cdecl sub_004C2250(float a1, float a2)
+{
+    if (a1 < DAT_0072F994) {
+        return ((DAT_007495E8 * a1) * a1) * a2;
+    }
+    if (a1 > DAT_0072F994) {
+        return ((DAT_00763FFC * a1) * a1) * a2;
+    }
+    return ((DAT_0072F994 * a1) * a1) * a2;
+}
+
+struct Vec3 { float x, y, z; };
+struct Target { void sub_006C83E0(Vec3* v); };
+struct Params { char pad0[0x1c]; float f1c; float f20; char pad1[0x30-0x24]; float f30; float f34; };
+struct Scale { char pad0[0xc]; float fC; };
+struct State { char pad0[0xc]; float x; float y; };
+struct Limits { float x; float y; };
+struct Body { char pad0[0x18]; Limits lim; char pad1[0x60-0x20]; float f60; };
+struct Owner {
+    char pad0[0x180]; unsigned char flags; char pad1[0x1d0-0x181]; float f1d0;
+    char pad2[0x210-0x1d4]; Vec3 v210;
+    float sub_004D2230();
+};
+
+struct Ctrl {
+    char pad0[4];
+    Owner* owner;
+    Body* body;
+    void sub_004C25C0(Target* t, State* out, Params* p, Scale* s);
+};
+
+void Ctrl::sub_004C25C0(Target* t, State* out, Params* p, Scale* s)
+{
+    float down = s->fC * p->f34;
+    float up = p->f30 * s->fC;
+    Limits* lim = &body->lim;
+    float d = lim->x - out->x;
+    if (d > DAT_0072F994) { if (d > up) d = up; }
+    else if (d < -down) d = -down;
+    out->x += d;
+    down = s->fC * p->f34;
+    up = p->f30 * s->fC;
+    d = lim->y - out->y;
+    if (d > DAT_0072F994) { if (d > up) d = up; }
+    else if (d < -down) d = -down;
+    out->y += d;
+    Owner* o = owner;
+    float f = o->f1d0;
+    float scale = o->sub_004D2230() * DAT_0073C460;
+    float v = -(sub_004C2250(f, out->x) * p->f1c * scale);
+    if (owner->flags & 1) {
+        float k = 0.051428571343421936f * f;
+        float g;
+        if (k >= DAT_0072F994 && k <= DAT_0075F8FC) {
+            g = k;
+        } else {
+            g = (k > DAT_0075F8FC) ? 0.9f : 0.0f;
+        }
+        v -= DAT_00763E28 * (sub_004C2250(f, out->y) * ((DAT_00763FFC - g) * p->f20) * scale);
+    }
+    Vec3 vec;
+    vec.x = v * o->v210.x;
+    vec.y = v * o->v210.y;
+    vec.z = v * o->v210.z;
+    t->sub_006C83E0(&vec);
+    body->f60 = v;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004C27A0 (0x004C27A0, 306 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -304055,7 +304241,163 @@ bool Foo::fn(int arg)
     return false;
 }
 
-// [TODO] 0x0050B680 sub_0050B680 (349 B)
+// ============================================================================
+// [VERIFIED] sub_0050B680 (0x0050B680, 349 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds two empty heap-backed buffers, then in a heap scope rebinds both to the given heap and reserves 0x2A0 and 0x20 bytes.
+// ============================================================================
+// bin: pc
+// va: 0x0050B680
+// tool: Claude Code (Opus)
+// how: US PC retail disassembly and verified 00531770 by RRutherrfordd (Founder).
+// what: Builds two empty heap-backed buffers, then in a heap scope rebinds both to the given heap and reserves 0x2A0 and 0x20 bytes.
+
+class Class_0050B680_Heap
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void* Allocate(unsigned int size);
+    virtual void Free(void* p);
+};
+
+Class_0050B680_Heap* __cdecl sub_006DC470(int heap);
+
+// A counted reference to a heap, written under the name that carries its destructor's address.
+class Class_004485B0
+{
+public:
+    Class_004485B0(Class_0050B680_Heap* heap) : m_Field00(heap) { m_Field00->AddRef(); }
+    Class_004485B0(const Class_004485B0& o) : m_Field00(o.m_Field00) { m_Field00->AddRef(); }
+    ~Class_004485B0() { m_Field00->Release(); }
+    void Set(Class_0050B680_Heap* heap)
+    {
+        heap->AddRef();
+        m_Field00->Release();
+        m_Field00 = heap;
+    }
+    void* Allocate(unsigned int size) { return m_Field00->Allocate(size); }
+    void Free(void* p) { m_Field00->Free(p); }
+    Class_0050B680_Heap* m_Field00;
+};
+
+// A buffer of four-byte entries: start, two cursors, end of storage, allocator.
+class Class_00508690
+{
+public:
+    Class_00508690(const Class_004485B0& alloc) : m_Field10(alloc) { Init(); Clear(); }
+    ~Class_00508690();
+    void Init()
+    {
+        m_Field00 = 0;
+        m_Field08 = 0;
+        m_Field0C = 0;
+        m_Field04 = 0;
+    }
+    // Frees the storage. Right after Init() the test is known false and the call folds away.
+    void Clear()
+    {
+        if (m_Field00) {
+            m_Field10.Free(m_Field00);
+            Init();
+        }
+    }
+    void Reserve(Class_0050B680_Heap* heap, unsigned int count)
+    {
+        m_Field10.Set(heap);
+        m_Field00 = (int*)m_Field10.Allocate(count * sizeof(int));
+        if (m_Field00) {
+            m_Field04 = m_Field00;
+            m_Field08 = m_Field00;
+            m_Field0C = m_Field00 + count;
+        } else
+            m_Field04 = 0;
+    }
+    int* m_Field00;
+    int* m_Field04;
+    int* m_Field08;
+    int* m_Field0C;
+    Class_004485B0 m_Field10;
+};
+
+// The same buffer layout for a second entry type.
+class Class_00506850
+{
+public:
+    Class_00506850(const Class_004485B0& alloc) : m_Field10(alloc) { Init(); Clear(); }
+    ~Class_00506850();
+    void Init()
+    {
+        m_Field00 = 0;
+        m_Field08 = 0;
+        m_Field0C = 0;
+        m_Field04 = 0;
+    }
+    // Frees the storage. Right after Init() the test is known false and the call folds away.
+    void Clear()
+    {
+        if (m_Field00) {
+            m_Field10.Free(m_Field00);
+            Init();
+        }
+    }
+    void Reserve(Class_0050B680_Heap* heap, unsigned int count)
+    {
+        m_Field10.Set(heap);
+        m_Field00 = (int*)m_Field10.Allocate(count * sizeof(int));
+        if (m_Field00) {
+            m_Field04 = m_Field00;
+            m_Field08 = m_Field00;
+            m_Field0C = m_Field00 + count;
+        } else
+            m_Field04 = 0;
+    }
+    int* m_Field00;
+    int* m_Field04;
+    int* m_Field08;
+    int* m_Field0C;
+    Class_004485B0 m_Field10;
+};
+
+// Scope state set up from a heap id, written under the name that carries its constructor's address.
+class Class_0043C710
+{
+public:
+    Class_0043C710(int heap);
+    int m_Field00;
+};
+
+// The heap scope, written under the name that carries its destructor's address.
+class Class_0043C730 : public Class_0043C710
+{
+public:
+    Class_0043C730(int heap) : Class_0043C710(heap) {}
+    ~Class_0043C730();
+};
+
+class Class_0050B680
+{
+public:
+    Class_0050B680(int value, int heap);
+    int m_Field00;
+    Class_00508690 m_Field04;
+    Class_00506850 m_Field18;
+    int m_Field2C;
+};
+
+Class_0050B680::Class_0050B680(int value, int heap)
+    : m_Field00(value),
+      m_Field04(Class_004485B0(sub_006DC470(0))),
+      m_Field18(Class_004485B0(sub_006DC470(0))),
+      m_Field2C(-1)
+{
+    Class_0043C730 scope(heap);
+    m_Field04.Reserve(sub_006DC470(heap), 0xA8);
+    m_Field18.Reserve(sub_006DC470(heap), 8);
+}
+
 // ============================================================================
 // [VERIFIED] sub_0050B7E0 (0x0050B7E0, 125 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -366784,7 +367126,57 @@ bool CFoo::sub_00533630(void) {
     return bl;
 }
 
-// [TODO] 0x00533730 sub_00533730 (281 B)
+// ============================================================================
+// [VERIFIED] sub_00533730 (0x00533730, 281 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns the owner default when the manager check passes; otherwise adds a keyed entry guarded by a condition built from this object.
+// ============================================================================
+// bin: pc
+// va: 0x00533730
+// tool: Claude Code (Fable 5.2 and Opus)
+// how: US PC retail disassembly and verified 0052A8E0 by RRutherrfordd (Founder).
+// what: Returns the owner default when the manager check passes; otherwise adds a keyed entry guarded by a condition built from this object.
+
+struct Object { virtual void add(); virtual void release(); };
+struct Ptr {
+ Object* p;
+ Ptr(const Ptr& s):p(0) { Object* v=s.p; if(v) {v->add();if(p)p->release();}p=v; }
+ ~Ptr() {if(p)p->release();p=0;}
+};
+struct Key {
+ const char* name;
+ int data[3];
+ int count;
+ void sub_004015D0();
+ Key(const char* n):name(n),count(0) { sub_004015D0(); }
+};
+struct Range { int low; int high; Range(); };
+struct Manager { bool sub_00573200(); };
+struct Target { int value; };
+struct Owner {
+ int sub_00529D70();
+ int sub_0052ABD0(const Key&,float,float,const Range&,int);
+ int sub_0052A590(int,Ptr);
+ int sub_00529710(int);
+};
+extern "C" Manager* __cdecl sub_0050D6B0();
+extern "C" Range __cdecl sub_005709A0(int,float);
+extern "C" float __cdecl sub_00532E40();
+extern "C" Ptr __cdecl sub_0052E630(Target*,int);
+struct Head { char data[0x54]; };
+struct Self : Head, Target {
+ int sub_00533730(Owner*,const char*);
+};
+int Self::sub_00533730(Owner* owner,const char* name) {
+ if(sub_0050D6B0()->sub_00573200()) return owner->sub_00529D70();
+ else {
+ Key key(name);
+ int entry=owner->sub_0052ABD0(key,sub_00532E40(),0.25f,sub_005709A0(1,0.85f),1);
+ Ptr condition=sub_0052E630(this,0);
+ return owner->sub_00529710(owner->sub_0052A590(entry,condition));
+ }
+}
+
 // ============================================================================
 // [VERIFIED] AITask_IdleChatResponse::vfunc_48 (0x00533850, 272 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -849026,7 +849418,105 @@ int Class_006856B0::sub_006856B0() {
     return (int)m_Field08;
 }
 
-// [TODO] 0x00685700 sub_00685700 (342 B)
+// ============================================================================
+// [VERIFIED] sub_00685700 (0x00685700, 342 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds an entity with clamped dimensions, three fixed-size children, two dimension-sized children, and a one-entry list.
+// ============================================================================
+// bin: pc
+// va: 0x00685700
+// tool: Claude Code (Fable 5.2 and Opus)
+// how: US PC retail disassembly and verified 00685860 by dnb4ever.
+// what: Builds an entity with clamped dimensions, three fixed-size children, two dimension-sized children, and a one-entry list.
+
+typedef unsigned int size_t;
+extern "C" void* __cdecl sub_0043CE00(size_t);
+extern "C" char DAT_00769EE8[];
+extern "C" int DAT_007F3058;
+
+struct Class_006683F0 {
+    Class_006683F0() throw();
+    char pad[12];
+};
+
+struct Obj00 {
+    void sub_00689200(int);
+};
+
+struct Class_00685240 {
+    Obj00* m00;
+    void* m04;
+    int m08;
+    Class_00685240(int) throw();
+    static void* __forceinline operator new(size_t n) { return sub_0043CE00(n); }
+};
+
+struct Class_006854C0 {
+    char pad[20];
+    Class_006854C0(int, int) throw();
+    static void* __forceinline operator new(size_t n) { return sub_0043CE00(n); }
+};
+
+struct List40 {
+    struct Head {
+        Head* next;
+        int color;
+        char pad[20];
+    };
+    Head* first;
+    Head head;
+    Head* last;
+    int count;
+    List40() throw() {
+        count = 1;
+        head.next = 0;
+        head.color = DAT_007F3058;
+        last = &head;
+        first = &head;
+    }
+    static void* __forceinline operator new(size_t n) { return sub_0043CE00(n); }
+};
+
+template <class T> inline T Max(T a, T b) { return a > b ? a : b; }
+
+class Class_00685700 : public Class_006683F0 {
+public:
+    int m_0c;
+    float m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    Class_00685240* m_24;
+    Class_00685240* m_28;
+    Class_00685240* m_2c;
+    Class_00685240* m_30;
+    Class_006854C0* m_34;
+    List40* m_38;
+    Class_00685700(int a1, int a2);
+};
+
+Class_00685700::Class_00685700(int a1, int a2)
+{
+    *(char**)this = DAT_00769EE8;
+    m_0c = DAT_007F3058;
+    m_10 = 1.0f;
+    m_14 = 0;
+    m_20 = 0;
+    m_18 = Max(a1, 0);
+    m_1c = Max(a2, 0);
+    m_24 = new Class_00685240(8);
+    m_24->m00->sub_00689200(0);
+    m_28 = new Class_00685240(12);
+    m_28->m00->sub_00689200(0);
+    m_2c = new Class_00685240(12);
+    m_2c->m00->sub_00689200(0);
+    m_30 = new Class_00685240(m_18 + 1);
+    m_30->m00->sub_00689200(0);
+    m_34 = new Class_006854C0(m_18, m_1c);
+    m_38 = new List40;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00685860 (0x00685860, 351 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -943680,7 +944170,87 @@ void sub_006E75D0_Obj::sub_006E75D0(char*a1,char*a2,int a3){
  a2[a3-1]=0;
 }
 
-// [TODO] 0x006E7670 sub_006E7670 (186 B)
+// ============================================================================
+// [VERIFIED] sub_006E7670 (0x006E7670, 186 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Converts a Windows error code into a drive status, using 8 for unrecognized errors.
+// ============================================================================
+// bin: pc
+// va: 0x006E7670
+// tool: Claude Code (Claude Fable 5.2 and Opus)
+// how: US PC retail disassembly and verified 006E7A40 by RRutherrfordd (Founder).
+// what: Converts a Windows error code into a drive status, using 8 for unrecognized errors.
+// verify: python portal/verify.py reports/to_submit/pc_006E7670.cpp --va 0x006E7670 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4' --match 'sub_006E7670' --size 186
+
+extern "C" __declspec(dllimport) unsigned long __stdcall GetLastError(void); // DAT_0072F054
+extern "C" __declspec(dllimport) int __stdcall SetEndOfFile(void *); // DAT_0072F074
+extern "C" __declspec(dllimport) int __stdcall WriteFile(void *, const void *, unsigned long, unsigned long *,
+                                                         void *); // DAT_0072F078
+extern "C" __declspec(dllimport) unsigned long __stdcall SetFilePointer(void *, long, long *,
+                                                                        unsigned long); // DAT_0072F07C
+extern "C" __declspec(dllimport) unsigned long __stdcall GetFileSize(void *, unsigned long *); // DAT_0072F088
+
+namespace core {
+
+class Win32Drive {
+  public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual int vfunc_14(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8);
+    virtual int vfunc_15(void *a1, int a2, int a3, unsigned long a4, const void *a5, unsigned long a6,
+                         unsigned long *a7, unsigned long *a8, int a9);
+    int sub_006E7670(unsigned long error);
+    char m_pad04[0xC8];
+    int m_FieldCC; // +0xCC
+    int m_FieldD0; // +0xD0
+    unsigned char m_FieldD4; // +0xD4
+};
+
+// Translates a Win32 error code into the drive's error state.
+__declspec(noinline) int Win32Drive::sub_006E7670(unsigned long error) {
+    switch (error) {
+    case 0:
+        return 0;
+    case 2:
+    case 3:
+    case 15:
+        return 1;
+    case 21:
+        return 2;
+    case 26:
+        return 11;
+    case 17:
+    case 34:
+        return 3;
+    case 11:
+    case 27:
+        return 5;
+    case 112:
+        return 7;
+    default:
+        return 8;
+    case 1167:
+        return 4;
+    case 1005:
+        return 6;
+    }
+}
+
+
+} // namespace core
+
 // [TODO] 0x006E7730 sub_006E7730 (116 B)
 // ============================================================================
 // [VERIFIED] core::Win32Drive::vfunc_00 (0x006E77B0, 8 B)
@@ -943922,7 +944492,105 @@ int Win32Drive::vfunc_14(int arg0, int arg1, int arg2, int arg3, int arg4, int a
 
 } // namespace core
 
-// [TODO] 0x006E7AB0 core::Win32Drive::vfunc_15 (178 B)
+// ============================================================================
+// [VERIFIED] core::Win32Drive::vfunc_15 (0x006E7AB0, 178 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Writes at an offset, extending the file first if needed, then refreshes the stored size and records the error state.
+// ============================================================================
+// bin: pc
+// va: 0x006E7AB0
+// tool: Claude Code (Claude Fable 5.2 and Opus)
+// how: US PC retail disassembly and verified 006E7A40 by RRutherrfordd (Founder).
+// what: Writes at an offset, extending the file first if needed, then refreshes the stored size and records the error state.
+// verify: python portal/verify.py reports/to_submit/pc_006E7AB0.cpp --va 0x006E7AB0 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4' --match 'vfunc_15@Win32Drive@core@@|vfunc_15@Win32Drive@core@' --size 178
+
+extern "C" __declspec(dllimport) unsigned long __stdcall GetLastError(void); // DAT_0072F054
+extern "C" __declspec(dllimport) int __stdcall SetEndOfFile(void *); // DAT_0072F074
+extern "C" __declspec(dllimport) int __stdcall WriteFile(void *, const void *, unsigned long, unsigned long *,
+                                                         void *); // DAT_0072F078
+extern "C" __declspec(dllimport) unsigned long __stdcall SetFilePointer(void *, long, long *,
+                                                                        unsigned long); // DAT_0072F07C
+extern "C" __declspec(dllimport) unsigned long __stdcall GetFileSize(void *, unsigned long *); // DAT_0072F088
+
+namespace core {
+
+class Win32Drive {
+  public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual int vfunc_14(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8);
+    virtual int vfunc_15(void *a1, int a2, int a3, unsigned long a4, const void *a5, unsigned long a6,
+                         unsigned long *a7, unsigned long *a8, int a9);
+    int sub_006E7670(unsigned long error);
+    char m_pad04[0xC8];
+    int m_FieldCC; // +0xCC
+    int m_FieldD0; // +0xD0
+    unsigned char m_FieldD4; // +0xD4
+};
+
+// Translates a Win32 error code into the drive's error state.
+__declspec(noinline) int Win32Drive::sub_006E7670(unsigned long error) {
+    switch (error) {
+    case 0:
+        return 0;
+    case 2:
+    case 3:
+    case 15:
+        return 1;
+    case 21:
+        return 2;
+    case 26:
+        return 11;
+    case 17:
+    case 34:
+        return 3;
+    case 11:
+    case 27:
+        return 5;
+    case 112:
+        return 7;
+    default:
+        return 8;
+    case 1167:
+        return 4;
+    case 1005:
+        return 6;
+    }
+}
+
+int Win32Drive::vfunc_15(void *arg0, int arg1, int arg2, unsigned long arg3, const void *arg4,
+                         unsigned long arg5, unsigned long *arg6, unsigned long *arg7, int arg8) {
+    if (!(m_FieldD4 & 1)) {
+        return 0;
+    }
+    unsigned long end = arg5 + arg3;
+    if (end > *arg7) {
+        SetFilePointer(arg0, end, 0, 0);
+        SetEndOfFile(arg0);
+    }
+    if (SetFilePointer(arg0, arg3, 0, 0) == arg3 && WriteFile(arg0, arg4, arg5, arg6, 0)) {
+        *arg7 = GetFileSize(arg0, 0);
+        m_FieldCC = 0;
+        return 1;
+    }
+    m_FieldCC = sub_006E7670(GetLastError());
+    return 0;
+}
+
+} // namespace core
+
 // ============================================================================
 // [VERIFIED] core::Win32Drive::vfunc_20 (0x006E7B70, 137 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -971623,7 +972291,83 @@ ChannelVolumeFadeBehaviour* ChannelVolumeFadeBehaviour::vfunc_00(int a1)
 
 }
 
-// [TODO] 0x006F89F0 audio::ChannelVolumeFadeBehaviour::vfunc_01 (771 B)
+// ============================================================================
+// [VERIFIED] audio::ChannelVolumeFadeBehaviour::vfunc_01 (0x006F89F0, 771 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Moves sixteen float values toward scaled byte targets by a time-based step and reports whether every target was reached.
+// ============================================================================
+// bin: pc
+// va: 0x006F89F0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006F6C00 by dnb4ever.
+// what: Moves sixteen float values toward scaled byte targets by a time-based step and reports whether every target was reached.
+
+extern "C" float DAT_007359B0,DAT_00763FFC;
+struct Self{char p[12];int duration;unsigned char*target;float*values;unsigned char sub_006F89F0(int,int);};
+unsigned char Self::sub_006F89F0(int unused,int time){
+ int n=duration;float delta;if(!n)delta=DAT_00763FFC;else delta=(float)time/n;
+ int done=0;unsigned i=0;
+ do{
+{
+  float current=values[i];float &f=values[i];
+  float t=(float)target[i]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+1];float &f=values[i+1];
+  float t=(float)target[i+1]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+2];float &f=values[i+2];
+  float t=(float)target[i+2]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+3];float &f=values[i+3];
+  float t=(float)target[i+3]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+4];float &f=values[i+4];
+  float t=(float)target[i+4]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+5];float &f=values[i+5];
+  float t=(float)target[i+5]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+6];float &f=values[i+6];
+  float t=(float)target[i+6]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+{
+  float current=values[i+7];float &f=values[i+7];
+  float t=(float)target[i+7]*DAT_007359B0;
+  if(current<t){current+=delta;if(current>=t){current=t;++done;}}
+  else{current-=delta;if(current<=t){current=t;++done;}}
+  f=current;
+}
+ i+=8;}while(i<16);
+ return done==16;
+}
+
 // ============================================================================
 // [VERIFIED] audio::SeqEventType<audio::SeqEventChannelVolumes>::vfunc_01 (0x006F8D00, 27 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
