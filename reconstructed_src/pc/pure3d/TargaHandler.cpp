@@ -222,7 +222,7 @@ static __declspec(noinline) void sub_00689E20(Stream*s,Record*r) {
  r->l=read<unsigned char>(s);
 }
 struct Sink{virtual void init(int,int,int,int,const void*,int);virtual void v1(void*);virtual void row(const void*);virtual void v3();virtual void v4();virtual void v5();virtual void v6();virtual void v7();virtual void v8();virtual void v9();virtual void finish();};
-extern "C" {void*memset(void*,int,unsigned);void*radMemoryAlloc(int,unsigned);void sub_006DC520(void*);}
+extern "C" {void*memset(void*,int,unsigned);void*sub_006DC390(int,unsigned);void sub_006DC520(void*);}
 inline int flip(unsigned char x){x>>=5;x=~x;return x&1;}
 static __declspec(noinline) void sub_0068A2E0(Record*h,Stream*s,Sink*volatile sink){
 unsigned colors[256];
@@ -235,13 +235,13 @@ colors[i]=(((0xffffff00|(unsigned)r)<<8)|g)<<8|b;
 }
 }else s->sub_006EB050(colors,n*4,1,1);
 sink->init(h->i,h->j,8,flip(h->l),colors,1024);
-void*buf=radMemoryAlloc(1,h->i);
+void*buf=sub_006DC390(1,h->i);
 for(int i=0;i<h->j;++i){s->sub_006EB050(buf,h->i,1,1);sink->row(buf);}
 sub_006DC520(buf);sink->finish();
 }
 static __declspec(noinline) void sub_0068A080(Sink*r,Record*h,Stream*volatile s) {
  r->init(h->i,h->j,h->k,flip(h->l),0,0);
- register unsigned char* buf=(unsigned char*)radMemoryAlloc(1,h->i*4);
+ register unsigned char* buf=(unsigned char*)sub_006DC390(1,h->i*4);
  if(h->k==32) {
   for(int y=0;y<h->j;++y) {
    s->sub_006EB050(buf,h->i,4,1);

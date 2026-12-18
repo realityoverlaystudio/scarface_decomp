@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dCharacterShader.cpp (7 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dCharacterShader.cpp (8 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 7 of 9 functions matched (77.78%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 8 of 9 functions matched (88.89%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -303,5 +303,135 @@ d3dCharacterShader* d3dCharacterShader::vfunc_03(int flags)
     return this;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dCharacterShader::vfunc_15 (0x00707980, 417 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Disables a render state, selects a shader by an object flag, applies render settings and sets a packed color from a stored amount if positive.
+// ============================================================================
+// bin: pc
+// va: 0x00707980
+// what: Disables a render state, selects a shader by an object flag, applies render settings and sets a packed color from a stored amount if positive.
+// tool: gpt-6.3-astra
+// how: read
+// verify: python portal/verify.py reports/to_submit/pc_00707980.cpp --va 0x00707980 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4' --match sub_00707980
+
+struct Q;
+struct P;
+struct Mgr;
+
+typedef void (__stdcall *VFn2)(void*, int);
+typedef void (__stdcall *VFn3)(void*, int, int);
+
+extern "C" unsigned char DAT_008315AC;
+extern "C" int DAT_0085D758;
+extern "C" int DAT_008315F8;
+extern "C" unsigned char DAT_00830A37;
+extern "C" int DAT_007EC924[];
+
+struct P {
+    char a0[4];
+    Q* q;
+    char a8[0x48 - 8];
+    int f48;
+    char a4c[0x11c - 0x4c];
+    volatile int f11c;
+    __forceinline void bind(int val) { f11c=val; Q* d=q; ((VFn2)((*(void***)d)[107]))(d,f11c); }
+    __forceinline void mode(int val) {
+        if (val!=f48) {
+            f48=val;
+            Q* d=q;
+            ((VFn3)((*(void***)d)[57]))(d,9,DAT_007EC924[val]);
+        }
+    }
+    void sub_0065B150(int, int, int, int);
+    void sub_0065B220(int, int, int, int);
+    void sub_0065BC40(int, int, int, int, int);
+    void sub_0065B2A0(unsigned char, unsigned char, void*, unsigned char);
+    void sub_0065B340(int, int, int, int);
+};
+
+struct Mgr {
+    char a0[0x14];
+    P* p14;
+    char a18[0x38 - 0x18];
+    unsigned int f38;
+    char a3c[0x48 - 0x3c];
+    unsigned char f48;
+    int f4c;
+    unsigned char arr[0x7c - 0x50];
+    unsigned char f7c;
+    unsigned char f7d;
+    unsigned int f80;
+    void sub_0065B510(int, int);
+    void sub_0065B4A0();
+    void sub_00707980(int);
+};
+
+void Mgr::sub_00707980(int)
+{
+    /* @region R0000 */
+    int edi = 0;
+    Q* q;
+    int g;
+    unsigned c;
+    register unsigned int a;
+    register unsigned int b;
+
+    if (f7d != 0) {
+        if (f80) {
+            edi = (int)p14;
+            ((P*)edi)->sub_0065B150(0, 4, 0, 2);
+            ((P*)edi)->sub_0065B220(0, 4, 0, 2);
+            sub_0065B510(0, 0);
+            edi = 1;
+        }
+        P* device=p14;
+        if (DAT_008315AC) {
+    /* @endregion */
+    /* @region R004C */
+            DAT_008315AC = 0;
+            q = device->q;
+            ((VFn3)((*(void***)q)[57]))(q, 0x1d, 0);
+        }
+        p14->sub_0065BC40(edi, f80, 0, 0, 0);
+        p14->bind(DAT_0085D758);
+    } else {
+        if (f80 != 0) {
+            edi = (int)p14;
+            ((P*)edi)->sub_0065B150(0, 4, 0, 2);
+            ((P*)edi)->sub_0065B220(0, 4, 0, 2);
+            sub_0065B510(0, 0);
+            edi = 1;
+        }
+        P* device=p14;
+        if (DAT_008315AC) {
+    /* @endregion */
+    /* @region R00AF */
+            DAT_008315AC = 0;
+            q = device->q;
+            ((VFn3)((*(void***)q)[57]))(q, 0x1d, 0);
+        }
+        p14->sub_0065BC40(edi, f80, 0, 0, 0);
+        p14->bind(DAT_008315F8);
+    }
+
+    /* @endregion */
+    /* @region R010F */
+    p14->mode(f4c);
+    p14->sub_0065B2A0(f48, f7c, arr, DAT_00830A37);
+    if (f38>0) {
+        c = *(volatile unsigned*)&f38;
+        q = p14->q;
+        a = 0xff - c;
+        b = ((int)(-1 - c) | -256) * 65536;
+        b = b | (a << 8);
+        ((VFn3)((*(void***)q)[57]))(q, 0xc1, b | a);
+        p14->sub_0065B340(1, 1, 0xb, 0xc);
+    } else {
+        sub_0065B4A0();
+    }
+    /* @endregion */
 }
 

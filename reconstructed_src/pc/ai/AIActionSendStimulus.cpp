@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, ai/AIActionSendStimulus.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, ai/AIActionSendStimulus.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -60,5 +58,37 @@ AIActionSendStimulus* AIActionSendStimulus::vfunc_00(int a1)
         sub_0043CE70((int)this);
     }
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] AIActionSendStimulus::vfunc_06 (0x0052D220, 189 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Calls an operation on the first resolved object using the second's position if available, processes its result and returns 1.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0052D220.cpp --va 0x0052D220 --bin pc --match sub_0052D220@Self
+// bin: pc
+// what: Calls an operation on the first resolved object using the second's position if available, processes its result and returns 1.
+// va: 0x0052D220
+// tool: openrouter/deepseek/deepseek-v4.1-flash-1214
+// how: read
+
+extern "C" char DAT_007B8C70[],DAT_007B8CBC[];
+extern "C" int sub_00443A30(int,int);
+extern "C" int sub_007027CC(int,int,void*,void*,int);
+struct Field {char mode[3]; int sub_0052C360();};
+struct Vec {int x,y,z;};
+struct Buf {int a; Vec pos; int b; Buf(const Vec& v):a(0),pos(v),b(0){} };
+struct Result {void sub_00507770();};
+struct Object {char pad[0x64]; Vec pos; Result* sub_00574010(int,const Buf&,float,Object*,int,int,Field*);};
+struct Self {char pad[8]; int a,b; Field field; int sub_0052D220();};
+int Self::sub_0052D220() {
+ int t=sub_00443A30(a,0);
+ Object& p=*(Object*)sub_007027CC(t,0,DAT_007B8C70,DAT_007B8CBC,0);
+ t=b;
+ t=sub_00443A30(t,0);
+ Object* q=(Object*)sub_007027CC(t,0,DAT_007B8C70,DAT_007B8CBC,0);
+ Object& chosen=!q?p:*q;
+ p.sub_00574010(field.mode[2],Buf(chosen.pos),100.0f,q,0,0,field.sub_0052C360()?&field:0)->sub_00507770();
+ return 1;
 }
 

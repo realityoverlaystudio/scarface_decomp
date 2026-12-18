@@ -2965,6 +2965,76 @@
         "flags": "/O2 /Ot /Oy /G6 /Gd /GR /Zp4"
       },
       "withdrawn_at": "2026-12-15 05:00:00"
+    },
+    {
+      "key": "pc:0x00656630",
+      "kind": "cleanroom",
+      "why": "Implementation held for a fresh retail-only draft after the withdrawn identifier review in #558.",
+      "withdrawn_at": "2026-12-18 16:11:50",
+      "was": {
+        "size": 155,
+        "symbol": "sub_00656630",
+        "verified_by": "dnb4ever",
+        "verified_at": "2026-12-16 16:07:47",
+        "tool_used": "claude-sonnet-5-5 (high effort)",
+        "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
+      }
+    },
+    {
+      "key": "pc:0x00689F60",
+      "kind": "cleanroom",
+      "why": "Implementation held for a fresh retail-only draft after the withdrawn identifier review in #558.",
+      "withdrawn_at": "2026-12-18 16:11:50",
+      "was": {
+        "size": 279,
+        "symbol": "sub_00689F60",
+        "verified_by": "dnb4ever",
+        "verified_at": "2026-12-16 16:07:58",
+        "tool_used": "claude-haiku",
+        "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
+      }
+    },
+    {
+      "key": "pc:0x0068A1E0",
+      "kind": "cleanroom",
+      "why": "Implementation held for a fresh retail-only draft after the withdrawn identifier review in #558.",
+      "withdrawn_at": "2026-12-18 16:11:50",
+      "was": {
+        "size": 243,
+        "symbol": "sub_0068A1E0",
+        "verified_by": "dnb4ever",
+        "verified_at": "2026-12-16 16:07:59",
+        "tool_used": "claude-haiku",
+        "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
+      }
+    },
+    {
+      "key": "pc:0x0068C150",
+      "kind": "cleanroom",
+      "why": "Implementation held for a fresh retail-only draft after the withdrawn identifier review in #558.",
+      "withdrawn_at": "2026-12-18 16:11:50",
+      "was": {
+        "size": 56,
+        "symbol": "sub_0068C150",
+        "verified_by": "dnb4ever",
+        "verified_at": "2026-12-09 03:47:02",
+        "tool_used": "gemini-4 (high effort)",
+        "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
+      }
+    },
+    {
+      "key": "pc:0x00666E10",
+      "kind": "cleanroom",
+      "why": "The class in this definition and the symbol selector matched a withdrawn name at the same address. Redraft from retail evidence. See #558.",
+      "withdrawn_at": "2026-12-18 16:13:54",
+      "was": {
+        "size": 157,
+        "symbol": "sub_00666E10",
+        "verified_by": "dnb4ever",
+        "verified_at": "2026-12-12 21:44:00",
+        "tool_used": "gpt-6.1-sol",
+        "flags": "/O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4"
+      }
     }
   ]
 }
