@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15777 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15785 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,777 of 16,952 functions matched (93.07%). NOT COMPLETE YET.
-// The 1,175 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,785 of 16,952 functions matched (93.12%). NOT COMPLETE YET.
+// The 1,167 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -84374,6 +84374,99 @@ int __cdecl sub_00459090(Obj** a, Obj** b)
     int y = cb->m_Field0C->v05();
     if (x != y) return (x < (unsigned)y) ? -1 : 1;
     return ((unsigned)ca < (unsigned)cb) ? -1 : 1;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00459120 (0x00459120, 190 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: For each node in the indexed list, installs its transform, stores the transformed center's depth, and restores device state.
+// ============================================================================
+// bin: pc
+// va: 0x00459120
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 004591E0 by dnb4ever.
+// what: For each node in the indexed list, installs its transform, stores the transformed center's depth, and restores device state.
+
+struct Vec4 {
+    Vec4() {}
+    Vec4& operator=(const Vec4& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
+    float x, y, z, w;
+};
+
+struct Vec3 {
+    float x, y, z;
+};
+
+struct Transformer {
+    void sub_006610F0(const Vec4* in, Vec3* out);
+};
+
+struct Device {
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17();
+    virtual void v18(int slot);
+    virtual void v19();
+    virtual Transformer* v20(int slot);
+    virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24();
+    virtual void v25(int slot, const void* transform);
+};
+
+struct DeviceHolder {
+    Device* m_00;
+};
+
+extern "C" DeviceHolder* DAT_00831688;
+
+struct Geometry {
+    char m_pad00[0x28];
+    Vec4 m_28;
+};
+
+struct Shape {
+    Geometry* m_00;
+    const Geometry* geometry() const { return m_00; }
+    Vec4 center() const { return geometry()->m_28; }
+};
+
+struct Node {
+    Node* m_00;
+    int m_04;
+    char m_08[0x44];
+    float m_4C;
+    Shape* m_50;
+};
+
+struct Bucket {
+    Node* m_00;
+    int m_04;
+    int m_08;
+};
+
+class Class_00459120 {
+public:
+    void sub_00459120(int index);
+    char m_pad00[0x30];
+    Bucket* m_30;
+};
+
+void Class_00459120::sub_00459120(int index)
+{
+    Node* node = m_30[index].m_00;
+    while (node) {
+        Shape* shape = node->m_50;
+        DAT_00831688->m_00->v25(0, node->m_08);
+        Vec4 center;
+        center = shape->center();
+        Transformer* transformer = DAT_00831688->m_00->v20(0);
+        Vec3 out;
+        transformer->sub_006610F0(&center, &out);
+        node->m_4C = out.z;
+        DAT_00831688->m_00->v18(0);
+        node = node->m_00;
+    }
 }
 
 // ============================================================================
@@ -279465,6 +279558,118 @@ Class_005316D0::Class_005316D0(int a1)
 }
 
 // ============================================================================
+// [VERIFIED] sub_00531770 (0x00531770, 299 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears the object's fields and reserves two arrays of four-byte entries on the default heap, one of three and one of a globally set count.
+// ============================================================================
+// bin: pc
+// va: 0x00531770
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0050CEB0 by RRutherrfordd (Founder).
+// what: Clears the object's fields and reserves two arrays of four-byte entries on the default heap, one of three and one of a globally set count.
+
+class Class_00531770_Heap
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void* Allocate(unsigned int size);
+    virtual void Free(void* p);
+};
+
+Class_00531770_Heap* __cdecl sub_006DC470(int heap);
+
+extern unsigned int DAT_0073CC78;
+
+// A counted reference to a heap, written under the name that carries its destructor's address.
+class Class_004485B0
+{
+public:
+    Class_004485B0(Class_00531770_Heap* heap) : m_Field00(heap) { m_Field00->AddRef(); }
+    Class_004485B0(const Class_004485B0& o) : m_Field00(o.m_Field00) { m_Field00->AddRef(); }
+    ~Class_004485B0() { m_Field00->Release(); }
+    void* Allocate(unsigned int size) { return m_Field00->Allocate(size); }
+    void Free(void* p) { m_Field00->Free(p); }
+    Class_00531770_Heap* m_Field00;
+};
+
+// An array of four-byte entries: start, second pointer set to the start, end of storage, allocator.
+// Written under the name that carries its destructor's address.
+class Class_00531670
+{
+public:
+    Class_00531670(const Class_004485B0& alloc) : m_Field0C(alloc) { Init(); Clear(); }
+    ~Class_00531670();
+    void Init()
+    {
+        m_Field00 = 0;
+        m_Field04 = 0;
+        m_Field08 = 0;
+    }
+    // Frees the storage. Right after Init() the test is known false and the call folds away.
+    void Clear()
+    {
+        if (m_Field00) {
+            m_Field0C.Free(m_Field00);
+            Init();
+        }
+    }
+    void Reserve(unsigned int count)
+    {
+        if (count)
+            m_Field00 = (void**)m_Field0C.Allocate(count * sizeof(void*));
+        else
+            m_Field00 = 0;
+        if (m_Field00) {
+            m_Field04 = m_Field00;
+            m_Field08 = m_Field00 + count;
+        } else {
+            m_Field04 = 0;
+            m_Field08 = 0;
+        }
+    }
+    void** m_Field00;
+    void** m_Field04;
+    void** m_Field08;
+    Class_004485B0 m_Field0C;
+};
+
+class Class_00531770_Base
+{
+public:
+    Class_00531770_Base()
+    {
+        for (int i = 0; i < 6; i++)
+            m_Field00[i] = 0;
+    }
+    int m_Field00[6];
+    int m_Field18; // not set here
+    int m_Field1C; // not set here
+};
+
+class Class_00531770 : public Class_00531770_Base
+{
+public:
+    Class_00531770();
+    int m_Field20;
+    int m_Field24;
+    bool m_Field28;
+    Class_00531670 m_Field2C;
+    Class_00531670 m_Field3C;
+};
+
+Class_00531770::Class_00531770()
+    : m_Field20(3), m_Field24(0), m_Field28(false),
+      m_Field2C(Class_004485B0(sub_006DC470(0))),
+      m_Field3C(Class_004485B0(sub_006DC470(0)))
+{
+    m_Field2C.Reserve(3);
+    m_Field3C.Reserve(DAT_0073CC78);
+}
+
+// ============================================================================
 // [VERIFIED] sub_005318A0 (0x005318A0, 77 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Destructor of Class_005318A0: runs the destructors of the members at +0x3C (0x00531670), +0x2C (0x00531670).
@@ -338066,6 +338271,63 @@ void Self::sub_00573560(Src* src, bool flag)
         }
         int g = src->sub_0060D870();
         src->sub_0060E150(e - g);
+    }
+}
+
+// ============================================================================
+// [VERIFIED] sub_00573630 (0x00573630, 204 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears two named inventory values and refills each from the sum of its two source counts, skipping unresolved or duplicate names.
+// ============================================================================
+// bin: pc
+// va: 0x00573630
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00573560 by dnb4ever.
+// what: Clears two named inventory values and refills each from the sum of its two source counts, skipping unresolved or duplicate names.
+
+extern "C" int DAT_00825AB8;
+extern "C" int __cdecl sub_006DC230(int, int);
+
+struct Info {
+    char pad0[0xcc];
+    int fcc;
+    int fd0;
+};
+
+struct Src {
+    Info* sub_0060D730();
+    int sub_0060D870();
+    int sub_0060D880();
+    int sub_0060DEB0();
+    int sub_0060F3C0();
+};
+
+struct Self {
+    int sub_00580470(int);
+    void sub_005804C0(int, int, int, int);
+    void sub_00580650(int, int, int);
+    void sub_00573630(Src*);
+};
+
+void Self::sub_00573630(Src* src)
+{
+    Info* info = src->sub_0060D730();
+    int a = info->fcc;
+    int r1 = sub_006DC230(a, 0);
+    if (r1 != DAT_00825AB8 && r1 != 0) {
+        int b = sub_00580470(a);
+        sub_00580650(a, b, 0);
+        int total = src->sub_0060DEB0();
+        total += src->sub_0060F3C0();
+        sub_005804C0(a, total, 0, 0);
+    }
+    int a2 = info->fd0;
+    int r2 = sub_006DC230(a2, 0);
+    if (r2 != DAT_00825AB8 && r2 != 0 && r2 != r1) {
+        int b2 = sub_00580470(a2);
+        sub_00580650(a2, b2, 0);
+        int total2 = src->sub_0060D880() + src->sub_0060D870();
+        sub_005804C0(a2, total2, 0, 0);
     }
 }
 
@@ -412069,6 +412331,138 @@ void Self::sub_005C9DC0() {
 }
 
 // ============================================================================
+// [VERIFIED] sub_005C9F20 (0x005C9F20, 579 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Compares two service balances, updates the signed-difference labels and target display, and hands off any pending service amount.
+// ============================================================================
+// bin: pc
+// va: 0x005C9F20
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 005C9C20 by RRutherrfordd (Founder).
+// what: Compares two service balances, updates the signed-difference labels and target display, and hands off any pending service amount.
+
+struct Service{
+ int sub_00430580(int,int);
+ void sub_004310C0(int,int,int);
+};
+extern "C" Service*sub_00430570();
+extern "C" const char*sub_004922D0(const char*,int,int,int,int);
+extern "C" bool sub_004C05C0(const char*);
+extern "C" char*sub_00437A40(int,const char*,const char*);
+extern "C" void sub_004315C0(int);
+extern "C" void sub_004315E0(int);
+typedef int(__cdecl*CompareProc)(const char*,const char*);
+extern "C" CompareProc DAT_0072F244;
+extern "C" char DAT_007546B8[],DAT_0072FC64[],DAT_00754948[],DAT_00754944[],DAT_00754920[],DAT_0074E078[];
+struct V{
+virtual void v0();
+virtual void v1();
+virtual void v2(int);
+virtual void v3(int);
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17(int);
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28();
+virtual void v29();
+virtual void v30();
+virtual void v31();
+virtual void v32();
+virtual void v33();
+virtual void v34();
+virtual void v35();
+virtual void v36();
+virtual void v37();
+virtual void v38();
+virtual void v39(const char*,int,int);
+ void sub_00438190(int);
+ void sub_005DB310(int);
+ void sub_005DB220(float,float,float,float);
+};
+struct Self{
+ char p0[0x78];
+ V*f78;
+ char p7c[0x14];
+ V*f90;
+ V*f94;
+ char p98[0x20];
+ V*fb8;
+ char pbc[0x24];
+ V*fe0;
+ int fe4;
+ int fe8;
+ void sub_005C9F20();
+ void sub_005CAA20();
+};
+void Self::sub_005C9F20(){
+ if(!f78)return;
+ Service*g=sub_00430570();
+ g->sub_00430580(13,0);
+ g->sub_00430580(12,0);
+ g->sub_00430580(14,0);
+ int old=g->sub_00430580(9,0);
+ int now;
+ bool flag=sub_004C05C0(sub_004922D0(DAT_007546B8,0,0,0,-1));
+ if(flag){
+  now=0;
+ }else{
+  old=g->sub_00430580(14,0)+g->sub_00430580(13,0);
+  now=g->sub_00430580(16,0)+old;
+ }
+ int delta=now-old;
+ const char*prefix=DAT_0072FC64;
+ if(delta>0)prefix=DAT_00754948;else if(delta<0)prefix=DAT_00754944;
+ if(old!=now){
+  if(f94){
+   int mag=delta;if(mag<0)mag=-mag;
+   f94->v39(sub_00437A40(mag,prefix,DAT_0072FC64),0,1);
+   f94->v17(1);
+  }
+  if(fe0){fe0->sub_00438190(fe8);fe0->v17(1);}
+  f78->v3(now);
+  if(fb8){fb8->sub_005DB310(0);fb8->sub_005DB220(0,200,200,0);fb8->v2(0);}
+ }else sub_005CAA20();
+ int live;
+ if(flag){
+  live=g->sub_00430580(13,0);
+  live-=g->sub_00430580(9,0);
+  live+=g->sub_00430580(14,0);
+ }else{
+  live=g->sub_00430580(16,0);
+ }
+ if(live){
+  if(!flag){
+   if(!DAT_0072F244(sub_004922D0(DAT_00754920,0,0,0,-1),DAT_0074E078))sub_004315E0(live);
+   else sub_004315C0(live);
+   g->sub_004310C0(16,0,0);
+  }
+  if(live<0)live=-live;
+  const char*text=sub_00437A40(live,prefix,DAT_0072FC64);
+  if(f90)f90->v39(text,0,1);
+ }
+}
+
+// ============================================================================
 // [VERIFIED] sub_005CA170 (0x005CA170, 24 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -453087,6 +453481,75 @@ void Obj::sub_005F9520(int n) {
   m88 = 0;
   if (flag[0] && !(arr[0]->b16 & 0x7f)) m88 = 1;
   if (flag[1] && !(arr[1]->b16 & 0x7f)) ++*(int*)&m88;
+}
+
+// ============================================================================
+// [VERIFIED] sub_005F9670 (0x005F9670, 292 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Adjusts a single item selection to the requested count, then counts it when selected with clear low state bits.
+// ============================================================================
+// bin: pc
+// va: 0x005F9670
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 005F9520 by dnb4ever.
+// what: Adjusts a single item selection to the requested count, then counts it when selected with clear low state bits.
+
+struct Item {
+  char pad00[0x16];
+  unsigned char state;
+  void sub_005F7980(int);
+  void sub_005F76A0(int);
+};
+
+extern "C" unsigned int* DAT_00831660;
+
+inline unsigned int NextRandom(unsigned int& z, unsigned int& w) {
+  z = 36969 * (z & 65535) + (z >> 16);
+  w = 18000 * (w & 65535) + (w >> 16);
+  return (z << 16) + (w & 65535);
+}
+
+inline int RandomRange(int low, int high) {
+  return low + NextRandom(DAT_00831660[0], DAT_00831660[1]) % (high - low + 1);
+}
+
+class Selector {
+public:
+  char pad00[0x8c];
+  Item* items[1];
+  volatile unsigned char selected[1];
+  char pad91[3];
+  int count;
+  volatile int clearCount;
+  void sub_005F9670(int requested);
+};
+
+void Selector::sub_005F9670(int requested) {
+  while (count < requested) {
+    int remaining = RandomRange(0, 0 - count);
+    for (int i = 0; i < 1; ++i) {
+      if (!selected[i]) {
+        if (remaining == 0) {
+          items[i]->sub_005F7980(16);
+          selected[i] = 1;
+          ++count;
+          break;
+        }
+        --remaining;
+      }
+    }
+  }
+  while (count > requested) {
+    for (int i = 0; i < 1; ++i) {
+      if (selected[i] && count > requested) {
+        items[i]->sub_005F76A0(16);
+        selected[i] = 0;
+        --count;
+      }
+    }
+  }
+  clearCount = 0;
+  if (selected[0] && !(items[0]->state & 0x7f)) clearCount = 1;
 }
 
 // ============================================================================
@@ -509297,6 +509760,97 @@ Effect* Obj::sub_00638630(int unused,int a,int b,float c) {
  vel.y += 15.0f;
  e->sub_0060A960(&vel,0);
  return e;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00638790 = VehicleObject::SpawnPropAtOffset (0x00638790, 432 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Creates a scaled effect at a rotated offset, returning null if inactive or applying boosted owner velocity and returning it.
+// ============================================================================
+// bin: pc
+// va: 0x00638790
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00638630 by dnb4ever.
+// what: Creates a scaled effect at a rotated offset, returning null if inactive or applying boosted owner velocity and returning it.
+
+struct Matrix;
+
+struct Vec {
+    float x, y, z;
+    Vec() {}
+    Vec(float a, float b, float c) : x(a), y(b), z(c) {}
+    Vec& operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
+    void sub_006606D0(const Matrix* m);
+};
+
+struct Matrix {
+    float v[12];
+    Vec position;
+    float w;
+    void sub_00660C90(const Vec* p);
+};
+
+struct Bounds { char pad[0x10]; float height; };
+struct Pos { Bounds* sub_004D0B10(); };
+struct Moving { char pad[0x4c]; Vec velocity; };
+
+struct Owner {
+    char pad[0x44];
+    bool enabled;
+    char gap[3];
+    Pos pos;
+    char gap2[0x27];
+    Moving* moving;
+};
+
+struct Effect {
+    char pad[0xc8];
+    int active;
+    void sub_00609990(const Vec* scale);
+    void sub_0060A370(float value);
+    void sub_0060C5E0(int enable);
+    void sub_0060A960(const Vec* velocity, int mode);
+};
+
+extern "C" {
+    extern Vec DAT_00831664;
+    Effect* sub_004AFDB0(int, Matrix*, int, int, int);
+}
+
+struct Obj {
+    char pad[0x34];
+    Matrix matrix;
+    char gap[0x38];
+    int attached;
+    char gap2[0x14];
+    Owner* owner;
+    Pos* ownerPos() { return attached && owner ? &owner->pos : 0; }
+    Effect* sub_00638790(Vec offset, int a, int b, float scale, float value);
+};
+
+Effect* Obj::sub_00638790(Vec offset, int a, int b, float scale, float value) {
+    Matrix m = matrix;
+    Vec origin = m.position;
+    m.sub_00660C90(&Vec(0.0f, 0.0f, 0.0f));
+    offset.y += ownerPos()->sub_004D0B10()->height;
+    offset.sub_006606D0(&m);
+    offset.x = offset.x + origin.x;
+    offset.y = offset.y + origin.y;
+    offset.z = offset.z + origin.z;
+    m.sub_00660C90(&offset);
+    Effect* e = sub_004AFDB0(a, &m, 1, b, 0);
+    e->sub_00609990(&Vec(scale, scale, scale));
+    e->sub_0060A370(value);
+    e->sub_0060C5E0(1);
+    if (!e->active) return 0;
+    const Vec* v;
+    if (owner->enabled && owner->moving) v = &owner->moving->velocity;
+    else v = &DAT_00831664;
+    Vec velocity = *v;
+    velocity *= 65.0f;
+    velocity.y += 1000.0f;
+    e->sub_0060A960(&velocity, 0);
+    return e;
 }
 
 // ============================================================================
@@ -625984,6 +626538,65 @@ extern "C" void sub_006FC930(char* ctx, const float* p0, const float* p1, const 
 }
 
 // ============================================================================
+// [VERIFIED] sub_006FCD10 (0x006FCD10, 602 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates six peak magnitudes and downmixes six float input streams into clamped, scaled 16-bit stereo output samples.
+// ============================================================================
+// bin: pc
+// va: 0x006FCD10
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006FC930 by dnb4ever.
+// what: Updates six peak magnitudes and downmixes six float input streams into clamped, scaled 16-bit stereo output samples.
+
+extern "C" const float DAT_0072f994;
+extern "C" const float DAT_007495e8;
+extern "C" const float DAT_00763ffc;
+extern "C" const float DAT_007739dc;
+
+static inline float Clamp(float value)
+{
+    return (value >= DAT_007495e8 && value <= DAT_00763ffc) ? value : (value > DAT_00763ffc ? DAT_00763ffc : DAT_007495e8);
+}
+
+extern "C" void sub_006FCD10(char* ctx, const float* p0, const float* p1, const float* p2,
+                             const float* p3, const float* p4, const float* p5,
+                             short* out, int count)
+{
+    short* end = out + count * 2;
+    float* mx = (float*)(ctx + 0x29048c);
+    while (out < end) {
+        float s0 = *p0++;
+        float s1 = *p1++;
+        float s2 = *p2++;
+        float s3 = *p3++;
+        float s4 = *p4++;
+        float s5 = *p5++;
+        float a0 = s0;
+        if (s0 <= DAT_0072f994) a0 = -s0;
+        if (a0 > mx[0]) mx[0] = a0;
+        float a1 = s1;
+        if (s1 <= DAT_0072f994) a1 = -s1;
+        if (a1 > mx[1]) mx[1] = a1;
+        float a2 = s2;
+        if (s2 <= DAT_0072f994) a2 = -s2;
+        if (a2 > mx[2]) mx[2] = a2;
+        float a3 = s3;
+        if (s3 <= DAT_0072f994) a3 = -s3;
+        if (a3 > mx[3]) mx[3] = a3;
+        float a4 = s4;
+        if (s4 <= DAT_0072f994) a4 = -s4;
+        if (a4 > mx[4]) mx[4] = a4;
+        float a5 = s5;
+        if (s5 <= DAT_0072f994) a5 = -s5;
+        if (a5 > mx[5]) mx[5] = a5;
+        float left = s4 + s3 + s0;
+        *out++ = (short)(Clamp(left) * DAT_007739dc);
+        float right = s5 + s3 + s1;
+        *out++ = (short)(Clamp(right) * DAT_007739dc);
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_006FCF70 (0x006FCF70, 31 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -633973,6 +634586,426 @@ void Self::sub_00706E90(){
  d->set(72,&f.unk8C,1);
  d->set(50,&f.unk7C,1);
  f.unk28.set(6400.f,.00015625f,.3f,.0001f);d->set(74,&f.unk28,1);
+}
+
+// ============================================================================
+// [VERIFIED] sub_007073B0 (0x007073B0, 1319 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Uploads light directions, ambient and diffuse shader constants, then a faded tint vector, sending a grey fade colour when flagged.
+// ============================================================================
+// bin: pc
+// va: 0x007073B0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0065B6B0 by RRutherrfordd (Founder).
+// what: Uploads light directions, ambient and diffuse shader constants, then a faded tint vector, sending a grey fade colour when flagged.
+
+namespace math
+{
+    struct Vector
+    {
+        float x, y, z;
+        void scale(float f)
+        {
+            x *= f;
+            y *= f;
+            z *= f;
+        }
+    };
+    struct Vector4
+    {
+        float x, y, z, w;
+        void set(float a, float b, float c, float d)
+        {
+            x = a;
+            y = b;
+            z = c;
+            w = d;
+        }
+    };
+    struct Matrix
+    {
+        float m[16];
+        void sub_006614D0(const Matrix&, const Matrix&);
+        void sub_006618C0();
+        void sub_00661260(const struct Vector*, struct Vector*) const;
+    };
+}
+extern "C"
+{
+    extern float DAT_007359B0, DAT_0072F994, DAT_0073837C, DAT_00763FFC;
+    extern float DAT_007EC4F0, DAT_007EC4F4, DAT_007EC4F8;
+    extern float DAT_007495E8, DAT_007EC4BC, DAT_007EC4B4;
+    extern unsigned char DAT_00830A26, DAT_00830A27, DAT_00830A18;
+    extern float DAT_00830A1C;
+    struct AmbientColour
+    {
+        unsigned packed;
+        float sub_00649570();
+    };
+    extern AmbientColour DAT_00830A50;
+}
+
+struct Device
+{
+    virtual void __stdcall d0();
+    virtual void __stdcall d1();
+    virtual void __stdcall d2();
+    virtual void __stdcall d3();
+    virtual void __stdcall d4();
+    virtual void __stdcall d5();
+    virtual void __stdcall d6();
+    virtual void __stdcall d7();
+    virtual void __stdcall d8();
+    virtual void __stdcall d9();
+    virtual void __stdcall d10();
+    virtual void __stdcall d11();
+    virtual void __stdcall d12();
+    virtual void __stdcall d13();
+    virtual void __stdcall d14();
+    virtual void __stdcall d15();
+    virtual void __stdcall d16();
+    virtual void __stdcall d17();
+    virtual void __stdcall d18();
+    virtual void __stdcall d19();
+    virtual void __stdcall d20();
+    virtual void __stdcall d21();
+    virtual void __stdcall d22();
+    virtual void __stdcall d23();
+    virtual void __stdcall d24();
+    virtual void __stdcall d25();
+    virtual void __stdcall d26();
+    virtual void __stdcall d27();
+    virtual void __stdcall d28();
+    virtual void __stdcall d29();
+    virtual void __stdcall d30();
+    virtual void __stdcall d31();
+    virtual void __stdcall d32();
+    virtual void __stdcall d33();
+    virtual void __stdcall d34();
+    virtual void __stdcall d35();
+    virtual void __stdcall d36();
+    virtual void __stdcall d37();
+    virtual void __stdcall d38();
+    virtual void __stdcall d39();
+    virtual void __stdcall d40();
+    virtual void __stdcall d41();
+    virtual void __stdcall d42();
+    virtual void __stdcall d43();
+    virtual void __stdcall d44();
+    virtual int __stdcall get(int, void*);
+    virtual void __stdcall d46();
+    virtual void __stdcall d47();
+    virtual void __stdcall d48();
+    virtual void __stdcall d49();
+    virtual void __stdcall d50();
+    virtual void __stdcall d51();
+    virtual int __stdcall light(unsigned, void*);
+    virtual void __stdcall d53();
+    virtual void __stdcall d54();
+    virtual void __stdcall d55();
+    virtual void __stdcall d56();
+    virtual void __stdcall d57();
+    virtual void __stdcall d58();
+    virtual void __stdcall d59();
+    virtual void __stdcall d60();
+    virtual void __stdcall d61();
+    virtual void __stdcall d62();
+    virtual void __stdcall d63();
+    virtual void __stdcall d64();
+    virtual void __stdcall d65();
+    virtual void __stdcall d66();
+    virtual void __stdcall d67();
+    virtual void __stdcall d68();
+    virtual void __stdcall d69();
+    virtual void __stdcall d70();
+    virtual void __stdcall d71();
+    virtual void __stdcall d72();
+    virtual void __stdcall d73();
+    virtual void __stdcall d74();
+    virtual void __stdcall d75();
+    virtual void __stdcall d76();
+    virtual void __stdcall d77();
+    virtual void __stdcall d78();
+    virtual void __stdcall d79();
+    virtual void __stdcall d80();
+    virtual void __stdcall d81();
+    virtual void __stdcall d82();
+    virtual void __stdcall d83();
+    virtual void __stdcall d84();
+    virtual void __stdcall d85();
+    virtual void __stdcall d86();
+    virtual void __stdcall d87();
+    virtual void __stdcall d88();
+    virtual void __stdcall d89();
+    virtual void __stdcall d90();
+    virtual void __stdcall d91();
+    virtual void __stdcall d92();
+    virtual void __stdcall d93();
+    virtual int __stdcall set(int, const void*, int);
+};
+
+struct Holder
+{
+    char pad[16];
+    Device* device;
+};
+
+struct Render
+{
+    virtual void r0();
+    virtual void r1();
+    virtual void r2();
+    virtual void r3();
+    virtual void r4();
+    virtual void r5();
+    virtual void r6();
+    virtual void r7();
+    virtual void r8();
+    virtual void r9();
+    virtual void r10();
+    virtual void r11();
+    virtual void r12();
+    virtual void r13();
+    virtual void r14();
+    virtual void r15();
+    virtual void r16();
+    virtual void r17();
+    virtual void r18();
+    virtual void r19();
+    virtual void r20();
+    virtual void r21();
+    virtual const math::Matrix& matrix22();
+    virtual void r23();
+    virtual void r24();
+    virtual void r25();
+    virtual void r26();
+    virtual void r27();
+    virtual void r28();
+    virtual void r29();
+    virtual void r30();
+    virtual void r31();
+    virtual void r32();
+    virtual void r33();
+    virtual void r34();
+    virtual void r35();
+    virtual void r36();
+    virtual void r37();
+    virtual void r38();
+    virtual void r39();
+    virtual void r40();
+    virtual void r41();
+    virtual void r42();
+    virtual void r43();
+    virtual const unsigned* color(unsigned*);
+    char pad[0x21c-4];
+    Holder* holder;
+    void sub_0064BD40(int*, int);
+};
+
+struct Target
+{
+    virtual void t0();
+    virtual void t1();
+    virtual void t2();
+    virtual void t3();
+    virtual void t4();
+    virtual void t5();
+    virtual void t6();
+    virtual void t7();
+    virtual void t8();
+    virtual void t9();
+    virtual void t10();
+    virtual void t11();
+    virtual void t12();
+    virtual void t13();
+    virtual void t14();
+    virtual void t15();
+    virtual void t16();
+    virtual void t17();
+    virtual void t18();
+    virtual void t19();
+    virtual void t20();
+    virtual void t21();
+    virtual void t22();
+    virtual void t23();
+    virtual void t24();
+    virtual void t25();
+    virtual void t26();
+    virtual void t27();
+    virtual void t28();
+    virtual void t29();
+    virtual void t30();
+    virtual void t31();
+    virtual void t32();
+    virtual void t33();
+    virtual void t34();
+    virtual void t35();
+    virtual void t36();
+    virtual void t37();
+    virtual void t38();
+    virtual void t39();
+    virtual void t40();
+    virtual void t41();
+    virtual void t42();
+    virtual void t43();
+    virtual void t44();
+    virtual void t45();
+    virtual void t46();
+    virtual void t47();
+    virtual void t48();
+    virtual void t49();
+    virtual void t50();
+    virtual void t51();
+    virtual void t52();
+    virtual void t53();
+    virtual void t54();
+    virtual void t55();
+    virtual void t56();
+    virtual void __stdcall setColour(int, unsigned);
+};
+
+struct Owner
+{
+    char pad[4];
+    Target* target;
+};
+
+struct Self
+{
+    char pad[16];
+    Render* render;
+    Owner* owner;
+    char pad2[0x1c-0x18];
+    int mode;
+    char pad3[0x38-0x20];
+    unsigned level;
+    char pad4[0x48-0x3c];
+    bool fadeTarget;
+    void sub_007073B0();
+};
+
+struct tColour
+{
+    unsigned c;
+};
+
+static __declspec(noinline) void sub_006495D0(math::Vector4* self, tColour colour)
+{
+    register unsigned int r = (colour.c >> 16)&255, g = (colour.c >> 8)&255, b = colour.c&255, a = colour.c >> 24;
+    self->x = (float)r * DAT_007359B0;
+    self->y = (float)g * DAT_007359B0;
+    self->z = (float)b * DAT_007359B0;
+    self->w = (float)a * DAT_007359B0;
+}
+
+struct Light
+{
+    int type;
+    math::Vector4 diffuse, specular, ambient;
+    math::Vector position, direction;
+    float range, falloff, a0, a1, a2, theta, phi;
+};
+
+void Self::sub_007073B0()
+{
+    int indices[4];
+    math::Vector4 ones;
+    math::Vector scaled;
+    math::Vector4 zero;
+    math::Vector dir0, dir1, dir2, dir3;
+    math::Vector rot0, rot1, rot2, rot3;
+    math::Vector4 converted;
+    math::Matrix inverse;
+    Light l0, l1, l3, l2;
+    math::Matrix view, projection, product;
+    register Device* d = render->holder->device;
+
+    if (!DAT_00830A27 || !DAT_00830A26)
+    {
+        render->sub_0064BD40(indices, 0);
+        d->light(indices[0] == -1 ? 0 : indices[0], &l0);
+        d->light(indices[1] == -1 ? 0 : indices[1], &l1);
+        d->light(indices[2] == -1 ? 0 : indices[2], &l2);
+        d->light(indices[3] == -1 ? 0 : indices[3], &l3);
+        zero.set(0, 0, 0, 0);
+
+        if (!DAT_00830A26)
+        {
+            d->get(256, &view);
+            d->get(2, &projection);
+            product.sub_006614D0(view, projection);
+            inverse = product;
+            inverse.sub_006618C0();
+            dir0 = l0.direction;
+            dir1 = l1.direction;
+            dir2 = l2.direction;
+            dir3 = l3.direction;
+            inverse.sub_00661260(&dir0, &rot0);
+            inverse.sub_00661260(&dir1, &rot1);
+            inverse.sub_00661260(&dir2, &rot2);
+            inverse.sub_00661260(&dir3, &rot3);
+
+            scaled.x = DAT_007EC4F0;
+            scaled.y = DAT_007EC4F4;
+            scaled.z = DAT_007EC4F8;
+            scaled.scale(DAT_007495E8);
+
+            math::Vector ambient;
+            render->matrix22().sub_00661260(&scaled, &ambient);
+            inverse.sub_00661260(&ambient, &ambient);
+            ambient.scale(DAT_00830A50.sub_00649570() * DAT_007EC4BC);
+
+            d->set(42, &ambient, 1);
+            d->set(30, &rot0, 1);
+            d->set(33, &rot1, 1);
+            d->set(36, &rot2, 1);
+            d->set(39, &rot3, 1);
+        }
+
+        if (!DAT_00830A27)
+        {
+            unsigned color;
+            sub_006495D0(&converted, *(const tColour*)render->color(&color));
+            d->set(29, &converted, 1);
+            d->set(32, indices[0] == -1 ? (void*)&zero : (void*)&l0.diffuse, 1);
+            d->set(35, indices[1] == -1 ? (void*)&zero : (void*)&l1.diffuse, 1);
+            d->set(38, indices[2] == -1 ? (void*)&zero : (void*)&l2.diffuse, 1);
+            d->set(41, indices[3] == -1 ? (void*)&zero : (void*)&l3.diffuse, 1);
+        }
+    }
+
+    float amount;
+    if (DAT_00830A18) amount = DAT_0073837C * DAT_00830A1C;
+    else
+        amount = (float)level;
+
+    ones.set(1.0f, 1.0f, 1.0f, DAT_007EC4B4);
+    if (amount != DAT_0072F994 && !fadeTarget)
+    {
+        switch (mode)
+        {
+        case 1:
+        case 7:
+            ones.w = DAT_00763FFC - DAT_007359B0 * amount;
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            ones.x = ones.y = ones.z = DAT_00763FFC - DAT_007359B0 * amount;
+            break;
+        }
+    }
+    if (fadeTarget && amount > DAT_0072F994)
+    {
+        Owner* o = owner;
+        unsigned colour = (255u << 24)
+            | ((unsigned)(DAT_0073837C - amount) << 16)
+            | ((unsigned)(DAT_0073837C - amount) << 8)
+            | (unsigned)(DAT_0073837C - amount);
+        o->target->setColour(193, colour);
+    }
+    d->set(55, &ones, 1);
 }
 
 // ============================================================================

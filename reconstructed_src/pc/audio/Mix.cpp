@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/Mix.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/Mix.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 5 functions matched (80.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 5 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -47,6 +45,85 @@ int Mix::vfunc_12()
 }
 
 }
+
+// ============================================================================
+// [VERIFIED] audio::Mix::vfunc_07 (0x006F6210, 158 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Writes a mix's version, two fields and entry count to a stream, then saves each listed entry, stopping on the first failure.
+// ============================================================================
+// bin: pc
+// va: 0x006F6210
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006FB040 by NoahBPeterson.
+// what: Writes a mix's version, two fields and entry count to a stream, then saves each listed entry, stopping on the first failure.
+
+class Link_006F2450 {
+  public:
+    Link_006F2450 *m_next;
+    Link_006F2450 *m_prev;
+};
+
+class List_006F2450 {
+  public:
+    Link_006F2450 *sub_006F2450();
+    Link_006F2450 *sub_006F2470(Link_006F2450 *link);
+    int sub_006F2510();
+};
+
+class EntryBase_006F6210 {
+  public:
+    virtual void vfunc_00();
+    virtual bool vfunc_01(int stream);
+};
+
+class Entry_006F6210 : public EntryBase_006F6210, public Link_006F2450 {};
+
+bool __cdecl sub_006F33F0(int stream, int value);
+
+inline Entry_006F6210 *FirstEntry(List_006F2450 &list) {
+    Entry_006F6210 *entry = static_cast<Entry_006F6210 *>(list.sub_006F2450());
+    return entry;
+}
+
+inline Entry_006F6210 *NextEntry(List_006F2450 &list, Link_006F2450 *link) {
+    Entry_006F6210 *next = static_cast<Entry_006F6210 *>(list.sub_006F2470(link));
+    return next;
+}
+
+namespace audio {
+
+class Mix {
+  public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual bool vfunc_07(int stream);
+
+    char m_unknown04[0x2C];
+    int m_field30;           // +0x30
+    int m_field34;           // +0x34
+    List_006F2450 m_entries; // +0x38
+};
+
+bool Mix::vfunc_07(int stream) {
+    if (!sub_006F33F0(stream, 1) || !sub_006F33F0(stream, m_field30) || !sub_006F33F0(stream, m_field34) ||
+        !sub_006F33F0(stream, m_entries.sub_006F2510())) {
+        return false;
+    }
+
+    for (Entry_006F6210 *entry = FirstEntry(m_entries); entry; entry = NextEntry(m_entries, entry)) {
+        if (!entry->vfunc_01(stream)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+} // namespace audio
 
 // ============================================================================
 // [VERIFIED] audio::Mix::vfunc_06 (0x006F6580, 288 B)
