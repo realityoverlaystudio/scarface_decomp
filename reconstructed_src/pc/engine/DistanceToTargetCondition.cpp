@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/DistanceToTargetCondition.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/DistanceToTargetCondition.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -69,5 +67,79 @@ DistanceToTargetCondition* DistanceToTargetCondition::vfunc_03(int a1)
         sub_006E9810((int)this);
     }
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] DistanceToTargetCondition::vfunc_15 (0x004102A0, 368 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns whether the distance between two positions satisfies the configured comparison to a radius, provided the required object and state are present.
+// ============================================================================
+// bin: pc
+// va: 0x004102A0
+// what: Returns whether the distance between two positions satisfies the configured comparison to a radius, provided the required object and state are present.
+// tool: gpt-6.2-sol
+// how: read
+
+struct B {
+    char pad0[0x50];
+    void* p50;
+    char pad1[0x90 - 0x54];
+    float fx;
+    float fy;
+    float fz;
+    char pad2[0x178 - 0x9c];
+    int flag178;
+};
+
+struct A {
+    char pad[0xc];
+    B* b;
+};
+
+struct Vec3 {
+    float x, y, z;
+};
+
+extern "C" void* __fastcall sub_00577910(void* p);
+extern "C" bool sub_00402A40(float a, float b, float c);
+extern "C" double sqrt(double);
+inline float Length(float x,float y,float z){return (float)sqrt(z*z+y*y+x*x);}
+
+struct Self {
+    char pad[0x10];
+    int mode;
+    float r;
+
+    bool sub_004102A0(A* a1, int a2);
+};
+
+bool Self::sub_004102A0(A* a1, int a2) {
+    if (!a1) return 0;
+    B* b = a1->b;
+    if (!b || !b->flag178) return 0;
+    char* rt = (char*)sub_00577910(b->p50);
+    if (!rt) return 0;
+    Vec3 v = *(Vec3*)(rt + 0x64);
+    float dx = v.x - b->fx;
+    float dy = v.y - b->fy;
+    float dz = v.z - b->fz;
+    const double magnitude = sqrt(dz * dz + dy * dy + dx * dx);
+    const double& magnitudeRef = magnitude;
+    const float dist = static_cast<float>(magnitudeRef);
+    switch (mode) {
+    case 0:
+        return dist < r;
+    case 1:
+        return dist <= r;
+    case 2:
+        return sub_00402A40(dist, r, 1e-5f);
+    case 3:
+        return !sub_00402A40(dist, r, 1e-5f);
+    case 4:
+        return dist>=r;
+    case 5:
+        return dist>r;
+    }
+    return 0;
 }
 

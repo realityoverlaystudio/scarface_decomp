@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ImageFont.cpp (8 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/ImageFont.cpp (9 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 8 of 9 functions matched (88.89%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 9 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -271,6 +269,86 @@ void Owner::Func(Obj* a1, int a2, int a3, const short* a4, int a5) {
     } while (str[i] != 0);
   }
   a1->s1();
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::ImageFont::vfunc_18 (0x00699690, 92 B)
+// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Computes the pixel width of a single line of text in an image font up to the first newline or null terminator.
+// ============================================================================
+// pure3d::ImageFont::vfunc_18 (PC 0x00699690, 92 bytes)
+// tool: Gemini 4 Neon
+
+namespace pure3d {
+
+struct ImageGlyph
+{
+    unsigned short w0;
+    unsigned short w1;
+    unsigned short w2;
+    unsigned short w3;
+    unsigned short width;
+    unsigned short code;
+};
+
+class ImageFont
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual unsigned int vfunc_18(const unsigned short* text);
+
+    int sub_006995F0(unsigned short ch);
+
+    char m_pad04[0x24];
+    int m_Fallback;      // +0x28
+    char m_pad2C[0x4];
+    ImageGlyph* m_Glyphs; // +0x30
+};
+
+unsigned int ImageFont::vfunc_18(const unsigned short* text)
+{
+    if (!text)
+        return 0;
+
+    unsigned short ch = *text;
+    if (ch == 0 || ch == 0x0A)
+        return 0;
+
+    unsigned int width = 0;
+    const unsigned short* curr = text;
+    do {
+        if (ch == 0x0A)
+            break;
+        int idx = sub_006995F0(ch);
+        if (idx >= 0) {
+            width += m_Glyphs[idx].width;
+        } else {
+            width += m_Glyphs[m_Fallback].width;
+        }
+        curr++;
+        ch = *curr;
+    } while (ch != 0);
+
+    return width;
+}
+
 }
 
 // ============================================================================

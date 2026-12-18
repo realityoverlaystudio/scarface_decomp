@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dVehicleShader.cpp (19 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dVehicleShader.cpp (20 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 19 of 20 functions matched (95.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 20 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -335,6 +333,178 @@ void* d3dVehicleShader::vfunc_19()
     return DAT_007FC508;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dVehicleShader::vfunc_26 (0x00707F30, 463 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Chooses render settings from object fields, optionally sets a packed color, and uploads four derived values to the graphics device.
+// ============================================================================
+// bin: pc
+// va: 0x00707F30
+// what: Chooses render settings from object fields, optionally sets a packed color, and uploads four derived values to the graphics device.
+// tool: gpt-6.2-sol
+// how: read
+// verify: python portal/verify.py reports/to_submit/pc_00707F30.cpp --va 0x00707F30 --bin pc --flags '/O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4'
+
+extern "C" void _ReadWriteBarrier();
+extern "C" float DAT_00763FFC,DAT_007FC5F8,DAT_007FC5F4,DAT_007FC5F0,DAT_00774D6C,DAT_0073050C,DAT_0072F994,DAT_0073837C;
+extern "C" unsigned DAT_0085D77C,DAT_0085D778;
+struct Quad {float x,y,z,w;};
+struct Device {virtual void __stdcall v0();
+virtual void __stdcall v1();
+virtual void __stdcall v2();
+virtual void __stdcall v3();
+virtual void __stdcall v4();
+virtual void __stdcall v5();
+virtual void __stdcall v6();
+virtual void __stdcall v7();
+virtual void __stdcall v8();
+virtual void __stdcall v9();
+virtual void __stdcall v10();
+virtual void __stdcall v11();
+virtual void __stdcall v12();
+virtual void __stdcall v13();
+virtual void __stdcall v14();
+virtual void __stdcall v15();
+virtual void __stdcall v16();
+virtual void __stdcall v17();
+virtual void __stdcall v18();
+virtual void __stdcall v19();
+virtual void __stdcall v20();
+virtual void __stdcall v21();
+virtual void __stdcall v22();
+virtual void __stdcall v23();
+virtual void __stdcall v24();
+virtual void __stdcall v25();
+virtual void __stdcall v26();
+virtual void __stdcall v27();
+virtual void __stdcall v28();
+virtual void __stdcall v29();
+virtual void __stdcall v30();
+virtual void __stdcall v31();
+virtual void __stdcall v32();
+virtual void __stdcall v33();
+virtual void __stdcall v34();
+virtual void __stdcall v35();
+virtual void __stdcall v36();
+virtual void __stdcall v37();
+virtual void __stdcall v38();
+virtual void __stdcall v39();
+virtual void __stdcall v40();
+virtual void __stdcall v41();
+virtual void __stdcall v42();
+virtual void __stdcall v43();
+virtual void __stdcall v44();
+virtual void __stdcall v45();
+virtual void __stdcall v46();
+virtual void __stdcall v47();
+virtual void __stdcall v48();
+virtual void __stdcall v49();
+virtual void __stdcall v50();
+virtual void __stdcall v51();
+virtual void __stdcall v52();
+virtual void __stdcall v53();
+virtual void __stdcall v54();
+virtual void __stdcall v55();
+virtual void __stdcall v56();
+virtual void __stdcall v57(int,unsigned);
+virtual void __stdcall v58();
+virtual void __stdcall v59();
+virtual void __stdcall v60();
+virtual void __stdcall v61();
+virtual void __stdcall v62();
+virtual void __stdcall v63();
+virtual void __stdcall v64();
+virtual void __stdcall v65();
+virtual void __stdcall v66();
+virtual void __stdcall v67();
+virtual void __stdcall v68();
+virtual void __stdcall v69();
+virtual void __stdcall v70();
+virtual void __stdcall v71();
+virtual void __stdcall v72();
+virtual void __stdcall v73();
+virtual void __stdcall v74();
+virtual void __stdcall v75();
+virtual void __stdcall v76();
+virtual void __stdcall v77();
+virtual void __stdcall v78();
+virtual void __stdcall v79();
+virtual void __stdcall v80();
+virtual void __stdcall v81();
+virtual void __stdcall v82();
+virtual void __stdcall v83();
+virtual void __stdcall v84();
+virtual void __stdcall v85();
+virtual void __stdcall v86();
+virtual void __stdcall v87();
+virtual void __stdcall v88();
+virtual void __stdcall v89();
+virtual void __stdcall v90();
+virtual void __stdcall v91();
+virtual void __stdcall v92();
+virtual void __stdcall v93();
+virtual void __stdcall v94();
+virtual void __stdcall v95();
+virtual void __stdcall v96();
+virtual void __stdcall v97();
+virtual void __stdcall v98();
+virtual void __stdcall v99();
+virtual void __stdcall v100();
+virtual void __stdcall v101();
+virtual void __stdcall v102();
+virtual void __stdcall v103();
+virtual void __stdcall v104();
+virtual void __stdcall v105();
+virtual void __stdcall v106();
+virtual void __stdcall v107(unsigned);
+virtual void __stdcall v108();
+virtual void __stdcall v109(unsigned,const Quad*,unsigned);
+};
+struct Context {char p[0x10];Device* dev;};
+struct Root {char p[0x21c];Context* context;};
+struct Render {int x;Device*dev;char p[0x114];unsigned state;void sub_0065B340(int,int,int,int);};
+struct Obj {char p[0x10];Root*root;Render* render;char q[0x80-0x18];float f80;char t[8];float f8c,f90,f94,f98,f9c;void sub_00707F30();};
+void Obj::sub_00707F30() {
+ Device* dev=root->context->dev;
+ Render* selected;
+ bool active;
+ if(f98<DAT_00763FFC) {
+  do { _ReadWriteBarrier(); } while (0);
+  selected = static_cast<Render* volatile&>(render);
+  active=true;
+  selected->state=DAT_0085D77C;
+ } else {
+  selected = render;
+  active=false;
+  selected->state=DAT_0085D778;
+ }
+ selected->dev->v107(selected->state);
+ float x=DAT_007FC5F8*f8c;
+ float y=DAT_007FC5F4*f90;
+ register float z=f94>f9c?f94:f9c;
+ float w=f98;
+ if(active) {
+  render->sub_0065B340(1,1,6,7);
+  float f=*(volatile float*)&DAT_007FC5F0;
+  f *= w;
+  y=0.6f;
+  f *= *(volatile float*)&DAT_00774D6C;
+  w=f;
+  w+=0.3f;
+ } else if(f80>DAT_0072F994) {
+  unsigned long n=(int)(DAT_0073837C-f80);
+  register unsigned packed=((((n|0xffffff00u)<<8)|n)<<8)|n;
+  render->sub_0065B340(1,1,11,12);
+  Render* second=static_cast<Render* volatile&>(render);
+  second->dev->v57(0xc1,packed);
+ } else render->sub_0065B340(0,1,1,0);
+ register Quad temp;
+ temp.w=x;dev->v109(0,&temp,1);
+ temp.w=y;dev->v109(1,&temp,1);
+ temp.w=-z;dev->v109(2,&temp,1);
+ temp.w=w;dev->v109(3,&temp,1);
 }
 
 // ============================================================================

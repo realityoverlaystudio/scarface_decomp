@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/CompositeDrawable.cpp (15 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/CompositeDrawable.cpp (16 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15 of 16 functions matched (93.75%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 16 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -1137,6 +1135,136 @@ void Class_00693ED0::sub_00693ED0(int arg0) {
     Unk_00693ED0 *ptr = m_Field44;
     for (int i = 0; i < (unsigned short)(ptr->field_28 - ptr->field_24); i++) {
         ((Object *)ptr->field_24[(unsigned short)i].field_00)->vfunc_22(arg0);
+    }
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::CompositeDrawable::vfunc_14 (0x006940B0, 376 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Rebuilds the scene's bounding box and sphere from flagged entries, using zero bounds if the resulting box is invalid.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_006940B0.cpp --va 0x006940B0 --bin pc --match sub_006940B0@Scene
+// bin: pc
+// what: Rebuilds the scene's bounding box and sphere from flagged entries, using zero bounds if the resulting box is invalid.
+// va: 0x006940B0
+// tool: gpt-6.2-sol
+// how: read
+
+struct Bbox {
+    float mn[3];
+    float mx[3];
+    void sub_00427080(const float* v);
+    const int* sub_004202D0(float* out);
+};
+
+struct Item {
+    virtual void p0(){} virtual void p1(){} virtual void p2(){} virtual void p3(){} virtual void p4(){} virtual void p5(){}
+    virtual void p6(){} virtual void p7(){} virtual void p8(){} virtual void p9(){} virtual void p10(){} virtual void p11(){}
+    virtual void p12(){} virtual void p13(){}
+    virtual void f14() {}
+    virtual void p15(){} virtual void p16(){} virtual void p17(){} virtual void p18(){} virtual void p19(){}
+    virtual void p20(){} virtual void p21(){} virtual void p22(){} virtual void p23(){} virtual void p24(){}
+    virtual int f25() { return 0; }
+    char pad[12];
+    Bbox box;
+};
+
+struct Owner {
+    virtual void p0(){} virtual void p1(){} virtual void p2(){} virtual void p3(){} virtual void p4(){} virtual void p5(){}
+    virtual void f6(int) {}
+    char pad[12];
+    int f10;
+};
+
+struct Entry {
+    Item* obj;
+    unsigned short u16;
+    char flags;
+    char pad;
+};
+
+struct Q {
+    char pad0[8];
+    unsigned char count;
+    char pad1[0xf];
+    unsigned char* idx;
+    char pad2[8];
+    Entry* entries;
+};
+
+extern "C" void __stdcall sub_004791A0(int, float*);
+extern "C" void _ReadWriteBarrier();
+
+struct Scene {
+    char p0[0x10];
+    Bbox bb;
+    int res[4];
+    char p1[8];
+    Owner* owner;
+    Q* q;
+    void sub_006940B0();
+    __forceinline void includeEntry(volatile Entry* entry, Item* item, Bbox scratch);
+    __forceinline void updateSphere();
+};
+
+__forceinline void Scene::includeEntry(volatile Entry* entry, Item* item, Bbox scratch) {
+    unsigned long type = item->f25();
+    if (type != 2) {
+        type = item->f25();
+        if (type != 0x40) {
+            sub_004791A0(((int)entry->u16 << 6) + owner->f10, scratch.mn);
+        }
+    }
+    bb.sub_00427080(scratch.mn);
+    bb.sub_00427080(scratch.mx);
+}
+
+__forceinline void Scene::updateSphere() {
+    float sphere[4];
+    const int* out = bb.sub_004202D0(sphere);
+    res[0] = out[0];
+    res[1] = out[1];
+    res[2] = out[2];
+    res[3] = out[3];
+}
+
+void Scene::sub_006940B0() {
+    Item* it = 0;
+    if (owner) {
+        owner->f6(0);
+        unsigned int* u = (unsigned int*)&bb;
+        u[0] = 0x5368d4a5u;
+        u[1] = 0x5368d4a5u;
+        u[2] = 0x5368d4a5u;
+        u[3] = 0xd368d4a5u;
+        u[4] = 0xd368d4a5u;
+        u[5] = 0xd368d4a5u;
+        res[0] = 0;
+        res[1] = 0;
+        res[2] = 0;
+        _ReadWriteBarrier();
+        Q* queue=q;
+        res[3] = 0;
+        unsigned short count = queue->count;
+        if (count > 0) {
+            int idx = 0;
+            int rem = count;
+            do {
+                volatile Entry* e = &q->entries[q->idx[idx]];
+                if (e->flags & 1) {
+                    it = e->obj;
+                    it->f14();
+                    includeEntry(e, it, it->box);
+                    it = 0;
+                }
+                idx += 1;
+            } while (--rem);
+        }
+        Bbox* bounds=(Bbox*)u;
+        if (bounds->mn[0] > bounds->mx[0] || bounds->mn[1] > bounds->mx[1] || bounds->mn[2] > bounds->mx[2]) {
+            u[0] = 0; u[1] = 0; u[2] = 0; u[3] = 0; u[4] = 0; u[5] = 0;
+        }
+        updateSphere();
     }
 }
 

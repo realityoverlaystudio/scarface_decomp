@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/CharacterInVehicleSpawnObject.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/CharacterInVehicleSpawnObject.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 8 functions matched (75.00%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 7 of 8 functions matched (87.50%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -212,6 +212,98 @@ void Class_005F30B0::sub_005F30B0(void*arg) {
         edi += 0xc;
     }
     s->sub_006043A0(arg);
+}
+
+// ============================================================================
+// [VERIFIED] CharacterInVehicleSpawnObject::vfunc_42 (0x005F3410, 73 B)
+// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Whether this in-vehicle character spawner is still loading its vehicle or any of its four characters.
+// ============================================================================
+// what: Whether this in-vehicle character spawner is still loading its vehicle or any of its four characters.
+// tool: Claude Opus 5.5
+// Same load test as CopSpawnObject::vfunc_42 (0x005F6020); the one result variable set in both arms of the
+// if/else is what puts the game's push edi after the loop set-up.
+
+// A template record the spawners load.
+class CVLoadObject
+{
+public:
+    bool IsLoaded() const { return (m_State & 0x7F) == 0; }
+    char m_Pad00[0x16];
+    unsigned char m_State;      // +0x16
+};
+
+class CharacterInVehicleSpawnObject
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual void vfunc_27();
+    virtual void vfunc_28();
+    virtual void vfunc_29();
+    virtual void vfunc_30();
+    virtual void vfunc_31();
+    virtual void vfunc_32();
+    virtual void vfunc_33();
+    virtual void vfunc_34();
+    virtual void vfunc_35();
+    virtual void vfunc_36();
+    virtual void vfunc_37();
+    virtual void vfunc_38();
+    virtual void vfunc_39();
+    virtual void vfunc_40();
+    virtual void vfunc_41();
+    virtual bool vfunc_42();
+
+    char m_Pad04[0x90];
+    CVLoadObject* m_Vehicle;            // +0x94
+    char m_Pad98[4];
+    bool m_VehicleAcquired;             // +0x9C
+    char m_Pad9D[0x107];
+    CVLoadObject* m_Characters[8];      // +0x1A4
+    bool m_CharactersAcquired[4];       // +0x1C4
+};
+
+bool CharacterInVehicleSpawnObject::vfunc_42()
+{
+    bool stillLoading;
+    if (m_VehicleAcquired && !m_Vehicle->IsLoaded()) {
+        stillLoading = true;
+    } else {
+        stillLoading = false;
+        for (int i = 0; i < 4; i++) {
+            if (m_CharactersAcquired[i] && !m_Characters[i]->IsLoaded()) {
+                stillLoading = true;
+                break;
+            }
+        }
+    }
+    return stillLoading;
 }
 
 // ============================================================================

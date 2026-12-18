@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/HUDHeatMeter.cpp (10 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/HUDHeatMeter.cpp (11 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 10 of 11 functions matched (90.91%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 11 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -685,5 +683,196 @@ HUDHeatMeter* HUDHeatMeter::vfunc_01(int a1)
         sub_0043CE70((int)this);
     }
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] HUDHeatMeter::vfunc_54 (0x005C8D80, 531 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates the HUD when its flags allow, forwarding input to a ready component or using status checks and accumulated time to decide state changes.
+// ============================================================================
+// bin: pc
+// va: 0x005C8D80
+// what: Updates the HUD when its flags allow, forwarding input to a ready component or using status checks and accumulated time to decide state changes.
+// tool: gpt-6.3-astra
+// how: read
+
+/* @region-policy size=60 */
+struct Thing { int a0; int a4; float f8; };
+struct Ent { char pad[0x38]; short s38; };
+struct Tbl { Ent* sub_004BF5D0(int); };
+struct G { char pad[0x177]; unsigned char b177; };
+
+struct Iface {
+    virtual void s0(); virtual void s1(); virtual void s2();
+    virtual float s3(); virtual void s4(); virtual float s5();
+    virtual void s6(Thing*); virtual bool s7();
+};
+
+struct Obj {
+    virtual void s0(Thing*); virtual bool s1();
+};
+
+extern "C" G* DAT_0080AC04;
+extern "C" char DAT_0082FEA0[];
+extern "C" char DAT_0082FEA4[];
+extern "C" char DAT_0082FEA8[];
+extern "C" char DAT_0082FEAC[];
+extern "C" char DAT_0082FEB0[];
+extern "C" char DAT_0082FEB4[];
+extern "C" char DAT_0082FEB8[];
+extern "C" char DAT_0082FEBC[];
+extern "C" float DAT_007303C8;
+extern "C" float DAT_00764544;
+extern "C" bool __cdecl sub_0063ED90();
+extern "C" bool __cdecl sub_00461D40();
+
+class Self {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37(int, int);
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual bool v42();
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual bool v55();
+    virtual void v56();
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    void sub_005A3990(Thing*);
+    bool sub_005C8C00();
+    void sub_005C8D80(Thing* p);
+    char pad4[0x60 - 4];
+    unsigned char m_60;
+    char pad61[7];
+    Iface* m_68;
+    char pad6c[0x9c - 0x6c];
+    Obj* m_9c;
+    unsigned char m_a0;
+    char pada1[7];
+    unsigned m_a8;
+    float m_ac;
+    float m_b0;
+};
+
+void Self::sub_005C8D80(Thing* p)
+{/* @region R0000 */
+    unsigned char f = m_60;/* @endregion *//* @region R0080 */
+    if (!(f & 1)) {
+        if (!(f & 8)) return;
+        if (!v55()) return;
+    }/* @endregion *//* @region R010C */
+    sub_005A3990(p);/* @endregion *//* @region R0126 */
+    bool ready = m_68->s7();/* @endregion *//* @region R013C */
+    Iface* receiver = *(Iface* const volatile*)&m_68;/* @endregion *//* @region R0152 */
+    if (ready) {
+        receiver->s6(p);
+        goto L5D;
+    }/* @endregion *//* @region R01A9 */
+    {
+        register Iface* edi = *(Iface* const volatile*)&m_68;
+        union {Iface* snap; float x; float q;};
+        *(Iface* volatile*)&snap=receiver;
+        x = edi->s3();
+        register float y = edi->s5();
+        q = x / y;
+        bool bl = false;
+        
+        if (v42() && !DAT_0080AC04->b177) {
+        if (*(const volatile float*)&q > DAT_007303C8) bl = true;
+        if (!m_a8) {
+            Tbl* t1 = (Tbl*)DAT_0082FEA0;
+            register Tbl* t2 = (Tbl*)DAT_0082FEA8;
+            Tbl* t3 = (Tbl*)DAT_0082FEB0;
+            Tbl* t4 = (Tbl*)DAT_0082FEB8;
+            if (t1->sub_004BF5D0(*(int*)DAT_0082FEA4)->s38 > 0) bl = true;
+            else if (t2->sub_004BF5D0(*(int*)DAT_0082FEAC)->s38 > 0) bl = true;
+            else if (t3->sub_004BF5D0(*(int*)DAT_0082FEB4)->s38 > 0) bl = true;
+            else if (t4->sub_004BF5D0(*(int*)DAT_0082FEBC)->s38 > 0) bl = true;
+            else if (t4->sub_004BF5D0(*(int*)DAT_0082FEBC)->s38 > 0) bl = true;
+        }
+        if (m_a8 == 1) {
+            if (sub_005C8C00()) bl = true;
+        }
+        bool c = sub_0063ED90() || sub_00461D40();
+        if (bl && !c) {
+            v37(1,0);goto L5B;
+        }
+        if (!(m_60 & 0x10)) goto L5B;
+        if (!(m_b0 >= m_ac)) {
+            if (c) {
+                if (m_b0 * 5.0f >= m_ac) goto L29;
+            }
+            m_b0 = m_b0 + p->f8;
+            goto L5B;
+        }
+L29:
+        m_b0 = 0;
+        v37(0, 0);
+        goto L5B;
+}
+        m_b0 = 0;
+        v37(0,0);
+L5B:
+        ;
+    }/* @endregion *//* @region R01C3 */
+L5D:
+    v62();/* @endregion *//* @region R01DB */
+    if (m_a0 || !m_9c->s1()) {
+        m_9c->s0(p);
+        m_60 |= 1;
+    }/* @endregion */
 }
 

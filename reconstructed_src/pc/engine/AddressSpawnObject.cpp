@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AddressSpawnObject.cpp (15 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AddressSpawnObject.cpp (17 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15 of 18 functions matched (83.33%). NOT COMPLETE YET.
-// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 17 of 18 functions matched (94.44%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -150,6 +150,50 @@ public:
 int Class_005F1EC0::sub_005F1EC0()
 {
     return m_Field218 < m_FieldE0 * m_FieldE0;
+}
+
+// ============================================================================
+// [VERIFIED] AddressSpawnObject::vfunc_50 (0x005F1EF0, 361 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Outputs the stored position or a random point around it and a negated reference vector, returning false if the random point is rejected.
+// ============================================================================
+// bin: pc
+// va: 0x005F1EF0
+// what: Outputs the stored position or a random point around it and a negated reference vector, returning false if the random point is rejected.
+// tool: gpt-6.3-astra
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+struct Vec { float x,y,z; void set(float a,float b,float c) { x=a; y=b; z=c; } Vec operator*(float f) const { Vec r={x*f,y*f,z*f}; return r; } Vec operator+(const Vec& b) const { Vec r={x+b.x,y+b.y,z+b.z}; return r; } };
+struct Vec2 { float x,z; };
+struct Global { char p[0x54]; Vec v; };
+struct Random { float sub_0042B070(float,float); };
+struct Checker { bool sub_0055BDB0(Vec2*,int); };
+struct Self { char p[0x208]; float radius; Vec pos; };
+extern "C" void __cdecl sub_004BEC90(float,Vec*);
+extern "C" { extern Global* DAT_00825A78; extern Random* DAT_00831660; extern float DAT_0072F994;
+Checker* __cdecl sub_0055C440();
+bool __fastcall sub_005F1EF0(Self* s,int,int unused,Vec* out,Vec* normal,int a,int b) {
+Vec g=DAT_00825A78->v;
+bool result=false;
+if(s->radius > DAT_0072F994) {
+float radius=s->radius;
+radius=DAT_00831660->sub_0042B070(0,radius);
+Vec v={0,0,-1};
+float angle=DAT_00831660->sub_0042B070(0,6.283185482025146484375f);
+sub_004BEC90(angle,&v);
+v.x*=radius; v.y*=radius; v.z*=radius;
+v.x+=s->pos.x; v.y+=s->pos.y; v.z+=s->pos.z;
+Vec2 p={v.x,v.z};
+if(sub_0055C440()->sub_0055BDB0(&p,1)) goto done;
+out->x=v.x; out->y=v.y; out->z=v.z;
+} else { out->x=s->pos.x; out->y=s->pos.y; out->z=s->pos.z; }
+g.x=-g.x; g.y=-g.y; g.z=-g.z;
+normal->x=g.x; normal->y=g.y; normal->z=g.z;
+result=true;
+done:
+return result;
+}
 }
 
 // ============================================================================
@@ -973,6 +1017,91 @@ void GenericSpawnObject::vfunc_41(GameObject* object, int type)
         character->sub_00573100(vfunc_39((GameSimObject*)character, 0));
     }
     ((GameSimObject*)object)->sub_0065AE30(0);
+}
+
+// ============================================================================
+// [VERIFIED] AddressSpawnObject::vfunc_42 (0x005FA260, 359 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns true when enabled if either list falls short of its quota of nonnull entries selected by its bitmask with their low seven flag bits clear.
+// ============================================================================
+// bin: pc
+// va: 0x005FA260
+// what: Returns true when enabled if either list falls short of its quota of nonnull entries selected by its bitmask with their low seven flag bits clear.
+// tool: gpt-6.2-sol
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+struct Obj { char p0[0x16]; unsigned char fl; };
+struct Bits { int hdr; unsigned w[1]; };
+struct Self {
+  char p0[0x80];
+  int n80;
+  int n84;
+  char p1[0x10];
+  Obj** b1;
+  Obj** e1;
+  char p2[8];
+  Bits* s1;
+  Obj** b2;
+  Obj** e2;
+  char p3[8];
+  Bits* s2;
+  char p4[0x28];
+  unsigned char en;
+  bool sub_005FA260();
+};
+
+bool Self::sub_005FA260() {
+  if (en==0) goto disabled;
+  {
+    int n1=(reinterpret_cast<char*>(e1)-reinterpret_cast<char*>(b1))>>2;
+    Obj* volatile* p;
+    int cnt=0;
+    int i=0;
+    if(i<n1){
+     p=*static_cast<Obj** volatile*>(&b1);
+     do {
+      if (*p != 0) {
+        if (s1->w[(unsigned)i >> 5] & (1u << (i & 31))) {
+          if (!((*p)->fl & 0x7f)) ++cnt;
+        }
+      }
+     }while(p=p+1,++i<n1);
+    }
+    int found=cnt;
+    if (0 >= n80) {
+      if (found < n1) goto enabled;
+    }
+    _ReadWriteBarrier();
+    int size1=e1-b1;
+    if (found < (size1 < n80 ? size1 : n80)) return true;
+    int n2=(reinterpret_cast<char*>(e2)-reinterpret_cast<char*>(b2))>>2;
+    int cnt2=0;
+    int j=0;
+    Obj* volatile* q;
+    if(j<n2){
+     q=*static_cast<Obj** volatile*>(&b2);
+     do {
+      if (*q != 0) {
+        if (s2->w[(unsigned)j >> 5] & (1u << (j & 31))) {
+          if (!((*q)->fl & 0x7f)) ++cnt2;
+        }
+      }
+     }while(q=q+1,++j<n2);
+    }
+    int found2=cnt2;
+    if (n84 <= 0) {
+      if (found2 < n2) return true;
+    }
+    _ReadWriteBarrier();
+    int size2=e2-b2;
+    int m2 = size2 < n84 ? size2 : n84;
+    if (found2 < m2) goto enabled;
+  }
+disabled:
+  return false;
+enabled:
+  return true;
 }
 
 // ============================================================================

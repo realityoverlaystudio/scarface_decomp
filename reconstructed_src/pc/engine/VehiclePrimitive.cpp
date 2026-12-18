@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/VehiclePrimitive.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/VehiclePrimitive.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 5 functions matched (80.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 5 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -44,6 +42,108 @@ int VehiclePrimitive::vfunc_09()
 }
 
 }
+
+// ============================================================================
+// [VERIFIED] renderer::VehiclePrimitive::vfunc_08 (0x00478D00, 465 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Draws meshes one at a time or configures the batch from the first mesh and draws only flagged entries with their indexed transforms.
+// ============================================================================
+// bin: pc
+// va: 0x00478D00
+// what: Draws meshes one at a time or configures the batch from the first mesh and draws only flagged entries with their indexed transforms.
+// tool: gpt-6.3-astra
+// how: read
+
+/* @region-policy size=60 */
+struct Obj {
+virtual void f0();
+virtual void f1();
+virtual void f2();
+virtual void f3();
+virtual void f4();
+virtual void f5();
+virtual void f6();
+virtual void f7();
+virtual void f8();
+virtual void f9();
+virtual void f10();
+virtual void f11();
+virtual void f12();
+virtual void f13();
+virtual void f14();
+virtual void f15();
+virtual void f16();
+virtual void f17(int);
+virtual void f18(int);
+virtual void f19(int,int);
+virtual void f20();
+virtual void f21();
+virtual void f22();
+virtual void f23();
+virtual void f24();
+virtual void f25();
+virtual void f26();
+virtual void f27(int);
+virtual void f28(int);
+virtual void f29(int);
+virtual void f30(int);
+virtual void f31();
+virtual void f32();
+virtual void f33();
+virtual void f34(int,int);
+virtual void f35(int);
+ int sub_006E9820();
+ void sub_0064B740(Obj*,int*,int*,int*,int);
+ char pad[72];int val;
+};
+struct Elem {Obj* mesh;int a,b;unsigned char idx,flags;short pad;};
+struct Cfg {char pad[104];};
+struct Rec {char pad[16];char* data;};
+struct Mat {char pad[12];Obj* draw;};
+struct Global {char pad[228];Obj* obj;};
+extern "C" Obj** DAT_00831688;
+extern "C" Global* DAT_00831690;
+struct Self {char pad[56];Elem* elems;int count;char pad40[16];unsigned char flags;char pad51[3];Cfg* cfg;Rec* rec;Mat* mat;void sub_00478D00();};
+void Self::sub_00478D00(){/* @region R0000 */
+ register Obj* p=DAT_00831690->obj;/* @endregion *//* @region R0099 */
+ int A[64],B[64],C[64],D[64];/* @endregion *//* @region R0104 */
+ if(!(flags&2)){
+  for(int i=0;i<count;i++){
+   (*DAT_00831688)->f17(0);
+   (*DAT_00831688)->f19(0,(int)(rec->data+(elems[i].idx<<6)));
+   p->f34((int)mat->draw,elems[i].mesh->val);
+   (*DAT_00831688)->f18(0);
+  }
+  return;
+ }/* @endregion *//* @region R0188 */
+ Obj* d=mat->draw;
+ d->f35(*(int*)((char*)cfg+0x68));
+ if(elems[0].mesh->sub_006E9820()==1){
+  d->f27(*(int*)((char*)cfg+0x48));
+  d->f30(*(int*)((char*)cfg+0x40));
+  d->f28(*(int*)((char*)cfg+0x44));
+  d->f29(*(int*)((char*)cfg+0x50));
+ }else{
+  d->f27(*(int*)((char*)cfg+0x28));
+  d->f30(0x3f800000);
+  d->f28(*(int*)((char*)cfg+0x24));
+  d->f29(*(int*)((char*)cfg+0x30));
+ }
+ int n = count; Elem *entries;
+ for (int j = 0; j < n; ++j) {
+  if (elems[j].flags & 1) {
+   Rec *base = rec; A[j] = elems[j].mesh->val;
+   entries = *static_cast<Elem* volatile*>(&elems);
+   entries += j; unsigned idx = entries->idx;
+   Rec* r = base;
+   C[j] = (int)(r->data + (idx << 6));
+   B[j] = entries->a;
+   D[j] = entries->b;
+  } else A[j] = 0;
+  n = *static_cast<volatile int*>(&count);
+ }
+ p->sub_0064B740(mat->draw,A,C,B,n);
+/* @endregion */}
 
 // ============================================================================
 // [VERIFIED] renderer::VehiclePrimitive::vfunc_14 (0x00478EE0, 24 B)

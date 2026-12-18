@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_NearlyHitByCar.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_NearlyHitByCar.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -246,6 +244,48 @@ int AITask_NearlyHitByCar::vfunc_47()
 {
     static int id = sub_004920B0("gAITW_NearlyHitByCar", 0);
     return id;
+}
+
+// ============================================================================
+// [VERIFIED] AITask_NearlyHitByCar::vfunc_48 (0x0052F530, 407 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds a conditional AI action from two animation actions and passes the result to a position-based helper if the actor has a linked object.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0052F530.cpp --va 0x0052F530 --bin pc --match sub_0052F530@Self
+// bin: pc
+// what: Builds a conditional AI action from two animation actions and passes the result to a position-based helper if the actor has a linked object.
+// va: 0x0052F530
+// tool: gpt-6.2-sol
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+extern "C" int sub_006DC230(const char*,int) throw(...);
+extern "C" char DAT_00742D6C[],DAT_00742D5C[],DAT_007B8C70[],DAT_007B8CBC[];
+extern "C" int DAT_007CF5A8;
+struct Class_006ECD80{int value;Class_006ECD80(int);Class_006ECD80(const Class_006ECD80&);};
+struct Ref{virtual void addref()=0;virtual void release()=0;};
+struct Smart{Ref*p;Smart(const Smart&);};
+Smart __cdecl sub_0052E630(void*,int);
+struct Vec{float x,y,z;};
+struct Pos{int handle;Vec pos;int callback;void sub_004015D0();Pos(int h):handle(h),callback(0){sub_004015D0();}};
+struct Object{int sub_0052A250();int sub_00529B50(Class_006ECD80,int);int sub_0052A4E0(int,int,Smart);int sub_00529590(int,int);int sub_00529F10(const Pos*,float,int);};
+struct Info{char pad[16];int handle;};
+struct Actor{Info*sub_005755D0();};
+extern "C" void*sub_00443A30(int,int);
+extern "C" Actor*sub_007027CC(void*,int,const char*,const char*,int);
+extern "C" float sub_005709E0();
+struct Base{int value;};
+struct Self:Base{char pad[0x5c];int handle;Base extra;int sub_0052F530(Object*);};
+int Self::sub_0052F530(Object*o){
+ static int first=sub_006DC230(DAT_00742D6C,0);
+ static int second=sub_006DC230(DAT_00742D5C,0);
+ int base=o->sub_0052A250();
+ int a=o->sub_00529B50(Class_006ECD80(first),DAT_007CF5A8);
+ int b=o->sub_00529B50(Class_006ECD80(second),DAT_007CF5A8);
+ int result=o->sub_00529590(base,o->sub_0052A4E0(b,a,sub_0052E630(this?&extra:0,0)));
+ void*resolved=sub_00443A30(handle,0);Actor*actor=sub_007027CC(resolved,0,DAT_007B8C70,DAT_007B8CBC,0);
+ if(actor){Info*info=actor->sub_005755D0();if(info){int h=info->handle;_ReadWriteBarrier();Pos pos(h);return o->sub_00529F10(&pos,sub_005709E0(),result);}}
+ return result;
 }
 
 // ============================================================================

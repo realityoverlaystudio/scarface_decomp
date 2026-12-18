@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_BegForLife.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_BegForLife.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -230,6 +228,126 @@ void Self::sub_0050D840(){
   manager->sub_005E86D0(sub_00443A00(handle20),1);
   flag14d=1;
  }
+}
+
+// ============================================================================
+// [VERIFIED] AITask_BegForLife::vfunc_40 (0x0050DA10, 1212 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns a continuation sentinel or selects a configured code through timed checks on actor distance, facing and chance, with zero as the default.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0050DA10.cpp --va 0x0050DA10 --bin pc --match sub_0050DA10@Scarface
+// bin: pc
+// what: Returns a continuation sentinel or selects a configured code through timed checks on actor distance, facing and chance, with zero as the default.
+// va: 0x0050DA10
+// tool: gpt-6.2-sol
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+extern "C" {double cos(double);double fabs(double);extern float DAT_0073F1D0,DAT_0073F1D4,DAT_0073F1E0,DAT_0072F994,DAT_008236AC,DAT_008236B0;extern double DAT_00730DA8;extern char DAT_0073F1F8;extern int DAT_008237B4;float sub_004C10F0();bool sub_00572CD0();}
+int sub_004920B0(const char*,int);
+struct Vec{float x,y,z;Vec(){}Vec(float a,float b,float c):x(a),y(b),z(c){}Vec&operator=(const Vec&r){x=r.x;y=r.y;z=r.z;return *this;}Vec operator-(const Vec&r)const{return Vec(x-r.x,y-r.y,z-r.z);}Vec sub_004012A0(const Vec&);float sub_006605D0();float sub_0044E9A0(const Vec*);__forceinline float dot(const Vec&r)const{return r.z*z+r.y*y+r.x*x;}};
+struct Actor;
+struct Entries{char p[0x30];Actor**data;int cap;short count;};
+struct Holder{Entries*sub_00574060();};
+struct Actor{char p[16];int id;char p14[0x54-0x14];Vec direction;int p60;Vec pos;char p70[12];float hostility;char p80[0xac-0x80];int state;char pb0[0x184-0xb0];int owner;
+ int sub_004FECD0(Actor*);bool sub_004F9D50();int sub_006E51D0();int sub_00572720();bool sub_004FF030(Actor*);bool sub_004FE480();Holder*sub_004FE4A0();
+};
+struct Clock{char p[0x2c];unsigned now;};
+struct Channel{float sub_00430590(int,int);};
+extern "C" {extern Actor*DAT_00825A78;extern Clock*DAT_0080AC04;Actor*sub_00443A00(int);Channel*sub_00430570();}
+struct Timer{char p[8];bool sub_005292E0(unsigned);};
+struct Token{char p[0x50];int sub_0050C1F0();};
+inline float square(float x){return x*x;}
+struct Scarface{char p[0x20];int a,b;char p28[0x4c-0x28];Timer first;Token firstToken;int firstFlag;char pa8[0xd8-0xa8];Timer second;Token secondToken;int secondFlag;char p134[16];unsigned start;char p148[4];bool f14c;bool sub_0050D660();int sub_0050DA10();};
+int Scarface::sub_0050DA10(){
+ if(sub_0050D660()){
+  if(f14c){
+   Vec facing=DAT_00825A78->direction;
+   Actor*obj=sub_00443A00(a);
+   Vec delta=obj->pos-DAT_00825A78->pos;
+   float distance=delta.sub_006605D0();
+   if(distance>DAT_0073F1D0 || delta.dot(facing)<DAT_0072F994){
+    unsigned elapsed=DAT_0080AC04->now-start;
+    if(elapsed>2000) {
+     _ReadWriteBarrier();
+     return 0;
+    }
+   }
+   Actor*other=sub_00443A00(b);
+   if(other->sub_004FECD0(DAT_00825A78)<-3000)return 0;
+   if(DAT_0080AC04->now-start>15000)return 0;
+  }
+  return 0x7fffffff;
+ }
+ if(DAT_008237B4)return 0;
+ register Actor*other=sub_00443A00(b);
+ Actor* volatile savedOther=other;
+ if(other->sub_004F9D50())return 0;
+ static int key=sub_004920B0(&DAT_0073F1F8,0);
+ int result=0;
+ float left=sub_00430570()->sub_00430590(74,0);
+ float difference=sub_00430570()->sub_00430590(73,0)-left;
+ union{float f;unsigned long bits;}abs;abs.f=difference;abs.bits&=0x7fffffffUL;
+ bool ready=abs.f<=DAT_0073F1E0;
+ if(first.sub_005292E0(2000)){
+  int player=DAT_00825A78->id;
+  if(firstToken.sub_0050C1F0()==player){
+   Actor*obj=sub_00443A00(a);
+   Vec delta=DAT_00825A78->pos.sub_004012A0(obj->pos);
+   float distance=delta.sub_006605D0();
+   if(!sub_00572CD0() && distance<DAT_0073F1D4 && ready){
+    Actor*target=sub_00443A00(a);
+    Actor*again=sub_00443A00(a);
+    int value=again->sub_006E51D0();
+    int threshold=target->sub_00572720();
+    int rating=(volatile int&)value;
+    _ReadWriteBarrier();
+    if(rating<threshold)result=key;
+   }
+  }
+  firstFlag=1;
+ }
+ if(second.sub_005292E0(2000)){
+  if(ready && !result){
+   float probability=(DAT_008236AC-DAT_008236B0)*other->hostility+DAT_008236B0;
+   if(sub_004C10F0()<probability){
+    int handle=secondToken.sub_0050C1F0();
+    Actor*target=sub_00443A00(handle);
+    int player=DAT_00825A78->id;
+    Actor*obj=sub_00443A00(a);
+    if(target && target->owner==player && !(other=savedOther)->sub_004FF030(target)){
+     float distance=target->pos.sub_0044E9A0(&obj->pos);
+     static float nearLimit=square(5.f);
+     if(distance<nearLimit){
+      Actor*playerObj=DAT_00825A78;
+      Vec delta=obj->pos.sub_004012A0(playerObj->pos);
+      delta.sub_006605D0();
+      static float cone=(float)cos(DAT_00730DA8);
+      if(delta.x*playerObj->direction.x+(delta.y*playerObj->direction.y+delta.z*playerObj->direction.z)>cone){
+       if(other->sub_004FE480()){
+        Entries*entries=other->sub_004FE4A0()->sub_00574060();
+        int count=entries->count;
+        int i=0;
+        if(count<=0)goto selectKey;
+        Actor**data=entries->data;
+        __assume(count>0);
+        for(;i<count;++i){
+         register Actor*entry=data[(short)i];
+         if(entry!=obj && entry->state>=0){
+          static float farLimit=square(15.f);
+          if(entry->pos.sub_0044E9A0(&obj->pos)<farLimit)goto secondDone;
+         }
+        }
+       }
+       selectKey:result=key;
+      }
+     }
+    }
+   }
+  }
+ secondDone:secondFlag=1;
+ }
+ return result;
 }
 
 // ============================================================================

@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/HDRConverter.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/HDRConverter.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 8 functions matched (62.50%). NOT COMPLETE YET.
-// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 6 of 8 functions matched (75.00%). NOT COMPLETE YET.
+// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -195,6 +195,87 @@ int HDRConverter::vfunc_04(int arg0) {
 }
 
 } // namespace pure3d
+
+// ============================================================================
+// [VERIFIED] pure3d::HDRConverter::vfunc_08 (0x006A9E80, 522 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Converts 16-bit or 32-bit source pixels to opaque 32-bit output using the supplied channel masks and shifts.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_006A9E80.cpp --va 0x006A9E80 --bin pc --match sub_006A9E80
+// bin: pc
+// what: Converts 16-bit or 32-bit source pixels to opaque 32-bit output using the supplied channel masks and shifts.
+// va: 0x006A9E80
+// tool: gpt-6.3-astra
+// how: read
+
+struct Fmt {
+ int f00, f04;
+ int bpp;
+ int f0c, f10, f14;
+ int sR0, sR1, sR2;
+ int f24;
+ int sL0, sL1, sL2;
+ int f34;
+ unsigned m0, m1, m2;
+ int f44;
+ int width;
+ int f4c;
+ unsigned char* src;
+};
+struct Dst {
+ int f00, f04, f08;
+ int w;
+ int h;
+ int f14, f18, f1c;
+ unsigned* out;
+};
+
+template<class Pixel>
+static __forceinline void convert(Fmt* f, Dst* d, int w, int height, int rA, int rB, int rC) {
+ int stride = f->width / (int)sizeof(Pixel);
+ unsigned* out;
+ const Pixel* src = (const Pixel*)f->src;
+ out = d->out;
+ if (height > 0) {
+  for (int rows = height; rows; --rows) {
+   for (int x = 0; x < w; ++x) {
+    unsigned p = src[x];
+    unsigned mask2 = *(volatile unsigned*)&f->m2;
+    unsigned mask0 = *(volatile unsigned*)&f->m0;
+    unsigned mask1 = *(volatile unsigned*)&f->m1;
+    unsigned c0 = mask0 & p;
+    unsigned c1 = mask1 & p;
+    unsigned c2 = mask2 & p;
+    *out++ = ((c2 >> f->sR2) << f->sL2) | ((c1 >> f->sR1) << f->sL1) | ((c0 >> f->sR0) << f->sL0)
+             | (c2 >> rC) | (c1 >> rB) | (c0 >> rA) | 0xff000000u;
+   }
+   src += stride;
+  }
+ }
+}
+
+void __stdcall sub_006A9E80(Fmt* f, Dst* d) {
+ int sA = f->sR0;
+ int nA = 4 - f->sL0;
+ int w = *(volatile int*)&d->w;
+ int h = *(volatile int*)&d->h;
+ int rA = sA + nA * 2;
+ int sB = f->sR1;
+ int nB = 4 - f->sL1;
+ int rB = sB + nB * 2;
+ int nC = 4 - f->sL2;
+ int sC = f->sR2;
+ int rC = sC + nC * 2;
+
+ switch (f->bpp) {
+ case 16:
+  convert<unsigned short>(f, d, w, h, rA, rB, rC);
+  break;
+ case 32:
+  convert<unsigned>(f, d, w, h, rA, rB, rC);
+  return;
+ }
+}
 
 // ============================================================================
 // [VERIFIED] pure3d::HDRConverter::vfunc_07 (0x006AA0B0, 144 B)

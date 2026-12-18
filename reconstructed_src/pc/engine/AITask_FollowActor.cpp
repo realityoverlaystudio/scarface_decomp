@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_FollowActor.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_FollowActor.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 6 functions matched (83.33%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 6 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -116,6 +114,92 @@ int Obj::sub_005326B0() {
  }
  return 0;
 }
+
+// ============================================================================
+// [VERIFIED] AITask_FollowActor::vfunc_41 (0x005327C0, 554 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates movement and fallback state from target distance and controller mode, and sends a target update when enabled.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_005327C0.cpp --va 0x005327C0 --bin pc --match sub_005327C0@Obj
+// bin: pc
+// what: Updates movement and fallback state from target distance and controller mode, and sends a target update when enabled.
+// va: 0x005327C0
+// tool: gpt-6.2-sol
+// how: read
+
+/* @region-policy size=60 */
+
+extern "C" double __cdecl sqrt(double);
+extern "C" const float DAT_0072F990,DAT_00743788,DAT_00764008;
+extern "C" char DAT_007B8C8C[],DAT_007B8CBC[];
+__forceinline float length(float x,float y,float z){return (float)sqrt(x*x+y*y+z*z);}
+__forceinline float add(float a,float b){double d=a;d+=b;return (float)d;}
+struct Vec{float x,y,z;float length()const{return (float)sqrt(x*x+y*y+z*z);}};
+struct Pair{unsigned bits;float value;Pair(){} Pair* sub_00570980(bool,bool,float);};
+struct Config{Pair pair;float radius;char rest[9];bool flag;char end[0x16];Config* sub_004FA510();};
+struct Event{unsigned handle;Vec pos;void*callback;void sub_004015D0();};
+struct Message{char data[44];};
+struct Queue{void sub_0051EB30(int,const Message&);};
+struct ControllerMode{int sub_0040AA00();};
+struct Controller{char pad[0x178];ControllerMode*mode;};
+struct Actor{char p0[0x64];Vec pos;char p70[0x13c];Controller*controller;char p1b0[0xbc];Queue queue;};
+struct Manager{bool sub_004F9BB0();void sub_004FB480(int,int);void sub_00501A30(const Vec&,const Config&);void sub_004FB550(const Event&,int);};
+extern "C" void* sub_00443A00(unsigned);
+extern "C" Actor* sub_007027CC(Actor*,int,const void*,const void*,int);
+extern "C" Pair sub_005709A0(bool,float);
+extern "C" float sub_005709E0();
+extern "C" Message* sub_00571310(Config*,const Event&,float);
+struct Obj{char p0[0x20];unsigned actorHandle,managerHandle;char p28[0x24];unsigned targetHandle;float range,speed;bool enabled,fallback,moving;void sub_005327C0();};
+void Obj::sub_005327C0(){/* @region R0000 */
+ Config conf;/* @endregion *//* @region R0082 */
+ Actor*actor=(Actor*)sub_00443A00(actorHandle);/* @endregion *//* @region R00CB */
+ Manager*manager=(Manager*)sub_00443A00(managerHandle);/* @endregion *//* @region R0103 */
+ Actor*target=(Actor*)sub_00443A00(targetHandle);/* @endregion *//* @region R0159 */
+ const Vec*pos=&target->pos;/* @endregion *//* @region R01CB */
+ Vec delta;delta.x=actor->pos.x-pos->x;delta.y=actor->pos.y-pos->y;delta.z=actor->pos.z-pos->z;
+ bool active=true,near=false;
+ const double magnitude=sqrt(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
+ const double& magnitudeRef=magnitude;
+ const float distance=static_cast<float>(magnitudeRef);
+ Controller*ctrl;int mode;
+ if(!sub_007027CC(target,0,DAT_007B8C8C,DAT_007B8CBC,0))goto badTarget;
+ ctrl=target->controller;if(!ctrl)goto badTarget;
+ mode=ctrl->mode->sub_0040AA00();
+ if(mode==1||mode==0){
+ double bound=range;bound+=DAT_0072F990;
+ float boundF=(float)bound;if(boundF>distance)near=true;
+ }
+ if(mode!=0)active=false;
+ if(near)goto checkActive;
+badTarget:fallback=true;
+checkActive:
+ if(active){
+ if((moving&&add(range,DAT_00743788)>distance)||(!moving&&distance<range))goto start;
+ goto stop;
+ }else{
+ if(range-DAT_00743788>distance)goto start;
+ }
+stop:
+ if(manager->sub_004F9BB0())goto finish;
+ moving=false;conf.sub_004FA510();
+ if(fallback){Pair p;p.sub_00570980(1,0,speed);conf.pair=p;goto ready;}
+ goto ordinary;
+start:
+ moving=true;fallback=false;manager->sub_004FB480(1,0);goto finish;
+ordinary:
+ conf.pair=sub_005709A0(1,1.0f);
+ready:
+ {float r=range-DAT_00743788;
+ conf.radius=r<DAT_00764008?r:2.0f;
+ conf.flag=true;
+ manager->sub_00501A30(*pos,conf);}
+finish:
+ if(enabled){
+ Event event;event.handle=targetHandle;event.callback=0;event.sub_004015D0();
+ manager->sub_004FB550(event,1);
+ actor->queue.sub_0051EB30(4,*sub_00571310(&conf,event,sub_005709E0()));
+ }
+/* @endregion */}
 
 // ============================================================================
 // [VERIFIED] AITask_FollowActor::vfunc_37 (0x005329F0, 55 B)

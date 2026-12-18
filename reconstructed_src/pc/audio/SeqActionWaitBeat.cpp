@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/SeqActionWaitBeat.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/SeqActionWaitBeat.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 5 functions matched (80.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 5 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -38,6 +36,65 @@ SeqActionWaitBeat* SeqActionWaitBeat::vfunc_00(int a1)
         sub_006EE890((int)DAT_007F7478, (int)this);
     }
     return this;
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] audio::SeqActionWaitBeat::vfunc_05 (0x006F7C40, 93 B)
+// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: While waiting for a beat, checks if a beat marker was crossed since the last update and completes the action if so or if no target is set.
+// ============================================================================
+// audio::SeqActionWaitBeat::vfunc_05 (PC 0x006F7C40, 93 bytes)
+
+extern "C" bool __cdecl sub_00700E20(int*, float, float);
+
+namespace audio {
+
+struct WaitBeatData
+{
+    char m_pad00[0x8];
+    int m_Markers; // +0x08
+};
+
+struct WaitBeatTarget
+{
+    char m_pad00[0x38];
+    float m_Field38; // +0x38
+};
+
+class SeqActionWaitBeat
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05(int a1);
+    void sub_006F57A0(int, int);
+    WaitBeatData* m_Field04; // +0x04
+    char m_pad08[0x4];
+    int m_State; // +0x0C
+    char m_pad10[0x4];
+    float m_Field14; // +0x14
+    WaitBeatTarget* m_Field18; // +0x18
+};
+
+void SeqActionWaitBeat::vfunc_05(int a1)
+{
+    if (m_State == 3) {
+        if (!m_Field18) {
+            sub_006F57A0(0, a1);
+            return;
+        }
+        float curTime = m_Field18->m_Field38;
+        WaitBeatData* data = m_Field04;
+        if (sub_00700E20(&data->m_Markers, m_Field14, curTime)) {
+            sub_006F57A0(0, a1);
+        }
+        m_Field14 = curTime;
+    }
 }
 
 }
