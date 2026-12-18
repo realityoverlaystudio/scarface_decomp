@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15943 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15954 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,943 of 16,952 functions matched (94.05%). NOT COMPLETE YET.
-// The 1,009 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,954 of 16,952 functions matched (94.11%). NOT COMPLETE YET.
+// The 998 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -35155,6 +35155,113 @@ sub_00423B30::~sub_00423B30(){
  sub_006CF490();
  if(DAT_008017A0)OperatorDelete(DAT_008017A0);
  DAT_008017A8=0;DAT_008017A4=0;DAT_008017A0=0;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00424050 (0x00424050, 273 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies two points into a collision query, runs it via the world collision interface, resets hit globals, then calls sub_00422D30.
+// ============================================================================
+// bin: pc
+// va: 0x00424050
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copies two points into a collision query, runs it via the world collision interface, resets hit globals, then calls sub_00422D30.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct CollisionQuery
+{
+    Vec3 start;
+    Vec3 end;
+    int reserved;
+    unsigned int flags;
+    int mask;
+    unsigned int filter;
+};
+
+class CollisionSystem
+{
+public:
+    virtual void Slot00() = 0;
+    virtual void Slot01() = 0;
+    virtual void Slot02() = 0;
+    virtual void Slot03() = 0;
+    virtual void Slot04() = 0;
+    virtual void Slot05() = 0;
+    virtual void Slot06() = 0;
+    virtual void Slot07() = 0;
+    virtual void Slot08() = 0;
+    virtual void Slot09() = 0;
+    virtual void Slot0A() = 0;
+    virtual void Slot0B() = 0;
+    virtual void Slot0C() = 0;
+    virtual void Slot0D() = 0;
+    virtual void RunQuery(CollisionQuery* query, int* results, int mode) = 0;
+};
+
+struct WorldContext
+{
+    int unk00;
+    int unk04;
+    CollisionSystem* collision;
+};
+
+extern WorldContext* DAT_00801778;
+extern int DAT_00801780;
+extern int DAT_00801784;
+extern float DAT_00801788;
+extern int DAT_008017b0;
+extern int DAT_008017b4;
+
+void __cdecl sub_005E1BB0(...);
+bool __cdecl sub_00422D30(const Vec3* start, const Vec3* end, int a3, int a4, int a5,
+                          int a6, int a7, int a8, int a9, int a10);
+
+class ProfileScope
+{
+public:
+    explicit ProfileScope(int id)
+    {
+        sub_005E1BB0(id);
+    }
+
+    ~ProfileScope()
+    {
+        sub_005E1BB0();
+    }
+};
+
+bool __cdecl sub_00424050(const Vec3* start, const Vec3* end, int a3, int a4, int a5,
+                          int a6, int a7, int a8, int a9, int a10)
+{
+    ProfileScope scope(10);
+    CollisionQuery query;
+
+    query.start.x = start->x;
+    query.start.y = start->y;
+    query.start.z = start->z;
+    query.end.x = end->x;
+    query.end.y = end->y;
+    query.end.z = end->z;
+    query.reserved = 0;
+    query.flags = 0x40000000;
+    query.mask = a4;
+    query.filter = (unsigned int)a5 | 0x80000000;
+
+    DAT_008017b4 = DAT_008017b0;
+    DAT_00801778->collision->RunQuery(&query, &DAT_008017b0, 3);
+
+    DAT_00801784 = 0;
+    DAT_00801780 = -1;
+    DAT_00801788 = 0.0f;
+
+    return sub_00422D30(start, end, a3, a4, a5, a6, a7, a8, a9, a10);
 }
 
 // ============================================================================
@@ -264895,6 +265002,74 @@ for(int j=9;j;--j,out+=10) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_0051CF40 (0x0051CF40, 262 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Parses up to 32 delimited numeric weights from text, scales their sum by a random factor and returns the chosen weight index or -1.
+// ============================================================================
+// bin: pc
+// va: 0x0051CF40
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Parses up to 32 delimited numeric weights from text, scales their sum by a random factor and returns the chosen weight index or -1.
+extern const char DAT_0073A264[];
+extern float DAT_0072F994;
+
+int sub_004C0DB0(const char* text, int skipDelimiters, const char* delimiters, const char** tokenStart, unsigned int* tokenLength);
+char* sub_006DF640(char* destination, const char* source, unsigned int size);
+float sub_004C0880(const char* text);
+float sub_004C10F0();
+
+int sub_0051CF40(const char* text)
+{
+    int count = 0;
+    float total = 0.0f;
+    const char* cursor = text;
+    unsigned int length;
+    char token[16];
+    float weights[32];
+
+    for (sub_004C0DB0(cursor, 1, DAT_0073A264, &cursor, &length);
+         length != 0 && count < sizeof(weights) / sizeof(*weights);
+         sub_004C0DB0(cursor, 1, DAT_0073A264, &cursor, &length))
+    {
+        unsigned int copySize = length + 1;
+        if (copySize > sizeof(token))
+        {
+            copySize = sizeof(token);
+        }
+        sub_006DF640(token, cursor, copySize);
+
+        total += (weights[count] = sub_004C0880(token));
+        ++count;
+
+        cursor += length;
+        if (*cursor != '\0')
+        {
+            ++cursor;
+        }
+    }
+
+    if (count <= 0)
+    {
+        return -1;
+    }
+
+    total *= sub_004C10F0();
+
+    float sum = DAT_0072F994;
+    for (int index = 0; index < count; ++index)
+    {
+        sum += weights[index];
+        if (total <= sum)
+        {
+            return index;
+        }
+    }
+
+    return -1;
+}
+
+// ============================================================================
 // [VERIFIED] sub_0051D050 (0x0051D050, 647 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Returns a randomly weighted value from ten entries in the chosen group, optionally filtered by parsed text, or a cached fallback.
@@ -354764,6 +354939,82 @@ Class_0057F900* Class_0057F900::sub_0057F900(int a1)
 }
 
 // ============================================================================
+// [VERIFIED] sub_0057F910 (0x0057F910, 269 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets the enabled flag at +4; on change sends a lazily built static on/off command via the target at +0, keeping the old state on failure.
+// ============================================================================
+// bin: pc
+// va: 0x0057F910
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets the enabled flag at +4; on change sends a lazily built static on/off command via the target at +0, keeping the old state on failure.
+extern const char DAT_007492dc[];
+extern const char DAT_0072f88c[];
+
+void sub_0072D550();
+void sub_0072D540();
+int sub_0070276E(void (*cleanup)());
+
+class CommandString
+{
+public:
+    void sub_00668440(const char* text);
+
+private:
+    char* m_data;
+};
+
+class RegisteredCommandString : public CommandString
+{
+public:
+    RegisteredCommandString(const char* text, void (*cleanup)())
+    {
+        sub_00668440(text);
+        sub_0070276E(cleanup);
+    }
+};
+
+class CommandTarget
+{
+public:
+    bool sub_00572140(const CommandString& command, int flags);
+};
+
+class C0057F910
+{
+public:
+    void sub_0057F910(bool enable);
+
+private:
+    CommandTarget* m_target;
+    bool m_enabled;
+};
+
+void C0057F910::sub_0057F910(bool enable)
+{
+    if (enable != m_enabled)
+    {
+        if (enable)
+        {
+            static RegisteredCommandString s_enableCommand(DAT_007492dc, sub_0072D550);
+            if (!m_target->sub_00572140(s_enableCommand, 0))
+            {
+                enable = false;
+            }
+        }
+        else
+        {
+            static RegisteredCommandString s_disableCommand(DAT_0072f88c, sub_0072D540);
+            if (!m_target->sub_00572140(s_disableCommand, 0))
+            {
+                enable = true;
+            }
+        }
+    }
+    m_enabled = enable;
+}
+
+// ============================================================================
 // [VERIFIED] sub_0057FE10 (0x0057FE10, 31 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Clears the selected-object marker if this object is the selected one, and resets related state.
@@ -399243,6 +399494,59 @@ extern "C" void sub_005AE5B0(Arg1* a1, Vec2f* a2, short* a3) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_005AE670 (0x005AE670, 231 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Tests whether a short 2D point lies within a margin of an offset-shifted position; on hit stores the distance and returns true.
+// ============================================================================
+// bin: pc
+// va: 0x005AE670
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Tests whether a short 2D point lies within a margin of an offset-shifted position; on hit stores the distance and returns true.
+struct PositionData005AE670
+{
+    float field_0;
+    float field_4;
+    float posX;
+    float posY;
+};
+
+extern float DAT_007644ec;
+extern float DAT_00763e28;
+
+extern "C" double sqrt(double value);
+
+bool sub_005AE670(const PositionData005AE670* position,
+                  const short* pointX,
+                  const short* pointY,
+                  const short* offset,
+                  float* outDistance)
+{
+    float shift = *offset * DAT_007644ec;
+    float centerX = shift + position->posX;
+    float centerY = shift + position->posY;
+    bool hit = false;
+
+    if (*pointX + DAT_00763e28 > centerX && *pointX - DAT_00763e28 < centerX &&
+        *pointY + DAT_00763e28 > centerY && *pointY - DAT_00763e28 < centerY)
+    {
+        float deltaX = *pointX - centerX;
+        float deltaY = *pointY - centerY;
+
+        float squareX = deltaX * deltaX;
+        *(unsigned int*)&squareX &= 0x7fffffffu;
+
+        float squareY = deltaY * deltaY;
+        *(unsigned int*)&squareY &= 0x7fffffffu;
+
+        hit = true;
+        *outDistance = (float)sqrt(squareY + squareX);
+    }
+
+    return hit;
+}
+
+// ============================================================================
 // [VERIFIED] sub_005AE760 (0x005AE760, 278 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Queues an object for later if its priority is in a fixed set, otherwise updates it now; a null object flushes the queue.
@@ -404931,6 +405235,83 @@ int Class_005B56B0::sub_005B56B0() {
         m_Field68 = 0;
     }
     return result;
+}
+
+// ============================================================================
+// [VERIFIED] sub_005B56F0 (0x005B56F0, 260 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies the selected 116-byte entry from an owned array, frees the array, then formats its nine floats and outputs the text.
+// ============================================================================
+// bin: pc
+// va: 0x005B56F0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copies the selected 116-byte entry from an owned array, frees the array, then formats its nine floats and outputs the text.
+extern "C" void __cdecl sub_006DC430(int pool, void* block);
+extern "C" void __cdecl sub_0043CE70(void* block);
+extern "C" void __cdecl sub_004922D0(const char* text, int arg1, int arg2, int arg3, int arg4);
+extern "C" int (__cdecl* DAT_0072F200)(char* buffer, const char* format, ...);
+extern "C" const char DAT_00750F2C[];
+
+struct Entry
+{
+    int m_unknown00[20];
+    float m_matrix[9];
+};
+
+struct EntryArray
+{
+    Entry* m_first;
+    Entry* m_last;
+    Entry* m_end;
+
+    void Clear()
+    {
+        m_last = m_first;
+    }
+
+    void Release()
+    {
+        Clear();
+        if (m_first != 0)
+            sub_006DC430(0x16, m_first);
+    }
+};
+
+class EntryOwner
+{
+public:
+    void sub_005B56F0();
+
+private:
+    int m_unknown00[26];
+    EntryArray* m_entries;
+    int m_unknown6C[7];
+    int m_selected;
+};
+
+void EntryOwner::sub_005B56F0()
+{
+    if (m_entries == 0)
+        return;
+
+    Entry entry = m_entries->m_first[m_selected];
+    m_entries->Clear();
+
+    EntryArray* entries = m_entries;
+    if (entries != 0)
+    {
+        entries->Release();
+        sub_0043CE70(entries);
+    }
+    m_entries = 0;
+
+    char text[512];
+    DAT_0072F200(text, DAT_00750F2C,
+        entry.m_matrix[0], entry.m_matrix[1], entry.m_matrix[2],
+        entry.m_matrix[3], entry.m_matrix[4], entry.m_matrix[5],
+        entry.m_matrix[6], entry.m_matrix[7], entry.m_matrix[8]);
+    sub_004922D0(text, 0, 0, 0, -1);
 }
 
 // ============================================================================
@@ -434698,6 +435079,93 @@ extern "C" int __cdecl sub_005D91A0(int arg0, int arg1, int arg2, int arg3, int 
 }
 
 // ============================================================================
+// [VERIFIED] sub_005D92D0 (0x005D92D0, 225 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Releases the slot matching an id, rotates list slots to the end, frees handler data and optionally notifies the manager
+// ============================================================================
+// bin: pc
+// va: 0x005D92D0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Releases the slot matching an id, rotates list slots to the end, frees handler data and optionally notifies the manager
+struct Slot;
+
+typedef void (*SlotHandler)(Slot* slot);
+
+struct Slot
+{
+    int unknown00[16];
+    SlotHandler handler;
+    int field44;
+    void* data;
+    char id;
+};
+
+class SlotManager
+{
+public:
+    void sub_005D8EA0(int arg);
+};
+
+void sub_005D86C0(Slot* slot);
+void sub_0043CE70(void* p);
+
+extern Slot DAT_00829e98;
+extern Slot DAT_00829ee8;
+extern Slot* DAT_0082a028[3];
+extern bool DAT_0081c6dc;
+extern SlotManager* DAT_00829e90;
+
+void sub_005D92D0(int id, bool notify)
+{
+    Slot* slot;
+
+    if (id == DAT_00829e98.id)
+    {
+        DAT_00829e98.field44 = 0x7fffffff;
+        slot = &DAT_00829e98;
+    }
+    else if (id == DAT_00829ee8.id)
+    {
+        DAT_00829ee8.field44 = 0x7fffffff;
+        slot = &DAT_00829ee8;
+        DAT_0081c6dc = false;
+    }
+    else
+    {
+        int found = -1;
+        int i;
+
+        for (i = 0; i < 3; ++i)
+        {
+            if (DAT_0082a028[i]->id == id)
+            {
+                DAT_0082a028[i]->field44 = 0x7fffffff;
+                slot = DAT_0082a028[i];
+                found = i;
+                break;
+            }
+        }
+
+        if (found < 0)
+            return;
+
+        for (i = found; i < 2; ++i)
+            DAT_0082a028[i] = DAT_0082a028[i + 1];
+        DAT_0082a028[2] = slot;
+    }
+
+    if (slot != 0 && slot->handler == sub_005D86C0 && slot->data != 0)
+    {
+        sub_0043CE70(slot->data);
+        slot->data = 0;
+    }
+
+    if (DAT_00829e90 != 0 && notify)
+        DAT_00829e90->sub_005D8EA0(0);
+}
+
+// ============================================================================
 // [VERIFIED] sub_005D9490 = Script::HUDCallout2_ActivateCallout (0x005D9490, 34 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Script command HUDCallout2_ActivateCallout: hands argument 1 as a number and argument 2 as text to 0x1926A0 of the object.
@@ -440448,6 +440916,142 @@ int Class_005DEE80::sub_005DEE80(int a1) {
     int count=(limit-(int)base)>>3;
     int* hit=(int*)DAT_0072F1D8(&rec[0],base,count,8,sub_0046A550);
     return hit?hit[1]:-1;
+}
+
+// ============================================================================
+// [VERIFIED] sub_005DEED0 (0x005DEED0, 248 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects a list name by type, then for each entry runs an update and optionally raises its numeric field by one, up to 100.
+// ============================================================================
+// bin: pc
+// va: 0x005DEED0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Selects a list name by type, then for each entry runs an update and optionally raises its numeric field by one, up to 100.
+
+extern char DAT_00733990[];
+extern char DAT_00733444[];
+extern char DAT_00733998[];
+extern char DAT_0073344c[];
+extern int DAT_0082a454;
+extern int DAT_0082a424;
+extern int DAT_0082a44c;
+extern int (__cdecl *DAT_0072f1f0)(const char* text);
+
+int __cdecl sub_006DC230(const char* name, int context);
+const char* __cdecl sub_004C0CE0(int value);
+
+class Entry
+{
+public:
+    const char* sub_00444130(int key, int flags);
+    void sub_00444EA0(int key, int flags, const char* value);
+};
+
+class EntryList
+{
+public:
+    int unk00;
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int unk24;
+    int unk28;
+    int unk2C;
+    Entry** entries;
+    int unk34;
+    short count;
+
+    int GetCount() const
+    {
+        return count;
+    }
+
+    Entry* GetAt(short index) const
+    {
+        return entries[index];
+    }
+};
+
+class EntrySource
+{
+public:
+    EntryList* sub_00442600(int id);
+};
+
+class EntryRegistry
+{
+public:
+    EntrySource* sub_004BF5D0(int key);
+};
+
+extern EntryRegistry DAT_0082a420;
+
+class EntryHandler
+{
+public:
+    void sub_005DEB50(Entry* entry);
+    void sub_005DEED0(int type, bool increment);
+};
+
+void EntryHandler::sub_005DEED0(int type, bool increment)
+{
+    const char* name;
+    switch (type)
+    {
+    case 1:
+        name = DAT_00733990;
+        break;
+    case 2:
+        name = DAT_00733444;
+        break;
+    case 3:
+        name = DAT_00733998;
+        break;
+    case 0:
+        name = DAT_0073344c;
+        break;
+    default:
+        name = DAT_0073344c;
+        break;
+    }
+
+    int id = sub_006DC230(name, DAT_0082a454);
+    EntrySource* source = DAT_0082a420.sub_004BF5D0(DAT_0082a424);
+    EntryList* list = source->sub_00442600(id);
+
+    int count = list->GetCount();
+    for (int i = 0; i < count; i++)
+    {
+        Entry* entry = list->GetAt((short)i);
+        sub_005DEB50(entry);
+
+        if (!increment)
+        {
+            continue;
+        }
+
+        int value = DAT_0072f1f0(entry->sub_00444130(DAT_0082a44c, 0));
+        if (value >= 100)
+        {
+            continue;
+        }
+
+        value += 1;
+        if (value > 100)
+        {
+            value = 100;
+        }
+
+        const char* text = sub_004C0CE0(value);
+        entry->sub_00444EA0(DAT_0082a44c, 0, text);
+        sub_005DEB50(entry);
+    }
 }
 
 // ============================================================================
@@ -453792,6 +454396,121 @@ extern "C" void sub_005EE850(){
  if(p->sub_00572880()){sub_005EE5B0(DAT_0082b45c);return;}
  if(DAT_0082b444>=DAT_0082b43c&&DAT_0082b444<DAT_0082b440)sub_005EE5B0(DAT_0082b464);
  else sub_005EE5B0(DAT_0082b468);
+}
+
+// ============================================================================
+// [VERIFIED] sub_005EE9A0 (0x005EE9A0, 223 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clamps start/end hours (0-24) and minutes (0-60) into globals, stores each time in milliseconds, zeroing any past 24 hours.
+// ============================================================================
+// bin: pc
+// va: 0x005EE9A0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Clamps start/end hours (0-24) and minutes (0-60) into globals, stores each time in milliseconds, zeroing any past 24 hours.
+
+struct TimeWindowInput
+{
+    int startHour;
+    int startMinute;
+    int endHour;
+    int endMinute;
+};
+
+extern int DAT_0082b40c;
+extern int DAT_0082b410;
+extern int DAT_0082b414;
+extern int DAT_0082b418;
+extern unsigned int DAT_0082b43c;
+extern unsigned int DAT_0082b440;
+
+void sub_005EE9A0(const TimeWindowInput *input)
+{
+    int rawStartHour;
+    int rawStartMinute;
+    int rawEndHour;
+    int rawEndMinute;
+    int startHour;
+    int startMinute;
+    int endHour;
+    int endMinute;
+    unsigned int startMs;
+    unsigned int endMs;
+
+    rawStartHour = input->startHour;
+    if (rawStartHour >= 0 && rawStartHour <= 24)
+    {
+        startHour = rawStartHour;
+    }
+    else if (rawStartHour > 24)
+    {
+        startHour = 24;
+    }
+    else
+    {
+        startHour = 0;
+    }
+
+    rawStartMinute = input->startMinute;
+    DAT_0082b40c = startHour;
+    if (rawStartMinute >= 0 && rawStartMinute <= 60)
+    {
+        startMinute = rawStartMinute;
+    }
+    else if (rawStartMinute > 60)
+    {
+        startMinute = 60;
+    }
+    else
+    {
+        startMinute = 0;
+    }
+
+    rawEndHour = input->endHour;
+    DAT_0082b410 = startMinute;
+    if (rawEndHour >= 0 && rawEndHour <= 24)
+    {
+        endHour = rawEndHour;
+    }
+    else if (rawEndHour > 24)
+    {
+        endHour = 24;
+    }
+    else
+    {
+        endHour = 0;
+    }
+
+    rawEndMinute = input->endMinute;
+    DAT_0082b414 = endHour;
+    if (rawEndMinute >= 0 && rawEndMinute <= 60)
+    {
+        endMinute = rawEndMinute;
+    }
+    else if (rawEndMinute > 60)
+    {
+        endMinute = 60;
+    }
+    else
+    {
+        endMinute = 0;
+    }
+
+    startMs = (unsigned int)((startHour * 60 + startMinute) * 60000);
+    endMs = (unsigned int)((endHour * 60 + endMinute) * 60000);
+
+    DAT_0082b418 = endMinute;
+    DAT_0082b43c = startMs;
+    DAT_0082b440 = endMs;
+
+    if (startMs > 86400000u)
+    {
+        DAT_0082b43c = 0;
+    }
+    if (endMs > 86400000u)
+    {
+        DAT_0082b440 = 0;
+    }
 }
 
 // ============================================================================
@@ -605062,6 +605781,95 @@ map1.alloc=pool;map2.alloc=pool;
 }
 
 // ============================================================================
+// [VERIFIED] sub_006CE810 (0x006CE810, 259 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Appends a proxy's min and max endpoints to one axis endpoint list, stores their indices, then sorts both via sub_006CE320
+// ============================================================================
+// bin: pc
+// va: 0x006CE810
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Appends a proxy's min and max endpoints to one axis endpoint list, stores their indices, then sorts both via sub_006CE320
+struct SweepShape
+{
+    int m_unknown00[2];
+    float m_min[3];
+    float m_max[3];
+    int m_unknown20[5];
+    unsigned char m_flag : 1;
+};
+
+struct SweepProxy
+{
+    SweepShape* m_shape;
+    unsigned short m_minIndex[2];
+    unsigned short m_maxIndex[2];
+};
+
+struct SweepEndpoint
+{
+    SweepEndpoint(float value, unsigned short handle, unsigned char isMin, unsigned char flag)
+    {
+        m_value = value;
+        m_handle = handle;
+        m_flag = flag;
+        m_isMin = isMin;
+    }
+
+    float m_value;
+    unsigned short m_handle;
+    unsigned char m_isMin : 1;
+    unsigned char m_flag : 1;
+};
+
+struct SweepEndpointArray
+{
+    void PushBack(const SweepEndpoint& value)
+    {
+        if (m_last < m_end)
+        {
+            SweepEndpoint* slot = m_last++;
+            if (slot)
+            {
+                *slot = value;
+            }
+        }
+    }
+
+    SweepEndpoint* m_first;
+    SweepEndpoint* m_last;
+    SweepEndpoint* m_end;
+    int m_unknown0C;
+};
+
+class AxisSweep
+{
+public:
+    void sub_006CE320(SweepProxy* proxy, SweepEndpointArray* list, SweepEndpoint* endpoint, unsigned short index, int axis);
+    void sub_006CE810(SweepProxy* proxy, int axis, int boundsAxis, unsigned short handle);
+
+private:
+    int m_unknown00[10];
+    SweepEndpointArray m_lists[2];
+};
+
+void AxisSweep::sub_006CE810(SweepProxy* proxy, int axis, int boundsAxis, unsigned short handle)
+{
+    unsigned char flag = proxy->m_shape->m_flag;
+    SweepEndpointArray& list = m_lists[axis];
+    unsigned short index = (unsigned short)(list.m_last - list.m_first);
+
+    list.PushBack(SweepEndpoint(proxy->m_shape->m_min[boundsAxis], handle, 1, flag));
+    proxy->m_minIndex[axis] = index;
+
+    list.PushBack(SweepEndpoint(proxy->m_shape->m_max[boundsAxis], handle, 0, flag));
+    proxy->m_maxIndex[axis] = (unsigned short)(index + 1);
+
+    sub_006CE320(proxy, &list, &list.m_first[index], index, axis);
+    sub_006CE320(proxy, &list, &list.m_first[proxy->m_maxIndex[axis]], proxy->m_maxIndex[axis], axis);
+}
+
+// ============================================================================
 // [VERIFIED] sub_006CF390 (0x006CF390, 48 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -623681,6 +624489,132 @@ if(p->mem.allocation) {p->mem.begin=p->mem.allocation;p->mem.current=p->mem.allo
 DAT_0085CE4C=sub_006DF3E0();DAT_007F6330=cfg->d;
 sub_006DF430(&DAT_0085CE34,sub_006EA380,p,DAT_007F6330,sub_006DC350());
 
+}
+
+// ============================================================================
+// [VERIFIED] sub_006EA680 (0x006EA680, 267 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Creates a request from desc, enqueues it, optionally pumps updates until its state is 3 or 5, then stores it to the out pointer.
+// ============================================================================
+// bin: pc
+// va: 0x006EA680
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Creates a request from desc, enqueues it, optionally pumps updates until its state is 3 or 5, then stores it to the out pointer.
+struct RequestContext
+{
+    int m_unk00;
+    int m_unk04;
+    int m_waitEnabled;
+};
+
+struct RequestDesc
+{
+    unsigned char m_unk000[0x100];
+    RequestContext* m_context;
+    int m_unk104;
+    int m_unk108;
+    int m_unk10C;
+    unsigned char m_synchronous;
+};
+
+enum RequestState
+{
+    REQUEST_STATE_COMPLETE = 3,
+    REQUEST_STATE_FAILED = 5
+};
+
+class Request
+{
+public:
+    virtual int AddRef() = 0;
+
+    Request* sub_006EB510(RequestDesc* desc);
+    void sub_006EB490(RequestDesc* desc);
+    void sub_006EB5D0(int enable);
+    void sub_006EB4E0(RequestContext* context);
+    int sub_004979D0();
+};
+
+void* sub_006E97E0(unsigned int size, int flags);
+void sub_006DCAD0();
+
+struct QueueEntry
+{
+    Request* request;
+    int status;
+
+    QueueEntry(Request* req, int initialStatus)
+        : request(req), status(initialStatus)
+    {
+        request->AddRef();
+    }
+};
+
+class RequestManager
+{
+public:
+    void sub_006EA680(RequestDesc* desc, Request** outRequest);
+    void sub_006EA4B0();
+
+private:
+    unsigned char m_forceSynchronous;
+    int m_unk04[8];
+    QueueEntry* m_head;
+    QueueEntry* m_tail;
+    QueueEntry* m_begin;
+    QueueEntry* m_end;
+};
+
+void RequestManager::sub_006EA680(RequestDesc* desc, Request** outRequest)
+{
+    desc->m_synchronous |= m_forceSynchronous;
+
+    void* memory = sub_006E97E0(0x134, 1);
+    Request* request = memory ? static_cast<Request*>(memory)->sub_006EB510(desc) : 0;
+
+    request->AddRef();
+    QueueEntry entry(request, 0);
+
+    if (m_tail < m_end)
+    {
+        if (m_tail != 0)
+        {
+            *m_tail = entry;
+        }
+        ++m_tail;
+        if (m_tail == m_end)
+        {
+            m_tail = m_begin;
+        }
+        if (m_head == m_tail)
+        {
+            m_tail = m_tail + (m_end - m_begin);
+        }
+    }
+
+    request->sub_006EB490(desc);
+    request->sub_006EB5D0(1);
+
+    if (desc->m_context != 0)
+    {
+        request->sub_006EB4E0(desc->m_context);
+    }
+
+    if (desc->m_synchronous)
+    {
+        while (request->sub_004979D0() != REQUEST_STATE_COMPLETE &&
+               request->sub_004979D0() != REQUEST_STATE_FAILED)
+        {
+            sub_006EA4B0();
+            if (desc->m_context != 0 && desc->m_context->m_waitEnabled != 0)
+            {
+                sub_006DCAD0();
+            }
+        }
+    }
+
+    *outRequest = request;
 }
 
 // ============================================================================
@@ -642400,6 +643334,79 @@ extern "C" void __cdecl sub_006FF740(P* p) {
     }
     p->pos++;
   }
+}
+
+// ============================================================================
+// [VERIFIED] sub_006FF7B0 (0x006FF7B0, 229 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Parses an optionally negative decimal string into a float, keeping up to six fraction digits; returns a fallback on invalid characters.
+// ============================================================================
+// bin: pc
+// va: 0x006FF7B0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Parses an optionally negative decimal string into a float, keeping up to six fraction digits; returns a fallback on invalid characters.
+extern float DAT_0072f994;
+extern float DAT_00763ffc;
+
+float sub_006FF7B0(const char* text)
+{
+    int wholePart = 0;
+    int fractionPart = 0;
+    int index = 0;
+    int fractionDigits = 0;
+    bool negative = false;
+    bool integerSection = true;
+
+    if (text[0] == '-')
+    {
+        negative = true;
+        index = 1;
+    }
+
+    for (; text[index] != '\0'; ++index)
+    {
+        char c = text[index];
+        if (c == '.')
+        {
+            integerSection = false;
+            continue;
+        }
+        if (c < '0' || c > '9')
+        {
+            return DAT_0072f994;
+        }
+        if (integerSection)
+        {
+            wholePart = wholePart * 10 + (c - '0');
+        }
+        else if (fractionDigits < 6)
+        {
+            ++fractionDigits;
+            fractionPart = fractionPart * 10 + (c - '0');
+        }
+    }
+
+    float result = (float)wholePart;
+
+    int divisor = 10;
+    if (fractionDigits > 1)
+    {
+        int count = fractionDigits - 1;
+        do
+        {
+            divisor *= 10;
+            --count;
+        } while (count != 0);
+    }
+
+    result += (DAT_00763ffc / (float)divisor) * (float)fractionPart;
+
+    if (negative)
+    {
+        result = -result;
+    }
+    return result;
 }
 
 // ============================================================================
