@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (117 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (118 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 117 of 122 functions matched (95.90%). NOT COMPLETE YET.
-// The 5 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 118 of 122 functions matched (96.72%). NOT COMPLETE YET.
+// The 4 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -9237,6 +9237,177 @@ namespace pure3d
 pure3d::d3dContext_Colour pure3d::d3dContext::sub_00659430()
 {
     return m_Field154->m_Field3E4;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_45 (0x00659450, 303 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Fills one of eight cached light slots from a descriptor, derives float RGB and integer luminance, then forwards to a light update virtual.
+// ============================================================================
+// bin: pc
+// va: 0x00659450
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Fills one of eight cached light slots from a descriptor, derives float RGB and integer luminance, then forwards to a light update virtual.
+
+namespace pure3d
+{
+
+struct Colour
+{
+    unsigned int argb;
+
+    int Red() const
+    {
+        return (int)((argb >> 16) & 0xff);
+    }
+
+    int Green() const
+    {
+        return (int)((argb >> 8) & 0xff);
+    }
+
+    int Blue() const
+    {
+        return (int)(argb & 0xff);
+    }
+
+    // Weighted brightness: (76*R + 149*G + 29*B) / 256 per channel,
+    // with each weight built from shifts and subtractions.
+    int Luminance() const
+    {
+        int r = Red();
+        int g = Green();
+        int b = Blue();
+
+        int r76  = ((r * 20) - r) << 2;
+        int g149 = (((g << 4) - g) * 10) - g;
+        int b29  = (((b << 4) - b) << 1) - b;
+
+        return (r76 >> 8) + (g149 >> 8) + (b29 >> 8);
+    }
+};
+
+struct LightDescriptor
+{
+    unsigned char type;          // 0x00
+    int           mode;          // 0x04
+    unsigned int  colour;        // 0x08
+    float         position[3];   // 0x0C
+    float         direction[3];  // 0x18
+    float         params[6];     // 0x24
+    float         extra;         // 0x3C
+};
+
+struct LightSlot
+{
+    float         position[4];   // 0x00
+    float         unused_10[4];  // 0x10
+    float         direction[4];  // 0x20
+    float         unused_30[4];  // 0x30
+    float         red;           // 0x40
+    float         green;         // 0x44
+    float         blue;          // 0x48
+    float         unused_4c;     // 0x4C
+    float         luminance;     // 0x50
+    float         extra;         // 0x54
+    float         params[6];     // 0x58
+    int           mode;          // 0x70
+    Colour        colour;        // 0x74
+    unsigned char type;          // 0x78
+};
+
+// Each slot occupies 31 dwords; the slot table follows a one dword header.
+struct LightState
+{
+    unsigned int header;
+    unsigned int slotWords[8 * 31];
+};
+
+class d3dContext
+{
+public:
+    virtual void vfunc_0();   virtual void vfunc_1();   virtual void vfunc_2();   virtual void vfunc_3();
+    virtual void vfunc_4();   virtual void vfunc_5();   virtual void vfunc_6();   virtual void vfunc_7();
+    virtual void vfunc_8();   virtual void vfunc_9();   virtual void vfunc_10();  virtual void vfunc_11();
+    virtual void vfunc_12();  virtual void vfunc_13();  virtual void vfunc_14();  virtual void vfunc_15();
+    virtual void vfunc_16();  virtual void vfunc_17();  virtual void vfunc_18();  virtual void vfunc_19();
+    virtual void vfunc_20();  virtual void vfunc_21();  virtual void vfunc_22();  virtual void vfunc_23();
+    virtual void vfunc_24();  virtual void vfunc_25();  virtual void vfunc_26();  virtual void vfunc_27();
+    virtual void vfunc_28();  virtual void vfunc_29();  virtual void vfunc_30();  virtual void vfunc_31();
+    virtual void vfunc_32();  virtual void vfunc_33();  virtual void vfunc_34();  virtual void vfunc_35();
+    virtual void vfunc_36();  virtual void vfunc_37();  virtual void vfunc_38();  virtual void vfunc_39();
+    virtual void vfunc_40();  virtual void vfunc_41();  virtual void vfunc_42();  virtual void vfunc_43();
+    virtual void vfunc_44();
+    virtual void vfunc_45(int index, const LightDescriptor* desc, int param);
+    virtual void vfunc_46();  virtual void vfunc_47();  virtual void vfunc_48();  virtual void vfunc_49();
+    virtual void vfunc_50();  virtual void vfunc_51();  virtual void vfunc_52();  virtual void vfunc_53();
+    virtual void vfunc_54();  virtual void vfunc_55();  virtual void vfunc_56();  virtual void vfunc_57();
+    virtual void vfunc_58();  virtual void vfunc_59();  virtual void vfunc_60();  virtual void vfunc_61();
+    virtual void vfunc_62();  virtual void vfunc_63();  virtual void vfunc_64();  virtual void vfunc_65();
+    virtual void vfunc_66();  virtual void vfunc_67();  virtual void vfunc_68();  virtual void vfunc_69();
+    virtual void vfunc_70();  virtual void vfunc_71();  virtual void vfunc_72();  virtual void vfunc_73();
+    virtual void vfunc_74();  virtual void vfunc_75();  virtual void vfunc_76();  virtual void vfunc_77();
+    virtual void vfunc_78();  virtual void vfunc_79();  virtual void vfunc_80();  virtual void vfunc_81();
+    virtual void vfunc_82();  virtual void vfunc_83();  virtual void vfunc_84();  virtual void vfunc_85();
+    virtual void vfunc_86();  virtual void vfunc_87();  virtual void vfunc_88();  virtual void vfunc_89();
+    virtual void vfunc_90();  virtual void vfunc_91();  virtual void vfunc_92();  virtual void vfunc_93();
+    virtual void vfunc_94();  virtual void vfunc_95();  virtual void vfunc_96();  virtual void vfunc_97();
+    virtual void vfunc_98();  virtual void vfunc_99();  virtual void vfunc_100(); virtual void vfunc_101();
+    virtual void vfunc_102(); virtual void vfunc_103(); virtual void vfunc_104(); virtual void vfunc_105();
+    virtual void vfunc_106(); virtual void vfunc_107(); virtual void vfunc_108(); virtual void vfunc_109();
+    virtual void vfunc_110(); virtual void vfunc_111(); virtual void vfunc_112(); virtual void vfunc_113();
+    virtual void vfunc_114(); virtual void vfunc_115(); virtual void vfunc_116(); virtual void vfunc_117();
+    virtual void vfunc_118(); virtual void vfunc_119(); virtual void vfunc_120(); virtual void vfunc_121();
+    virtual void vfunc_122(); virtual void vfunc_123(); virtual void vfunc_124(); virtual void vfunc_125();
+    virtual void vfunc_126(); virtual void vfunc_127(); virtual void vfunc_128(); virtual void vfunc_129();
+    virtual void vfunc_130();
+    virtual void vfunc_131(int index, int param);
+
+    unsigned char field_004[0x150];
+    LightState*   lightState;    // 0x154
+};
+
+void d3dContext::vfunc_45(int index, const LightDescriptor* desc, int param)
+{
+    if (index >= 8)
+        return;
+
+    int wordOffset = (index << 5) - index;
+    LightSlot* slot = reinterpret_cast<LightSlot*>(&lightState->slotWords[wordOffset]);
+
+    slot->type         = desc->type;
+    slot->mode         = desc->mode;
+    slot->colour.argb  = desc->colour;
+
+    slot->red   = (float)(int)((slot->colour.argb >> 16) & 0xff);
+    slot->green = (float)(int)((slot->colour.argb >> 8) & 0xff);
+    slot->blue  = (float)(int)(slot->colour.argb & 0xff);
+
+    slot->luminance = (float)slot->colour.Luminance();
+
+    slot->position[0] = desc->position[0];
+    slot->position[1] = desc->position[1];
+    slot->position[2] = desc->position[2];
+    slot->position[3] = 1.0f;
+
+    slot->direction[0] = desc->direction[0];
+    slot->direction[1] = desc->direction[1];
+    slot->direction[2] = desc->direction[2];
+    slot->direction[3] = 0.0f;
+
+    slot->params[0] = desc->params[0];
+    slot->params[1] = desc->params[1];
+    slot->params[2] = desc->params[2];
+    slot->params[3] = desc->params[3];
+    slot->params[4] = desc->params[4];
+    slot->params[5] = desc->params[5];
+
+    slot->extra = desc->extra;
+
+    vfunc_131(index, param);
+}
+
 }
 
 // ============================================================================
