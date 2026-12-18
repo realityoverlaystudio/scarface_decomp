@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (116 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (117 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 116 of 122 functions matched (95.08%). NOT COMPLETE YET.
-// The 6 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 117 of 122 functions matched (95.90%). NOT COMPLETE YET.
+// The 5 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -4000,6 +4000,133 @@ namespace pure3d
 void pure3d::d3dContext::sub_0064F930(bool value)
 {
     m_Field20C = value;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_04 (0x0064F940, 156 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Conditionally bumps a frame counter and runs updates, calls device vfunc 0xA4, sets a rect from display dimensions, increments a global
+// ============================================================================
+// bin: pc
+// va: 0x0064F940
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Conditionally bumps a frame counter and runs updates, calls device vfunc 0xA4, sets a rect from display dimensions, increments a global
+
+extern int DAT_008309A0;
+
+void sub_006A08E0();
+
+class ContextMember218
+{
+public:
+    void sub_00656AC0();
+};
+
+class ContextDisplay
+{
+public:
+    bool sub_00653160();
+
+    virtual void vfunc_00(); virtual void vfunc_04(); virtual void vfunc_08(); virtual void vfunc_0C();
+    virtual void vfunc_10(); virtual void vfunc_14(); virtual void vfunc_18(); virtual void vfunc_1C();
+    virtual void vfunc_20(); virtual void vfunc_24(); virtual void vfunc_28(); virtual void vfunc_2C();
+    virtual void vfunc_30();
+    virtual int vfunc_34();
+    virtual int vfunc_38();
+};
+
+class ContextDevice
+{
+public:
+    virtual long __stdcall vfunc_00(); virtual long __stdcall vfunc_04(); virtual long __stdcall vfunc_08(); virtual long __stdcall vfunc_0C();
+    virtual long __stdcall vfunc_10(); virtual long __stdcall vfunc_14(); virtual long __stdcall vfunc_18(); virtual long __stdcall vfunc_1C();
+    virtual long __stdcall vfunc_20(); virtual long __stdcall vfunc_24(); virtual long __stdcall vfunc_28(); virtual long __stdcall vfunc_2C();
+    virtual long __stdcall vfunc_30(); virtual long __stdcall vfunc_34(); virtual long __stdcall vfunc_38(); virtual long __stdcall vfunc_3C();
+    virtual long __stdcall vfunc_40(); virtual long __stdcall vfunc_44(); virtual long __stdcall vfunc_48(); virtual long __stdcall vfunc_4C();
+    virtual long __stdcall vfunc_50(); virtual long __stdcall vfunc_54(); virtual long __stdcall vfunc_58(); virtual long __stdcall vfunc_5C();
+    virtual long __stdcall vfunc_60(); virtual long __stdcall vfunc_64(); virtual long __stdcall vfunc_68(); virtual long __stdcall vfunc_6C();
+    virtual long __stdcall vfunc_70(); virtual long __stdcall vfunc_74(); virtual long __stdcall vfunc_78(); virtual long __stdcall vfunc_7C();
+    virtual long __stdcall vfunc_80(); virtual long __stdcall vfunc_84(); virtual long __stdcall vfunc_88(); virtual long __stdcall vfunc_8C();
+    virtual long __stdcall vfunc_90(); virtual long __stdcall vfunc_94(); virtual long __stdcall vfunc_98(); virtual long __stdcall vfunc_9C();
+    virtual long __stdcall vfunc_A0();
+    virtual long __stdcall vfunc_A4();
+};
+
+namespace pure3d
+{
+
+class d3dContext
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08(); virtual void vfunc_0C();
+    virtual void vfunc_10(); virtual void vfunc_14(); virtual void vfunc_18(); virtual void vfunc_1C();
+    virtual void vfunc_20(); virtual void vfunc_24(); virtual void vfunc_28(); virtual void vfunc_2C();
+    virtual void vfunc_30(); virtual void vfunc_34(); virtual void vfunc_38(); virtual void vfunc_3C();
+    virtual void vfunc_40(); virtual void vfunc_44(); virtual void vfunc_48(); virtual void vfunc_4C();
+    virtual void vfunc_50(); virtual void vfunc_54(); virtual void vfunc_58(); virtual void vfunc_5C();
+    virtual void vfunc_60(); virtual void vfunc_64(); virtual void vfunc_68(); virtual void vfunc_6C();
+    virtual void vfunc_70(); virtual void vfunc_74(); virtual void vfunc_78(); virtual void vfunc_7C();
+    virtual void vfunc_80(); virtual void vfunc_84(); virtual void vfunc_88(); virtual void vfunc_8C();
+    virtual void vfunc_90(); virtual void vfunc_94(); virtual void vfunc_98(); virtual void vfunc_9C();
+    virtual void vfunc_A0(); virtual void vfunc_A4(); virtual void vfunc_A8(); virtual void vfunc_AC();
+    virtual void vfunc_B0(); virtual void vfunc_B4(); virtual void vfunc_B8(); virtual void vfunc_BC();
+    virtual void vfunc_C0(); virtual void vfunc_C4(); virtual void vfunc_C8(); virtual void vfunc_CC();
+    virtual void vfunc_D0(); virtual void vfunc_D4(); virtual void vfunc_D8(); virtual void vfunc_DC();
+    virtual void vfunc_E0(); virtual void vfunc_E4(); virtual void vfunc_E8(); virtual void vfunc_EC();
+    virtual void vfunc_F0(); virtual void vfunc_F4(); virtual void vfunc_F8(); virtual void vfunc_FC();
+    virtual void vfunc_100(); virtual void vfunc_104(); virtual void vfunc_108(); virtual void vfunc_10C();
+    virtual void vfunc_110(); virtual void vfunc_114(); virtual void vfunc_118(); virtual void vfunc_11C();
+    virtual void vfunc_120(); virtual void vfunc_124(); virtual void vfunc_128(); virtual void vfunc_12C();
+    virtual void vfunc_130(); virtual void vfunc_134(); virtual void vfunc_138(); virtual void vfunc_13C();
+    virtual void vfunc_140(); virtual void vfunc_144(); virtual void vfunc_148(); virtual void vfunc_14C();
+    virtual void vfunc_150(); virtual void vfunc_154(); virtual void vfunc_158(); virtual void vfunc_15C();
+    virtual void vfunc_160(); virtual void vfunc_164(); virtual void vfunc_168(); virtual void vfunc_16C();
+    virtual void vfunc_170(); virtual void vfunc_174(); virtual void vfunc_178(); virtual void vfunc_17C();
+    virtual void vfunc_180(); virtual void vfunc_184(); virtual void vfunc_188(); virtual void vfunc_18C();
+    virtual void vfunc_190(); virtual void vfunc_194(); virtual void vfunc_198(); virtual void vfunc_19C();
+    virtual void vfunc_1A0(); virtual void vfunc_1A4(); virtual void vfunc_1A8(); virtual void vfunc_1AC();
+    virtual void vfunc_1B0(); virtual void vfunc_1B4(); virtual void vfunc_1B8(); virtual void vfunc_1BC();
+    virtual void vfunc_1C0(); virtual void vfunc_1C4(); virtual void vfunc_1C8(); virtual void vfunc_1CC();
+    virtual void vfunc_1D0(); virtual void vfunc_1D4(); virtual void vfunc_1D8(); virtual void vfunc_1DC();
+    virtual void vfunc_1E0(); virtual void vfunc_1E4(); virtual void vfunc_1E8();
+    virtual void vfunc_1EC(int value);
+
+    void sub_0064AB30();
+    void sub_00658E10();
+    void sub_0064B490(float left, float top, float width, float height);
+
+    char unknown004[0x210];
+    int counter214;
+    ContextMember218* member218;
+    ContextDisplay* display21C;
+    char unknown220[0x10];
+    ContextDevice* device230;
+};
+
+void d3dContext::vfunc_04()
+{
+    if (display21C->sub_00653160())
+    {
+        ++counter214;
+        sub_0064AB30();
+        member218->sub_00656AC0();
+        sub_006A08E0();
+        vfunc_1EC(-1);
+    }
+
+    sub_00658E10();
+    device230->vfunc_A4();
+
+    sub_0064B490(0.0f, 0.0f,
+                 (float)display21C->vfunc_38(),
+                 (float)display21C->vfunc_34());
+
+    ++DAT_008309A0;
+}
+
 }
 
 // ============================================================================

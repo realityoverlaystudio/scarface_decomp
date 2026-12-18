@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15866 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15883 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,866 of 16,952 functions matched (93.59%). NOT COMPLETE YET.
-// The 1,086 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,883 of 16,952 functions matched (93.69%). NOT COMPLETE YET.
+// The 1,069 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -75951,6 +75951,84 @@ bool O::sub_00449E10(unsigned char idx,int arg) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_00449FE0 (0x00449FE0, 148 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Finds the first slot whose cell yields a position the owner accepts, records the owner there and returns true, else false.
+// ============================================================================
+// bin: pc
+// va: 0x00449FE0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Finds the first slot whose cell yields a position the owner accepts, records the owner there and returns true, else false.
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class SlotOwner
+{
+public:
+    bool sub_005599A0(Vector3* position, bool flag);
+};
+
+struct Slot
+{
+    SlotOwner* owner;
+    short cellX;
+    short cellY;
+    int field8;
+    int fieldC;
+};
+
+class SlotTable
+{
+public:
+    bool sub_00449C80(short cellX, short cellY, Vector3* position);
+    bool sub_00449FE0(SlotOwner* owner);
+
+    int field00;
+    int field04;
+    int field08;
+    int field0C;
+    int field10;
+    int field14;
+    int field18;
+    int field1C;
+    Slot* slots;
+    int field24;
+    unsigned short field28;
+    unsigned short slotCount;
+};
+
+bool SlotTable::sub_00449FE0(SlotOwner* owner)
+{
+    if (owner != 0)
+    {
+        Vector3 position;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+
+        for (unsigned int i = 0; i < slotCount; ++i)
+        {
+            if (sub_00449C80(slots[i].cellX, slots[i].cellY, &position))
+            {
+                if (owner->sub_005599A0(&position, false))
+                {
+                    slots[i].owner = owner;
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+// ============================================================================
 // [VERIFIED] sub_0044A910 (0x0044A910, 34 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Sets the bit for the given index in a bitmask stored in the object.
@@ -101719,6 +101797,100 @@ void C::sub_00467810(int arg) {
             ((Node *)((Unk_00467810_2 *)self->unk04)->unk04)->s4(arg);
         }
     }
+}
+
+// ============================================================================
+// [VERIFIED] sub_004678E0 (0x004678E0, 102 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Fetches an item, clears the holder selection, installs the item as the holder's ref-counted current entry, then refreshes its view.
+// ============================================================================
+// bin: pc
+// va: 0x004678E0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Fetches an item, clears the holder selection, installs the item as the holder's ref-counted current entry, then refreshes its view.
+
+class RefCounted
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+};
+
+class RefPtr
+{
+public:
+    RefPtr& operator=(RefCounted* item)
+    {
+        if (item)
+            item->AddRef();
+        if (m_ptr)
+            m_ptr->Release();
+        m_ptr = item;
+        return *this;
+    }
+
+    operator RefCounted*() const
+    {
+        return m_ptr;
+    }
+
+    RefCounted* m_ptr;
+};
+
+class HolderView
+{
+public:
+    void sub_0067E4A0(RefCounted* item);
+    void sub_0067DDB0();
+    void sub_0067DF00();
+};
+
+struct SelectionIndex
+{
+    SelectionIndex(int value) : m_value(value) {}
+    int m_value;
+};
+
+class Holder
+{
+public:
+    void sub_004582F0(SelectionIndex index);
+    void sub_004581F0(int value);
+
+    void SetCurrent(RefCounted* item)
+    {
+        m_current = item;
+        m_view->sub_0067E4A0(m_current);
+    }
+
+    int m_field00;
+    HolderView* m_view;
+    RefPtr m_current;
+};
+
+class Owner
+{
+public:
+    RefCounted* sub_00461AD0();
+    void sub_004678E0();
+
+    int m_field00;
+    int* m_context;
+    int m_field08;
+    int m_field0C;
+    int m_field10;
+    Holder* m_holder;
+};
+
+void Owner::sub_004678E0()
+{
+    RefCounted* item = sub_00461AD0();
+    m_holder->sub_004582F0(SelectionIndex(-1));
+    m_holder->SetCurrent(item);
+    m_holder->m_view->sub_0067DDB0();
+    m_holder->sub_004581F0(*m_context);
+    m_holder->m_view->sub_0067DF00();
 }
 
 // ============================================================================
@@ -143660,6 +143832,149 @@ struct Self{unsigned char*data;int pad4;short size,capacity,grow,cursor;void sub
 bool Self::sub_00496130(const unsigned char*p,short index){unsigned char value=*p;if(size+1>capacity){if(!grow)return false;sub_00495CD0((short)(grow+size));}if(size>index){int k=size;unsigned count=(unsigned short)(size-index);do{data[k]=data[k-1];--k;}while(--count);}data[index]=value;++size;if(index<cursor)++cursor;return true;}
 
 // ============================================================================
+// [VERIFIED] sub_00496260 = TypeF32Vector_getData (0x00496260, 148 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Formats each float of a list into a new 1024-byte string via a format string, stripping a trailing space
+// ============================================================================
+// bin: pc
+// va: 0x00496260
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Formats each float of a list into a new 1024-byte string via a format string, stripping a trailing space
+
+extern "C" unsigned int __cdecl strlen(const char* str);
+
+void* __cdecl sub_0048aa00(unsigned int size);
+int __cdecl sub_0048a320(char* buffer, unsigned int count, const char* format, ...);
+
+extern const char DAT_0073a850[];
+
+class FloatList
+{
+public:
+    float* m_values;
+    int    m_unknown04;
+    short  m_count;
+    short  m_unknown0A;
+    short  m_unknown0C;
+    short  m_cursor;
+
+    bool Next(float& out)
+    {
+        if (m_cursor < 0 || m_cursor >= m_count)
+        {
+            return false;
+        }
+        out = m_values[m_cursor++];
+        return true;
+    }
+
+    bool First(float& out)
+    {
+        m_cursor = 0;
+        return Next(out);
+    }
+};
+
+char* __cdecl sub_00496260(FloatList* list)
+{
+    char* buffer = (char*)sub_0048aa00(0x400);
+    buffer[0] = '\0';
+
+    int length = 0;
+    float value;
+
+    if (list->First(value))
+    {
+        do
+        {
+            sub_0048a320(buffer + length, 0x400 - length, DAT_0073a850, (double)value);
+            length = (int)strlen(buffer);
+        }
+        while (list->Next(value));
+
+        if (length > 0 && buffer[length - 1] == ' ')
+        {
+            buffer[length - 1] = '\0';
+        }
+    }
+
+    return buffer;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00496300 = TypeBoolVector_getData (0x00496300, 151 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Allocates a 1KB string, appends a formatted 0/1 for each byte in a short-indexed list, trims one trailing space, and returns it.
+// ============================================================================
+// bin: pc
+// va: 0x00496300
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Allocates a 1KB string, appends a formatted 0/1 for each byte in a short-indexed list, trims one trailing space, and returns it.
+
+extern "C" unsigned int strlen(const char* text);
+
+void* sub_0048AA00(unsigned int size);
+int sub_0048A320(char* dest, int destSize, const char* format, ...);
+
+extern const char DAT_0073A84C[];
+
+class ByteArray
+{
+public:
+    char* m_data;
+    int m_field4;
+    short m_size;
+    short m_fieldA;
+    short m_fieldC;
+    short m_cursor;
+
+    bool Next(char* out)
+    {
+        if (m_cursor < 0 || m_cursor >= m_size)
+        {
+            return false;
+        }
+        *out = m_data[m_cursor];
+        ++m_cursor;
+        return true;
+    }
+
+    bool First(char* out)
+    {
+        m_cursor = 0;
+        return Next(out);
+    }
+};
+
+char* sub_00496300(ByteArray* list)
+{
+    char* text = (char*)sub_0048AA00(0x400);
+    text[0] = '\0';
+
+    int length = 0;
+    char value;
+
+    if (list->First(&value))
+    {
+        do
+        {
+            sub_0048A320(text + length, 0x400 - length, DAT_0073A84C, value == 1);
+            length = (int)strlen(text);
+        }
+        while (list->Next(&value));
+    }
+
+    if (length > 0 && text[length - 1] == ' ')
+    {
+        text[length - 1] = '\0';
+    }
+
+    return text;
+}
+
+// ============================================================================
 // [VERIFIED] sub_004963A0 = TypeS32Vector_setData (0x004963A0, 226 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Console type setter for a vector of 32-bit ints: clears it, then fills it from one space-separated string or from each argument in turn, and complains when give
@@ -147570,6 +147885,86 @@ void __cdecl sub_0049B020(Wrapper_0049B020* wrapper)
 }
 
 // ============================================================================
+// [VERIFIED] sub_0049B0F0 (0x0049B0F0, 131 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Subtracts elapsed ticks from each queued timer; expired timers are unlinked, returned to their pool, then their callback is run
+// ============================================================================
+// bin: pc
+// va: 0x0049B0F0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Subtracts elapsed ticks from each queued timer; expired timers are unlinked, returned to their pool, then their callback is run
+typedef void (__cdecl *TimerCallback)(void* userData);
+
+struct TimerNode;
+
+struct GameGlobals
+{
+    char unknown_0000[0xF54];
+    TimerNode* timerHead;
+};
+
+struct NodePool
+{
+    int unknown_00;
+};
+
+extern GameGlobals* DAT_0081cbf8;
+extern NodePool DAT_007c5c08;
+
+void __cdecl sub_006EE890(NodePool* pool, void* item);
+
+struct TimerNode
+{
+    int remaining;
+    TimerCallback callback;
+    void* userData;
+    TimerNode* next;
+    TimerNode* prev;
+
+    void Unlink()
+    {
+        if (next != 0)
+            next->prev = prev;
+        if (prev != 0)
+            prev->next = next;
+        if (this == DAT_0081cbf8->timerHead)
+            DAT_0081cbf8->timerHead = next;
+        next = 0;
+        prev = 0;
+    }
+};
+
+struct TimerTick
+{
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int elapsed;
+};
+
+void __cdecl sub_0049B0F0(TimerTick* tick)
+{
+    TimerNode* node = DAT_0081cbf8->timerHead;
+    while (node != 0)
+    {
+        TimerNode* timer = node;
+        node = node->next;
+        timer->remaining -= tick->elapsed;
+        if (timer->remaining <= 0)
+        {
+            TimerCallback callback = timer->callback;
+            void* userData = timer->userData;
+            timer->Unlink();
+            sub_006EE890(&DAT_007c5c08, timer);
+            callback(userData);
+        }
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0049B180 (0x0049B180, 130 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Interpolates between two outputs within an input interval, using endpoint values outside it and when the span is too small.
@@ -148046,6 +148441,82 @@ bool __cdecl sub_0049B7D0(int *arg0, bool *arg1, int *arg2) {
         } while (next);
     }
     return false;
+}
+
+// ============================================================================
+// [VERIFIED] sub_0049B8C0 (0x0049B8C0, 153 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Looks up a name in the global context's 12-byte entry vector and returns the matching index, or -1 when it is absent.
+// ============================================================================
+// bin: pc
+// va: 0x0049B8C0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Looks up a name in the global context's 12-byte entry vector and returns the matching index, or -1 when it is absent.
+
+extern "C" int strcmp(const char* lhs, const char* rhs);
+
+class NamedEntry {
+public:
+    const char* sub_006EB6D0();
+
+private:
+    int m_field0;
+    int m_field4;
+    int m_field8;
+};
+
+class NamedEntryVector {
+public:
+    NamedEntry* begin()
+    {
+        return m_first;
+    }
+
+    unsigned int size() const
+    {
+        return (unsigned int)(m_last - m_first);
+    }
+
+private:
+    NamedEntry* m_first;
+    NamedEntry* m_last;
+    NamedEntry* m_end;
+};
+
+struct NamedEntryList {
+    int m_reserved[10];
+    NamedEntryVector m_entries;
+};
+
+struct EntryListHolder {
+    int m_reserved0;
+    NamedEntryList* m_list;
+};
+
+struct GlobalContext {
+    int m_reserved[71];
+    EntryListHolder* m_holder;
+};
+
+extern GlobalContext* DAT_0081CBF8;
+
+int sub_0049B8C0(const char* name)
+{
+    EntryListHolder* holder = DAT_0081CBF8->m_holder;
+    if (holder != 0) {
+        NamedEntryList* list = holder->m_list;
+        if (list != 0) {
+            unsigned int count = list->m_entries.size();
+            for (unsigned int index = 0; index < count; ++index) {
+                NamedEntry* entry = list->m_entries.begin() + index;
+                if (strcmp(name, entry->sub_006EB6D0()) == 0) {
+                    return (int)index;
+                }
+            }
+        }
+    }
+    return -1;
 }
 
 // ============================================================================
@@ -205170,6 +205641,120 @@ void Obj::sub_004DB210(void) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_004DB430 (0x004DB430, 135 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: If source flag set and not suppressed, fetches a 64-byte record from +0x38 into the +0x34 sink and activates the sink if inactive.
+// ============================================================================
+// bin: pc
+// va: 0x004DB430
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: If source flag set and not suppressed, fetches a 64-byte record from +0x38 into the +0x34 sink and activates the sink if inactive.
+
+struct Record004DB430
+{
+    int values[16];
+};
+
+class Target1C
+{
+public:
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+};
+
+class Owner08
+{
+public:
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    Target1C* field_1C;
+
+    bool HasActiveTarget() const
+    {
+        Target1C* target = field_1C;
+        if (target == 0)
+        {
+            return false;
+        }
+        return target->field_10 != 0;
+    }
+};
+
+class Source38
+{
+public:
+    int field_00[16];
+    bool field_40;
+    bool field_41;
+
+    bool sub_004DAB60(Record004DB430* out);
+};
+
+class Sink34
+{
+public:
+    void sub_004DE420(Record004DB430* record);
+    bool sub_004DCD40();
+    void sub_004DCD60(bool enable);
+};
+
+class Controller004DB430
+{
+public:
+    int field_00;
+    int field_04;
+    Owner08* field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+    int field_30;
+    Sink34* field_34;
+    Source38* field_38;
+
+    bool sub_004DA5F0(bool arg);
+    bool sub_004DB430(bool suppress);
+};
+
+bool Controller004DB430::sub_004DB430(bool suppress)
+{
+    bool result = false;
+
+    if (field_38->field_40 != result || field_38->field_41 != result)
+    {
+        if (!suppress && field_08->HasActiveTarget() && sub_004DA5F0(false))
+        {
+            Record004DB430 record;
+            if (field_38->sub_004DAB60(&record))
+            {
+                field_34->sub_004DE420(&record);
+                if (!field_34->sub_004DCD40())
+                {
+                    field_34->sub_004DCD60(true);
+                }
+            }
+            result = true;
+        }
+    }
+
+    return result;
+}
+
+// ============================================================================
 // [VERIFIED] sub_004DB4C0 (0x004DB4C0, 48 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -256554,6 +257139,68 @@ bool Self::sub_005187E0(int owner) {
   e=it->next();
  }
  return false;
+}
+
+// ============================================================================
+// [VERIFIED] sub_005188D0 (0x005188D0, 155 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Puts an item at a random slot of a pointer array and appends that slot's previous occupant to the end of the array.
+// ============================================================================
+// bin: pc
+// va: 0x005188D0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Puts an item at a random slot of a pointer array and appends that slot's previous occupant to the end of the array.
+float sub_004C10F0();
+
+static unsigned int ClampToLastIndex(unsigned int index, unsigned int lastIndex)
+{
+    return (lastIndex < index) ? lastIndex : index;
+}
+
+struct PointerArray
+{
+    void** m_first;
+    void** m_last;
+    void** m_end;
+
+    unsigned int Size() const
+    {
+        return (unsigned int)(m_last - m_first);
+    }
+
+    void PushBack(void* const& value)
+    {
+        if (m_last < m_end)
+        {
+            void** slot = m_last;
+            m_last = slot + 1;
+            if (slot != 0)
+            {
+                *slot = value;
+            }
+        }
+    }
+};
+
+class RandomSlotOwner
+{
+public:
+    void sub_005188D0(void* item);
+
+private:
+    unsigned char m_unknown000[0xC0];
+    PointerArray m_items;
+};
+
+void RandomSlotOwner::sub_005188D0(void* item)
+{
+    unsigned int count = m_items.Size();
+    unsigned int scaled = (int)(sub_004C10F0() * (float)count);
+    unsigned int index = ClampToLastIndex(scaled, count - 1);
+
+    m_items.PushBack(m_items.m_first[index]);
+    m_items.m_first[index] = item;
 }
 
 // ============================================================================
@@ -549390,6 +550037,100 @@ extern "C" void __fastcall sub_0066D6D0(char* value, int unused, float x)
 }
 
 // ============================================================================
+// [VERIFIED] sub_0066DB60 (0x0066DB60, 131 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces the ref-counted resource at +0x34, reallocating the 8-byte-per-entry buffer at +0x38 and rebuilding when needed.
+// ============================================================================
+// bin: pc
+// va: 0x0066DB60
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Replaces the ref-counted resource at +0x34, reallocating the 8-byte-per-entry buffer at +0x38 and rebuilding when needed.
+class SharedResource
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+
+    unsigned char GetEntryCount() const { return field_1C; }
+    int GetFormat() const { return field_08; }
+
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    unsigned char field_1C;
+};
+
+template <class T>
+class RefPtr
+{
+public:
+    RefPtr& operator=(T* other)
+    {
+        if (other != 0)
+            other->AddRef();
+        if (m_ptr != 0)
+            m_ptr->Release();
+        m_ptr = other;
+        return *this;
+    }
+
+    T* operator->() const { return m_ptr; }
+    T* Get() const { return m_ptr; }
+
+    T* m_ptr;
+};
+
+void* sub_0043CE00(unsigned int size);
+void sub_0043CE70(void* block);
+
+class ResourceHolder
+{
+public:
+    void sub_0066D380();
+    void sub_0066DB60(SharedResource* resource);
+
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+    int field_30;
+    RefPtr<SharedResource> m_resource;
+    void* m_entries;
+};
+
+void ResourceHolder::sub_0066DB60(SharedResource* resource)
+{
+    SharedResource* previous = m_resource.Get();
+    if (resource != previous)
+    {
+        m_resource = resource;
+
+        if (previous == 0 || m_resource->GetEntryCount() > previous->GetEntryCount())
+        {
+            if (m_entries != 0)
+                sub_0043CE70(m_entries);
+            m_entries = sub_0043CE00(m_resource->GetEntryCount() * 8);
+            sub_0066D380();
+        }
+
+        if (previous != 0 && m_resource->GetFormat() != previous->GetFormat())
+            sub_0066D380();
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_0066DC40 (0x0066DC40, 126 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Initializes this object's defaults and copies the matching fields from the source record.
@@ -554670,6 +555411,89 @@ void Obj::sub_00674530(int arg) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_006745E0 (0x006745E0, 120 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Appends a pointer to an embedded array, growing capacity by one when full, then calls the object's virtual method at slot 14.
+// ============================================================================
+// bin: pc
+// va: 0x006745E0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Appends a pointer to an embedded array, growing capacity by one when full, then calls the object's virtual method at slot 14.
+
+class PtrArray
+{
+public:
+    void sub_00674360(unsigned int newCapacity);
+
+    unsigned int size() const
+    {
+        return (unsigned int)(m_finish - m_begin);
+    }
+
+    unsigned int capacity() const
+    {
+        return (unsigned int)(m_endOfStorage - m_begin);
+    }
+
+    void push_back(void* value)
+    {
+        if (m_finish < m_endOfStorage)
+        {
+            void** slot = m_finish++;
+            if (slot != 0)
+            {
+                *slot = value;
+            }
+        }
+    }
+
+    void** m_begin;
+    void** m_finish;
+    void** m_endOfStorage;
+};
+
+class PtrArrayOwner
+{
+public:
+    virtual void VirtualSlot00();
+    virtual void VirtualSlot01();
+    virtual void VirtualSlot02();
+    virtual void VirtualSlot03();
+    virtual void VirtualSlot04();
+    virtual void VirtualSlot05();
+    virtual void VirtualSlot06();
+    virtual void VirtualSlot07();
+    virtual void VirtualSlot08();
+    virtual void VirtualSlot09();
+    virtual void VirtualSlot10();
+    virtual void VirtualSlot11();
+    virtual void VirtualSlot12();
+    virtual void VirtualSlot13();
+    virtual void VirtualSlot14();
+
+    void sub_006745E0(void* item);
+
+    unsigned int m_unknown04[13];
+    PtrArray m_items;
+};
+
+void PtrArrayOwner::sub_006745E0(void* item)
+{
+    if (m_items.size() < m_items.capacity())
+    {
+        m_items.push_back(item);
+    }
+    else
+    {
+        m_items.sub_00674360(m_items.capacity() + 1);
+        m_items.push_back(item);
+    }
+
+    VirtualSlot14();
+}
+
+// ============================================================================
 // [VERIFIED] sub_006747C0 (0x006747C0, 5 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -555746,6 +556570,88 @@ public:
 int Class_00675C60::sub_00675C60(int a1)
 {
     return *(int*)(m_Field34 + (a1 * 4));
+}
+
+// ============================================================================
+// [VERIFIED] sub_00675C70 (0x00675C70, 106 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces a ref-counted entry in a slot vector, releasing the old one; if it is the active slot, caches it and optionally notifies.
+// ============================================================================
+// bin: pc
+// va: 0x00675C70
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Replaces a ref-counted entry in a slot vector, releasing the old one; if it is the active slot, caches it and optionally notifies.
+
+class RefObject
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+};
+
+class SlotVector
+{
+public:
+    RefObject*& operator[](unsigned int position)
+    {
+        return m_first[position];
+    }
+
+    int m_allocator;
+    RefObject** m_first;
+    RefObject** m_last;
+    RefObject** m_end;
+};
+
+class SlotOwner
+{
+public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf0A();
+    virtual void vf0B();
+    virtual void vf0C();
+    virtual void vf0D();
+    virtual void OnActiveSlotChanged();
+
+    void sub_00675C70(int index, RefObject* object, bool notify);
+
+    int m_unknown04[11];
+    SlotVector m_slots;
+    int m_unknown40;
+    RefObject* m_activeObject;
+    int m_unknown48[16];
+    short m_activeIndex : 13;
+    short m_activeFlags : 3;
+};
+
+void SlotOwner::sub_00675C70(int index, RefObject* object, bool notify)
+{
+    RefObject*& slot = m_slots[index];
+
+    if (object != 0)
+        object->AddRef();
+
+    if (slot != 0)
+        slot->Release();
+
+    slot = object;
+
+    if (index == m_activeIndex)
+    {
+        m_activeObject = m_slots[m_activeIndex];
+        if (notify)
+            OnActiveSlotChanged();
+    }
 }
 
 // ============================================================================
@@ -575256,6 +576162,127 @@ Class_006926D0* Class_006926D0::sub_006926D0() {
   l->items[0]=(Ref*)r; ((Ref*)r)->AddRef(); l->count += 1;
  }
  return this;
+}
+
+// ============================================================================
+// [VERIFIED] sub_00692DB0 (0x00692DB0, 152 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Adds an element to a bounded ref-counted slot list if not present, then sets its size from its scale and applies a stored parameter.
+// ============================================================================
+// bin: pc
+// va: 0x00692DB0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Adds an element to a bounded ref-counted slot list if not present, then sets its size from its scale and applies a stored parameter.
+
+class Element
+{
+public:
+    virtual void AddRef() = 0;                              // 0x00
+    virtual void Release() = 0;                             // 0x04
+    virtual void Virtual08() = 0;                           // 0x08
+    virtual void Virtual0C() = 0;                           // 0x0C
+    virtual void Virtual10() = 0;                           // 0x10
+    virtual void Virtual14() = 0;                           // 0x14
+    virtual void Virtual18() = 0;                           // 0x18
+    virtual void Virtual1C() = 0;                           // 0x1C
+    virtual void Virtual20() = 0;                           // 0x20
+    virtual void Virtual24() = 0;                           // 0x24
+    virtual void Virtual28() = 0;                           // 0x28
+    virtual void Virtual2C() = 0;                           // 0x2C
+    virtual float GetScale() = 0;                           // 0x30
+    virtual void Virtual34() = 0;                           // 0x34
+    virtual void Virtual38() = 0;                           // 0x38
+    virtual void Virtual3C() = 0;                           // 0x3C
+    virtual void SetSize(float width, float height) = 0;    // 0x40
+    virtual void Virtual44() = 0;                           // 0x44
+    virtual void SetParam(int value) = 0;                   // 0x48
+};
+
+class ElementPtr
+{
+public:
+    ElementPtr& operator=(Element* p)
+    {
+        if (p != 0)
+            p->AddRef();
+        if (m_ptr != 0)
+            m_ptr->Release();
+        m_ptr = p;
+        return *this;
+    }
+
+    Element* operator->() const
+    {
+        return m_ptr;
+    }
+
+    bool operator==(const Element* p) const
+    {
+        return m_ptr == p;
+    }
+
+    Element* m_ptr;
+};
+
+class ElementArray
+{
+public:
+    unsigned int size() const
+    {
+        return (unsigned int)(m_last - m_first);
+    }
+
+    ElementPtr& operator[](unsigned int index)
+    {
+        return m_first[index];
+    }
+
+    ElementPtr* m_first;        // 0x40
+    ElementPtr* m_last;         // 0x44
+};
+
+class SlotList
+{
+public:
+    void sub_00692DB0(Element* element);
+
+    int m_unk00;
+    int m_unk04;
+    int m_unk08;
+    int m_unk0C;
+    int m_unk10;
+    int m_unk14;
+    int m_unk18;
+    int m_unk1C;
+    float m_scaleX;             // 0x20
+    float m_scaleY;             // 0x24
+    int m_unk28;
+    int m_unk2C;
+    int m_unk30;
+    int m_param;                // 0x34
+    int m_unk38;
+    unsigned int m_count;       // 0x3C
+    ElementArray m_slots;       // 0x40
+};
+
+void SlotList::sub_00692DB0(Element* element)
+{
+    for (unsigned int i = 0; i < m_count; ++i)
+    {
+        if (m_slots[i] == element)
+            return;
+    }
+
+    if (m_count >= m_slots.size())
+        return;
+
+    m_slots[m_count] = element;
+
+    float scale = m_slots[m_count]->GetScale();
+    m_slots[m_count]->SetSize(scale * m_scaleX, scale * m_scaleY);
+    m_slots[m_count]->SetParam(m_param);
+    ++m_count;
 }
 
 // ============================================================================
@@ -608578,6 +609605,48 @@ extern "C" int sub_006E3430(char* s, int* out)
 }
 
 // ============================================================================
+// [VERIFIED] sub_006E3460 (0x006E3460, 120 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies a multibyte string into a size-limited buffer without splitting characters; returns bytes copied, or -1 on a null source
+// ============================================================================
+// bin: pc
+// va: 0x006E3460
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copies a multibyte string into a size-limited buffer without splitting characters; returns bytes copied, or -1 on a null source
+extern signed char DAT_00771b88[];
+
+int sub_006E3460(char* dst, const char* src, unsigned int size)
+{
+    unsigned int pos = 0;
+
+    while (src[pos] != '\0')
+    {
+        unsigned int len = DAT_00771b88[(unsigned char)src[pos]] + 1;
+
+        if (len + pos + 1 > size)
+        {
+            break;
+        }
+
+        for (unsigned int i = 0; i < len; ++i)
+        {
+            const char* c = src + pos + i;
+            if (c == 0)
+            {
+                return -1;
+            }
+            dst[i + pos] = *c;
+        }
+
+        pos += len;
+    }
+
+    dst[pos] = '\0';
+    return (int)pos;
+}
+
+// ============================================================================
 // [VERIFIED] sub_006E35A0 (0x006E35A0, 131 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Counts the characters in a UTF-16 string, validating surrogate pairs, and returns the byte length.
@@ -616998,6 +618067,123 @@ void Class_006EA090::sub_006EA090(int arg0, int arg1) {
     value = m_Field1C;
     ((Unk_006EA090 *)arg0)->vfunc_00();
     ((Unk_006EA090_2 *)value)->sub_006E95A0(result, arg0);
+}
+
+// ============================================================================
+// [VERIFIED] sub_006EA0D0 (0x006EA0D0, 128 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Drains a ring queue of object/value pairs, calling sub_006EB5D0(4) and vslot 1 per object, then sub_006EB480 on member +0x18
+// ============================================================================
+// bin: pc
+// va: 0x006EA0D0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Drains a ring queue of object/value pairs, calling sub_006EB5D0(4) and vslot 1 per object, then sub_006EB480 on member +0x18
+
+class QueuedObject
+{
+public:
+    virtual void VirtualSlot0();
+    virtual void VirtualSlot1();
+
+    void sub_006EB5D0(int value);
+};
+
+class FollowUpTarget
+{
+public:
+    void sub_006EB480();
+};
+
+struct QueueEntry
+{
+    QueuedObject* object;
+    int value;
+};
+
+class EntryRing
+{
+public:
+    unsigned int Size() const
+    {
+        QueueEntry* head = m_head;
+        QueueEntry* tail = m_tail;
+
+        if (head <= tail)
+        {
+            return (unsigned int)(tail - head);
+        }
+        return (unsigned int)((tail - m_begin) + (m_end - head));
+    }
+
+    const QueueEntry& Front() const
+    {
+        return *m_head;
+    }
+
+    void PopFront()
+    {
+        if (m_tail >= m_end)
+        {
+            m_tail = m_head;
+        }
+
+        HeadSlot() += 1;
+
+        if (m_head == m_end)
+        {
+            m_head = m_begin;
+        }
+    }
+
+private:
+    QueueEntry*& HeadSlot()
+    {
+        return const_cast<QueueEntry*&>(m_head);
+    }
+
+    QueueEntry* volatile m_head;
+    QueueEntry* volatile m_tail;
+    QueueEntry* m_begin;
+    QueueEntry* m_end;
+};
+
+class EntryQueueOwner
+{
+public:
+    void sub_006EA0D0();
+
+private:
+    int m_unknown00;
+    int m_unknown04;
+    int m_unknown08;
+    int m_unknown0C;
+    int m_unknown10;
+    int m_unknown14;
+    FollowUpTarget* m_followUp;
+    int m_unknown1C;
+    int m_unknown20;
+    EntryRing m_queue;
+};
+
+void EntryQueueOwner::sub_006EA0D0()
+{
+    while (m_queue.Size() > 0)
+    {
+        QueueEntry entry = m_queue.Front();
+        m_queue.PopFront();
+
+        if (entry.object != 0)
+        {
+            entry.object->sub_006EB5D0(4);
+            entry.object->VirtualSlot1();
+        }
+    }
+
+    if (m_followUp != 0)
+    {
+        m_followUp->sub_006EB480();
+    }
 }
 
 // ============================================================================
@@ -630951,6 +632137,98 @@ Class_006F6740 *Class_006F6740::sub_006F6740(int a1, int a2, int a3, int a4) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_006F6880 (0x006F6880, 155 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Creates the global 0x30-byte object, queries a type_info name, then allocates and initializes a 0x28-byte derived object
+// ============================================================================
+// bin: pc
+// va: 0x006F6880
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Creates the global 0x30-byte object, queries a type_info name, then allocates and initializes a 0x28-byte derived object
+
+class type_info
+{
+public:
+    virtual ~type_info();
+    __declspec(dllimport) const char* name() const;
+
+private:
+    void* _m_data;
+    char _m_d_name[1];
+    type_info(const type_info& rhs);
+    type_info& operator=(const type_info& rhs);
+};
+
+struct AllocRequest
+{
+    unsigned int size;
+    unsigned int align;
+};
+
+class Class_006F6740
+{
+public:
+    Class_006F6740* sub_006F6740(const char* name, unsigned int flags, unsigned int param3, unsigned int param4);
+};
+
+class Base_006F32B0
+{
+public:
+    void* vtable;
+    unsigned int baseFields[6];
+
+    void sub_006F32B0(void* owner, const char* name, unsigned int size);
+};
+
+class Derived_0073B294 : public Base_006F32B0
+{
+public:
+    unsigned int field_1c;
+    unsigned int field_20;
+    unsigned int field_24;
+};
+
+void* __cdecl sub_0043CE00(unsigned int size);
+void* __cdecl sub_006EE870(AllocRequest* request);
+
+extern Class_006F6740* DAT_00811DAC;
+extern const type_info DAT_007C60E8;
+extern void* DAT_0085D4EC;
+extern char DAT_00772F08[];
+extern char DAT_00772EE8[];
+extern void* DAT_0073B294[];
+
+void __cdecl sub_006F6880()
+{
+    void* mem = sub_0043CE00(0x30);
+    if (mem != 0)
+    {
+        DAT_00811DAC = static_cast<Class_006F6740*>(mem)->sub_006F6740(DAT_00772F08, 0x1000103, 0x30, 8);
+    }
+    else
+    {
+        DAT_00811DAC = 0;
+    }
+
+    DAT_007C60E8.name();
+
+    AllocRequest request;
+    request.size = 0x28;
+    request.align = 4;
+
+    Derived_0073B294* obj = static_cast<Derived_0073B294*>(sub_006EE870(&request));
+    if (obj != 0)
+    {
+        obj->sub_006F32B0(DAT_0085D4EC, DAT_00772EE8, 0x28);
+        obj->vtable = DAT_0073B294;
+        obj->field_1c = 0;
+        obj->field_20 = 0x1a;
+        obj->field_24 = 10;
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_006F6A00 (0x006F6A00, 116 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
@@ -634173,6 +635451,98 @@ extern "C" void __fastcall sub_006FDDC0(Unk_006FDDC0 *self, void *dummy, unsigne
         if ((self->unk20 & 0xffff0000u) == 0x20000)
             ((Output *)self->unk28)->sub_007002F0(0);
         break;
+    }
+}
+
+// ============================================================================
+// [VERIFIED] sub_006FDEC0 (0x006FDEC0, 146 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Stores flag bit, mode bits and float value, sets state 1, then routes an item to the manager or the entity handler, setting state 3 on result 2.
+// ============================================================================
+// bin: pc
+// va: 0x006FDEC0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Stores flag bit, mode bits and float value, sets state 1, then routes an item to the manager or the entity handler, setting state 3 on result 2.
+
+struct Item;
+struct Entity;
+
+class Handler
+{
+public:
+    virtual void Method0();
+    virtual void Method1(Entity* entity, Item* item);
+};
+
+struct Entity
+{
+    int m_unk00[45];
+    Handler* m_handler;
+};
+
+struct World
+{
+    int m_unk00[13];
+    Entity* m_entity;
+};
+
+struct Context
+{
+    int m_unk00[9];
+    World* m_world;
+};
+
+class Manager
+{
+public:
+    int sub_00700200();
+    void sub_00700B50(Item* item, int flag, float value);
+
+    int m_unk00[5];
+    Context* m_context;
+};
+
+int sub_006F16C0(Item* item);
+
+class Controller
+{
+public:
+    void sub_006FDBB0(int state);
+    void sub_006FDEC0(Item* item, int flag, int mode, float value);
+
+    int m_unk00[10];
+    Manager* m_manager;
+    int m_unk2c;
+    float m_value;
+    int m_unk34;
+    unsigned int m_lowBits : 4;
+    unsigned int m_mode : 4;
+    unsigned char m_flag : 1;
+};
+
+void Controller::sub_006FDEC0(Item* item, int flag, int mode, float value)
+{
+    m_flag = flag;
+    m_mode = mode;
+    m_value = value;
+    sub_006FDBB0(1);
+
+    if (item != 0)
+    {
+        if (!m_manager->sub_00700200())
+        {
+            m_manager->sub_00700B50(item, flag, value);
+            if (sub_006F16C0(item) == 2)
+            {
+                sub_006FDBB0(3);
+            }
+        }
+        else
+        {
+            Entity* entity = m_manager->m_context->m_world->m_entity;
+            entity->m_handler->Method1(entity, item);
+        }
     }
 }
 
@@ -638981,6 +640351,119 @@ void Class_007038D0::sub_007038D0(int vertexCount)
         sub_00655210(m_Format->m_VertexSize * m_VertexCount, 0x208, 0, &m_Buffer, memory);
     }
     sub_00659E50(m_Buffer, m_Format->m_VertexSize * m_VertexCount);
+}
+
+// ============================================================================
+// [VERIFIED] sub_00703980 (0x00703980, 128 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Stores a new index count, releases any existing index buffer, then creates and registers a 16-bit index buffer sized for that count.
+// ============================================================================
+// bin: pc
+// va: 0x00703980
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Stores a new index count, releases any existing index buffer, then creates and registers a 16-bit index buffer sized for that count.
+
+class IndexBuffer
+{
+public:
+    virtual long __stdcall QueryInterface(const void* iid, void** object) = 0;
+    virtual unsigned long __stdcall AddRef() = 0;
+    virtual unsigned long __stdcall Release() = 0;
+};
+
+class RenderDevice
+{
+public:
+    virtual long __stdcall QueryInterface(const void* iid, void** object) = 0;
+    virtual unsigned long __stdcall AddRef() = 0;
+    virtual unsigned long __stdcall Release() = 0;
+    virtual void __stdcall Slot03() = 0;
+    virtual void __stdcall Slot04() = 0;
+    virtual void __stdcall Slot05() = 0;
+    virtual void __stdcall Slot06() = 0;
+    virtual void __stdcall Slot07() = 0;
+    virtual void __stdcall Slot08() = 0;
+    virtual void __stdcall Slot09() = 0;
+    virtual void __stdcall Slot10() = 0;
+    virtual void __stdcall Slot11() = 0;
+    virtual void __stdcall Slot12() = 0;
+    virtual void __stdcall Slot13() = 0;
+    virtual void __stdcall Slot14() = 0;
+    virtual void __stdcall Slot15() = 0;
+    virtual void __stdcall Slot16() = 0;
+    virtual void __stdcall Slot17() = 0;
+    virtual void __stdcall Slot18() = 0;
+    virtual void __stdcall Slot19() = 0;
+    virtual void __stdcall Slot20() = 0;
+    virtual void __stdcall Slot21() = 0;
+    virtual void __stdcall Slot22() = 0;
+    virtual void __stdcall Slot23() = 0;
+    virtual void __stdcall Slot24() = 0;
+    virtual void __stdcall Slot25() = 0;
+    virtual void __stdcall Slot26() = 0;
+    virtual long __stdcall CreateIndexBuffer(unsigned int length, unsigned long usage, unsigned int format, unsigned int pool, IndexBuffer** buffer, void* sharedHandle) = 0;
+};
+
+class RenderCapsQuery
+{
+public:
+    bool sub_0064ac60();
+};
+
+void sub_005e1bb0(long result);
+void sub_00659e50(void* buffer, unsigned int byteLength);
+void sub_00659e70(void* buffer);
+
+class IndexBufferOwner
+{
+public:
+    void sub_00703980(unsigned int count);
+
+    unsigned int m_unknown00;
+    unsigned int m_unknown04;
+    unsigned int m_unknown08;
+    RenderDevice* m_device;
+    unsigned int m_unknown10;
+    unsigned int m_unknown14;
+    unsigned int m_flags;
+    unsigned int m_unknown1c;
+    unsigned int m_indexCount;
+    unsigned int m_unknown24;
+    unsigned int m_unknown28;
+    IndexBuffer* m_indexBuffer;
+    unsigned int m_unknown30;
+    unsigned int m_unknown34;
+    RenderCapsQuery* m_caps;
+};
+
+void IndexBufferOwner::sub_00703980(unsigned int count)
+{
+    m_indexCount = count;
+
+    if (m_indexBuffer != 0)
+    {
+        m_indexBuffer->Release();
+        sub_00659e70(m_indexBuffer);
+    }
+    m_indexBuffer = 0;
+
+    if (count == 0)
+    {
+        return;
+    }
+
+    unsigned long usage = 8;
+    if (((!m_caps->sub_0064ac60()) & m_flags) & 0x80)
+    {
+        usage = 0x18;
+    }
+
+    RenderDevice* device = m_device;
+    unsigned int byteLength = count + count;
+    long result = device->CreateIndexBuffer(byteLength, usage, 0x65, 1, &m_indexBuffer, 0);
+    sub_005e1bb0(result);
+    sub_00659e50(m_indexBuffer, byteLength);
 }
 
 // ============================================================================
