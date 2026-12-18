@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,556 of 23,819 functions matched (94.70%). NOT COMPLETE YET.
-// The 1,263 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,564 of 23,819 functions matched (94.73%). NOT COMPLETE YET.
+// The 1,255 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -145223,7 +145223,67 @@ void Class_00473D40::sub_00473D40(float a1)
     *(int*)&m_Field70 = 0;
 }
 
-// [TODO] 0x00473D90 sub_00473D90 (216 B)
+// ============================================================================
+// [VERIFIED] sub_00473D90 (0x00473D90, 216 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Ramps a float by a dt-scaled rate toward a target per a direction flag, clamps it, then returns it raised to a floor.
+// ============================================================================
+// bin: pc
+// va: 0x00473D90
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Ramps a float by a dt-scaled rate toward a target per a direction flag, clamps it, then returns it raised to a floor.
+extern float DAT_0072f9b4;
+extern float DAT_00763ffc;
+
+float sub_00402990(const float& value, const float& low, const float& high);
+
+static inline float ClampToRange(const float& value, const float& low, const float& high)
+{
+    if (value >= low && value <= high)
+    {
+        return value;
+    }
+    if (value > high)
+    {
+        return high;
+    }
+    return low;
+}
+
+class CValueRamp
+{
+public:
+    float sub_00473D90(float dt);
+
+private:
+    unsigned char m_unknown00[0x68];
+    float m_duration;
+    float m_value;
+    float m_floor;
+    float m_target;
+    unsigned char m_unknown78[0x08];
+    unsigned char m_flag0 : 1;
+    unsigned char m_flag1 : 1;
+    unsigned char m_rising : 1;
+};
+
+float CValueRamp::sub_00473D90(float dt)
+{
+    if (m_rising == 0 && m_value > m_target)
+    {
+        m_value -= DAT_0072f9b4 / m_duration * dt;
+        m_value = ClampToRange(m_value, m_target, DAT_00763ffc);
+    }
+    else if (m_rising == 1 && m_value < m_target)
+    {
+        m_value += DAT_0072f9b4 / m_duration * dt;
+        m_value = sub_00402990(m_value, 0.0f, m_target);
+    }
+
+    return m_value < m_floor ? m_floor : m_value;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00473E70 (0x00473E70, 134 B)
 // By: fyreic | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -347820,7 +347880,116 @@ void Class_00528960::sub_00528960() {
     }
 }
 
-// [TODO] 0x005289B0 sub_005289B0 (212 B)
+// ============================================================================
+// [VERIFIED] sub_005289B0 (0x005289B0, 212 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: If the actor passes its check, scans four owner slots and fires matching item callbacks on linked handle objects for a key
+// ============================================================================
+// bin: pc
+// va: 0x005289B0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: If the actor passes its check, scans four owner slots and fires matching item callbacks on linked handle objects for a key
+class Actor
+{
+public:
+    virtual void vf00() = 0; virtual void vf01() = 0; virtual void vf02() = 0; virtual void vf03() = 0;
+    virtual void vf04() = 0; virtual void vf05() = 0; virtual void vf06() = 0; virtual void vf07() = 0;
+    virtual void vf08() = 0; virtual void vf09() = 0; virtual void vf10() = 0; virtual void vf11() = 0;
+    virtual void vf12() = 0; virtual void vf13() = 0; virtual void vf14() = 0; virtual void vf15() = 0;
+    virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0; virtual void vf19() = 0;
+    virtual void vf20() = 0; virtual void vf21() = 0; virtual void vf22() = 0; virtual void vf23() = 0;
+    virtual void vf24() = 0; virtual void vf25() = 0; virtual void vf26() = 0; virtual void vf27() = 0;
+    virtual void vf28() = 0; virtual void vf29() = 0; virtual void vf30() = 0; virtual void vf31() = 0;
+    virtual void vf32() = 0; virtual void vf33() = 0; virtual void vf34() = 0; virtual void vf35() = 0;
+    virtual bool IsActive() = 0;
+
+    bool sub_00444870(void* item);
+};
+
+struct KeyedEntry
+{
+    unsigned char slotKeys[4];
+    void* items[3];
+};
+
+class LinkedObject
+{
+public:
+    virtual void vf00() = 0; virtual void vf01() = 0; virtual void vf02() = 0; virtual void vf03() = 0;
+    virtual void vf04() = 0; virtual void vf05() = 0; virtual void vf06() = 0; virtual void vf07() = 0;
+    virtual void vf08() = 0; virtual void vf09() = 0; virtual void vf10() = 0; virtual void vf11() = 0;
+    virtual void vf12() = 0; virtual void vf13() = 0; virtual void vf14() = 0; virtual void vf15() = 0;
+    virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0; virtual void vf19() = 0;
+    virtual void vf20() = 0; virtual void vf21() = 0; virtual void vf22() = 0; virtual void vf23() = 0;
+    virtual void vf24() = 0; virtual void vf25() = 0; virtual void vf26() = 0; virtual void vf27() = 0;
+    virtual void vf28() = 0;
+    virtual void OnTrigger(Actor* actor) = 0;
+
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    KeyedEntry entries[4];
+    int linkHandles[4];
+    unsigned char entryCount;
+};
+
+LinkedObject* sub_00443A00(int handle);
+
+struct OwnerSlot
+{
+    int handle;
+    int unk04;
+};
+
+class Owner
+{
+public:
+    int unk00;
+    int unk04;
+    OwnerSlot slots[4];
+
+    void sub_005289B0(Actor* actor, int key);
+};
+
+void Owner::sub_005289B0(Actor* actor, int key)
+{
+    if (!actor->IsActive())
+        return;
+
+    for (int s = 0; s < 4; ++s)
+    {
+        if (sub_00443A00(slots[s].handle) != 0)
+        {
+            LinkedObject* container = sub_00443A00(slots[s].handle);
+            int count = container->entryCount;
+
+            for (int i = 0; i < count; ++i)
+            {
+                KeyedEntry& entry = container->entries[i];
+
+                for (int j = 0; j < 3; ++j)
+                {
+                    void* item = entry.items[j];
+                    if (item == 0)
+                        continue;
+                    if (entry.slotKeys[j + 1] != key)
+                        continue;
+                    if (!actor->sub_00444870(item))
+                        continue;
+
+                    LinkedObject* target = sub_00443A00(container->linkHandles[i]);
+                    target->OnTrigger(actor);
+                }
+            }
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_00528A90 (0x00528A90, 46 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -457006,7 +457175,97 @@ void Self::sub_00576810(bool a) {
  }
 }
 
-// [TODO] 0x00576950 sub_00576950 (217 B)
+// ============================================================================
+// [VERIFIED] sub_00576950 (0x00576950, 217 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Casts a scaled ray against a collision mesh; on hit writes the impact point and returns the face material id, else -1.
+// ============================================================================
+// bin: pc
+// va: 0x00576950
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Casts a scaled ray against a collision mesh; on hit writes the impact point and returns the face material id, else -1.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct RaySegment
+{
+    Vec3 start;
+    Vec3 end;
+    int filter[4];
+};
+
+struct RayHit
+{
+    float fraction;
+    float unknown04;
+    float unknown08;
+    unsigned short faceIndex;
+    unsigned short unknown0E;
+};
+
+struct CollisionMesh
+{
+    int unknown00[10];
+    unsigned short* faceMaterials;
+};
+
+bool __cdecl sub_006C6FD0(RaySegment* segment, RayHit* hit, CollisionMesh* mesh);
+
+int __stdcall sub_00576950(const Vec3* origin, const Vec3* direction, int /*unused*/, float length, CollisionMesh* mesh, Vec3* hitPoint)
+{
+    if (mesh == 0)
+    {
+        return -1;
+    }
+
+    int material = -1;
+
+    RaySegment segment;
+    segment.filter[0] = -1;
+    segment.filter[1] = -1;
+    segment.filter[2] = -1;
+    segment.filter[3] = -1;
+
+    segment.start.x = origin->x;
+    segment.start.y = origin->y;
+    segment.start.z = origin->z;
+
+    segment.end.x = length * direction->x + origin->x;
+    segment.end.y = length * direction->y + origin->y;
+    segment.end.z = length * direction->z + origin->z;
+
+    RayHit hit;
+
+    if (sub_006C6FD0(&segment, &hit, mesh))
+    {
+        unsigned int face = hit.faceIndex;
+
+        Vec3 offset;
+        offset.x = hit.fraction * direction->x;
+        offset.y = hit.fraction * direction->y;
+        offset.z = hit.fraction * direction->z;
+
+        Vec3 point;
+        point.x = offset.x + origin->x;
+        point.y = offset.y + origin->y;
+        point.z = offset.z + origin->z;
+
+        hitPoint->x = point.x;
+        hitPoint->y = point.y;
+        hitPoint->z = point.z;
+
+        material = mesh->faceMaterials[face];
+    }
+
+    return material;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00576A30 (0x00576A30, 51 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -695881,7 +696140,99 @@ extern "C" Obj*sub_0061A100(const char*name) {
 }
 
 // [TODO] 0x0061A1B0 sub_0061A1B0 (527 B)
-// [TODO] 0x0061A3C0 sub_0061A3C0 (208 B)
+// ============================================================================
+// [VERIFIED] sub_0061A3C0 (0x0061A3C0, 208 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Looks up an entry by key; if none is current or it ranks lower than the current one, stores it and forwards its bounds and flag
+// ============================================================================
+// bin: pc
+// va: 0x0061A3C0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Looks up an entry by key; if none is current or it ranks lower than the current one, stores it and forwards its bounds and flag
+struct Entry
+{
+    int unk00;
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int priority;
+    int minX;
+    int minY;
+    int minZ;
+    int maxX;
+    int maxY;
+    int maxZ;
+    bool flag;
+};
+
+struct Area
+{
+    int minX;
+    int maxX;
+    int minZ;
+    int maxZ;
+    int minY;
+    int maxY;
+};
+
+class EntryRef
+{
+public:
+    Entry* m_entry;
+
+    void sub_004BF5B0(Entry* entry);
+    int sub_004BF5D0(Entry* entry);
+};
+
+extern EntryRef DAT_0082d28c;
+extern EntryRef DAT_0082d290;
+extern EntryRef DAT_0082d294;
+
+bool sub_0042CBA0();
+Entry* sub_0061A100(int key);
+Entry* sub_00443A00(Entry* entry);
+void sub_0042CB10(Area* area, bool flag);
+
+bool sub_0061A3C0(int key)
+{
+    if (!DAT_0082d28c.sub_004BF5D0(DAT_0082d290.m_entry) || key == 0)
+        return false;
+
+    bool changed = false;
+
+    if (!sub_0042CBA0())
+        DAT_0082d294.sub_004BF5B0(0);
+
+    Entry* entry = sub_0061A100(key);
+    if (entry != 0)
+    {
+        if (sub_00443A00(DAT_0082d294.m_entry) == 0 ||
+            sub_00443A00(DAT_0082d294.m_entry)->priority > entry->priority)
+        {
+            DAT_0082d294.sub_004BF5B0(entry);
+
+            Area area;
+            area.minX = entry->minX;
+            area.minY = entry->minY;
+            area.minZ = entry->minZ;
+            area.maxX = entry->maxX;
+            area.maxY = entry->maxY;
+            area.maxZ = entry->maxZ;
+
+            sub_0042CB10(&area, entry->flag);
+            changed = true;
+        }
+    }
+
+    return changed;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0061A490 (0x0061A490, 56 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -874988,7 +875339,71 @@ sub_00695DE0(a,n,c,d,e);
 
 // [TODO] 0x00696270 sub_00696270 (506 B)
 // [TODO] 0x00696470 sub_00696470 (489 B)
-// [TODO] 0x00696660 sub_00696660 (209 B)
+// ============================================================================
+// [VERIFIED] sub_00696660 (0x00696660, 209 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Stores a random index (MWC RNG mod count+1) or the given index, then writes index * (constant / count) as a float.
+// ============================================================================
+// bin: pc
+// va: 0x00696660
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Stores a random index (MWC RNG mod count+1) or the given index, then writes index * (constant / count) as a float.
+
+class RandomMwc
+{
+public:
+    void sub_006604d0(unsigned int seed);
+
+    unsigned short Below(unsigned int limit)
+    {
+        unsigned int z = 36969 * (m_z & 0xFFFF) + (m_z >> 16);
+        unsigned int w = 18000 * (m_w & 0xFFFF) + (m_w >> 16);
+        m_w = w;
+        m_z = z;
+        return (unsigned short)(((z << 16) + (w & 0xFFFF)) % (limit + 1));
+    }
+
+private:
+    unsigned int m_z;
+    unsigned int m_w;
+};
+
+extern RandomMwc DAT_00859bd0;
+extern unsigned int DAT_00859bd8;
+extern float DAT_00763ffc;
+
+class IndexedRange
+{
+public:
+    void sub_00696660(float* outScale, unsigned int* outIndex, unsigned int index, unsigned char pickRandom);
+
+private:
+    unsigned int m_fields[48];
+    unsigned int m_count;
+};
+
+void IndexedRange::sub_00696660(float* outScale, unsigned int* outIndex, unsigned int index, unsigned char pickRandom)
+{
+    if (pickRandom == 1)
+    {
+        if (!(DAT_00859bd8 & 1))
+        {
+            DAT_00859bd8 |= 1;
+            DAT_00859bd0.sub_006604d0(0);
+        }
+        *outIndex = DAT_00859bd0.Below(m_count);
+    }
+    else
+    {
+        *outIndex = index;
+    }
+
+    float step = DAT_00763ffc / (float)m_count;
+    unsigned int chosen = *outIndex;
+    *outScale = (float)chosen * step;
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::ParticleEmitter::vfunc_32 (0x00696740, 4 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -927532,7 +927947,106 @@ public:
 MemoryDlAllocator::MemoryDlAllocator() {}                  // building one is what makes the compiler write its tables and the thunk
 }
 
-// [TODO] 0x006E0AD0 sub_006E0AD0 (215 B)
+// ============================================================================
+// [VERIFIED] sub_006E0AD0 (0x006E0AD0, 215 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Frees a heap chunk: small sizes go to fast bins, others merge with free neighbours or top, then may trigger consolidation
+// ============================================================================
+// bin: pc
+// va: 0x006E0AD0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Frees a heap chunk: small sizes go to fast bins, others merge with free neighbours or top, then may trigger consolidation
+struct HeapChunk
+{
+    unsigned int prevSize;
+    unsigned int size;
+    HeapChunk* fd;
+    HeapChunk* bk;
+};
+
+struct HeapState
+{
+    unsigned int maxFast;
+    HeapChunk** fastBins;
+    HeapChunk* top;
+    HeapChunk* unknown0C;
+    HeapChunk unsorted;
+};
+
+extern HeapState* DAT_0085cd3c;
+
+void sub_006E0680(HeapState* heap);
+
+void sub_006E0AD0(void* mem)
+{
+    if (mem == 0)
+        return;
+
+    HeapChunk* p = (HeapChunk*)((char*)mem - 8);
+    unsigned int head = p->size;
+    HeapState* heap = DAT_0085cd3c;
+    unsigned int size = head & ~3u;
+
+    if (size <= heap->maxFast)
+    {
+        heap->maxFast &= ~1u;
+        HeapChunk** bin = &heap->fastBins[(size >> 3) - 2];
+        p->fd = *bin;
+        *bin = p;
+        return;
+    }
+
+    if (head & 2)
+        return;
+
+    HeapChunk* next = (HeapChunk*)((char*)p + size);
+    unsigned int nextSize = next->size & ~3u;
+
+    if (!(head & 1))
+    {
+        unsigned int prevSize = p->prevSize;
+        size += prevSize;
+        p = (HeapChunk*)((char*)p - prevSize);
+        HeapChunk* prevFd = p->fd;
+        HeapChunk* prevBk = p->bk;
+        prevFd->bk = prevBk;
+        prevBk->fd = prevFd;
+    }
+
+    if (next != heap->top)
+    {
+        unsigned int nextInUse = ((HeapChunk*)((char*)next + nextSize))->size & 1;
+        next->size = nextSize;
+        if (!nextInUse)
+        {
+            HeapChunk* nextFd = next->fd;
+            HeapChunk* nextBk = next->bk;
+            nextFd->bk = nextBk;
+            nextBk->fd = nextFd;
+            size += nextSize;
+        }
+
+        HeapChunk* bck = &heap->unsorted;
+        HeapChunk* fwd = bck->fd;
+        p->bk = bck;
+        p->fd = fwd;
+        bck->fd = p;
+        fwd->bk = p;
+        p->size = size | 1;
+        ((HeapChunk*)((char*)p + size))->prevSize = size;
+    }
+    else
+    {
+        size += nextSize;
+        p->size = size | 1;
+        heap->top = p;
+    }
+
+    if (size >= 0x10000 && !(heap->maxFast & 1))
+        sub_006E0680(heap);
+}
+
 // ============================================================================
 // [VERIFIED] core::MemoryDlAllocator::vfunc_05 (0x006E0BB0, 200 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -947512,7 +948026,101 @@ int Win32Drive::vfunc_22(int a1)
 
 }
 
-// [TODO] 0x006E74F0 sub_006E74F0 (221 B)
+// ============================================================================
+// [VERIFIED] sub_006E74F0 (0x006E74F0, 221 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds a drive root path, gets the volume label, serial and free space, stores free bytes and 512-byte sectors, returns the serial
+// ============================================================================
+// bin: pc
+// va: 0x006E74F0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Builds a drive root path, gets the volume label, serial and free space, stores free bytes and 512-byte sectors, returns the serial
+struct ULargeInteger
+{
+    unsigned long LowPart;
+    unsigned long HighPart;
+};
+
+extern "C" char* __cdecl strcpy(char* destination, const char* source);
+extern "C" char* __cdecl strcat(char* destination, const char* source);
+
+extern "C" __declspec(dllimport) int __stdcall GetVolumeInformationA(
+    const char* rootPathName,
+    char* volumeNameBuffer,
+    unsigned long volumeNameSize,
+    unsigned long* volumeSerialNumber,
+    unsigned long* maximumComponentLength,
+    unsigned long* fileSystemFlags,
+    char* fileSystemNameBuffer,
+    unsigned long fileSystemNameSize);
+
+extern "C" __declspec(dllimport) int __stdcall GetDiskFreeSpaceExA(
+    const char* directoryName,
+    ULargeInteger* freeBytesAvailableToCaller,
+    ULargeInteger* totalNumberOfBytes,
+    ULargeInteger* totalNumberOfFreeBytes);
+
+class DriveInfo
+{
+public:
+    unsigned long sub_006E74F0();
+
+private:
+    unsigned char m_unknown000[0x78];
+    int m_driveState;              // 0x78
+    unsigned long m_freeBytes;     // 0x7C
+    unsigned long m_freeSectors;   // 0x80
+    unsigned long m_sectorSize;    // 0x84
+    char m_volumeLabel[65];        // 0x88
+    int m_driveError;              // 0xCC
+    unsigned char m_unknown0D0[0x10];
+    char m_rootPath[4];            // 0xE0
+};
+
+unsigned long DriveInfo::sub_006E74F0()
+{
+    char root[4];
+    unsigned long serial;
+    ULargeInteger freeAvailable;
+    ULargeInteger totalFree;
+    ULargeInteger total;
+
+    strcpy(root, m_rootPath);
+    strcat(root, "\\");
+
+    if (GetVolumeInformationA(root, m_volumeLabel, sizeof(m_volumeLabel), &serial, 0, 0, 0, 0))
+    {
+        m_volumeLabel[sizeof(m_volumeLabel) - 1] = '\0';
+        m_driveState = 0;
+        m_driveError = 0;
+
+        GetDiskFreeSpaceExA(root, &freeAvailable, &total, &totalFree);
+
+        if (freeAvailable.HighPart != 0)
+        {
+            m_freeBytes = 0xFFFFFFFFu;
+        }
+        else
+        {
+            m_freeBytes = freeAvailable.LowPart;
+        }
+    }
+    else
+    {
+        serial = 0;
+        m_driveState = 4;
+        m_driveError = 4;
+        m_freeBytes = 0;
+        m_volumeLabel[0] = '\0';
+    }
+
+    m_sectorSize = 512;
+    m_freeSectors = m_freeBytes / 512;
+
+    return serial;
+}
+
 // ============================================================================
 // [VERIFIED] sub_006E75D0 (0x006E75D0, 150 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -947678,7 +948286,101 @@ public:
 Win32Drive::Win32Drive() {}                  // building one is what makes the compiler write its tables and the thunk
 }
 
-// [TODO] 0x006E77D0 sub_006E77D0 (220 B)
+// ============================================================================
+// [VERIFIED] sub_006E77D0 = core::Win32Drive::Win32Drive (0x006E77D0, 220 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Volume constructor: base init, vtables, error mode, child object allocation, root path copy, drive-type class
+// ============================================================================
+// bin: pc
+// va: 0x006E77D0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Volume constructor: base init, vtables, error mode, child object allocation, root path copy, drive-type class
+
+extern "C" __declspec(dllimport) unsigned int __stdcall SetErrorMode(unsigned int mode);
+extern "C" __declspec(dllimport) unsigned int __stdcall GetDriveTypeA(const char* rootPathName);
+extern "C" __declspec(dllimport) char* __cdecl strncpy(char* dest, const char* source, unsigned int count);
+
+extern "C" void* DAT_0077233C[];
+extern "C" void* DAT_00772330[];
+extern "C" void* DAT_00772320[];
+extern "C" void* DAT_007F5A70;
+
+extern "C" void sub_006DEC00();
+extern "C" void sub_006DF050(int* target);
+extern "C" void* sub_006DC390(void* heap, unsigned int size);
+
+enum
+{
+    ERROR_MODE_FLAGS = 0x8001,
+    DRIVE_TYPE_REMOVABLE = 2,
+    DRIVE_TYPE_CDROM = 5,
+    VOLUME_CHILD_SIZE = 0xC0,
+    PATH_NAME_LENGTH = 16
+};
+
+class VolumeChild
+{
+public:
+    VolumeChild* sub_006E8530(int* ownerField, void* heap);
+};
+
+class Volume
+{
+public:
+    void** vftable0;                     // 0x00
+    void** vftable1;                     // 0x04
+    int field_08;                        // 0x08
+    void** vftable2;                     // 0x0C
+    char baseData[0xC0];                 // 0x10
+    VolumeChild* child;                  // 0xD0
+    int driveClass;                      // 0xD4
+    unsigned int savedErrorMode;         // 0xD8
+    int field_DC;                        // 0xDC
+    char pathName[PATH_NAME_LENGTH + 1]; // 0xE0
+    int field_F4;                        // 0xF4
+    int field_F8;                        // 0xF8
+
+    void sub_006E64B0();
+    Volume* sub_006E77D0(const char* path, void* heap);
+};
+
+Volume* Volume::sub_006E77D0(const char* path, void* heap)
+{
+    sub_006E64B0();
+
+    this->vftable0 = DAT_0077233C;
+    this->vftable1 = DAT_00772330;
+    this->vftable2 = DAT_00772320;
+    this->field_DC = 0;
+    this->field_F4 = 0;
+
+    sub_006DEC00();
+    this->savedErrorMode = SetErrorMode(ERROR_MODE_FLAGS);
+    sub_006DF050(&this->field_F8);
+
+    DAT_007F5A70 = heap;
+    void* memory = sub_006DC390(heap, VOLUME_CHILD_SIZE);
+    this->child = (memory != 0)
+        ? static_cast<VolumeChild*>(memory)->sub_006E8530(&this->field_F8, heap)
+        : 0;
+
+    strncpy(this->pathName, path, PATH_NAME_LENGTH);
+    this->pathName[PATH_NAME_LENGTH] = 0;
+
+    unsigned int driveType = GetDriveTypeA(path);
+    if (driveType == DRIVE_TYPE_CDROM)
+    {
+        this->driveClass = 0x26;
+    }
+    else
+    {
+        this->driveClass = (driveType == DRIVE_TYPE_REMOVABLE) ? 0x37 : 0x33;
+    }
+
+    return this;
+}
+
 // ============================================================================
 // [VERIFIED] core::Win32Drive::vfunc_03 (0x006E78B0, 36 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4

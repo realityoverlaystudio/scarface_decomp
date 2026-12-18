@@ -5,8 +5,64 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-18T15:07:00Z</updated>
+  <updated>2026-12-18T15:28:51Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_006E77D0 (PC, 220 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E77D0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E77D0</id>
+    <updated>2026-12-18T15:28:51Z</updated>
+    <summary>Volume constructor: base init, vtables, error mode, child object allocation, root path copy, drive-type class 0x006E77D0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006E74F0 (PC, 221 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E74F0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E74F0</id>
+    <updated>2026-12-18T15:28:50Z</updated>
+    <summary>Builds a drive root path, gets the volume label, serial and free space, stores free bytes and 512-byte sectors, returns the serial 0x006E74F0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006E0AD0 (PC, 215 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E0AD0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E0AD0</id>
+    <updated>2026-12-18T15:28:50Z</updated>
+    <summary>Frees a heap chunk: small sizes go to fast bins, others merge with free neighbours or top, then may trigger consolidation 0x006E0AD0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00696660 (PC, 209 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00696660"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00696660</id>
+    <updated>2026-12-18T15:28:49Z</updated>
+    <summary>Stores a random index (MWC RNG mod count+1) or the given index, then writes index * (constant / count) as a float. 0x00696660 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0061A3C0 (PC, 208 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0061A3C0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0061A3C0</id>
+    <updated>2026-12-18T15:28:48Z</updated>
+    <summary>Looks up an entry by key; if none is current or it ranks lower than the current one, stores it and forwards its bounds and flag 0x0061A3C0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00576950 (PC, 217 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00576950"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00576950</id>
+    <updated>2026-12-18T15:28:48Z</updated>
+    <summary>Casts a scaled ray against a collision mesh; on hit writes the impact point and returns the face material id, else -1. 0x00576950 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_005289B0 (PC, 212 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005289B0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005289B0</id>
+    <updated>2026-12-18T15:28:47Z</updated>
+    <summary>If the actor passes its check, scans four owner slots and fires matching item callbacks on linked handle objects for a key 0x005289B0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00473D90 (PC, 216 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00473D90"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00473D90</id>
+    <updated>2026-12-18T15:28:47Z</updated>
+    <summary>Ramps a float by a dt-scaled rate toward a target per a direction flag, clamps it, then returns it raised to a floor. 0x00473D90 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_004E6780 (PC, 206 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004E6780"/>
@@ -300,61 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0049B0F0</id>
     <updated>2026-12-18T13:37:19Z</updated>
     <summary>Subtracts elapsed ticks from each queued timer; expired timers are unlinked, returned to their pool, then their callback is run 0x0049B0F0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00703980 (PC, 128 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00703980"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00703980</id>
-    <updated>2026-12-18T13:37:18Z</updated>
-    <summary>Stores a new index count, releases any existing index buffer, then creates and registers a 16-bit index buffer sized for that count. 0x00703980 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006E3460 (PC, 120 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E3460"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E3460</id>
-    <updated>2026-12-18T13:37:17Z</updated>
-    <summary>Copies a multibyte string into a size-limited buffer without splitting characters; returns bytes copied, or -1 on a null source 0x006E3460 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00675C70 (PC, 106 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00675C70"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00675C70</id>
-    <updated>2026-12-18T13:37:16Z</updated>
-    <summary>Replaces a ref-counted entry in a slot vector, releasing the old one; if it is the active slot, caches it and optionally notifies. 0x00675C70 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006745E0 (PC, 120 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006745E0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006745E0</id>
-    <updated>2026-12-18T13:37:16Z</updated>
-    <summary>Appends a pointer to an embedded array, growing capacity by one when full, then calls the object's virtual method at slot 14. 0x006745E0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004678E0 (PC, 102 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004678E0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004678E0</id>
-    <updated>2026-12-18T13:37:15Z</updated>
-    <summary>Fetches an item, clears the holder selection, installs the item as the holder's ref-counted current entry, then refreshes its view. 0x004678E0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>audio::ChannelVolumeFadeBehaviour::vfunc_01 (PC, 771 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006F89F0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006F89F0</id>
-    <updated>2026-12-18T08:42:24Z</updated>
-    <summary>Moves sixteen float values toward scaled byte targets by a time-based step and reports whether every target was reached. 0x006F89F0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>core::Win32Drive::vfunc_15 (PC, 178 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E7AB0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E7AB0</id>
-    <updated>2026-12-18T08:42:23Z</updated>
-    <summary>Writes at an offset, extending the file first if needed, then refreshes the stored size and records the error state. 0x006E7AB0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006E7670 (PC, 186 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E7670"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E7670</id>
-    <updated>2026-12-18T08:42:22Z</updated>
-    <summary>Converts a Windows error code into a drive status, using 8 for unrecognized errors. 0x006E7670 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
