@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/NISCharacterAnimationAction.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/NISCharacterAnimationAction.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -139,6 +137,113 @@ NISCharacterAnimationAction* NISCharacterAnimationAction::vfunc_03(int a1)
         sub_0043CE70((int)this);
     }
     return this;
+}
+
+// ============================================================================
+// [VERIFIED] NISCharacterAnimationAction::vfunc_01 (0x005912D0, 144 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copies skeleton bone matrices into the NIS character pose for each bone ID found and marks the pose as updated.
+// ============================================================================
+// bin: pc
+// va: 0x005912D0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copies skeleton bone matrices into the NIS character pose for each bone ID found and marks the pose as updated.
+
+struct Matrix44
+{
+    float m[16];
+};
+
+class Skeleton
+{
+public:
+    unsigned char unk_000[0x10];
+    Matrix44* boneMatrices;
+
+    int sub_00669520(unsigned int boneId);
+};
+
+struct PoseBoneList
+{
+    unsigned char unk_000[0x20];
+    unsigned int* boneIds;
+};
+
+struct CharacterPose
+{
+    unsigned char unk_000[0x08];
+    PoseBoneList* boneList;
+    unsigned char unk_00C[0x04];
+    Matrix44* matrices;
+    unsigned char unk_014[0x08];
+    unsigned char boneCount;
+    unsigned char flags;
+
+    unsigned int GetBoneCount() const
+    {
+        return boneCount;
+    }
+
+    unsigned int GetBoneId(unsigned int index) const
+    {
+        return boneList->boneIds[index];
+    }
+};
+
+class NISCharacter
+{
+public:
+    unsigned char unk_000[0xB4];
+    int active;
+    unsigned char unk_0B8[0x18C - 0xB8];
+    CharacterPose* pose;
+
+    Skeleton* sub_004021A0();
+};
+
+struct NISActor
+{
+    unsigned char unk_000[0x1AC];
+    NISCharacter* character;
+};
+
+class NISCharacterAnimationAction
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01(int arg);
+
+    void* unk_04;
+    NISActor* actor;
+};
+
+void NISCharacterAnimationAction::vfunc_01(int)
+{
+    NISCharacter* character = actor->character;
+    if (character->active == 0)
+    {
+        return;
+    }
+
+    CharacterPose* pose = character->pose;
+    Skeleton* skeleton = character->sub_004021A0();
+    if (pose == 0 || skeleton == 0)
+    {
+        return;
+    }
+
+    for (unsigned int i = 0; i < pose->GetBoneCount(); ++i)
+    {
+        int boneIndex = skeleton->sub_00669520(pose->GetBoneId(i));
+        if (boneIndex == 0xFFFF)
+        {
+            continue;
+        }
+
+        pose->matrices[i] = skeleton->boneMatrices[boneIndex];
+        pose->flags |= 2;
+    }
 }
 
 // ============================================================================
