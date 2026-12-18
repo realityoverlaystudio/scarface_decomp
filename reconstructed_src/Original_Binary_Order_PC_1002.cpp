@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,613 of 23,819 functions matched (94.94%). NOT COMPLETE YET.
-// The 1,206 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,620 of 23,819 functions matched (94.97%). NOT COMPLETE YET.
+// The 1,199 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -79358,7 +79358,180 @@ void Obj_0043B7C0::Run(bool a1)
 }
 
 // [TODO] 0x0043B870 sub_0043B870 (372 B)
-// [TODO] 0x0043B9F0 sub_0043B9F0 (299 B)
+// ============================================================================
+// [VERIFIED] sub_0043B9F0 (0x0043B9F0, 299 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Moves a source slot through the spare slot into a target slot, starts the target with an entry, then refreshes source and spare slots
+// ============================================================================
+// bin: pc
+// va: 0x0043B9F0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Moves a source slot through the spare slot into a target slot, starts the target with an entry, then refreshes source and spare slots
+
+struct Entry
+{
+    int m_values[8];
+};
+
+struct Block
+{
+    int m_values[16];
+};
+
+struct StateBlock
+{
+    int m_values[64];
+};
+
+struct Cue
+{
+    short m_id;
+};
+
+class Manager
+{
+public:
+    virtual void Virtual000(); virtual void Virtual004(); virtual void Virtual008(); virtual void Virtual00C();
+    virtual void Virtual010(); virtual void Virtual014(); virtual void Virtual018(); virtual void Virtual01C();
+    virtual void Virtual020(); virtual void Virtual024(); virtual void Virtual028(); virtual void Virtual02C();
+    virtual void Virtual030(); virtual void Virtual034(); virtual void Virtual038(); virtual void Virtual03C();
+    virtual void Virtual040(); virtual void Virtual044(); virtual void Virtual048(); virtual void Virtual04C();
+    virtual void Virtual050(); virtual void Virtual054(); virtual void Virtual058(); virtual void Virtual05C();
+    virtual void Virtual060(); virtual void Virtual064(); virtual void Virtual068(); virtual void Virtual06C();
+    virtual void Virtual070(); virtual void Virtual074(); virtual void Virtual078(); virtual void Virtual07C();
+    virtual void Virtual080(); virtual void Virtual084(); virtual void Virtual088(); virtual void Virtual08C();
+    virtual void Virtual090(); virtual void Virtual094(); virtual void Virtual098(); virtual void Virtual09C();
+    virtual void Virtual0A0(); virtual void Virtual0A4(); virtual void Virtual0A8(); virtual void Virtual0AC();
+    virtual void Virtual0B0(); virtual void Virtual0B4(); virtual void Virtual0B8(); virtual void Virtual0BC();
+    virtual void Virtual0C0(); virtual void Virtual0C4(); virtual void Virtual0C8(); virtual void Virtual0CC();
+    virtual void Virtual0D0(); virtual void Virtual0D4(); virtual void Virtual0D8(); virtual void Virtual0DC();
+    virtual void Virtual0E0(); virtual void Virtual0E4(); virtual void Virtual0E8(); virtual void Virtual0EC();
+    virtual void Virtual0F0(); virtual void Virtual0F4(); virtual void Virtual0F8(); virtual void Virtual0FC();
+    virtual void Virtual100(); virtual void Virtual104(); virtual void Virtual108(); virtual void Virtual10C();
+    virtual void Virtual110(); virtual void Virtual114(); virtual void Virtual118(); virtual void Virtual11C();
+    virtual void Virtual120(); virtual void Virtual124(); virtual void Virtual128(); virtual void Virtual12C();
+    virtual void Virtual130(); virtual void Virtual134(); virtual void Virtual138(); virtual void Virtual13C();
+    virtual void Virtual140(); virtual void Virtual144(); virtual void Virtual148(); virtual void Virtual14C();
+    virtual void Virtual150(); virtual void Virtual154(); virtual void Virtual158(); virtual void Virtual15C();
+    virtual void Virtual160(); virtual void Virtual164(); virtual void Virtual168(); virtual void Virtual16C();
+    virtual void Virtual170(); virtual void Virtual174(); virtual void Virtual178(); virtual void Virtual17C();
+    virtual void Virtual180(); virtual void Virtual184(); virtual void Virtual188(); virtual void Virtual18C();
+    virtual void Virtual190(); virtual void Virtual194();
+    virtual void Virtual198();
+};
+
+class SlotTarget
+{
+public:
+    virtual void Virtual000(); virtual void Virtual004(); virtual void Virtual008(); virtual void Virtual00C();
+    virtual void Virtual010(); virtual void Virtual014(); virtual void Virtual018(); virtual void Virtual01C();
+    virtual void Virtual020(); virtual void Virtual024(); virtual void Virtual028(); virtual void Virtual02C();
+    virtual void Virtual030(); virtual void Virtual034(); virtual void Virtual038(); virtual void Virtual03C();
+    virtual void Virtual040();
+    virtual void Virtual044(int value);
+
+    void sub_00438160(int value);
+};
+
+class Slot
+{
+public:
+    void sub_0043B340(Slot* other);
+    void sub_0043B730(Cue cue, int value);
+    void sub_0043ABE0(Entry* entry, StateBlock* state, Cue cue, Block* block);
+
+    SlotTarget* m_target;        // 0x00
+    int m_unknown04;             // 0x04
+    bool m_active;               // 0x08
+    unsigned char m_flag;        // 0x09
+    short m_unknown0A;           // 0x0A
+    int m_mode;                  // 0x0C
+    char m_unknown10[3];         // 0x10
+    char m_tag;                  // 0x13
+    char m_level;                // 0x14
+    char m_link;                 // 0x15
+    short m_unknown16;           // 0x16
+};
+
+extern Manager* DAT_00831684;
+extern int DAT_0080C7D0;
+
+class SlotOwner
+{
+public:
+    void sub_0043B9F0(int fromIndex, int toIndex, int entryIndex, char tag, int unused);
+
+    Entry* m_entries;                // 0x000
+    int m_unknown004[3];             // 0x004
+    unsigned char m_useLinkedBlock;  // 0x010
+    unsigned char m_refreshFlag;     // 0x011
+    short m_unknown012;              // 0x012
+    int m_unknown014;                // 0x014
+    StateBlock m_state;              // 0x018
+    Block m_defaultBlock;            // 0x118
+    Block m_linkedBlocks[3];         // 0x158
+    int m_mode;                      // 0x218
+    Slot m_slots[3];                 // 0x21C
+    int m_unknown264;                // 0x264
+    Cue m_cue;                       // 0x268
+    short m_unknown26A;              // 0x26A
+    char m_currentSlot;              // 0x26C
+};
+
+void SlotOwner::sub_0043B9F0(int fromIndex, int toIndex, int entryIndex, char tag, int /* unused */)
+{
+    DAT_00831684->Virtual198();
+
+    char link = m_slots[fromIndex].m_link;
+    Slot* from = &m_slots[fromIndex];
+    from->sub_0043B730(m_cue, 0);
+
+    Slot* spare = &m_slots[1];
+    from->sub_0043B340(spare);
+
+    Slot* to = &m_slots[toIndex];
+    spare->sub_0043B340(to);
+    to->m_target->sub_00438160(DAT_0080C7D0);
+    to->m_active = false;
+
+    Entry* entry = m_entries + entryIndex;
+    char current = static_cast<char>(toIndex);
+    m_currentSlot = current;
+
+    Block* block;
+    if (m_useLinkedBlock != 0)
+    {
+        block = &m_linkedBlocks[link];
+    }
+    else
+    {
+        block = &m_defaultBlock;
+    }
+    m_slots[current].sub_0043ABE0(entry, &m_state, m_cue, block);
+
+    unsigned char flag = m_refreshFlag;
+    m_mode = 2;
+    if (from->m_active && from->m_target != 0)
+    {
+        from->m_tag = tag;
+        from->m_level = 15;
+        from->m_mode = 2;
+        from->m_target->Virtual044(1);
+    }
+    from->m_flag = flag;
+
+    flag = m_refreshFlag;
+    if (spare->m_active && spare->m_target != 0)
+    {
+        spare->m_tag = tag;
+        spare->m_level = 15;
+        spare->m_mode = 1;
+        spare->m_target->Virtual044(1);
+    }
+    spare->m_flag = flag;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0043BB20 (0x0043BB20, 136 B)
 // By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -81279,7 +81452,110 @@ bool __cdecl sub_0043C9E0(void)
     return DAT_0080C8C9;
 }
 
-// [TODO] 0x0043C9F0 sub_0043C9F0 (281 B)
+// ============================================================================
+// [VERIFIED] sub_0043C9F0 (0x0043C9F0, 281 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears a global slot info record, fills it from the fixed or searched dynamic slot table for an id, and returns its address.
+// ============================================================================
+// bin: pc
+// va: 0x0043C9F0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Clears a global slot info record, fills it from the fixed or searched dynamic slot table for an id, and returns its address.
+
+extern "C" void* __cdecl memset(void* destination, int value, unsigned int count);
+
+class SlotObject
+{
+public:
+    virtual void Reserved00() = 0;
+    virtual void Reserved04() = 0;
+    virtual void Reserved08() = 0;
+    virtual void Reserved0C() = 0;
+    virtual void Reserved10() = 0;
+    virtual void Reserved14() = 0;
+    virtual void Reserved18() = 0;
+    virtual void Reserved1C() = 0;
+    virtual void Reserved20() = 0;
+    virtual void Reserved24() = 0;
+    virtual void Query(int* outA, int* outB, int* outUnused, int* outC) = 0;
+    virtual void Reserved2C() = 0;
+    virtual int GetStatus() = 0;
+};
+
+struct SlotEntry
+{
+    int unknown00;
+    char name[44];
+    SlotObject* object;
+    int unknown34;
+    int value;
+    int id;
+    int unknown40;
+    int unknown44;
+};
+
+struct SlotInfo
+{
+    int status;
+    int fieldA;
+    int fieldB;
+    int value;
+    int fieldC;
+    const char* name;
+};
+
+enum
+{
+    kFixedSlotCount = 25,
+    kDynamicSlotCount = 103,
+    kSlotIdLimit = 128
+};
+
+extern SlotInfo DAT_0080ecd0;
+extern SlotEntry DAT_0080c8d0[kFixedSlotCount];
+extern SlotEntry DAT_0080cfd8[kDynamicSlotCount];
+extern const char* DAT_007be2c0[kFixedSlotCount];
+
+SlotInfo* sub_0043C9F0(int id)
+{
+    int unused;
+
+    memset(&DAT_0080ecd0, 0, sizeof(DAT_0080ecd0));
+
+    if (id < kFixedSlotCount)
+    {
+        if (DAT_0080c8d0[id].object != 0)
+        {
+            DAT_0080c8d0[id].object->Query(&DAT_0080ecd0.fieldA, &DAT_0080ecd0.fieldB, &unused, &DAT_0080ecd0.fieldC);
+            DAT_0080ecd0.status = DAT_0080c8d0[id].object->GetStatus();
+            DAT_0080ecd0.value = DAT_0080c8d0[id].value;
+        }
+        DAT_0080ecd0.name = DAT_007be2c0[id];
+        return &DAT_0080ecd0;
+    }
+
+    if (id < kSlotIdLimit)
+    {
+        for (int i = 0; i < kDynamicSlotCount; ++i)
+        {
+            if (DAT_0080cfd8[i].id == id)
+            {
+                if (DAT_0080cfd8[i].object != 0)
+                {
+                    DAT_0080cfd8[i].object->Query(&DAT_0080ecd0.fieldA, &DAT_0080ecd0.fieldB, &unused, &DAT_0080ecd0.fieldC);
+                    DAT_0080ecd0.status = DAT_0080cfd8[i].object->GetStatus();
+                    DAT_0080ecd0.value = DAT_0080cfd8[i].value;
+                }
+                DAT_0080ecd0.name = DAT_0080cfd8[i].name;
+                return &DAT_0080ecd0;
+            }
+        }
+    }
+
+    return &DAT_0080ecd0;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0043CB10 (0x0043CB10, 66 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -108296,7 +108572,143 @@ float Class_0044E9A0::sub_0044E9A0(int a1)
     return s;
 }
 
-// [TODO] 0x0044E9D0 sub_0044E9D0 (284 B)
+// ============================================================================
+// [VERIFIED] sub_0044E9D0 (0x0044E9D0, 284 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Finds the source matching a key, fetches info for an indexed entry, and combines an axial range test with a normal facing test.
+// ============================================================================
+// bin: pc
+// va: 0x0044E9D0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Finds the source matching a key, fetches info for an indexed entry, and combines an axial range test with a normal facing test.
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+
+    Vec3()
+    {
+    }
+
+    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az)
+    {
+    }
+
+    Vec3 operator-(const Vec3& v) const
+    {
+        return Vec3(x - v.x, y - v.y, z - v.z);
+    }
+};
+
+inline float Dot(const Vec3& a, const Vec3& b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+struct SourceInfo
+{
+    int type;
+    Vec3 normal;
+    Vec3 origin;
+    Vec3 axis;
+    float scale;
+    int length;
+    bool fullLength;
+};
+
+class Source
+{
+public:
+    int unknown00;
+    int unknown04;
+    int unknown08;
+    int key;
+
+    bool sub_0044A080(unsigned short id, SourceInfo* info);
+};
+
+struct EntryHeader
+{
+    unsigned short unknown00;
+    unsigned short unknown02;
+    unsigned short unknown04;
+    unsigned short id : 13;
+    unsigned short extra : 3;
+};
+
+struct WideEntry
+{
+    EntryHeader header;
+    int unknown08;
+    int unknown0C;
+};
+
+struct EntryTable
+{
+    int unknown00;
+    int unknown04;
+    int unknown08;
+    int unknown0C;
+    union
+    {
+        EntryHeader* narrowEntries;
+        WideEntry* wideEntries;
+    };
+    int unknown14;
+    bool isWide;
+};
+
+struct EntryOwner
+{
+    int unknown00[7];
+    EntryTable* table;
+};
+
+extern Source* DAT_0080FC44[4];
+extern float DAT_0072F994;
+
+bool sub_0044E9D0(const Vec3* point, const Vec3* normal, int key, const EntryOwner* owner, unsigned short index)
+{
+    bool result = false;
+
+    for (int i = 0; i < 4; ++i)
+    {
+        Source* source = DAT_0080FC44[i];
+        if (source == 0 || source->key != key)
+            continue;
+
+        const EntryTable* table = owner->table;
+        const EntryHeader* entry;
+        if (table->isWide)
+            entry = &table->wideEntries[index].header;
+        else
+            entry = &table->narrowEntries[index];
+
+        unsigned short id = entry->id;
+        if (id != 0xFFFF)
+        {
+            SourceInfo info;
+            if (source->sub_0044A080(id, &info) && info.type < 14 && info.type > 1)
+            {
+                int length = info.fullLength ? info.length : info.length / 2;
+
+                bool withinLength = Dot(*point - info.origin, info.axis) <= length * info.scale;
+                bool facing = info.normal.x * normal->x + info.normal.y * normal->y + info.normal.z * normal->z > DAT_0072F994;
+
+                if (withinLength)
+                    result = !facing;
+                else
+                    result = facing;
+            }
+        }
+        break;
+    }
+
+    return result;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0044EAF0 (0x0044EAF0, 646 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -216800,7 +217212,126 @@ Class_004B1650::~Class_004B1650()
     delete m_Field2CE0;
 }
 
-// [TODO] 0x004B1770 sub_004B1770 (276 B)
+// ============================================================================
+// [VERIFIED] sub_004B1770 (0x004B1770, 276 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Releases every node in a list back to the pool free stack, detaching and resetting each node's linked entry.
+// ============================================================================
+// bin: pc
+// va: 0x004B1770
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Releases every node in a list back to the pool free stack, detaching and resetting each node's linked entry.
+
+struct ListHead
+{
+    short m_00;
+    short count;
+    short head;
+};
+
+struct ListTable
+{
+    int m_00;
+    ListHead lists[255];
+};
+
+struct PoolNode
+{
+    int m_00;
+    short next;
+    short prev;
+    short slot;
+    short subIndex;
+};
+
+struct PoolEntry
+{
+    int m_00;
+    int m_04;
+    unsigned int m_flags08;
+    unsigned int m_bits0C;
+    unsigned int m_flags10;
+    int m_14;
+};
+
+struct SlotOwner
+{
+    int m_unk000[0x54];
+    int m_150;
+};
+
+struct PoolSlot
+{
+    SlotOwner* owner;
+    short entryBase;
+    short m_06;
+    int m_08[3];
+};
+
+class NodePool
+{
+public:
+    void sub_004AF530(PoolEntry* entry);
+    void sub_004B0860(int mode, PoolEntry* entry, int ownerData, SlotOwner* owner);
+    void sub_004B1770(ListTable* table, int listIndex);
+
+    int m_unk000[4];
+    PoolNode* m_nodes;
+    short m_freeStack[0x37F];
+    short m_freeCount;
+    int m_unk714[0x89];
+    PoolSlot m_slots[255];
+    int m_unk1D24[0x3EB];
+    PoolEntry* m_entries;
+    int m_unk2CD4[0x1E];
+    int m_activeEntries;
+};
+
+void NodePool::sub_004B1770(ListTable* table, int listIndex)
+{
+    ListHead* list = &table->lists[listIndex];
+    int current = list->head;
+
+    while (current != 0x3FF)
+    {
+        PoolNode* node = &m_nodes[current];
+        int slotIndex = node->slot;
+
+        if (slotIndex != 0xFF)
+        {
+            PoolEntry* entry = &m_entries[m_slots[slotIndex].entryBase + node->subIndex];
+
+            if (entry->m_flags08 & 0x04000000)
+            {
+                sub_004AF530(entry);
+            }
+
+            if (entry->m_flags10 & 0x04000000)
+            {
+                SlotOwner* owner = m_slots[slotIndex].owner;
+                if (owner != 0)
+                {
+                    sub_004B0860(0, entry, owner->m_150, owner);
+                }
+            }
+
+            entry->m_flags08 &= 0xF7FFFFFF;
+            entry->m_bits0C = (entry->m_bits0C & 0xFE03FFFF) | 0x3FF;
+            --list->count;
+            --m_activeEntries;
+        }
+
+        --m_freeCount;
+        m_freeStack[m_freeCount] = (short)current;
+
+        current = node->next;
+        node->m_00 = 0;
+        node->prev = 0x3FF;
+        node->next = 0x3FF;
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_004B1890 (0x004B1890, 134 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -280584,7 +281115,175 @@ L_96:
 }
 
 // [TODO] 0x004ECCD0 sub_004ECCD0 (855 B)
-// [TODO] 0x004ED030 sub_004ED030 (301 B)
+// ============================================================================
+// [VERIFIED] sub_004ED030 (0x004ED030, 301 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Unless a global flag is set, updates each child node's link state minimum and flag, then runs per-node virtual update calls.
+// ============================================================================
+// bin: pc
+// va: 0x004ED030
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Unless a global flag is set, updates each child node's link state minimum and flag, then runs per-node virtual update calls.
+
+extern unsigned char DAT_00822af0;
+extern float DAT_0073cc9c;
+extern float DAT_0072f994;
+
+void sub_0063A5D0();
+void sub_00634600();
+void sub_0063BBB0(int arg);
+
+struct NodeState
+{
+    unsigned char unknown_00[0x34];
+    float minValue;                 // 0x34
+    unsigned char unknown_38[0x02];
+    unsigned char flagged;          // 0x3a
+};
+
+struct NodeLink
+{
+    unsigned char unknown_00[0x0c];
+    NodeState* state;               // 0x0c
+};
+
+class Node
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0c();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1c();
+    virtual void vfunc_20(int arg);
+    virtual void vfunc_24();
+    virtual void vfunc_28();
+    virtual void vfunc_2c();
+    virtual void vfunc_30();
+    virtual void vfunc_34();
+    virtual void vfunc_38();
+    virtual void vfunc_3c();
+    virtual void vfunc_40();
+    virtual void vfunc_44();
+    virtual bool vfunc_48();
+    virtual void vfunc_4c();
+    virtual void vfunc_50();
+    virtual void vfunc_54();
+    virtual void vfunc_58();
+    virtual void vfunc_5c();
+    virtual void vfunc_60();
+    virtual void vfunc_64();
+    virtual void vfunc_68();
+    virtual void vfunc_6c();
+    virtual void vfunc_70();
+    virtual void vfunc_74();
+    virtual void vfunc_78();
+    virtual void vfunc_7c();
+    virtual void vfunc_80();
+    virtual void vfunc_84();
+    virtual void vfunc_88();
+    virtual void vfunc_8c();
+    virtual void vfunc_90();
+    virtual void vfunc_94();
+    virtual void vfunc_98();
+    virtual void vfunc_9c();
+    virtual void vfunc_a0();
+    virtual void vfunc_a4();
+    virtual void vfunc_a8();
+    virtual void vfunc_ac();
+    virtual void vfunc_b0();
+    virtual float vfunc_b4();
+    virtual void vfunc_b8();
+    virtual float vfunc_bc();
+
+    void sub_006399D0();
+    void sub_00637650(int arg);
+
+    unsigned char unknown_04[0x1a];
+    unsigned char flags_1e;         // 0x1e
+    unsigned char unknown_1f[0x95];
+    NodeLink* link;                 // 0xb4
+    unsigned char unknown_b8[0x31];
+    unsigned char flags_e9;         // 0xe9
+};
+
+class NodeList
+{
+public:
+    unsigned char unknown_00[0x30];
+    Node** nodes;                   // 0x30
+    unsigned char unknown_34[0x04];
+    short count;                    // 0x38
+};
+
+class NodeOwner
+{
+public:
+    void sub_004EB1E0(int arg);
+    void sub_004ED030(int arg1, int arg2);
+
+    unsigned char unknown_000[0xb4];
+    NodeList* nodeList;             // 0xb4
+    unsigned char unknown_0b8[0x2f5];
+    unsigned char nodeCount;        // 0x3ad
+    unsigned char unknown_3ae[0x0e];
+    unsigned char onlyMarkedNodes;  // 0x3bc
+};
+
+void NodeOwner::sub_004ED030(int arg1, int arg2)
+{
+    if (DAT_00822af0 != 0)
+        return;
+
+    sub_0063A5D0();
+    sub_00634600();
+
+    int count = nodeList->count;
+    nodeCount = (unsigned char)count;
+    sub_004EB1E0(arg2);
+
+    for (int i = 0; i < count; ++i)
+    {
+        Node* node = nodeList->nodes[(short)i];
+        if (onlyMarkedNodes != 0 && (node->flags_e9 & 0x10) == 0)
+            continue;
+
+        NodeLink* link = node->link;
+        float primary = node->vfunc_bc();
+        float value = node->vfunc_b4();
+
+        float magnitude = value;
+        *(unsigned int*)&magnitude &= 0x7fffffffu;
+
+        NodeState* state = link->state;
+        if (magnitude <= DAT_0073cc9c)
+            state->flagged = 1;
+        else if (primary > DAT_0072f994)
+            value = value * value;
+        else
+            state->flagged = 1;
+
+        if (value < state->minValue)
+            state->minValue = value;
+
+        if (node->vfunc_48())
+            continue;
+
+        node->sub_006399D0();
+        if ((node->flags_1e & 1) != 0)
+            continue;
+
+        node->sub_00637650(0);
+        node->vfunc_20(arg1);
+    }
+
+    sub_0063BBB0(arg1);
+}
+
 // ============================================================================
 // [VERIFIED] sub_004ED160 (0x004ED160, 121 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -532264,7 +532963,183 @@ void __cdecl sub_005ACB40(int arg0) {
 }
 
 // [TODO] 0x005ACB60 sub_005ACB60 (215 B)
-// [TODO] 0x005ACC40 sub_005ACC40 (292 B)
+// ============================================================================
+// [VERIFIED] sub_005ACC40 (0x005ACC40, 292 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Binds a table entry's FEP3 object by name; hides it if immediate, else on state 2 shows it once, starts its effect, sets state 6.
+// ============================================================================
+// bin: pc
+// va: 0x005ACC40
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Binds a table entry's FEP3 object by name; hides it if immediate, else on state 2 shows it once, starts its effect, sets state 6.
+
+struct TableEntry
+{
+    int field_00;
+    const char* m_name;
+    int field_08;
+    int m_state;
+    int field_10;
+    int field_14;
+};
+
+class EffectNodeController
+{
+public:
+    void sub_00699480(float value);
+    void sub_0067DD30(float value);
+};
+
+struct NodeHolder
+{
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+    int field_30;
+    void* m_node;
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+    virtual void VirtualSlot01();
+    virtual void VirtualSlot02();
+    virtual void VirtualSlot03();
+    virtual void VirtualSlot04();
+    virtual void VirtualSlot05();
+    virtual void VirtualSlot06();
+    virtual void VirtualSlot07();
+    virtual void VirtualSlot08();
+    virtual void VirtualSlot09();
+    virtual void VirtualSlot10();
+    virtual void VirtualSlot11();
+    virtual void VirtualSlot12();
+    virtual void VirtualSlot13();
+    virtual void VirtualSlot14();
+    virtual void VirtualSlot15();
+    virtual void VirtualSlot16();
+    virtual void SetVisible(bool visible);
+    virtual void VirtualSlot18();
+    virtual void VirtualSlot19();
+    virtual void VirtualSlot20();
+    virtual void VirtualSlot21();
+    virtual void VirtualSlot22();
+    virtual void VirtualSlot23();
+    virtual void VirtualSlot24();
+    virtual void VirtualSlot25();
+    virtual void VirtualSlot26();
+    virtual void VirtualSlot27();
+    virtual void VirtualSlot28();
+    virtual void SetAlpha(int alpha);
+
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    NodeHolder* m_holder;
+    int field_30;
+    int field_34;
+    unsigned char field_38;
+    unsigned char m_flags;
+};
+
+class FEP3Object : public ScriptObject
+{
+public:
+    void sub_00438930(void* context, const char* name, const char* text1, const char* text2, int arg4, int arg5);
+};
+
+class EntryBinding
+{
+public:
+    void sub_005ACC40(void* context, bool immediate);
+
+    FEP3Object* m_object;
+    int m_index;
+};
+
+extern const char DAT_0074F818[];
+extern const char DAT_0074F810[];
+extern const char DAT_00736224[];
+extern const char DAT_0074F300[];
+
+extern unsigned char DAT_007B8C70[];
+extern unsigned char DAT_007BD914[];
+extern unsigned char DAT_007BD8D4[];
+extern unsigned char DAT_007BD8F0[];
+
+TableEntry* sub_005AC110(int* outCount);
+void sub_006DF640(char* dest, const char* src, int size);
+void sub_006DEA00(char* dest, const char* src, int size);
+void* sub_00438F20(const char* name);
+void* sub_007027CC(void* object, int vfDelta, void* sourceType, void* targetType, int isReference);
+
+void EntryBinding::sub_005ACC40(void* context, bool immediate)
+{
+    int index = m_index;
+    int count;
+    char path[64];
+
+    TableEntry* entry = &sub_005AC110(&count)[index];
+
+    sub_006DF640(path, DAT_0074F818, sizeof(path));
+    sub_006DEA00(path, entry->m_name, sizeof(path));
+    sub_006DEA00(path, DAT_0074F810, sizeof(path));
+
+    m_object = static_cast<FEP3Object*>(
+        sub_007027CC(sub_00438F20(path), 0, DAT_007B8C70, DAT_007BD914, 0));
+
+    if (immediate)
+    {
+        m_object->SetVisible(false);
+        return;
+    }
+
+    if (entry->m_state == 2 && (m_object->m_flags & 1) == 0)
+    {
+        m_object->sub_00438930(context, entry->m_name, DAT_00736224, DAT_0074F300, 0, 0);
+        m_object->m_flags |= 1;
+        m_object->SetVisible(true);
+        m_object->SetAlpha(0xFF);
+
+        FEP3Object* object = m_object;
+        void* node;
+        if (object->m_holder != 0)
+        {
+            node = object->m_holder->m_node;
+        }
+        else
+        {
+            node = 0;
+        }
+
+        EffectNodeController* controller = static_cast<EffectNodeController*>(
+            sub_007027CC(node, 0, DAT_007BD8D4, DAT_007BD8F0, 0));
+
+        controller->sub_00699480(7500.0f);
+        controller->sub_0067DD30(5.0f);
+
+        entry->m_state = 6;
+    }
+}
+
 // [TODO] 0x005ACD70 sub_005ACD70 (124 B)
 // ============================================================================
 // [VERIFIED] sub_005ACDF0 (0x005ACDF0, 158 B)
@@ -798215,7 +799090,177 @@ pure3d::d3dContext_Colour pure3d::d3dContext::sub_00659430()
     return m_Field154->m_Field3E4;
 }
 
-// [TODO] 0x00659450 pure3d::d3dContext::vfunc_45 (303 B)
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_45 (0x00659450, 303 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Fills one of eight cached light slots from a descriptor, derives float RGB and integer luminance, then forwards to a light update virtual.
+// ============================================================================
+// bin: pc
+// va: 0x00659450
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Fills one of eight cached light slots from a descriptor, derives float RGB and integer luminance, then forwards to a light update virtual.
+
+namespace pure3d
+{
+
+struct Colour
+{
+    unsigned int argb;
+
+    int Red() const
+    {
+        return (int)((argb >> 16) & 0xff);
+    }
+
+    int Green() const
+    {
+        return (int)((argb >> 8) & 0xff);
+    }
+
+    int Blue() const
+    {
+        return (int)(argb & 0xff);
+    }
+
+    // Weighted brightness: (76*R + 149*G + 29*B) / 256 per channel,
+    // with each weight built from shifts and subtractions.
+    int Luminance() const
+    {
+        int r = Red();
+        int g = Green();
+        int b = Blue();
+
+        int r76  = ((r * 20) - r) << 2;
+        int g149 = (((g << 4) - g) * 10) - g;
+        int b29  = (((b << 4) - b) << 1) - b;
+
+        return (r76 >> 8) + (g149 >> 8) + (b29 >> 8);
+    }
+};
+
+struct LightDescriptor
+{
+    unsigned char type;          // 0x00
+    int           mode;          // 0x04
+    unsigned int  colour;        // 0x08
+    float         position[3];   // 0x0C
+    float         direction[3];  // 0x18
+    float         params[6];     // 0x24
+    float         extra;         // 0x3C
+};
+
+struct LightSlot
+{
+    float         position[4];   // 0x00
+    float         unused_10[4];  // 0x10
+    float         direction[4];  // 0x20
+    float         unused_30[4];  // 0x30
+    float         red;           // 0x40
+    float         green;         // 0x44
+    float         blue;          // 0x48
+    float         unused_4c;     // 0x4C
+    float         luminance;     // 0x50
+    float         extra;         // 0x54
+    float         params[6];     // 0x58
+    int           mode;          // 0x70
+    Colour        colour;        // 0x74
+    unsigned char type;          // 0x78
+};
+
+// Each slot occupies 31 dwords; the slot table follows a one dword header.
+struct LightState
+{
+    unsigned int header;
+    unsigned int slotWords[8 * 31];
+};
+
+class d3dContext
+{
+public:
+    virtual void vfunc_0();   virtual void vfunc_1();   virtual void vfunc_2();   virtual void vfunc_3();
+    virtual void vfunc_4();   virtual void vfunc_5();   virtual void vfunc_6();   virtual void vfunc_7();
+    virtual void vfunc_8();   virtual void vfunc_9();   virtual void vfunc_10();  virtual void vfunc_11();
+    virtual void vfunc_12();  virtual void vfunc_13();  virtual void vfunc_14();  virtual void vfunc_15();
+    virtual void vfunc_16();  virtual void vfunc_17();  virtual void vfunc_18();  virtual void vfunc_19();
+    virtual void vfunc_20();  virtual void vfunc_21();  virtual void vfunc_22();  virtual void vfunc_23();
+    virtual void vfunc_24();  virtual void vfunc_25();  virtual void vfunc_26();  virtual void vfunc_27();
+    virtual void vfunc_28();  virtual void vfunc_29();  virtual void vfunc_30();  virtual void vfunc_31();
+    virtual void vfunc_32();  virtual void vfunc_33();  virtual void vfunc_34();  virtual void vfunc_35();
+    virtual void vfunc_36();  virtual void vfunc_37();  virtual void vfunc_38();  virtual void vfunc_39();
+    virtual void vfunc_40();  virtual void vfunc_41();  virtual void vfunc_42();  virtual void vfunc_43();
+    virtual void vfunc_44();
+    virtual void vfunc_45(int index, const LightDescriptor* desc, int param);
+    virtual void vfunc_46();  virtual void vfunc_47();  virtual void vfunc_48();  virtual void vfunc_49();
+    virtual void vfunc_50();  virtual void vfunc_51();  virtual void vfunc_52();  virtual void vfunc_53();
+    virtual void vfunc_54();  virtual void vfunc_55();  virtual void vfunc_56();  virtual void vfunc_57();
+    virtual void vfunc_58();  virtual void vfunc_59();  virtual void vfunc_60();  virtual void vfunc_61();
+    virtual void vfunc_62();  virtual void vfunc_63();  virtual void vfunc_64();  virtual void vfunc_65();
+    virtual void vfunc_66();  virtual void vfunc_67();  virtual void vfunc_68();  virtual void vfunc_69();
+    virtual void vfunc_70();  virtual void vfunc_71();  virtual void vfunc_72();  virtual void vfunc_73();
+    virtual void vfunc_74();  virtual void vfunc_75();  virtual void vfunc_76();  virtual void vfunc_77();
+    virtual void vfunc_78();  virtual void vfunc_79();  virtual void vfunc_80();  virtual void vfunc_81();
+    virtual void vfunc_82();  virtual void vfunc_83();  virtual void vfunc_84();  virtual void vfunc_85();
+    virtual void vfunc_86();  virtual void vfunc_87();  virtual void vfunc_88();  virtual void vfunc_89();
+    virtual void vfunc_90();  virtual void vfunc_91();  virtual void vfunc_92();  virtual void vfunc_93();
+    virtual void vfunc_94();  virtual void vfunc_95();  virtual void vfunc_96();  virtual void vfunc_97();
+    virtual void vfunc_98();  virtual void vfunc_99();  virtual void vfunc_100(); virtual void vfunc_101();
+    virtual void vfunc_102(); virtual void vfunc_103(); virtual void vfunc_104(); virtual void vfunc_105();
+    virtual void vfunc_106(); virtual void vfunc_107(); virtual void vfunc_108(); virtual void vfunc_109();
+    virtual void vfunc_110(); virtual void vfunc_111(); virtual void vfunc_112(); virtual void vfunc_113();
+    virtual void vfunc_114(); virtual void vfunc_115(); virtual void vfunc_116(); virtual void vfunc_117();
+    virtual void vfunc_118(); virtual void vfunc_119(); virtual void vfunc_120(); virtual void vfunc_121();
+    virtual void vfunc_122(); virtual void vfunc_123(); virtual void vfunc_124(); virtual void vfunc_125();
+    virtual void vfunc_126(); virtual void vfunc_127(); virtual void vfunc_128(); virtual void vfunc_129();
+    virtual void vfunc_130();
+    virtual void vfunc_131(int index, int param);
+
+    unsigned char field_004[0x150];
+    LightState*   lightState;    // 0x154
+};
+
+void d3dContext::vfunc_45(int index, const LightDescriptor* desc, int param)
+{
+    if (index >= 8)
+        return;
+
+    int wordOffset = (index << 5) - index;
+    LightSlot* slot = reinterpret_cast<LightSlot*>(&lightState->slotWords[wordOffset]);
+
+    slot->type         = desc->type;
+    slot->mode         = desc->mode;
+    slot->colour.argb  = desc->colour;
+
+    slot->red   = (float)(int)((slot->colour.argb >> 16) & 0xff);
+    slot->green = (float)(int)((slot->colour.argb >> 8) & 0xff);
+    slot->blue  = (float)(int)(slot->colour.argb & 0xff);
+
+    slot->luminance = (float)slot->colour.Luminance();
+
+    slot->position[0] = desc->position[0];
+    slot->position[1] = desc->position[1];
+    slot->position[2] = desc->position[2];
+    slot->position[3] = 1.0f;
+
+    slot->direction[0] = desc->direction[0];
+    slot->direction[1] = desc->direction[1];
+    slot->direction[2] = desc->direction[2];
+    slot->direction[3] = 0.0f;
+
+    slot->params[0] = desc->params[0];
+    slot->params[1] = desc->params[1];
+    slot->params[2] = desc->params[2];
+    slot->params[3] = desc->params[3];
+    slot->params[4] = desc->params[4];
+    slot->params[5] = desc->params[5];
+
+    slot->extra = desc->extra;
+
+    vfunc_131(index, param);
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::d3dContext::vfunc_46 (0x00659580, 59 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
