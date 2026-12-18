@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_RecognizeTony.cpp (5 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_RecognizeTony.cpp (6 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 5 of 6 functions matched (83.33%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 6 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -81,6 +79,45 @@ int AITask_RecognizeTony::vfunc_47()
 {
     static int id = sub_004920B0("gAITW_RecognizeAndGreetTony", 0);
     return id;
+}
+
+// ============================================================================
+// [VERIFIED] AITask_RecognizeTony::vfunc_48 (0x00535B70, 295 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds a located 0.15 action and a named 1000-valued action at refreshed coordinates, then returns their combined result.
+// ============================================================================
+// bin: pc
+// va: 0x00535B70
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00533850 by dnb4ever.
+// what: Builds a located 0.15 action and a named 1000-valued action at refreshed coordinates, then returns their combined result.
+
+extern "C" char DAT_00743054[];
+extern "C" char DAT_00744380[];
+struct Global{char pad[0x10];int handle;};
+extern "C" Global*DAT_00825A78;
+struct Class_006EBBD0{int data[3];~Class_006EBBD0();};
+struct Root:Class_006EBBD0{int x;Class_006EBBD0 b;char pad[12];int y;};
+Root __cdecl sub_0049BBA0(const char*);
+extern "C" float __cdecl sub_005709E0();
+struct Loc{int value,xyz[3],callback;void sub_004015D0();};
+struct Builder{
+ int sub_0052AD00(Loc*,float,float);
+ int sub_0052B210(const Root&,const char*,int,int);
+ int sub_00529F10(Loc*,float,int);
+ int sub_00529590(int,int);
+};
+struct LocOf:Loc{LocOf(int v){value=v;callback=0;sub_004015D0();}operator Loc*(){return this;}};
+struct Name{char text[36];Name(const char*s){int i=0;char c;do{c=s[i];text[i]=c;i++;}while(c);}operator const char*()const{return text;}};
+struct AITask_RecognizeTony{int vfunc_48(Builder*);};
+int AITask_RecognizeTony::vfunc_48(Builder*b){
+ int h=DAT_00825A78->handle;
+ int a=b->sub_0052AD00(LocOf(h),0.15f,sub_005709E0());
+ Root root=sub_0049BBA0(Name(DAT_00744380));
+ root.y=1;
+ int t=b->sub_0052B210(root,DAT_00743054,1000,0);
+ int u=b->sub_00529F10(LocOf(h),sub_005709E0(),t);
+ return b->sub_00529590(a,u);
 }
 
 // ============================================================================

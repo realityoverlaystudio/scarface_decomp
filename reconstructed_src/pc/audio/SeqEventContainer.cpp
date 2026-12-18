@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/SeqEventContainer.cpp (3 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/SeqEventContainer.cpp (4 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 4 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -46,6 +44,52 @@ bool Obj::sub_006F5A60(int a) {
         m_08.sub_006F15D0(p + 1);
     }
     return true;
+}
+
+// ============================================================================
+// [VERIFIED] audio::SeqEventContainer::vfunc_01 (0x006F5AC0, 173 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Writes the child list count, then each child's descriptor name and the child itself, returning false if any write fails.
+// ============================================================================
+// bin: pc
+// va: 0x006F5AC0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 006ED5C0 by dnb4ever.
+// what: Writes the child list count, then each child's descriptor name and the child itself, returning false if any write fails.
+
+struct Class_006EB9B0{
+ int data[3];
+ Class_006EB9B0(const Class_006EB9B0&);
+ void sub_006EBBD0();
+};
+extern "C" bool __cdecl sub_006F33F0(int,int);
+extern "C" bool __cdecl sub_006ECBD0(int,const Class_006EB9B0&);
+struct Desc{char pad[0x20];Class_006EB9B0 name;};
+struct Link{Link*next;int sub_006F2C70();};
+namespace audio{
+struct SeqEvent{
+ virtual void vfunc_00();
+ virtual bool vfunc_01(int);
+ virtual void vfunc_02();
+ virtual Desc*vfunc_03();
+};
+struct SeqEventNode:SeqEvent,Link{};
+inline SeqEventNode*fromLink(Link*k){SeqEventNode*r;if(k)r=static_cast<SeqEventNode*>(k);else r=0;return r;}
+struct SeqEventContainer:SeqEventNode{
+ Link list;
+ virtual bool vfunc_01(int);
+};
+bool SeqEventContainer::vfunc_01(int a){
+ Link*l=&list;
+ if(!sub_006F33F0(a,l->sub_006F2C70()))return false;
+ for(SeqEventNode*p=fromLink(l->next);p;p=fromLink(p->next)){
+  Class_006EB9B0 name(p->vfunc_03()->name);
+  bool ok=sub_006ECBD0(a,name)&&p->vfunc_01(a);
+  name.sub_006EBBD0();
+  if(!ok)return false;
+ }
+ return true;
+}
 }
 
 // ============================================================================
