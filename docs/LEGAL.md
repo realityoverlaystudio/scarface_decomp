@@ -38,7 +38,10 @@ libraries. The corresponding source of this project itself must still be provide
 
 ## Not affiliated
 
-This is an independent, non-commercial community project. It is not affiliated with, endorsed by or
+This free, independent project accepts contributions from the community. Optional Ko-fi tips go
+directly to RRutherrfordd (Founder) to help cover development costs. Tips grant no special access.
+
+The project is not affiliated with, endorsed by or
 sponsored by the game's developer, publishers or rights holders. All names and trademarks belong to
 their respective owners.
 
