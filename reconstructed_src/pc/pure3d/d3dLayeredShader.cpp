@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dLayeredShader.cpp (9 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dLayeredShader.cpp (10 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 9 of 11 functions matched (81.82%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 10 of 11 functions matched (90.91%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -413,5 +413,194 @@ d3dLayeredShader* d3dLayeredShader::vfunc_03(int flags)
     return this;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dLayeredShader::vfunc_25 (0x00706340, 743 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Uploads matrices and constants to the vertex shader, then binds one of two pixel shaders and sets a scaled blend constant for the first.
+// ============================================================================
+// bin: pc
+// va: 0x00706340
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 00707B30 by dnb4ever.
+// what: Uploads matrices and constants to the vertex shader, then binds one of two pixel shaders and sets a scaled blend constant for the first.
+
+extern "C" float DAT_007EC488, DAT_007EC48C, DAT_007EC490, DAT_007EC49C, DAT_007EC4F4;
+extern "C" void* DAT_0085D748;
+extern "C" void* DAT_0085D74C;
+
+struct Matrix {
+    float m[16];
+    void sub_006614D0(const Matrix&, const Matrix&);
+    void sub_00661650(const Matrix&, const Matrix&);
+    void sub_00660F00();
+};
+
+struct Vec { float x, y, z, w; };
+
+struct Device {
+    virtual void __stdcall v0(); virtual void __stdcall v1(); virtual void __stdcall v2(); virtual void __stdcall v3();
+    virtual void __stdcall v4(); virtual void __stdcall v5(); virtual void __stdcall v6(); virtual void __stdcall v7();
+    virtual void __stdcall v8(); virtual void __stdcall v9(); virtual void __stdcall v10(); virtual void __stdcall v11();
+    virtual void __stdcall v12(); virtual void __stdcall v13(); virtual void __stdcall v14(); virtual void __stdcall v15();
+    virtual void __stdcall v16(); virtual void __stdcall v17(); virtual void __stdcall v18(); virtual void __stdcall v19();
+    virtual void __stdcall v20(); virtual void __stdcall v21(); virtual void __stdcall v22(); virtual void __stdcall v23();
+    virtual void __stdcall v24(); virtual void __stdcall v25(); virtual void __stdcall v26(); virtual void __stdcall v27();
+    virtual void __stdcall v28(); virtual void __stdcall v29(); virtual void __stdcall v30(); virtual void __stdcall v31();
+    virtual void __stdcall v32(); virtual void __stdcall v33(); virtual void __stdcall v34(); virtual void __stdcall v35();
+    virtual void __stdcall v36(); virtual void __stdcall v37(); virtual void __stdcall v38(); virtual void __stdcall v39();
+    virtual void __stdcall v40(); virtual void __stdcall v41(); virtual void __stdcall v42(); virtual void __stdcall v43();
+    virtual void __stdcall v44();
+    virtual int __stdcall getTransform(int, Matrix*);
+    virtual void __stdcall v46(); virtual void __stdcall v47(); virtual void __stdcall v48(); virtual void __stdcall v49();
+    virtual void __stdcall v50(); virtual void __stdcall v51(); virtual void __stdcall v52(); virtual void __stdcall v53();
+    virtual void __stdcall v54(); virtual void __stdcall v55(); virtual void __stdcall v56(); virtual void __stdcall v57();
+    virtual void __stdcall v58(); virtual void __stdcall v59(); virtual void __stdcall v60(); virtual void __stdcall v61();
+    virtual void __stdcall v62(); virtual void __stdcall v63(); virtual void __stdcall v64(); virtual void __stdcall v65();
+    virtual void __stdcall v66(); virtual void __stdcall v67(); virtual void __stdcall v68(); virtual void __stdcall v69();
+    virtual void __stdcall v70(); virtual void __stdcall v71(); virtual void __stdcall v72(); virtual void __stdcall v73();
+    virtual void __stdcall v74(); virtual void __stdcall v75(); virtual void __stdcall v76(); virtual void __stdcall v77();
+    virtual void __stdcall v78(); virtual void __stdcall v79(); virtual void __stdcall v80(); virtual void __stdcall v81();
+    virtual void __stdcall v82(); virtual void __stdcall v83(); virtual void __stdcall v84(); virtual void __stdcall v85();
+    virtual void __stdcall v86(); virtual void __stdcall v87(); virtual void __stdcall v88(); virtual void __stdcall v89();
+    virtual void __stdcall v90(); virtual void __stdcall v91(); virtual void __stdcall v92(); virtual void __stdcall v93();
+    virtual int __stdcall setVertexConstant(int, const void*, int);
+    virtual void __stdcall v95(); virtual void __stdcall v96(); virtual void __stdcall v97(); virtual void __stdcall v98();
+    virtual void __stdcall v99(); virtual void __stdcall v100(); virtual void __stdcall v101(); virtual void __stdcall v102();
+    virtual void __stdcall v103(); virtual void __stdcall v104(); virtual void __stdcall v105(); virtual void __stdcall v106();
+    virtual int __stdcall setPixelShader(void*);
+    virtual void __stdcall v108();
+    virtual int __stdcall setPixelConstant(int, const void*, int);
+};
+
+struct Holder {
+    char field_00[16];
+    Device* dev;
+};
+
+struct Renderer {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
+    virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();
+    virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
+    virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
+    virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void v41();
+    virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
+    virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51(); virtual void v52(); virtual void v53();
+    virtual void v54(); virtual void v55(); virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59();
+    virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63(); virtual void v64(); virtual void v65();
+    virtual void v66(); virtual void v67(); virtual void v68(); virtual void v69(); virtual void v70(); virtual void v71();
+    virtual void v72(); virtual void v73(); virtual void v74(); virtual void v75(); virtual void v76(); virtual void v77();
+    virtual void v78(); virtual void v79(); virtual void v80(); virtual void v81(); virtual void v82(); virtual void v83();
+    virtual void v84(); virtual void v85(); virtual void v86(); virtual void v87(); virtual void v88();
+    virtual void getValues(float*, float*, float*);
+    virtual void v90();
+    virtual unsigned getValue();
+    virtual void v92(); virtual void v93(); virtual void v94(); virtual void v95(); virtual void v96(); virtual void v97();
+    virtual void v98(); virtual void v99(); virtual void v100(); virtual void v101(); virtual void v102(); virtual void v103();
+    virtual void v104(); virtual void v105(); virtual void v106();
+    virtual bool getFlag();
+    virtual void v108(); virtual void v109(); virtual void v110(); virtual void v111(); virtual void v112(); virtual void v113();
+    virtual const Matrix* getMatrix();
+    char field_04[0x218];
+    Holder* holder;
+};
+
+struct PixelShader {
+    char field_00[4];
+    Device* dev;
+    char field_08[0x114];
+    void* shader;
+    void setShader(void* value) {
+        shader = value;
+        dev->setPixelShader(shader);
+    }
+};
+
+inline float absolute(float value) {
+    *(unsigned*)&value &= 0x7fffffff;
+    return value;
+}
+
+namespace pure3d {
+struct d3dLayeredShader {
+    char field_00[16];
+    Renderer* renderer;
+    PixelShader* pixelShader;
+    char field_18[0x20];
+    unsigned field_38;
+    char field_3C[12];
+    bool field_48;
+    char field_49[0x4b];
+    bool field_94;
+    bool field_95;
+    void sub_007054B0();
+    void sub_00705FA0();
+    void sub_00705520();
+    void vfunc_25();
+};
+}
+
+void pure3d::d3dLayeredShader::vfunc_25() {
+    Device* dev = renderer->holder->dev;
+    Vec initial;
+    initial.x = 0.0f;
+    initial.y = 0.5f;
+    initial.z = 1.0f;
+    initial.w = 1000.0f;
+    dev->setVertexConstant(0, &initial, 1);
+
+    Matrix world, view, projection;
+    dev->getTransform(0x100, &world);
+    dev->getTransform(2, &view);
+    dev->getTransform(3, &projection);
+    Matrix temp, total;
+    temp.sub_006614D0(world, view);
+    total.sub_00661650(temp, projection);
+    Matrix inverse = total;
+    inverse.sub_00660F00();
+    Matrix invWorld = world;
+    invWorld.sub_00660F00();
+    dev->setVertexConstant(10, &invWorld, 4);
+    dev->setVertexConstant(14, &inverse, 4);
+
+    if (!field_48 && field_94) {
+        sub_007054B0();
+    } else if (!field_48 && field_95) {
+        sub_00705FA0();
+    } else if (!field_48) {
+        Vec scale;
+        scale.x = DAT_007EC488 * DAT_007EC49C;
+        scale.y = DAT_007EC48C * DAT_007EC49C;
+        scale.z = DAT_007EC490 * DAT_007EC49C;
+        scale.w = 1.0f;
+        dev->setVertexConstant(0x37, &scale, 1);
+    } else {
+        sub_00705520();
+    }
+
+    Matrix special = *renderer->getMatrix();
+    special.sub_00660F00();
+    dev->setVertexConstant(0x33, &special, 4);
+
+    Vec flags;
+    flags.y = renderer->getFlag() ? -1.0f : 0.0f;
+    dev->setVertexConstant(0x32, &flags, 1);
+
+    float first, second, third;
+    renderer->getValues(&first, &second, &third);
+    renderer->getValue();
+
+    if (!field_48) {
+        pixelShader->setShader(DAT_0085D748);
+        Device* device = renderer->holder->dev;
+        Vec blend;
+        blend.w = (255.0f - (float)field_38) * absolute(DAT_007EC4F4) * (1.0f / 255.0f);
+        device->setPixelConstant(0, &blend, 1);
+    } else {
+        pixelShader->setShader(DAT_0085D74C);
+    }
 }
 

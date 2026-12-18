@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dExtWin32Control.cpp (42 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dExtWin32Control.cpp (43 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 42 of 43 functions matched (97.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 43 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -1098,6 +1096,95 @@ void d3dExtWin32Control::vfunc_22()
     m_Field10->vfunc_64(1, 1, 1, 1);
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dExtWin32Control::vfunc_50 (0x0065E2A0, 428 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Uploads the combined device matrices and the queried object's range values as vertex shader constants.
+// ============================================================================
+// bin: pc
+// va: 0x0065E2A0
+// tool: Claude Code (Claude Fable 5.2)
+// how: US PC retail disassembly and verified 0065E080 by dnb4ever.
+// what: Uploads the combined device matrices and the queried object's range values as vertex shader constants.
+
+struct Mat {
+  float m[16];
+  void sub_00660F00();
+  void sub_006614D0(void* a, void* b);
+  void sub_00661650(void* a, void* b);
+};
+extern "C" float DAT_00763ffc;
+extern "C" char DAT_00500006;
+
+#define VT(o, i) ((*(void***)(o))[i])
+typedef void (__stdcall *SA)(void*, unsigned, void*);
+typedef void (__stdcall *SB)(void*, unsigned, void*, unsigned);
+
+#define Z(n) virtual void* s##n();
+struct Hd {
+  Z(0) Z(1) Z(2) Z(3)
+  virtual float s4();
+  virtual float s5();
+};
+struct DevHolder {
+  char pad0[0x10];
+  void* dev10;
+};
+struct Obj1 {
+  Z(0) Z(1) Z(2) Z(3) Z(4) Z(5) Z(6) Z(7) Z(8) Z(9)
+  Z(10) Z(11) Z(12) Z(13) Z(14) Z(15) Z(16) Z(17) Z(18) Z(19)
+  Z(20) Z(21) Z(22) Z(23) Z(24) Z(25) Z(26) Z(27) Z(28) Z(29)
+  Z(30)
+  virtual void s31(void*, void*, void*, void*);
+  Z(32) Z(33) Z(34) Z(35) Z(36) Z(37) Z(38) Z(39) Z(40) Z(41)
+  Z(42) Z(43) Z(44) Z(45) Z(46) Z(47) Z(48) Z(49) Z(50) Z(51)
+  Z(52) Z(53) Z(54) Z(55) Z(56) Z(57) Z(58) Z(59) Z(60) Z(61)
+  Z(62) Z(63) Z(64) Z(65) Z(66) Z(67) Z(68) Z(69) Z(70) Z(71)
+  Z(72) Z(73) Z(74) Z(75) Z(76) Z(77) Z(78) Z(79) Z(80) Z(81)
+  Z(82) Z(83) Z(84) Z(85) Z(86) Z(87) Z(88) Z(89) Z(90) Z(91)
+  Z(92) Z(93) Z(94) Z(95) Z(96) Z(97) Z(98) Z(99)
+  virtual void* s100(unsigned);
+  char pad4[0x218];
+  DevHolder* p21c;
+  void* getDev() { return p21c->dev10; }
+};
+
+namespace pure3d {
+struct d3dExtWin32Control {
+  char pad0[0x10];
+  Obj1* p10;
+  void vfunc_50();
+};
+}
+
+void pure3d::d3dExtWin32Control::vfunc_50() {
+  Mat g, a, f, b, d, c, e;
+  float col[4];
+  float v0, v1;
+  void* dev = p10->getDev();
+  Hd* hnd = (Hd*)p10->s100((unsigned)&DAT_00500006);
+  ((SA)VT(dev, 45))(dev, 0x100, &a);
+  ((SA)VT(dev, 45))(dev, 2, &b);
+  ((SA)VT(dev, 45))(dev, 3, &c);
+  d.sub_006614D0(&a, &b);
+  e.sub_00661650(&d, &c);
+  f = e;
+  f.sub_00660F00();
+  g = a;
+  g.sub_00660F00();
+  p10->s31(&v0, &v1, &v0, &v0);
+  float r = DAT_00763ffc / hnd->s5();
+  col[3] = r; col[2] = r; col[1] = r; col[0] = r;
+  ((SB)VT(dev, 94))(dev, 0x3c, col, 1);
+  r = hnd->s4();
+  col[3] = r; col[2] = r; col[1] = r; col[0] = r;
+  ((SB)VT(dev, 94))(dev, 0x3d, col, 1);
+  col[3] = 0; col[1] = 0; col[0] = 0; col[2] = 0.01f;
+  ((SB)VT(dev, 94))(dev, 0x3e, col, 1);
+  ((SB)VT(dev, 94))(dev, 0xa, &g, 4);
+  ((SB)VT(dev, 94))(dev, 0xe, &f, 4);
 }
 
 // ============================================================================

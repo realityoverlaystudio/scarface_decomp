@@ -5,8 +5,85 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-17T14:54:04Z</updated>
+  <updated>2026-12-18T04:50:13Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_007073B0 (PC, 1319 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x007073B0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x007073B0</id>
+    <updated>2026-12-18T04:50:13Z</updated>
+    <summary>Uploads light directions, ambient and diffuse shader constants, then a faded tint vector, sending a grey fade colour when flagged. 0x007073B0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::d3dLayeredShader::vfunc_25 (PC, 743 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00706340"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00706340</id>
+    <updated>2026-12-18T04:50:13Z</updated>
+    <summary>Uploads matrices and constants to the vertex shader, then binds one of two pixel shaders and sets a scaled blend constant for the first. 0x00706340 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_006FCD10 (PC, 602 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006FCD10"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006FCD10</id>
+    <updated>2026-12-18T04:50:12Z</updated>
+    <summary>Updates six peak magnitudes and downmixes six float input streams into clamped, scaled 16-bit stereo output samples. 0x006FCD10 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>audio::Mix::vfunc_07 (PC, 158 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006F6210"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006F6210</id>
+    <updated>2026-12-18T04:50:11Z</updated>
+    <summary>Writes a mix's version, two fields and entry count to a stream, then saves each listed entry, stopping on the first failure. 0x006F6210 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>pure3d::d3dExtWin32Control::vfunc_50 (PC, 428 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0065E2A0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0065E2A0</id>
+    <updated>2026-12-18T04:50:11Z</updated>
+    <summary>Uploads the combined device matrices and the queried object's range values as vertex shader constants. 0x0065E2A0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00638790 (PC, 432 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00638790"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00638790</id>
+    <updated>2026-12-18T04:50:10Z</updated>
+    <summary>Creates a scaled effect at a rotated offset, returning null if inactive or applying boosted owner velocity and returning it. 0x00638790 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_005F9670 (PC, 292 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005F9670"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F9670</id>
+    <updated>2026-12-18T04:50:10Z</updated>
+    <summary>Adjusts a single item selection to the requested count, then counts it when selected with clear low state bits. 0x005F9670 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_005C9F20 (PC, 579 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005C9F20"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005C9F20</id>
+    <updated>2026-12-18T04:50:09Z</updated>
+    <summary>Compares two service balances, updates the signed-difference labels and target display, and hands off any pending service amount. 0x005C9F20 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00573630 (PC, 204 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00573630"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00573630</id>
+    <updated>2026-12-18T04:50:09Z</updated>
+    <summary>Clears two named inventory values and refills each from the sum of its two source counts, skipping unresolved or duplicate names. 0x00573630 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00531770 (PC, 299 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00531770"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00531770</id>
+    <updated>2026-12-18T04:50:08Z</updated>
+    <summary>Clears the object's fields and reserves two arrays of four-byte entries on the default heap, one of three and one of a globally set count. 0x00531770 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00459120 (PC, 190 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00459120"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00459120</id>
+    <updated>2026-12-18T04:50:07Z</updated>
+    <summary>For each node in the indexed list, installs its transform, stores the transformed center's depth, and restores device state. 0x00459120 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>audio::Sequence::vfunc_06 (PC, 110 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006EDA30"/>
@@ -279,82 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00705520</id>
     <updated>2026-12-17T07:50:36Z</updated>
     <summary>Uploads the layered shader's constants to the graphics device: four fixed vectors, the grey level, the scaled ambient light, the render colour, and the transfor 0x00705520 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::d3dReflShader::vfunc_14 (PC, 156 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00704B40"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00704B40</id>
-    <updated>2026-12-17T07:50:35Z</updated>
-    <summary>Applies the reflection shader's render states: tells the context to use mode 2, sets three device render states from the shader's values, clears one state once 0x00704B40 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006E8B80 (PC, 599 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006E8B80"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006E8B80</id>
-    <updated>2026-12-17T07:50:33Z</updated>
-    <summary>Restores red-black tree balance after a deletion (byte colours) using recolouring and rotations, finishing with a black node. 0x006E8B80 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006DFB40 (PC, 370 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006DFB40"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006DFB40</id>
-    <updated>2026-12-17T07:50:32Z</updated>
-    <summary>Resolves a parsed resource name, optionally loads a missing resource, then allocates and constructs a file object on it with the selected name part and the call 0x006DFB40 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006D6CB0 (PC, 616 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D6CB0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D6CB0</id>
-    <updated>2026-12-17T07:50:31Z</updated>
-    <summary>Tests a ray (origin in EDI, direction in ESI) against the triangle whose three vertex pointers EDX gives, from either side, and writes the hit distance when the 0x006D6CB0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006D1380 (PC, 376 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D1380"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D1380</id>
-    <updated>2026-12-17T07:50:30Z</updated>
-    <summary>Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set. 0x006D1380 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006D11E0 (PC, 407 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006D11E0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006D11E0</id>
-    <updated>2026-12-17T07:50:29Z</updated>
-    <summary>Generates contacts for selected elements and transforms new contacts to world space when the holder's flag is set. 0x006D11E0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006C5BD0 (PC, 194 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006C5BD0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006C5BD0</id>
-    <updated>2026-12-17T07:50:28Z</updated>
-    <summary>Marks the state dirty, forwards each valid indexed matrix of the input to its mapped identifier (combined with an optional transform), then refreshes the table. 0x006C5BD0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006ACA60 (PC, 254 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006ACA60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006ACA60</id>
-    <updated>2026-12-17T07:50:27Z</updated>
-    <summary>Copies a particle sphere generator: its fields and name, a new pointer array of the same size, and shared references to the source's objects. 0x006ACA60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006AC860 (PC, 290 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006AC860"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006AC860</id>
-    <updated>2026-12-17T07:50:26Z</updated>
-    <summary>Copies a particle plane generator: its fields and name, a new pointer array of the same size, and shared references to the source's objects. 0x006AC860 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006AB020 (PC, 241 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006AB020"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006AB020</id>
-    <updated>2026-12-17T07:50:25Z</updated>
-    <summary>0x006AB020 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006AAE60 (PC, 241 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006AAE60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006AAE60</id>
-    <updated>2026-12-17T07:50:24Z</updated>
-    <summary>Interpolates two curves, updates a particle's vertical accumulator and position, then moves the position into the emitter's space, transforms it by the emitter' 0x006AAE60 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
