@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/d3dPrimBufferStream.cpp (17 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, audio/d3dPrimBufferStream.cpp (18 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 17 of 18 functions matched (94.44%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 18 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -116,6 +114,82 @@ void d3dPrimBufferStream::vfunc_00(int a1, int a2, int a3)
     *(int*)(m_Field24 + 4) = a2;
     *(int*)(m_Field24 + 8) = a3;
     sub_007037B0();
+}
+
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dPrimBufferStream::vfunc_01 (0x007040A0, 263 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets vertex normal; packs normalized x,y,z into an 11:11:10 dword if a packed normal stream exists, else stores three floats.
+// ============================================================================
+// bin: pc
+// va: 0x007040A0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets vertex normal; packs normalized x,y,z into an 11:11:10 dword if a packed normal stream exists, else stores three floats.
+
+extern "C" double __cdecl sqrt(double value);
+
+extern float DAT_00763FFC;
+extern float DAT_00774940;
+extern float DAT_00774944;
+
+namespace pure3d
+{
+
+class d3dPrimBufferStream
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01(float x, float y, float z);
+
+    void sub_00703DE0();
+
+    unsigned int  m_unk04;
+    unsigned int  m_unk08;
+    unsigned int  m_unk0C;
+    unsigned int  m_unk10;
+    unsigned int  m_unk14;
+    unsigned int  m_unk18;
+    unsigned int  m_unk1C;
+    unsigned int  m_unk20;
+    unsigned int  m_unk24;
+    float*        m_normal;
+    unsigned int* m_packedNormal;
+};
+
+void d3dPrimBufferStream::vfunc_01(float x, float y, float z)
+{
+    sub_00703DE0();
+
+    if (m_packedNormal != 0)
+    {
+        float length = (float)sqrt(x * x + y * y + z * z);
+        float scale = DAT_00763FFC / (length * DAT_00774944);
+
+        float ny = y * scale;
+        int yBits = (int)(ny * DAT_00774940) >> 21;
+
+        float nz = z * scale;
+        int zBits = (int)(nz * DAT_00774940) >> 22;
+
+        float nx = x * scale;
+        int xBits = (int)(nx * DAT_00774940) >> 21;
+
+        unsigned int packed = (unsigned int)(yBits & 0x7ff);
+        packed |= (unsigned int)zBits << 11;
+        packed <<= 11;
+        packed |= (unsigned int)(xBits & 0x7ff);
+
+        *m_packedNormal = packed;
+    }
+    else
+    {
+        m_normal[0] = x;
+        m_normal[1] = y;
+        m_normal[2] = z;
+    }
 }
 
 }
