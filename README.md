@@ -5,6 +5,7 @@
 ![Target](https://img.shields.io/badge/target-PC%201.00.2-c90016?style=flat-square)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/azvrtGBvau)
 [![Reddit](https://img.shields.io/badge/Reddit-r%2FScarfaceTheGame-FF4500?style=flat-square&logo=reddit&logoColor=white)](https://www.reddit.com/r/ScarfaceTheGame/)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-007787?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/rrutherrfordd)
 [![Progress](https://scarface-decomp.pages.dev/badge.svg)](https://scarface-decomp.pages.dev/explore.html)
 
 **Website and live progress: [scarface-decomp.pages.dev](https://scarface-decomp.pages.dev)** ·
