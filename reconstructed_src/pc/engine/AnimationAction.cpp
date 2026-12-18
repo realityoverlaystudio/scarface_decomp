@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AnimationAction.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AnimationAction.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 7 functions matched (57.14%). NOT COMPLETE YET.
-// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 5 of 7 functions matched (71.43%). NOT COMPLETE YET.
+// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -113,6 +113,163 @@ void Foo::fn(float x)
     r = b->s12();
     r->s14(xb);
     self->unk38 = x;
+}
+
+// ============================================================================
+// [VERIFIED] AnimationAction::vfunc_04 (0x004153B0, 195 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reports whether an AnimationAction has finished, optionally requiring a ready actor, and may copy node state into a target flag bit.
+// ============================================================================
+// bin: pc
+// va: 0x004153B0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Reports whether an AnimationAction has finished, optionally requiring a ready actor, and may copy node state into a target flag bit.
+
+struct ActorRecord
+{
+    unsigned char m_unknown_000[0x1AC];
+    int m_field_1ac;
+};
+
+ActorRecord* sub_00443A00(int id);
+
+struct AnimTarget
+{
+    unsigned char m_unknown_000[0x22E];
+    unsigned char m_flag_0 : 1;
+    unsigned char m_flag_1 : 1;
+    unsigned char m_flag_2 : 1;
+    unsigned char m_flag_3 : 1;
+    unsigned char m_flag_4 : 1;
+    unsigned char m_flag_5 : 1;
+    unsigned char m_flag_6 : 1;
+    unsigned char m_flag_7 : 1;
+};
+
+class AnimNode
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_0C() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_14() = 0;
+    virtual void vfunc_18() = 0;
+    virtual void vfunc_1C() = 0;
+    virtual void vfunc_20() = 0;
+    virtual void vfunc_24() = 0;
+    virtual void vfunc_28() = 0;
+    virtual void vfunc_2C() = 0;
+    virtual void vfunc_30() = 0;
+    virtual void vfunc_34() = 0;
+    virtual void vfunc_38() = 0;
+    virtual void vfunc_3C() = 0;
+    virtual void vfunc_40() = 0;
+    virtual void vfunc_44() = 0;
+    virtual void vfunc_48() = 0;
+    virtual void vfunc_4C() = 0;
+    virtual void vfunc_50() = 0;
+    virtual void vfunc_54() = 0;
+    virtual void vfunc_58() = 0;
+    virtual void vfunc_5C() = 0;
+    virtual bool vfunc_60() = 0;
+};
+
+class AnimSource
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_0C() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_14() = 0;
+    virtual void vfunc_18() = 0;
+    virtual void vfunc_1C() = 0;
+    virtual void vfunc_20() = 0;
+    virtual void vfunc_24() = 0;
+    virtual void vfunc_28() = 0;
+    virtual void vfunc_2C() = 0;
+    virtual AnimNode* vfunc_30() = 0;
+};
+
+class AnimationAction
+{
+public:
+    virtual void vfunc_00();
+    virtual bool vfunc_04();
+
+    int m_field_04;
+    int m_field_08;
+    int m_field_0c;
+    int m_field_10;
+    int m_field_14;
+    AnimTarget* m_field_18;
+    int m_field_1c;
+    AnimSource* m_field_20;
+    AnimSource* m_field_24;
+    bool m_field_28;
+    bool m_field_29;
+    bool m_field_2a;
+    bool m_field_2b;
+    unsigned char m_unknown_2c[0xA0];
+    int m_field_cc;
+};
+
+bool AnimationAction::vfunc_04()
+{
+    if (m_field_2b && (sub_00443A00(m_field_0c) == 0 || sub_00443A00(m_field_0c)->m_field_1ac == 0))
+    {
+        return false;
+    }
+
+    bool result = false;
+
+    if (!m_field_29 && !m_field_28)
+    {
+        AnimNode* node;
+
+        if (m_field_cc == 1 && m_field_20 != 0)
+        {
+            node = m_field_20->vfunc_30();
+            if (node == 0)
+            {
+                result = true;
+                goto done;
+            }
+        }
+        else
+        {
+            if (m_field_24 == 0)
+            {
+                goto done;
+            }
+            node = m_field_24->vfunc_30();
+            if (node == 0)
+            {
+                goto done;
+            }
+        }
+
+        result = node->vfunc_60();
+    }
+    else
+    {
+        if (m_field_1c != 0 && m_field_24 != 0 && m_field_cc == 0)
+        {
+            AnimNode* active = m_field_24->vfunc_30();
+            if (active != 0)
+            {
+                m_field_18->m_flag_2 = active->vfunc_60();
+            }
+        }
+        result = false;
+    }
+
+done:
+    return result;
 }
 
 // ============================================================================
