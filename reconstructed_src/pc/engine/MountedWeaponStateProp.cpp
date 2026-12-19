@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/MountedWeaponStateProp.cpp (8 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/MountedWeaponStateProp.cpp (9 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 8 of 9 functions matched (88.89%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 9 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -350,5 +348,117 @@ extern "C" void __fastcall sub_00610460(char* value, int unused, int value2)
     }
     ((C_001f4f90*)(int)value)->sub_0060F950((unsigned int)value2, (unsigned int)0);
     return;
+}
+
+// ============================================================================
+// [VERIFIED] MountedWeaponStateProp::vfunc_09 (0x00610510, 736 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets a linked object's world transform from a bone's reversed horizontal facing and cached bind offset, with conditional follow-up updates.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_00610510.cpp --va 0x00610510 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4' --match sub_00610510@Cls
+// bin: pc
+// what: Sets a linked object's world transform from a bone's reversed horizontal facing and cached bind offset, with conditional follow-up updates.
+// va: 0x00610510
+// tool: claude-opus
+// how: read
+
+struct Matrix;
+struct Vec { float x,y,z;
+ float sub_006605D0();
+ void sub_00660720(const Matrix*);
+ Vec(){} Vec(float a,float b,float c):x(a),y(b),z(c){}
+ Vec& operator=(const Vec& v){x=v.x;y=v.y;z=v.z;return *this;}
+ Vec operator-() const { return Vec(-x,-y,-z); }
+};
+struct Matrix { Vec right; float w0; Vec up; float w1; Vec at; float w2; Vec pos; float w3;
+ void sub_006608C0();
+ void sub_006614D0(const Matrix*,const Matrix*);
+ Matrix& operator*=(const Matrix& m){ sub_006614D0(this,&m); return *this; }
+};
+extern "C" Matrix DAT_007F1BF0;
+extern "C" bool DAT_0082CCC1;
+#define V(n) virtual void v##n();
+struct Child { void sub_00401B40(); };
+struct Obj {
+ V(0)V(1)V(2)V(3)V(4)V(5)V(6)V(7)V(8)V(9)V(10)V(11)V(12)V(13)V(14)V(15)
+ V(16)V(17)V(18)V(19)V(20)V(21)V(22)V(23)V(24)V(25)V(26)V(27)V(28)V(29)V(30)V(31)
+ virtual void setTransform(const Matrix*);
+ char pad[0x1a8];
+ Child* child;
+};
+extern "C" Obj* DAT_00825A78;
+extern "C" Obj* sub_00443A00(int);
+extern "C" int sub_006DC230(int,int);
+extern "C" int DAT_007DDBFC;
+struct Bind { char pad[0x14]; Matrix* binds; };
+struct Skel {
+ V(0)V(1)V(2)V(3)V(4)V(5)V(6)V(7)
+ virtual void getBone(unsigned,const Matrix*,Matrix*);
+ char pad[4];
+ Bind* bind;
+ char pad2[0x10];
+ unsigned char count;
+ unsigned sub_00669520(int);
+};
+struct Model {
+ V(0)V(1)V(2)V(3)V(4)V(5)V(6)V(7)V(8)V(9)V(10)V(11)V(12)
+ virtual Skel* skel();
+};
+struct Inst { char pad[0x98]; Model* model; };
+struct Owner { Inst* sub_004ACD60(); };
+struct Cls {
+ char pad[0x34];
+ Matrix world;
+ char pad2[0xc8-0x74];
+ Owner* owner;
+ char pad3[0x154-0xcc];
+ int handle;
+ void sub_006104A0();
+ void sub_00610510(float);
+};
+void Cls::sub_00610510(float){
+ if(!sub_00443A00(handle)) return;
+ Owner* own=owner;
+ if(!own) return;
+ Inst* inst=own->sub_004ACD60();
+ if(!inst) return;
+ Model* model=inst->model;
+ if(!model) return;
+ Skel* skel=model->skel();
+ if(!skel) return;
+ unsigned bone=skel->sub_00669520(sub_006DC230(DAT_007DDBFC,0));
+ if(bone<skel->count){
+  Matrix boneMat;
+  boneMat.sub_006608C0();
+  skel->getBone(bone,&DAT_007F1BF0,&boneMat);
+  static Vec s_offset(0,0,0);
+  if(!DAT_0082CCC1){
+   Bind* b=skel->bind;
+   if(b){
+    Matrix bind=b->binds[bone];
+    s_offset=bind.pos;
+    DAT_0082CCC1=true;
+   }
+  }
+  Vec dir=boneMat.at;
+  dir.y=0;
+  dir.sub_006605D0();
+  Matrix out=DAT_007F1BF0;
+  out.right.x=dir.z;out.right.y=0;out.right.z=-dir.x;
+  out.up.x=0;out.up.y=1.0f;out.up.z=0;
+  out.at.x=dir.x;out.at.y=0;out.at.z=dir.z;
+  Vec offset=s_offset;
+  offset.sub_00660720(&out);
+  out.right=-out.right;
+  out.at=-out.at;
+  out.pos=offset;
+  out*=world;
+  sub_00443A00(handle)->setTransform(&out);
+  if(sub_00443A00(handle)->child) sub_00443A00(handle)->child->sub_00401B40();
+ }
+ if(sub_00443A00(handle)){
+  Obj* o=sub_00443A00(handle);
+  if(!DAT_00825A78||o!=DAT_00825A78) sub_006104A0();
+ }
 }
 

@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/MapHUD2.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/MapHUD2.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 8 functions matched (75.00%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 7 of 8 functions matched (87.50%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -265,6 +265,91 @@ public:
 void* MapHUD2::vfunc_00()
 {
     return DAT_00829AB0;
+}
+
+// ============================================================================
+// [VERIFIED] MapHUD2::vfunc_29 (0x005A9B20, 505 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Looks up named HUD elements, resets several of them and replaces a helper using a byte read from one of those elements.
+// ============================================================================
+// bin: pc
+// va: 0x005A9B20
+// what: Looks up named HUD elements, resets several of them and replaces a helper using a byte read from one of those elements.
+// tool: claude-opus
+// how: read
+
+extern "C" {
+void* __cdecl sub_00438F20(const char* name);
+extern char DAT_0074f190[], DAT_0074f180[], DAT_0074f170[], DAT_0074f160[], DAT_0074f14c[], DAT_0074f134[];
+extern char DAT_0074f124[], DAT_0074f114[], DAT_0074f108[], DAT_0074ef60[];
+__declspec(dllimport) int __cdecl sprintf(char*, const char*, ...);
+}
+struct VI {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16();
+    virtual void v17(int);
+    virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22();
+    virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28();
+    virtual void v29(int);
+    virtual void v30(unsigned char*);
+    virtual void v31(); virtual void v32(); virtual void v33();
+    virtual void v34(unsigned char*);
+};
+struct Params { VI* a; float z0; float h; int b; int ff; int b2; float z1, z2, z3; float one; };
+struct Class_005DAF90 { char pad[0x40]; Class_005DAF90(Params p); };
+struct Obj {
+    char p0[0x68];
+    VI* f68; VI* f6c; VI* f70; VI* f74; VI* f78; VI* f7c; VI* f80;
+    Class_005DAF90* f84;
+    void sub_005A3870();
+    void sub_005A8D10(int v);
+    void sub_005A9B20();
+};
+
+void Obj::sub_005A9B20()
+{
+    unsigned char bb, b2;
+    char buf[32];
+    Params p;
+    sub_005A3870();
+    f74 = (VI*)sub_00438F20(DAT_0074f190);
+    f70 = (VI*)sub_00438F20(DAT_0074f180);
+    f68 = (VI*)sub_00438F20(DAT_0074f170);
+    f6c = (VI*)sub_00438F20(DAT_0074f160);
+    f78 = (VI*)sub_00438F20(DAT_0074f14c);
+    f7c = (VI*)sub_00438F20(DAT_0074f134);
+    f74->v17(0);
+    f78->v29(0);
+    f7c->v29(0);
+    if (f84) { delete f84; f84 = 0; }
+    f80 = (VI*)sub_00438F20(DAT_0074f124);
+    f80->v30(&bb);
+    p.a = f80;
+    p.z0 = 0.0f;
+    p.h = 0.5f;
+    p.b = bb;
+    p.ff = 0xff;
+    p.b2 = bb;
+    p.z1 = 0.0f;
+    p.z2 = 0.0f;
+    p.z3 = 0.0f;
+    p.one = 1.0f;
+    f84 = new Class_005DAF90(p);
+    VI* z = (VI*)sub_00438F20(DAT_0074f114);
+    if (z) z->v17(0);
+    for (int i = 2; i <= 0x1d; i++) {
+        sprintf(buf, DAT_0074f108, i);
+        VI* q = (VI*)sub_00438F20(buf);
+        if (q) q->v17(0);
+    }
+    VI* w = (VI*)sub_00438F20(DAT_0074ef60);
+    if (w) {
+        w->v34(&b2);
+        w->v17(0);
+    }
+    sub_005A8D10(1);
 }
 
 // ============================================================================

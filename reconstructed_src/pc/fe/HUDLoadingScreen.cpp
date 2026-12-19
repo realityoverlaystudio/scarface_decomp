@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/HUDLoadingScreen.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/HUDLoadingScreen.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -203,6 +201,106 @@ public:
 void* HUDLoadingScreen::vfunc_00()
 {
     return DAT_00829E5C;
+}
+
+// ============================================================================
+// [VERIFIED] HUDLoadingScreen::vfunc_54 (0x005D60D0, 519 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Conditionally updates HUD text, fades three icons in one by one and out together, and clears the pending flag while invoking a callback.
+// ============================================================================
+// bin: pc
+// va: 0x005D60D0
+// what: Conditionally updates HUD text, fades three icons in one by one and out together, and clears the pending flag while invoking a callback.
+// tool: claude-opus
+// how: read
+// verify: python portal/verify.py reports/to_submit/pc_005D60D0.cpp --va 0x005D60D0 --bin pc --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
+
+/* @region-policy size=60 */
+extern "C" {extern unsigned char DAT_00822C02,DAT_00829E58; extern const float DAT_00750FA8,DAT_0073C460,DAT_00763FFC,DAT_0073837C; extern char DAT_00756528[],DAT_00756500[];}
+namespace Con {const char* __cdecl evaluate(const char*,int,int,int,int);}
+struct Manager {bool sub_006E9EB0();};
+extern "C" Manager* DAT_0085CE58;
+struct UI {virtual void v0();
+virtual void v1();
+virtual void v2();
+virtual void v3();
+virtual void v4();
+virtual void v5();
+virtual void v6();
+virtual void v7();
+virtual void v8();
+virtual void v9();
+virtual void v10();
+virtual void v11();
+virtual void v12();
+virtual void v13();
+virtual void v14();
+virtual void v15();
+virtual void v16();
+virtual void v17();
+virtual void v18();
+virtual void v19();
+virtual void v20();
+virtual void v21();
+virtual void v22();
+virtual void v23();
+virtual void v24();
+virtual void v25();
+virtual void v26();
+virtual void v27();
+virtual void v28();
+virtual void v29(unsigned char);
+virtual void v30(void*);
+virtual void v31();
+virtual void v32();
+virtual void v33();
+virtual void v34();
+virtual void v35();
+virtual void v36(int,int);
+virtual void v37();
+virtual void v38();
+virtual void v39(const char*,int,int);};
+struct Event {char pad[8];float delta;};
+struct Obj:UI {char pad[0x5c];unsigned char flags;char pad1[15];UI* icons[3];UI* bg;int u80;UI* text;int u88;int index;float time;unsigned char fading : 1;
+unsigned char pending : 1;
+void sub_005A3990(Event*);
+bool sub_005D5FE0(float*);
+void sub_005D60D0(Event*);
+};
+void Obj::sub_005D60D0(Event* ev){/* @region R0000 */
+sub_005A3990(ev);/* @endregion *//* @region R011D */
+if(flags&1) {
+float* delta=&ev->delta;
+if(sub_005D5FE0(delta)){
+if(!DAT_00822C02 && DAT_00829E58){
+bool skip;text->v30(&skip);
+if(!(flags&2) && !skip){
+const char* str=Con::evaluate(DAT_00756528,0,0,0,-1);
+text->v29(0x91);text->v39(str,0,0);
+Con::evaluate(DAT_00756500,0,0,0,-1);
+}}
+time += *delta;
+if(time>=500.0f){
+if(fading){
+UI** icon = icons;
+int count = 3;
+for (; count; --count, ++icon) (*icon)->v29(0);
+fading=0;index=count;
+}else if(index==2){time=0;fading=1;return;}
+else {icons[index]->v29(255);index += 1;}
+time=0;
+}else {
+float f=time*0.002f;
+bg->v29(255);
+if(fading){
+for (int i=0;i<3;i++) icons[i]->v29((unsigned char)((1.0f-f)*255.0f));
+}else icons[index]->v29((unsigned char)(f*255.0f));
+if((pending) && !DAT_0085CE58->sub_006E9EB0()){
+pending=0;v36(0,1);
+}
+}
+}
+}/* @endregion */
 }
 
 // ============================================================================

@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/BlendFrameController.cpp (17 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/BlendFrameController.cpp (18 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 17 of 19 functions matched (89.47%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 18 of 19 functions matched (94.74%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -1218,6 +1218,93 @@ void BlendFrameController::vfunc_09()
         vfunc_31();
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::BlendFrameController::vfunc_26 (0x0066ADF0, 525 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Adds a timed layer or replaces the layer set, clamps its time, initializes its weight, and passes the time bounds to a virtual method.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_0066ADF0.cpp --va 0x0066ADF0 --bin pc --match sub_0066ADF0@Self
+// bin: pc
+// what: Adds a timed layer or replaces the layer set, clamps its time, initializes its weight, and passes the time bounds to a virtual method.
+// va: 0x0066ADF0
+// tool: claude-opus
+// how: read
+
+extern "C" float DAT_00763ffc,DAT_0072f994;
+struct Obj {virtual void f0();virtual void f1();char pad[8];float value;};
+template<class T> struct RefPtr {
+ T* m_p;
+ RefPtr& operator=(T* p){ if(p)p->f0(); if(m_p)m_p->f1(); m_p=p; return *this; }
+};
+struct Layer {float time;int x4,x8;float duration,inv,weight;int x18,p1,p2,x24;RefPtr<Obj> obj;};
+struct Self {
+virtual void f0();
+virtual void f1();
+virtual void f2();
+virtual void f3();
+virtual void f4();
+virtual void f5();
+virtual void f6();
+virtual void f7();
+virtual void f8();
+virtual void f9();
+virtual void f10();
+virtual void f11();
+virtual void f12();
+virtual void f13();
+virtual void f14();
+virtual void f15();
+virtual void f16(int,float);
+virtual void f17();
+virtual void f18();
+virtual void f19();
+virtual void f20();
+virtual void f21();
+virtual void f22();
+virtual void f23();
+virtual void f24();
+virtual void f25();
+virtual void f26();
+virtual void f27();
+virtual void f28();
+virtual void f29();
+virtual void f30();
+virtual void f31();
+virtual void f32();
+char pad[16];int field14,field18;unsigned count;Layer layers[4];
+void sub_0066ADF0(Obj*,float,float);
+};
+inline float clamp(float a,float low,float high){return a>=low&&a<=high?a:(a>high?high:low);}
+void Self::sub_0066ADF0(Obj* p,float a2,float a3){
+ float t=0;
+ if(p){
+  float x=p->value-DAT_00763ffc;t=x<DAT_0072f994?0:x;
+  if(!(a3<=DAT_0072f994)){
+   if(count==3)f32();
+   layers[count].obj=p;
+   layers[count].time=clamp(a2,DAT_0072f994,t);
+   layers[count].duration=a3;
+   layers[count].inv=DAT_00763ffc/a3;
+   layers[count].weight=0;
+   layers[count].p1=field18;
+   layers[count].p2=field14;
+   if((volatile unsigned&)count==0)layers[0].weight=1;
+   ++count;
+   goto done;
+  }
+ }
+ layers[0].obj=p;
+ layers[0].time=clamp(a2,DAT_0072f994,t);
+ layers[0].duration=0;layers[0].inv=0;layers[0].weight=1;
+ layers[0].p1=field18;layers[0].p2=field14;
+ for(unsigned i=1;i<count;++i){
+     layers[i].obj=0;
+ }
+ count=p!=0;
+done:
+ f16(0,t);
 }
 
 // ============================================================================
