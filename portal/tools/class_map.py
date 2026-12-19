@@ -135,7 +135,50 @@ class Rtti:
         return out
 
 
-def decode(img, va: int, size: int):
+def _late_this_copy(code: bytes, va: int, ins, end: int, reg: str, tables) -> bool:
+    """VC7.1 exception frames can delay saving ECX beyond the usual 12 instructions."""
+    aliases = {"ebx": {"ebx", "bx", "bl", "bh"}, "esi": {"esi", "si"},
+               "edi": {"edi", "di"}, "ebp": {"ebp", "bp"}}
+    if reg not in aliases:
+        return False
+    copy = next((i for i in ins[12:20] if i.mnemonic == "mov" and i.op_str == reg + ", ecx"), None)
+    if not copy or copy.address >= end:
+        return False
+    # The final table used by build() must be installed on this same object.
+    stores = [i for i in ins if i.mnemonic == "mov" and i.op_str.startswith("dword ptr [")
+              and "], 0x" in i.op_str and not any(c in i.op_str for c in "+-")
+              and int(i.op_str.split(", ")[1], 16) in tables]
+    if not stores or not (copy.address < stores[-1].address < end):
+        return False
+    if not stores[-1].op_str.startswith(f"dword ptr [{reg}], "):
+        return False
+
+    # Decode register writes only for these rare candidates. ECX must reach
+    # the copy intact, then the nonvolatile register must reach the return.
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    for i in md.disasm(code, va):
+        if i.address == end:
+            return True
+        if i.address == copy.address:
+            continue
+        if i.group(capstone.CS_GRP_JUMP):
+            if not i.op_str.startswith("0x"):
+                return False
+            target = int(i.op_str, 16)
+            if i.address < stores[-1].address or not copy.address < target <= end:
+                return False
+        writes = {i.reg_name(r) for r in i.regs_access()[1]}
+        if i.address < copy.address:
+            if i.mnemonic == "call" or writes & {"ecx", "cx", "cl", "ch"}:
+                return False
+        elif writes & aliases[reg]:
+            return False
+    return False
+
+
+def decode(img, va: int, size: int, tables=None):
     """The instructions of a function: (calls, vtable stores at offset 0 of a register, tests of bit 0,
     whether it returns `this`: eax set from ecx or a register copied from it right before a ret)."""
     import capstone
@@ -151,7 +194,14 @@ def decode(img, va: int, size: int):
             continue
         for p in reversed(ins_all[max(0, k - 6):k]):
             if p.mnemonic == "mov" and p.op_str.startswith("eax, "):
-                returns_this = p.op_str[5:] in this
+                reg = p.op_str[5:]
+                returns_this = reg in this
+                if not returns_this and tables is not None and all(
+                        (z.mnemonic == "pop" and z.op_str in ("esi", "edi", "ebx", "ebp"))
+                        or (z.mnemonic == "add" and z.op_str.startswith("esp, "))
+                        or (z.mnemonic == "mov" and z.op_str == "dword ptr fs:[0], ecx")
+                        for z in ins_all[max(0, k - 6):k] if z.address > p.address):
+                    returns_this = _late_this_copy(code, va, ins_all, p.address, reg, tables)
                 break
         break
     for ins in ins_all:
@@ -188,7 +238,7 @@ def build(img, functions: Dict[int, int]) -> Tuple[Dict[int, list], Dict[str, in
     # 3. constructors and destructors
     decoded = {}
     for f, size in functions.items():
-        decoded[f] = decode(img, f, min(size, 0x4000))
+        decoded[f] = decode(img, f, min(size, 0x4000), rt.vt_class)
     dtors: Dict[int, str] = {}
     for f, hs in holders.items():
         if f not in decoded:
