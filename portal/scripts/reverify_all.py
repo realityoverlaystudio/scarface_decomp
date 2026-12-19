@@ -42,7 +42,7 @@ import registry_store as RS  # noqa: E402  (the live registry plus the archive)
 
 from msvc_verify import (CoffObject, compare_function, compile_cpp, compiler_build,  # noqa: E402
                          compiler_version, decorated_hint, find_msvc71_bin, flag_options, is_slot_address_match,
-                         select_function)
+                         allowed_flags, select_function, verify_line_options)
 from sf_binaries import BinaryImage, collect_call_targets, function_extent  # noqa: E402
 from queue_builder import PC_PLAINTEXT, pc_range  # noqa: E402
 from registry_outputs import write_outputs  # noqa: E402
@@ -364,6 +364,27 @@ def judge_one(coff: CoffObject, match: str, target: bytes, va: int, img,
     return "MISMATCH", r.matched, reason
 
 
+def portal_claim(e: dict) -> Claim:
+    """Replay saved portal settings while keeping identity and attribution on the registry row."""
+    symbol = e["symbol"]
+    match = e.get("match") or match_from_symbol(symbol)
+    # A placeholder can select an unrelated helper from a multi-function object.
+    # Respect the source's explicit selector in that case, just as the portal does.
+    if not match or re.fullmatch(r"sub_[0-9a-fA-F]{8}", match):
+        match = verify_line_options(e["code"]).get("match") or match
+    c = Claim("portal", e["bin"], int(e["va"], 16), symbol, e["code"], match,
+              int(e["size"]), e.get("verified_by", ""), "portal")
+    keep = ("verified_at", "tool_used", "ported_from", "revised_by", "revised_at", "ref",
+            "imported_by", "imported_at", "what", "what_by", "what_at", "what_how")
+    c.extra = {k: e[k] for k in keep if k in e}
+    # Never pass arbitrary registry text to cl.exe. This path reads a COFF
+    # object directly, so link-time code generation is handled elsewhere.
+    flags = e.get("flags")
+    if isinstance(flags, str) and not allowed_flags(FLAGS[c.bin][0], flags) and "/GL" not in flags.split():
+        c.flags = " ".join(flags.split())
+    return c
+
+
 def verify_one(c: Claim, T: Targets) -> Claim:
     if c.code is None:
         c.status, c.detail = "NO_CODE", "only a comment; no C++ was written"
@@ -374,7 +395,10 @@ def verify_one(c: Claim, T: Targets) -> Claim:
         return c
     c.size = len(target)
     best = None
-    for flags in flags_to_try(c.bin, [target]):
+    profiles = flags_to_try(c.bin, [target])
+    if c.kind == "portal" and c.flags:
+        profiles = [c.flags] + [f for f in profiles if f != c.flags]
+    for flags in profiles:
         cr = compile_cpp(c.code, flags, include_dirs=INCLUDES)
         if not cr.ok:
             st = "POLICY" if cr.policy_violation else "COMPILE_ERROR"
@@ -509,10 +533,7 @@ def main() -> int:
     for key, e in old_registry.get("entries", {}).items():
         if e.get("source") != "portal" or not (e.get("code") or "").strip():
             continue
-        c = Claim("portal", e["bin"], int(e["va"], 16), e["symbol"], e["code"],
-                  e.get("match") or match_from_symbol(e["symbol"]), int(e["size"]), e.get("verified_by", ""), "portal")
-        c.extra = {k: e[k] for k in ("verified_at", "tool_used", "ported_from", "revised_by", "revised_at", "ref") if k in e}
-        singles.append(c)
+        singles.append(portal_claim(e))
 
     if args.limit:
         singles = singles[:args.limit]
