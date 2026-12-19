@@ -43,6 +43,7 @@
     const intro = node('p');
     const personal = node('div');
     const choices = node('div', '', 'wb-grid');
+    const quantities = new Map();
     const active = node('div');
     const search = node('input');
     search.type = 'search';
@@ -79,8 +80,7 @@
         await refresh(true);
       }
     }
-    async function copy(level) {
-      const command = '/batch ' + level;
+    async function copy(command) {
       try {
         await navigator.clipboard.writeText(command);
         info('Copied ' + command + '. Paste it as a new comment in GitHub issue #581.');
@@ -88,17 +88,44 @@
         info('Post ' + command + ' as a new comment in GitHub issue #581.');
       }
     }
+    function controls(card, level) {
+      const limit = Math.min(level.free, level.count);
+      if (!limit) {
+        const empty = button('All taken', () => {});
+        empty.disabled = true;
+        card.append(empty);
+        return;
+      }
+      const label = node('label', 'Functions', 'wb-count');
+      const select = node('select');
+      select.setAttribute('aria-label', level.label + ' batch size');
+      for (let i = 1; i <= limit; i++) select.add(new Option(String(i), String(i)));
+      select.value = String(Math.min(quantities.get(level.key) ?? limit, limit));
+      label.append(select);
+      const command = () => '/batch ' + level.key + ' ' + select.value;
+      const cmd = portal
+        ? button('', () => change({action:'claim', level:level.key, count:Number(select.value)}), 'wb-primary')
+        : button('', () => copy(command()));
+      cmd.disabled = !!portal && !user();
+      const update = () => {
+        quantities.set(level.key, Number(select.value));
+        cmd.textContent = portal ? 'Claim ' + select.value : 'Copy ' + command();
+      };
+      select.addEventListener('change', update);
+      update();
+      card.append(label, cmd);
+    }
     function render() {
       const me = user();
       const mine = data.claims.find(g => g.batch && g.name === me);
-      intro.textContent = !portal ? 'Copy a command and post it in GitHub issue #581. The bot replies with a CSV. You can also claim directly in the portal.'
+      intro.textContent = !portal ? 'Choose how many functions you want, then copy the command into GitHub issue #581. The bot replies with a CSV. You can also claim directly in the portal.'
         : !me ? 'Sign in above to reserve a batch. Anyone can browse the claims below.'
         : mine ? 'Open a function in the Workbench or download the list. Submit verified matches through the usual review process.'
-        : 'Choose a difficulty to reserve available PC functions. Working from GitHub? Use /batch send ' + me + ' in issue #581 and accept the transfer here.';
+        : 'Choose a difficulty and batch size. Working from GitHub? Use /batch send ' + me + ' in issue #581 and accept the transfer here.';
       personal.replaceChildren();
       if (mine) personal.append(group(mine, true));
       if (me && !mine) for (const g of data.claims.filter(g => g.batch && g.offer === me)) {
-        personal.append(row(node('strong', g.name + ' offered you ' + g.items.length + ' ' + g.level + ' functions.'),
+        personal.append(row(node('strong', g.name + ' offered you ' + g.items.length + ' ' + g.level + (g.items.length === 1 ? ' function.' : ' functions.')),
           button('Accept transfer', () => change({action:'accept', batch:g.batch}), 'wb-primary')));
       }
       choices.replaceChildren();
@@ -108,11 +135,7 @@
         const label = l.max ? low + '–' + l.max + ' bytes' : low + '+ bytes';
         low = l.max + 1;
         card.append(row(node('strong', l.label), node('span', l.free + ' free')), node('p', label + ' · Up to ' + l.count));
-        const cmd = portal ? button(l.free ? 'Claim ' + Math.min(l.free, l.count) : 'All taken',
-          () => change({action:'claim',level:l.key}), 'wb-primary')
-          : button('Copy /batch ' + l.key, () => copy(l.key));
-        cmd.disabled = !l.free || !!(portal && (!me || mine));
-        if (!mine) card.append(cmd);
+        if (!mine) controls(card, l);
         choices.append(card);
       }
       renderClaims();

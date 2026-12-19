@@ -36,12 +36,17 @@ Both use the same table as individual claims. [The public board](https://scarfac
 shows handles, function names, addresses, byte sizes and expiration times. It refreshes every 30 seconds while visible.
 Only currently unmatched PC addresses in the published map qualify. The service caches this map for a minute.
 
-| GitHub comment | Estimated difficulty by bytes | Maximum batch |
+Choose the number of functions in the portal or on the public board. The board copies a GitHub
+command for you to post in #581. Use a whole number from 1 to the limit below. Omitting the
+number requests the maximum. A batch may be smaller when fewer functions are available.
+A new request returns your existing batch if you already have one.
+
+| Example comment | Estimated difficulty by bytes | Maximum batch |
 |---|---|---|
-| `/batch easy` | 1–250 | 20 |
-| `/batch medium` | 251–500 | 10 |
-| `/batch hard` | 501–1,000 | 5 |
-| `/batch expert` | 1,001+ | 3 |
+| `/batch easy 5` | 1–250 | 20 |
+| `/batch medium 3` | 251–500 | 10 |
+| `/batch hard 2` | 501–1,000 | 5 |
+| `/batch expert 1` | 1,001+ | 3 |
 
 Each account can hold one batch for seven days. Renew with `/batch renew`, check with `/batch status`,
 or return work with `/batch release 0x00401234` (example address) or `/batch release` for the remainder.
@@ -57,7 +62,7 @@ A claim never submits work or grants credit. Follow the usual clean-room review 
 ### Service integration
 
 * `GET /v1/batches` returns public active groups and counts. `GET /v1/batches/<uuid>.csv` exports current rows.
-* `POST /v1/batches` takes an authenticated portal claim, renewal, acceptance or release.
+* `POST /v1/batches` takes an authenticated portal claim, renewal, acceptance or release. For a claim, `count` is an optional integer bounded by the chosen level’s `count`.
 * `POST /v1/github` takes a comment ID. The Worker checks the public comment on #581 and its numeric author ID
   with GitHub and rejects edits, old comments and replayed changes. No repository token is sent to the Worker.
 * Existing pre-batch D1 databases need `npx wrangler d1 execute scarface-claims --remote --file=migrate-batches.sql`

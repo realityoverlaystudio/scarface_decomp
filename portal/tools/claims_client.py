@@ -181,6 +181,8 @@ class Claims:
             payload = {"action": action, "name": name, "secret": self.secret_for(name, pin)}
             if action == "claim":
                 payload.update(level=request.get("level"), exclude=list(exclude)[:200])
+                if "count" in request:
+                    payload["count"] = request["count"]
             else:
                 payload["batch"] = request.get("batch")
                 if action == "release":

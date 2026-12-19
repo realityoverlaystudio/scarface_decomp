@@ -2227,6 +2227,7 @@ def test_work_batches(page):
             posted.append(body["action"])
             assert body["user"] == "Tester"
             if body["action"] == "claim":
+                assert body["level"] == "easy" and body["count"] == 1
                 batches.append(dict(batch="b1", level="easy", name="Tester", expires_at=2000000000,
                                     items=[dict(id="t0001", symbol="<Func>", size=28)]))
             if body["action"] == "release":
@@ -2241,7 +2242,10 @@ def test_work_batches(page):
     claim.wait_for()
     assert claim.is_disabled()
     sign_in(page)
-    claim.click()
+    size = page.get_by_role("combobox", name="Easy batch size")
+    assert size.locator("option").all_text_contents() == ["1", "2", "3", "4"]
+    size.select_option("1")
+    page.get_by_role("button", name="Claim 1", exact=True).click()
     own = page.locator(".wb-own")
     own.wait_for()
     assert "<Func>" in own.text_content()

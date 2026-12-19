@@ -166,3 +166,6 @@ def test_batch_client_only_sends_the_approved_fields(tmp_path, monkeypatch):
     assert code == 200
     assert calls == [("POST", "/v1/batches", {"name": "Alice", "action": "claim", "level": "easy",
                                              "secret": c.secret_from_pin("Alice", pin), "exclude": []})]
+    calls.clear()
+    assert c.batches({"action": "claim", "level": "medium", "count": 3}, "Alice", pin)[0] == 200
+    assert calls[0][2]["count"] == 3
