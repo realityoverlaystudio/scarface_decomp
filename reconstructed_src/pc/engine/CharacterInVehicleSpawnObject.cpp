@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/CharacterInVehicleSpawnObject.cpp (7 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/CharacterInVehicleSpawnObject.cpp (8 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 7 of 8 functions matched (87.50%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 8 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -212,6 +210,119 @@ void Class_005F30B0::sub_005F30B0(void*arg) {
         edi += 0xc;
     }
     s->sub_006043A0(arg);
+}
+
+// ============================================================================
+// [VERIFIED] CharacterInVehicleSpawnObject::vfunc_40 (0x005F3290, 381 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Saves the state, position and rotation of a removed character or vehicle, clears its pointer and marks the record for update.
+// ============================================================================
+// bin: pc
+// va: 0x005F3290
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Handles removal of a tracked character or vehicle by caching its state, position and rotation, clearing the pointer and setting a dirty flag
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+
+    Vector3& operator=(const Vector3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+};
+
+class GameObject
+{
+public:
+    unsigned char unk_000[0x54];
+    Vector3 m_rotation;
+    unsigned char unk_060[0x4];
+    Vector3 m_position;
+};
+
+class Vehicle;
+
+class Character : public GameObject
+{
+public:
+    Vehicle* sub_005755D0();
+    int sub_006E51D0();
+};
+
+class Vehicle : public GameObject
+{
+public:
+    void* sub_00636740();
+};
+
+class VehicleRecord
+{
+public:
+    void sub_004DD9D0(void* source);
+
+    unsigned char unk_000[0x7C];
+};
+
+class CharacterInVehicleSpawnObject
+{
+public:
+    virtual void vfunc_40(GameObject* object, int kind);
+
+    unsigned char unk_004[0x94];
+    Vehicle* m_vehicle;
+    unsigned char unk_09C[0x4];
+    VehicleRecord m_vehicleRecord;
+    Vector3 m_vehiclePosition;
+    Vector3 m_vehicleRotation;
+    unsigned char unk_134[0x80];
+    Character* m_characters[4];
+    unsigned char unk_1C4[0x4];
+    bool m_characterInOwnVehicle[4];
+    int m_characterState[4];
+    Vector3 m_characterPositions[4];
+    Vector3 m_characterRotations[4];
+    unsigned char unk_23C[0x4];
+    bool m_dirty;
+};
+
+void CharacterInVehicleSpawnObject::vfunc_40(GameObject* object, int kind)
+{
+    if (kind == 0)
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            if (object == m_characters[i])
+            {
+                m_characterInOwnVehicle[i] =
+                    m_characters[i]->sub_005755D0() != 0 &&
+                    m_characters[i]->sub_005755D0() == m_vehicle;
+                m_characterState[i] = m_characters[i]->sub_006E51D0();
+                m_characterPositions[i] = m_characters[i]->m_position;
+                m_characterRotations[i] = m_characters[i]->m_rotation;
+                m_characters[i] = 0;
+                break;
+            }
+        }
+    }
+    else if (kind >= 1 && object == m_vehicle)
+    {
+        if (m_vehicle->sub_00636740() != 0)
+        {
+            m_vehicleRecord.sub_004DD9D0(m_vehicle->sub_00636740());
+        }
+        m_vehiclePosition = m_vehicle->m_position;
+        m_vehicleRotation = m_vehicle->m_rotation;
+        m_vehicle = 0;
+    }
+
+    m_dirty = true;
 }
 
 // ============================================================================
