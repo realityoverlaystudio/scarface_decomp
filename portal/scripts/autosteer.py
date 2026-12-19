@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Steering variants of a near miss: writes every code-neutral spelling that is known to move the compiler's
-order, checks them all in one batch, and keeps the best.
+"""Try bounded source variants of a near miss and keep the closest draft.
 
     python portal/scripts/autosteer.py work/pc_006397D0.cpp
     python portal/scripts/autosteer.py work/pc_006397D0.cpp --match "??0VehicleObject@@" --pointer
     python portal/scripts/autosteer.py work/pc_0044CE50.cpp --only self
+    python portal/scripts/autosteer.py work/pc_0044CE50.cpp --only vc71
 
-Two moves, both from the research swarm of 15 December 2026 (docs/COMPILER_NOTES.md, "Instruction order and
+Two moves from the research swarm of 15 December 2026 (docs/COMPILER_NOTES.md, "Instruction order and
 registers"); they change no instruction but the order the compiler picks:
 
   * self      the function under test with `T* self = this;` first and every member reached as `self->...`.
@@ -18,6 +18,10 @@ registers"); they change no instruction but the order the compiler picks:
               (`int& ref1 = m_Field48; ref1 = 7;`, or a pointer with --pointer). A store through a member's
               address may alias every member, so nothing is moved across it: the run of register stores of a
               constructor keeps its source order around it (0x0054BB40, 0x004BEA90, 0x006397D0, 0x00630D00).
+
+  * vc71      PC only. Try inferred handle types, index and copy references, store order,
+              size comparisons and named float products. Review these guesses, especially
+              types and rounding, before submitting a result.
 
 The variants go to work/<name>.steer/ (one file each), the best one to work/<name>.steer.cpp. With --rounds 2
 (the default) the best variant, if it is closer than the file, gets the same treatment once more (self on top
@@ -40,16 +44,19 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import permute as P  # noqa: E402
+import vc71_variants  # noqa: E402
 
 
-def variants(body: str, only: str = "", form: str = "ref", prefer=()) -> list:
-    """[(label, text)]: the self variant (or the self taken out) and one variant per member store of the
-    function under test (permute.FOCUS, else the last function defined outside a class)."""
+def variants(body: str, only: str = "", form: str = "ref", prefer=(), *, pc: bool = True) -> list:
+    """Existing member moves followed by PC-specific candidates, including inline helpers."""
+    extra = list(vc71_variants.variants(body)) if pc and only in ("", "vc71") else []
+    if only == "vc71":
+        return extra
     out = []
     masked = P.mask_strings(body)
     fn = P.focus_function(body, masked)
     if fn is None:
-        return out
+        return extra
     if only in ("", "self"):
         new = P.selfify(body, masked, fn)
         if new and new != body:
@@ -57,7 +64,7 @@ def variants(body: str, only: str = "", form: str = "ref", prefer=()) -> list:
                         else "self", new))
     if only in ("", "ref"):
         out += P.store_variants(body, masked, fn, form, prefer)
-    return out
+    return out + extra
 
 
 def hints(sc, text: str, body: str) -> tuple:
@@ -85,7 +92,7 @@ def main() -> int:
     ap.add_argument("file", help="a work file with '// bin:' and '// va:' lines (from agent.py packet)")
     ap.add_argument("--match", default="", help="which compiled function is the target, as for agent.py check")
     ap.add_argument("--flags", default="", help="compiler flags, as for agent.py check")
-    ap.add_argument("--only", choices=("self", "ref"), default="", help="only one of the two moves")
+    ap.add_argument("--only", choices=("self", "ref", "vc71"), default="", help="limit the search to one family")
     ap.add_argument("--pointer", action="store_true", help="stores through a named pointer, not a reference")
     ap.add_argument("--rounds", type=int, default=2, help="steps on from the best variant (default 2)")
     ap.add_argument("--most", type=int, default=40, help="variants checked per round at most (default 40)")
@@ -96,6 +103,8 @@ def main() -> int:
     path = Path(a.file).resolve()
     start = time.time()
     sc = P.Scorer(path, a.match, a.flags, jobs=max(1, a.jobs))
+    if a.only == "vc71" and sc.bin != "pc":
+        ap.error("--only vc71 requires a PC target")
     head, body = P.split_header(path.read_text(encoding="utf-8"))
     set_focus(head, a.match, sc.va)
     (best, ok, _t), = sc.score_many([head + body])
@@ -113,10 +122,11 @@ def main() -> int:
     folder = path.with_name(path.stem + ".steer")
     best_body, best_label, cur = body, "", body
     for rnd in range(1, max(1, a.rounds) + 1):
-        vs = [(lab, t) for lab, t in variants(cur, a.only, "ptr" if a.pointer else "ref", prefer) if t != body][:a.most]
+        moves = variants(cur, a.only, "ptr" if a.pointer else "ref", prefer, pc=sc.bin == "pc")
+        vs = [(lab, t) for lab, t in moves if t != body][:a.most]
         if not vs:
             if rnd == 1:
-                print("No variant: the function under test is not a member function, or it stores no member.")
+                print("No applicable variant for the selected moves.")
             break
         folder.mkdir(exist_ok=True)
         for lab, t in vs:

@@ -49,6 +49,7 @@ BASE_DIR = PORTAL_DIR.parent                          # the project folder: bina
 sys.path.insert(0, str(PORTAL_DIR / "tools"))
 
 import msvc_verify as MV  # noqa: E402
+import vc71_variants  # noqa: E402
 import descriptions as DESC  # noqa: E402
 from disasm_synth import disassemble, synthesize_all, synthesize_cpp  # noqa: E402
 import decompme as DME  # noqa: E402
@@ -2169,7 +2170,8 @@ def _easy_version() -> str:
     or a new flag option (say /arch:SSE for cmov) tries everything again. A plain number raised by hand was
     forgotten after Nov 17, and about 1,300 small functions that match today stayed marked as tried."""
     h = hashlib.sha256(str(EASY_RELEASE).encode())
-    for name in ("disasm_synth.py", "starter_synth.py", "class_merge.py", "msvc_verify.py", "lookalikes.py", "decompme.py"):
+    for name in ("disasm_synth.py", "starter_synth.py", "class_merge.py", "msvc_verify.py",
+                 "lookalikes.py", "decompme.py", "vc71_variants.py"):
         try:
             h.update((PORTAL_DIR / "tools" / name).read_bytes().replace(b"\r\n", b"\n"))
         except OSError:
@@ -2239,6 +2241,37 @@ def easy_codes(t: dict) -> List[str]:
     return codes
 
 
+def _easy_attempt(t: dict, codes: List[str]) -> tuple:
+    """Try the ordinary starters first, then one bounded pass on the closest PC draft."""
+    closest = None
+    gap = vc71_variants.MAX_GAP + 1
+    size = int(t["size"])
+    for code in codes:
+        if EASY["stop"]:
+            return None, False
+        res = run_verify(t, code)
+        if res.get("compiler_unavailable"):
+            return None, True
+        if res.get("ok") and res.get("verified") and not res.get("reloc_unverified"):
+            return (code, res), False
+        if (t["bin"] == "pc" and res.get("ok") and not res.get("hardcoded_addresses")
+                and res.get("compiled_size") == res.get("total_bytes") == size):
+            missing = size - res.get("matched_bytes", 0)
+            if 0 < missing < gap:
+                closest, gap = code, missing
+
+    if closest:
+        for _, candidate in vc71_variants.variants(closest):
+            if EASY["stop"]:
+                break
+            res = run_verify(t, candidate)
+            if res.get("compiler_unavailable"):
+                return None, True
+            if not _recording_error(t, res):
+                return (candidate, res), False
+    return None, False
+
+
 def easy_pass(user: str) -> dict:
     tried = read_json(EASY_JSON, {}) if EASY_JSON.exists() else {}
     targets = easy_targets(user, tried)
@@ -2255,16 +2288,9 @@ def easy_pass(user: str) -> dict:
         for t in targets:
             if EASY["stop"]:
                 break
-            hit = None
-            unavailable = False
-            for code in easy_codes(t):
-                res = run_verify(t, code)
-                unavailable = bool(res.get("compiler_unavailable"))
-                if res.get("ok") and res.get("verified") and not res.get("reloc_unverified"):
-                    hit = (code, res)
-                    break
-                if unavailable:
-                    break
+            hit, unavailable = _easy_attempt(t, easy_codes(t))
+            if EASY["stop"] and not hit:
+                break  # Leave an interrupted search eligible for the next run.
             EASY["tried"] += 1
             if unavailable:
                 EASY["last"] = "The compiler or the game file is missing, so the pass stopped."

@@ -3937,3 +3937,32 @@ Of 431 matches below 0x00650000 that use `volatile`, **104 still match with ever
   inline helpers on the store or the sum (13 spellings) change nothing. Matched since with `T* self = this;`
   (see "The research swarm (15 December 2026)").
 * 0x0050C3B0 (107/114): `push esi` one store too early; Name/Shape/Vector inline forms (11 spellings) do not move it.
+  It now matches at 114/114. In the five-int copy constructor, copying the third member
+  through an `int&` moves the register save into place.
+
+## PC near misses with VC++ 7.1
+
+**Match the easy ones** tries the usual starters and saved checkpoint first. If they miss,
+the portal takes the closest PC draft with the right compiled length and one to eight bytes
+out of place. It tries up to ten alternatives, each starting from that draft. This leaves
+the editor and saved source alone. **Compile & Verify** still checks exactly what you give it.
+
+To try just these moves on a work file, run `python portal/scripts/autosteer.py work/pc_006F5BB0.cpp --only vc71`.
+The default steering run also includes them. Review the best draft and run `python portal/agent.py check`
+on it before keeping it.
+
+* **Argument passing.** Four callers matched when a registration helper took a structure
+  containing one pointer by value. In the draft for 0x006F5BB0 this changed the push order
+  and brought the score from 84/88 to 88/88. The original type is still unknown.
+* **Indexing and copies.** Binding an index or a copy destination to a reference can change
+  register allocation. Try reversing a size comparison with the same inclusive boundary,
+  or exchanging two independent stores from integer parameters.
+* **Floating point.** Naming the three products in a vector dot product can change x87
+  scheduling. Grouping and temporary precision can affect rounding. Check the target bytes
+  before drawing conclusions about the expression.
+
+In a replay with compiler build 13.10.3052, none of 26 selected near-miss drafts matched
+unchanged. The portal reproduced 11 of the 22 solved functions in 19 additional source
+attempts. Each attempt can try several compiler profiles. This measures the drafts used to
+develop the moves. Success on the remaining queue may differ. The normal checks for exact
+length, every byte and every address still apply.
