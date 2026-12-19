@@ -1948,7 +1948,10 @@ PC_G7 = PC_G6.replace("/G6", "/G7")
 
 def prefer_g6_tie(best: dict, trial: dict) -> bool:
     """Keep the old diagnostic on equal misses after swapping the default PC trial order."""
-    return (best.get("flags") == PC_G7 and trial.get("flags") == PC_G6
+    # Keep the original diagnostics even if a no-EH profile now runs earlier.
+    order = (PC_G6, PC_G7, PC_G6.replace(" /EHsc", ""), PC_G7.replace(" /EHsc", ""))
+    return (best.get("flags") in order and trial.get("flags") in order
+            and order.index(trial["flags"]) < order.index(best["flags"])
             and not best.get("verified") and not trial.get("verified")
             and best.get("matched_bytes") == trial.get("matched_bytes"))
 
@@ -1965,8 +1968,8 @@ def flag_options(bin_name: str, flags: str, target: Optional[bytes] = None,
     (has_eh_frame): the Xbox code was built without it. PC functions in 0x00649570..0x00702E14 were
     built without /EHsc too (issue #435 section 4's flag map) and try the set without it when their
     own bytes show no exception frame. The portal, the command-line checks and the re-verifier all
-    use this. For automatic checks of ordinary PC functions in that four-profile range,
-    try /G7 first and keep both no-/EHsc fallbacks in their original order."""
+    use this. For automatic checks in the later PC range, try the available /G7 profiles
+    before their /G6 counterparts. Never add a no-/EHsc profile based on tuning alone."""
     if (automatic and bin_name == "pc" and flags == PC_G6 and target
             and va is not None and 0x00401000 <= va < 0x006433E0):
         return [PC_G7, PC_G6]
@@ -1980,8 +1983,9 @@ def flag_options(bin_name: str, flags: str, target: Optional[bytes] = None,
     if bin_name == "pc" and va is not None and 0x00649570 <= va <= 0x00702E14 \
             and " /EHsc" in flags and target and not has_eh_frame(target):
         opts += [o.replace(" /EHsc", "") for o in list(opts)]
-        if automatic and flags == PC_G6:
-            opts[:2] = [PC_G7, PC_G6]
+    if (automatic and bin_name == "pc" and flags == PC_G6 and target
+            and va is not None and va >= 0x00649570):
+        opts.sort(key=lambda profile: "/G7" not in profile.split())
     return opts
 
 

@@ -1427,8 +1427,8 @@ def live_task(t: dict) -> dict:
         if (t["bin"] == "pc" and t["status"] != "VERIFIED" and not t.get("flags_asked")
                 and t.get("flags") == MV.PC_G6):
             options = MV.flag_options("pc", t["flags"], tb, va=t.get("fva_int"), automatic=True)
-            if options[:2] == [MV.PC_G7, MV.PC_G6]:
-                retry = "tries /G6, then both without /EHsc" if len(options) == 4 else "tries /G6 on a miss"
+            if options[0] == MV.PC_G7 and MV.PC_G6 in options:
+                retry = "retries without /EHsc, then both /G6 variants" if len(options) == 4 else "tries /G6 on a miss"
                 out["compiler_label"] = f"{options[0]} ({retry})"
         called = matched_callees(t, tb) if t["status"] != "VERIFIED" else []
         if called:
@@ -1723,7 +1723,7 @@ def run_verify(t: dict, cpp_code: str, object_b64: str = "", slug: str = "") -> 
         if not res.get("ok"):
             # An automatic profile may not emit the target symbol. Keep trying the
             # remaining profiles, including the library's two no-EH alternatives.
-            if options[:2] == [MV.PC_G7, MV.PC_G6] and len(tried) < len(options):
+            if options[0] == MV.PC_G7 and MV.PC_G6 in options and len(tried) < len(options):
                 continue
             if best is None:
                 res["flags_tried"] = tried

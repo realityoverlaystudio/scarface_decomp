@@ -431,15 +431,26 @@ We excluded explicit source flags. Of 104 recent matches and 200 older ones (80 
 `/G6`. With the usual two choices this takes 305 source compilations instead of 466. Batch size
 and process startup affect elapsed time. Both settings still run on misses.
 
-The same order now applies to automatic PC checks from 0x00649570 through 0x00702E14
-when the target has no exception frame and the queue specifies the ordinary `/G6` flags.
-Try `/G7` and `/G6` with `/EHsc`, then `/G6` and `/G7` without it. Leave the intervening
-0x006433E0..0x0064956F range alone.
+For automatic PC checks from 0x00649570 onward, try the permitted `/G7` profiles
+before their `/G6` counterparts. Within each tuning, try `/EHsc` first. The alternatives
+without it remain limited to targets through 0x00702E14 without an exception frame.
+Leave 0x006433E0..0x0064956F alone. On 152 previously verified retail sources,
+this order reduced profile attempts from 162 to 154 with identical winning flags,
+byte counts and checked references. This sample favored `/G7` and included two
+sources requiring the no-EH fallback.
+
+For an optional wider search, run
+`python portal/scripts/doctor.py work/pc_XXXXXXXX.cpp --apply --vc-extra --budget 60`.
+The doctor tries its usual suggestions first and spends remaining checks on local
+variables, guards, call arguments and x87 comparisons where applicable. It writes a
+separate candidate. Review evaluation order, side effects and NaN behavior before
+using it. A partial score improvement still needs full verification.
+
 The command-line checker makes automatic choices from its queue. A local queue can
 still list a recorded address as open. This changes the trial order on a fresh check
 of that address. Explicit flags and re-verification of stored profiles keep their choices.
 
-On 480 previously verified sources in this range, cl 13.10.3052 matched 295 only with
+In an earlier test of 480 sources from 0x00649570 through 0x00702E14, cl 13.10.3052 matched 295 only with
 `/G7` and 185 with either tuning. All four profiles were tested. The sample included
 400 functions of at least 128 bytes and 80 smaller ones. Reordering took the number
 of profile checks for these successes from 775 to 480. Unsuccessful searches still

@@ -848,8 +848,21 @@ def mine_bytes(r: dict, target: bytes, kinds=("linked", "reloc")) -> bytes:
     return bytes(mine)
 
 
+def vc_moves(target: bytes, primary: list) -> list:
+    """Append optional VC7.1 trials after the existing suggestions, within the same budget."""
+    mnemonics = {ins.mn for ins in disasm(target)}
+    more = []
+    if any(m.startswith("f") for m in mnemonics):
+        more.extend([P.r_float_compare, P.r_split_fold])
+    if "call" in mnemonics:
+        more.extend([P.r_result_local, P.r_unnest_call, P.r_hoist_arg, P.r_extract_helper])
+    more.extend([P.r_local_for_store, P.r_cast_local, P.r_guard_exit, P.r_early_return, P.r_bool_return])
+    seen = {move for move, _ in primary}
+    return primary + [(move, 1.0) for move in more if move not in seen]
+
+
 def treat(sc, head: str, body: str, target: bytes, first_result: dict, extra=(), seeds: int = 4, budget: int = 60,
-          deadline: float = None, log=None):
+          deadline: float = None, log=None, vc_extra: bool = False):
     """The doctor's own search, before any random walk: diagnose, apply each suggested move (a few seeds),
     diagnose the best results again and go one step further, up to `budget` checks. Returns
     (best score, best body, matched, the moves that were suggested, checks used)."""
@@ -873,6 +886,8 @@ def treat(sc, head: str, body: str, target: bytes, first_result: dict, extra=(),
         moves = suggested_moves(findings)
         if any(f.shape == 9 for f in findings):
             moves = [(m, 3.0) for m in extra] + moves
+        if vc_extra:
+            moves = vc_moves(target, moves)
         for f in findings:
             if f.name not in named:
                 named.append(f.name)
@@ -967,7 +982,11 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true", help="try the suggested moves (a few seeds each) and keep the best")
     ap.add_argument("--seeds", type=int, default=4, help="tries per suggested move with --apply")
     ap.add_argument("--budget", type=int, default=60, help="checks to spend with --apply")
+    ap.add_argument("--vc-extra", action="store_true",
+                    help="with --apply, also try VC7.1 call, float, local and branch variants within the budget")
     a = ap.parse_args()
+    if a.vc_extra and not a.apply:
+        ap.error("--vc-extra requires --apply")
     path = Path(a.file).resolve()
     target, mine, r, ok = check_result(path, a.match, a.flags)
     if not r.get("ok"):
@@ -979,7 +998,7 @@ def main() -> int:
         return 0
     head, body = P.split_header(path.read_text(encoding="utf-8"))
     findings = diagnose(target, mine, body)
-    if not findings:
+    if not findings and not a.vc_extra:
         print("No known shape in this diff; try the permuter.")
         return 2
     for f in findings:
@@ -989,7 +1008,7 @@ def main() -> int:
     sc = P.Scorer(path, a.match, a.flags)
     P.FOCUS[:] = [x for x in (re.sub(r"^[?_]+|@.*$", "", a.match), "sub_%08X" % sc.va) if x]
     s, cand, good, _named, used, _r = treat(sc, head, body, target, r, extra=extra_moves(sc), seeds=a.seeds,
-                                           budget=a.budget, log=print)
+                                           budget=a.budget, log=print, vc_extra=a.vc_extra)
     out = path.with_name(path.stem + ".doctor.cpp")
     if cand != body:
         out.write_text(head + cand, encoding="utf-8")
