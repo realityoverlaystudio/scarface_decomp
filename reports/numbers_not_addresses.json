@@ -1153,6 +1153,36 @@
    "va": "0x00676990",
    "value": "0x00FFFFFF",
    "why": "At 0x00676B3E AND retains the low 24 bits of the colour from [edi+0x14]. SHL at 0x00676B44 and OR at 0x00676B49 insert the high byte before storing the result back at 0x00676B51."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x00674680",
+   "value": "0x00FFFFFF",
+   "why": "AND at 0x00674710 and 0x00674735 keeps the low 24 bits. The bytes from offsets 0x56 and 0x57 are shifted left by 24 and combined with that result using OR."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006A7FA0",
+   "value": "0x00FFFFFF",
+   "why": "AND at 0x006A7FDD preserves the low 24 bits of ESI. SHL at 0x006A7FE3 and OR at 0x006A7FE6 insert the high byte before the store at 0x006A7FE8."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0069F6E0",
+   "value": "0x00455453",
+   "why": "PUSH at 0x0069F720 supplies the STE channel tag paired with FLT1 to 0x0066DF20. It compares the tag to the channel field at offset 8 at 0x0066DF3B and checks the type at 0x0066DF4A."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x006A1A60",
+   "value": "0x00534956",
+   "why": "PUSH at 0x006A1B2B supplies the VIS channel tag paired with BOOL. After the group lookup the call to 0x0066DF20 compares the tag to the channel field at offset 8 at 0x0066DF3B and checks the type at 0x0066DF4A."
+  },
+  {
+   "file": "Scarface.exe",
+   "va": "0x0065DAD0",
+   "value": "0x0054494C",
+   "why": "The PUSH at 0x0065DB7C passes the LIT render state key to the virtual setter at slot 0x18. The adjacent setter calls pass ATST at 0x0065DB69, SHMD at 0x0065DB8D and BLMD at 0x0065DB9F. The same LIT key is used by the texture font loader at 0x0069AB5E."
   }
  ]
 }

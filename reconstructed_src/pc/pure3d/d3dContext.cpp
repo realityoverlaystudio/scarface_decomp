@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (118 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/d3dContext.cpp (119 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 118 of 122 functions matched (96.72%). NOT COMPLETE YET.
-// The 4 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 119 of 122 functions matched (97.54%). NOT COMPLETE YET.
+// The 3 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -9012,6 +9012,129 @@ void d3dContext::vfunc_38(unsigned a, unsigned b, unsigned c, unsigned d, unsign
     vfunc_26(mode);
     drawing = false;
 }
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_39 (0x006592E0, 113 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets flag 0x205, stores a virtual query and four state range floats in globals, rescales the range pair, calls two virtuals and an aux helper
+// ============================================================================
+// bin: pc
+// va: 0x006592E0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets flag 0x205, stores a virtual query and four state range floats in globals, rescales the range pair, calls two virtuals and an aux helper
+
+// The adjacent restore routine reads this saved state.
+static int DAT_008315bc;
+static float DAT_008315b0;
+static float DAT_008315b4;
+static float DAT_008315b8;
+static float DAT_008315c0;
+extern const float DAT_007644ec;
+
+namespace pure3d
+{
+
+struct d3dRange
+{
+    float first;
+    float second;
+    float third;
+    float fourth;
+
+    void SaveAndScale()
+    {
+        float start = first;
+        DAT_008315c0 = start;
+        DAT_008315b0 = second;
+        DAT_008315b4 = third;
+        DAT_008315b8 = fourth;
+        first = DAT_007644ec * start;
+        second = start;
+    }
+};
+
+struct d3dState
+{
+    unsigned char unk_00[0x24];
+    d3dRange range;
+};
+
+class d3dContextAux
+{
+public:
+    void sub_0065F610();
+};
+
+class d3dContext
+{
+public:
+    virtual void vfunc_0() = 0;
+    virtual void vfunc_1() = 0;
+    virtual void vfunc_2() = 0;
+    virtual void vfunc_3() = 0;
+    virtual void vfunc_4() = 0;
+    virtual void vfunc_5() = 0;
+    virtual void vfunc_6() = 0;
+    virtual void vfunc_7() = 0;
+    virtual void vfunc_8() = 0;
+    virtual void vfunc_9() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_11() = 0;
+    virtual void vfunc_12() = 0;
+    virtual void vfunc_13() = 0;
+    virtual void vfunc_14() = 0;
+    virtual void vfunc_15() = 0;
+    virtual void vfunc_16() = 0;
+    virtual void vfunc_17() = 0;
+    virtual void vfunc_18() = 0;
+    virtual void vfunc_19() = 0;
+    virtual void vfunc_20() = 0;
+    virtual void vfunc_21() = 0;
+    virtual void vfunc_22() = 0;
+    virtual void vfunc_23(int value) = 0;
+    virtual void vfunc_24() = 0;
+    virtual void vfunc_25() = 0;
+    virtual void vfunc_26(int value) = 0;
+    virtual int vfunc_27() = 0;
+    virtual void vfunc_28() = 0;
+    virtual void vfunc_29() = 0;
+    virtual void vfunc_30() = 0;
+    virtual void vfunc_31() = 0;
+    virtual void vfunc_32() = 0;
+    virtual void vfunc_33() = 0;
+    virtual void vfunc_34() = 0;
+    virtual void vfunc_35() = 0;
+    virtual void vfunc_36() = 0;
+    virtual void vfunc_37() = 0;
+    virtual void vfunc_38() = 0;
+    virtual void vfunc_39();
+
+    unsigned char unk_004[0x148];
+    d3dState* m_state;
+    unsigned char unk_150[0xB0];
+    d3dContextAux* m_aux;
+    unsigned char unk_204;
+    bool m_flag205;
+};
+
+void d3dContext::vfunc_39()
+{
+    m_flag205 = true;
+    DAT_008315bc = vfunc_27();
+
+    m_state->range.SaveAndScale();
+
+    vfunc_26(2);
+    vfunc_23(0);
+
+    if (m_aux != 0)
+    {
+        m_aux->sub_0065F610();
+    }
+}
+
 }
 
 // ============================================================================

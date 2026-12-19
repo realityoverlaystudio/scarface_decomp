@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/NISRenderableAnimationAction.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/NISRenderableAnimationAction.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -137,5 +135,142 @@ bool NISRenderableAnimationAction::vfunc_07(int a1)
     ((Object*)r_eax)->sub_006614D0(r_eax, t11);
     sub_00462370(m_Field10, (int)(&local_4C));
     return sub_00592510();
+}
+
+// ============================================================================
+// [VERIFIED] NISRenderableAnimationAction::vfunc_12 (0x00592C80, 199 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Advances the animation using the global clock and reports whether the action remains active.
+// ============================================================================
+// bin: pc
+// va: 0x00592C80
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Advances the animation using the global clock and reports whether the action remains active.
+
+class NISAnimationData;
+
+class NISRenderableSubObject
+{
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6(int value);
+};
+
+class NISRenderableObject
+{
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6();
+    virtual void vfunc_7();
+    virtual void vfunc_8();
+    virtual void vfunc_9();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual float vfunc_13();
+    virtual void vfunc_14(float time);
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual int vfunc_27();
+
+    NISRenderableSubObject* sub_0055EFB0();
+};
+
+class GlobalClock
+{
+public:
+    float sub_00440FA0();
+
+private:
+    int unknown_00;
+};
+
+struct GlobalQueue
+{
+    char unknown_000[0xC8];
+    unsigned int field_C8;
+    unsigned int field_CC;
+};
+
+struct GlobalContext
+{
+    char unknown_000[0xA8];
+    GlobalClock clock;
+    GlobalQueue* queue;
+};
+
+extern GlobalContext* DAT_0080ECF4;
+extern float DAT_007D159C;
+
+float sub_00591A50(float time, NISAnimationData* animation, int mode);
+
+class NISRenderableAnimationAction
+{
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6();
+    virtual void vfunc_7();
+    virtual void vfunc_8();
+    virtual void vfunc_9();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual bool vfunc_12(float deltaTime);
+
+    bool sub_00592510();
+
+private:
+    int field_04;
+    int field_08;
+    NISAnimationData* m_animation;
+    int field_10;
+    NISRenderableObject* m_renderable;
+};
+
+bool NISRenderableAnimationAction::vfunc_12(float deltaTime)
+{
+    if (m_renderable == 0)
+        return false;
+
+    if (m_animation != 0)
+    {
+        float time = DAT_0080ECF4->clock.sub_00440FA0();
+        time = sub_00591A50(time, m_animation, m_renderable->vfunc_27());
+        m_renderable->vfunc_14(time);
+        m_renderable->vfunc_9();
+        m_renderable->sub_0055EFB0()->vfunc_6(0);
+        if (m_renderable->vfunc_13() - DAT_007D159C * 0.5f > time)
+            return true;
+    }
+
+    if (sub_00592510() != false)
+        return true;
+    else
+        return DAT_0080ECF4->queue->field_CC < DAT_0080ECF4->queue->field_C8 ? true : false;
 }
 

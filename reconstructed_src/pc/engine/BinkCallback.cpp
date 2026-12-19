@@ -1,13 +1,140 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/BinkCallback.cpp (2 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/BinkCallback.cpp (3 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 2 of 3 functions matched (66.67%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 3 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
 // ============================================================================
+
+// ============================================================================
+// [VERIFIED] movie::BinkCallback::vfunc_04 (0x007025A0, 218 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Handles a completed Bink read by flagging a size mismatch or advancing the ring buffer and updating counters and timing.
+// ============================================================================
+// bin: pc
+// va: 0x007025A0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Handles a completed Bink read by flagging a size mismatch or advancing the ring buffer and updating counters and timing.
+class MovieReader
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1C();
+    virtual void vfunc_20();
+    virtual void vfunc_24();
+    virtual void vfunc_28();
+    virtual void vfunc_2C();
+    virtual void vfunc_30();
+    virtual void vfunc_34();
+    virtual void vfunc_38();
+    virtual void vfunc_3C();
+    virtual void vfunc_40();
+    virtual int vfunc_44();
+};
+
+struct BinkIoPrivate
+{
+    unsigned int field_00;
+    MovieReader* reader;
+    unsigned int field_08;
+    unsigned int lastOffset;
+    unsigned int field_10;
+    unsigned int currentOffset;
+    int fileHandle;
+    unsigned int ringStart;
+    unsigned int ringEnd;
+    unsigned int field_24;
+    unsigned int ringWrite;
+    unsigned int ringFree;
+    int mode;
+    unsigned int timeStamp;
+};
+
+struct BinkIo
+{
+    unsigned int field_00;
+    unsigned int field_04;
+    unsigned int field_08;
+    unsigned int field_0C;
+    unsigned int field_10;
+    unsigned int field_14;
+    unsigned int field_18;
+    unsigned int field_1C;
+    volatile unsigned int readError;
+    volatile unsigned int readBusy;
+    volatile unsigned int bytesRead;
+    volatile unsigned int working;
+    volatile unsigned int totalTime;
+    volatile unsigned int field_34;
+    volatile unsigned int idleTime;
+    volatile unsigned int busyTime;
+    volatile unsigned int field_40;
+    volatile unsigned int peakBufferUsed;
+    volatile unsigned int field_48;
+    volatile unsigned int bufferUsed;
+    BinkIoPrivate privateData;
+};
+
+unsigned int sub_006DEBB0(int handle, int request);
+unsigned int sub_0070271E();
+void sub_00702090();
+
+namespace movie
+{
+
+class BinkCallback
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04(BinkIo* io);
+};
+
+void BinkCallback::vfunc_04(BinkIo* io)
+{
+    BinkIoPrivate* data = &io->privateData;
+    unsigned int bytes = data->currentOffset - data->lastOffset;
+
+    if (bytes != 0x4000 &&
+        bytes != sub_006DEBB0(data->fileHandle, data->reader->vfunc_44()))
+    {
+        io->readBusy = 0;
+        io->readError = 1;
+        return;
+    }
+
+    io->bytesRead += bytes;
+
+    data->lastOffset = data->currentOffset;
+    data->ringWrite += bytes;
+    if (data->ringWrite >= data->ringEnd)
+        data->ringWrite = data->ringStart;
+    data->ringFree -= bytes;
+
+    io->bufferUsed += bytes;
+    if (io->bufferUsed > io->peakBufferUsed)
+        io->peakBufferUsed = io->bufferUsed;
+
+    data->timeStamp = sub_0070271E() - data->timeStamp;
+    io->totalTime += data->timeStamp;
+
+    if (data->mode == 0 && io->working == 0)
+        io->idleTime += data->timeStamp;
+    else
+        io->busyTime += data->timeStamp;
+
+    io->readBusy = 0;
+    sub_00702090();
+}
+
+}
 
 // ============================================================================
 // [VERIFIED] movie::BinkCallback::vfunc_03 (0x00702680, 8 B)

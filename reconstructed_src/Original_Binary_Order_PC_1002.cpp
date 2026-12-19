@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,766 of 23,819 functions matched (95.58%). NOT COMPLETE YET.
-// The 1,053 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,835 of 23,819 functions matched (95.87%). NOT COMPLETE YET.
+// The 984 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -33714,7 +33714,167 @@ float Self::sub_0041B4A0(Arg*a,F n,F angle,F flag){
  return res;
 }
 
-// [TODO] 0x0041B530 sub_0041B530 (317 B)
+// ============================================================================
+// [VERIFIED] sub_0041B530 (0x0041B530, 317 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Samples a character pose and returns the heading of node 25, or zero if the animation or node is missing.
+// ============================================================================
+// bin: pc
+// va: 0x0041B530
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Samples a character pose and returns the heading of node 25, or zero if the animation or node is missing.
+
+class Animation;
+
+struct Matrix44
+{
+    float m[4][4];
+};
+
+struct Vector3
+{
+    Vector3(float xValue, float yValue, float zValue)
+        : x(xValue), y(yValue), z(zValue)
+    {
+    }
+
+    float x;
+    float y;
+    float z;
+};
+
+extern const float DAT_007F1BF0[];
+
+void* sub_006E97D0(unsigned int size);
+float sub_004BED80(float x, float z);
+float sub_0040B330(float minValue, float maxValue, float value);
+
+class Class_0043C710_and_0043C730
+{
+public:
+    explicit Class_0043C710_and_0043C730(int heap);
+    ~Class_0043C710_and_0043C730();
+
+private:
+    int m_previousHeap;
+};
+
+typedef Class_0043C710_and_0043C730 ScopedHeap;
+
+class SkeletonInfo
+{
+public:
+    int sub_00402D30(int nodeId);
+};
+
+class ModelObject
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1C();
+    virtual void GetNodeTransform(int nodeIndex, const float* offset, Matrix44* outTransform);
+};
+
+class Class_006E9810
+{
+public:
+    static void* operator new(unsigned int size)
+    {
+        return sub_006E97D0(size);
+    }
+
+    static void operator delete(void* block);
+};
+
+namespace pure3d
+{
+class CharacterPoseAnimationController : public Class_006E9810
+{
+public:
+    CharacterPoseAnimationController();
+
+    virtual void vfunc_00();
+    virtual void Release();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1C();
+    virtual void vfunc_20(float elapsed, bool update);
+    virtual void vfunc_24();
+    virtual void vfunc_28();
+    virtual void vfunc_2C();
+    virtual void vfunc_30();
+    virtual void vfunc_34();
+    virtual void vfunc_38();
+    virtual void vfunc_3C();
+    virtual void vfunc_40();
+    virtual void vfunc_44();
+    virtual void vfunc_48();
+    virtual void vfunc_4C();
+    virtual void vfunc_50();
+    virtual void vfunc_54();
+    virtual void vfunc_58();
+    virtual void vfunc_5C();
+    virtual void vfunc_60();
+    virtual void vfunc_64();
+    virtual void vfunc_68(Animation* animation, float startFrame, float blendTime);
+
+    void sub_0066D550(ModelObject* model);
+    void sub_0066D6D0(float scale);
+
+private:
+    int m_fields[53];
+};
+}
+
+struct AttachContext
+{
+    int field_00;
+    int field_04;
+    SkeletonInfo* skeleton;
+    ModelObject** model;
+};
+
+float sub_0041B530(Animation* animation, AttachContext* context)
+{
+    ModelObject* model = *context->model;
+    SkeletonInfo* skeleton = context->skeleton;
+    float heading = 0.0f;
+    int nodeIndex = skeleton->sub_00402D30(0x19);
+
+    if (animation != 0 && nodeIndex != 0xFFFF)
+    {
+        ScopedHeap scope(1);
+
+        pure3d::CharacterPoseAnimationController* controller = new pure3d::CharacterPoseAnimationController;
+        controller->sub_0066D550(model);
+        controller->vfunc_68(animation, 0.0f, 0.0f);
+        controller->sub_0066D6D0(1.0f);
+        controller->vfunc_20(0.0f, true);
+
+        Matrix44 transform;
+        model->GetNodeTransform(nodeIndex, DAT_007F1BF0, &transform);
+
+        Vector3 direction(-transform.m[0][0], 0.0f, -transform.m[0][2]);
+
+        float angle = sub_004BED80(direction.x, direction.z);
+        heading = sub_0040B330(-3.14159265f, 3.14159265f, angle);
+
+        controller->Release();
+    }
+
+    return heading;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0041B670 (0x0041B670, 67 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -39133,7 +39293,101 @@ bool Class_0041D600::sub_0041D600(int index)
     return m_Field40[index].m_Field01;
 }
 
-// [TODO] 0x0041D620 sub_0041D620 (205 B)
+// ============================================================================
+// [VERIFIED] sub_0041D620 = DramaticCameraTrack::DramaticCameraTrack (0x0041D620, 205 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Constructor that builds the base, zeroes header fields, constructs four slots, then resets each slot's name, value, weight and flags
+// ============================================================================
+// bin: pc
+// va: 0x0041D620
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Constructor that builds the base, zeroes header fields, constructs four slots, then resets each slot's name, value, weight and flags
+
+extern unsigned int DAT_00766170;
+
+class Class_00435DA0_and_00435D70
+{
+public:
+    Class_00435DA0_and_00435D70();
+    ~Class_00435DA0_and_00435D70();
+
+    virtual void Update();
+
+private:
+    int m_baseData[6];
+};
+
+class Class_00668440_and_005E1BB0
+{
+public:
+    explicit Class_00668440_and_005E1BB0(unsigned int id);
+    ~Class_00668440_and_005E1BB0();
+    Class_00668440_and_005E1BB0& sub_00668370(const Class_00668440_and_005E1BB0& other);
+
+private:
+    unsigned int m_id;
+};
+
+typedef Class_00668440_and_005E1BB0 SlotName;
+
+class Class_0041D4A0_and_004B4250
+{
+public:
+    Class_0041D4A0_and_004B4250();
+    ~Class_0041D4A0_and_004B4250();
+
+    SlotName m_name;
+    int m_value;
+    float m_weight;
+    bool m_enabled;
+    bool m_locked;
+};
+
+typedef Class_0041D4A0_and_004B4250 Slot;
+
+class DramaticCameraTrack : public Class_00435DA0_and_00435D70
+{
+public:
+    DramaticCameraTrack();
+
+private:
+    struct Header
+    {
+        int m_unk1C;
+        int m_unk20;
+        int m_unk24;
+
+        Header() : m_unk1C(0), m_unk20(0), m_unk24(0) {}
+    };
+
+    Header m_header;
+    bool m_unk28;
+    bool m_unk29;
+    int m_unk2C;
+    int m_unk30;
+    Slot m_slots[4];
+};
+
+DramaticCameraTrack::DramaticCameraTrack()
+    : m_unk28(false),
+      m_unk29(false),
+      m_unk2C(0),
+      m_unk30(0)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        {
+            SlotName name(DAT_00766170);
+            m_slots[i].m_name.sub_00668370(name);
+        }
+        m_slots[i].m_value = 0;
+        m_slots[i].m_weight = 1.0f;
+        m_slots[i].m_enabled = true;
+        m_slots[i].m_locked = false;
+    }
+}
+
 // ============================================================================
 // [VERIFIED] DramaticCameraTrack::vfunc_03 (0x0041D6F0, 30 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -51702,7 +51956,108 @@ void V::sub_00427080(float* o) {
     f14 = (f14 < o[2]) ? o[2] : f14;
 }
 
-// [TODO] 0x00427120 sub_00427120 (220 B)
+// ============================================================================
+// [VERIFIED] sub_00427120 (0x00427120, 220 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds the axis-aligned bounding box of a referenced mesh triangle by growing an empty box with its three vertices.
+// ============================================================================
+// bin: pc
+// va: 0x00427120
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Builds the axis-aligned bounding box of a referenced mesh triangle by growing an empty box with its three vertices.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class BoundingBox
+{
+public:
+    BoundingBox()
+    {
+        mins.x = 1.0e12f;
+        mins.y = 1.0e12f;
+        mins.z = 1.0e12f;
+        maxs.x = -1.0e12f;
+        maxs.y = -1.0e12f;
+        maxs.z = -1.0e12f;
+    }
+
+    void sub_00427080(const Vec3* point);
+
+    Vec3 mins;
+    Vec3 maxs;
+};
+
+struct MeshData
+{
+    int unknown00;
+    int unknown04;
+    Vec3* vertices;
+    int unknown0C;
+    const unsigned short* faces;
+    int unknown14;
+    bool wideFaces;
+};
+
+struct MeshOwner
+{
+    int unknown00[7];
+    MeshData* mesh;
+};
+
+struct FaceSource
+{
+    int unknown00[8];
+    MeshOwner* owner;
+    int unknown24[8];
+    unsigned short faceIndex;
+};
+
+class FaceReference
+{
+public:
+    static __forceinline BoundingBox TriangleBounds(MeshData* mesh, const unsigned short* face, MeshOwner* owner)
+    {
+        const Vec3* first = &mesh->vertices[face[0]];
+
+        BoundingBox box;
+        box.sub_00427080(first);
+        box.sub_00427080(&owner->mesh->vertices[face[1]]);
+        box.sub_00427080(&owner->mesh->vertices[face[2]]);
+        return box;
+    }
+
+    BoundingBox sub_00427120();
+
+private:
+    FaceSource* m_source;
+};
+
+BoundingBox FaceReference::sub_00427120()
+{
+    FaceSource* source = m_source;
+    unsigned short faceIndex = source->faceIndex;
+    MeshOwner* owner = source->owner;
+    MeshData* mesh = owner->mesh;
+
+    const unsigned short* face;
+    if (mesh->wideFaces)
+    {
+        face = mesh->faces + faceIndex * 8;
+    }
+    else
+    {
+        face = mesh->faces + faceIndex * 4;
+    }
+
+    return TriangleBounds(mesh, face, owner);
+}
+
 // ============================================================================
 // [VERIFIED] sub_00427200 (0x00427200, 5 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -107293,7 +107648,112 @@ int Class_0044ABD0::sub_0044ABD0(int* out)
     return count == 1;
 }
 
-// [TODO] 0x0044AC50 sub_0044AC50 (302 B)
+// ============================================================================
+// [VERIFIED] sub_0044AC50 (0x0044AC50, 302 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns the first triangle edge that crosses out of the specified half-plane, or -1 if none qualifies.
+// ============================================================================
+// bin: pc
+// va: 0x0044AC50
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Returns the first triangle edge that crosses out of the specified half-plane, or -1 if none qualifies.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class Triangle
+{
+public:
+    Vec3 a;
+    Vec3 b;
+    Vec3 c;
+
+    Triangle(const Vec3& p0, const Vec3& p1, const Vec3& p2)
+        : a(p0), b(p1), c(p2)
+    {
+    }
+
+    bool sub_00661D30(float epsilon) const;
+};
+
+struct Line2D
+{
+    float a;
+    float b;
+    float c;
+};
+
+struct FaceEntry
+{
+    unsigned short triangleIndex;
+    unsigned short field_02;
+};
+
+struct VertexSource;
+
+struct Mesh
+{
+    int field_00;
+    int field_04;
+    int field_08;
+    VertexSource* field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    FaceEntry* field_1C;
+};
+
+void sub_00449800(VertexSource* source, int triangleIndex, Vec3* outCorners);
+
+class FaceRef
+{
+public:
+    unsigned short faceIndex;
+    Mesh* mesh;
+
+    int sub_0044AC50(const Line2D* line, float epsilon);
+};
+
+int FaceRef::sub_0044AC50(const Line2D* line, float epsilon)
+{
+    int edge = -1;
+
+    Vec3 corners[3];
+    sub_00449800(mesh->field_0C, mesh->field_1C[faceIndex].triangleIndex, corners);
+    Triangle tri(corners[0], corners[1], corners[2]);
+
+    if (tri.sub_00661D30(epsilon))
+    {
+        edge = -1;
+    }
+    else
+    {
+        float limit = -line->c;
+        bool inside0 = tri.a.z * line->b + tri.a.x * line->a <= limit;
+        bool inside1 = tri.b.z * line->b + tri.b.x * line->a <= limit;
+
+        if (inside0 && !inside1)
+        {
+            edge = 0;
+        }
+        else
+        {
+            bool inside2 = tri.c.z * line->b + tri.c.x * line->a <= limit;
+            if (inside1 && !inside2)
+                edge = 1;
+            else if (inside2 && !inside0)
+                edge = 2;
+        }
+    }
+
+    return edge;
+}
+
 // [TODO] 0x0044AD80 sub_0044AD80 (360 B)
 // ============================================================================
 // [VERIFIED] NavMesh::vfunc_03 (0x0044AEF0, 30 B)
@@ -109072,7 +109532,116 @@ sub_0044DC10::~sub_0044DC10()
     }
 }
 
-// [TODO] 0x0044DCC0 sub_0044DCC0 (219 B)
+// ============================================================================
+// [VERIFIED] sub_0044DCC0 (0x0044DCC0, 219 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Releases this object's buffers, resets its fields, then copies settings and list entries from another object of the same type.
+// ============================================================================
+// bin: pc
+// va: 0x0044DCC0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Releases this object's buffers, resets its fields, then copies settings and list entries from another object of the same type.
+
+void sub_0043CE70(void* block);
+
+struct Bounds0044DCC0
+{
+    int left;
+    int top;
+    int right;
+    int bottom;
+
+    void Invalidate()
+    {
+        left = -1;
+        top = -1;
+        right = -1;
+        bottom = -1;
+    }
+};
+
+class Obj0044DCC0
+{
+public:
+    int field_00;
+    void* field_04;
+    int field_08;
+    unsigned short field_0C;
+    unsigned short field_0E;
+    unsigned short field_10;
+    unsigned short field_12;
+    unsigned char field_14;
+    unsigned char field_15;
+    unsigned short field_16;
+    int field_18;
+    int field_1C;
+    Bounds0044DCC0 field_20;
+    int field_30;
+    int field_34;
+    unsigned char field_38;
+    int field_3C;
+    int field_40;
+    int* field_44;
+
+    void sub_0044CEC0();
+    void sub_0044CF30();
+    void sub_0044DB20(const Obj0044DCC0* src);
+    void sub_0044CFB0(const long& index, const int& value);
+    void sub_0044DCC0(const Obj0044DCC0* src);
+};
+
+void Obj0044DCC0::sub_0044DCC0(const Obj0044DCC0* src)
+{
+    if (field_15 == 1)
+    {
+        sub_0044CEC0();
+    }
+    else if (field_15 == 2)
+    {
+        sub_0044CF30();
+    }
+
+    sub_0043CE70(field_04);
+    field_04 = 0;
+    field_0C = 0;
+    unsigned short& field0E = field_0E;
+    field0E = 0;
+    unsigned short& field12 = field_12;
+    field12 = 0;
+    field_20.Invalidate();
+    field_14 = 0;
+    field_1C = 0;
+
+    if (field_44 != 0)
+    {
+        sub_0043CE70(field_44);
+        field_44 = 0;
+        field_40 = 0;
+    }
+
+    sub_0044DB20(src);
+
+    field_1C = src->field_1C;
+    field_3C = src->field_3C;
+    field_20.left = src->field_20.left;
+    field_20.top = src->field_20.top;
+    field_20.right = src->field_20.right;
+    field_20.bottom = src->field_20.bottom;
+    field_30 = src->field_30;
+    field_34 = src->field_34;
+    field_38 = src->field_38;
+
+    if (src->field_44 != 0)
+    {
+        long destinationIndex = 0;
+        for (int i = 0; i < src->field_40; destinationIndex = ++i)
+        {
+            sub_0044CFB0(destinationIndex, src->field_44[i]);
+        }
+    }
+}
+
 // [TODO] 0x0044DDA0 sub_0044DDA0 (172 B)
 // ============================================================================
 // [VERIFIED] Path::vfunc_00 (0x0044DE50, 30 B)
@@ -142067,7 +142636,189 @@ DecalPrimitive* DecalPrimitive::vfunc_03(int a1)
 
 }
 
-// [TODO] 0x0046D860 renderer::DecalPrimitive::vfunc_08 (348 B)
+// ============================================================================
+// [VERIFIED] renderer::DecalPrimitive::vfunc_08 (0x0046D860, 348 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Draws active and fading decals, removes discarded meshes and restores the previous render setting.
+// ============================================================================
+// bin: pc
+// va: 0x0046D860
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Draws active and fading decals, removes discarded meshes and restores the previous render setting.
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class RenderDevice
+{
+public:
+    virtual void vfunc_000(); virtual void vfunc_004(); virtual void vfunc_008(); virtual void vfunc_00C();
+    virtual void vfunc_010(); virtual void vfunc_014(); virtual void vfunc_018(); virtual void vfunc_01C();
+    virtual void vfunc_020(); virtual void vfunc_024(); virtual void vfunc_028(); virtual void vfunc_02C();
+    virtual void vfunc_030(); virtual void vfunc_034(); virtual void vfunc_038(); virtual void vfunc_03C();
+    virtual void vfunc_040(); virtual void vfunc_044(); virtual void vfunc_048(); virtual void vfunc_04C();
+    virtual void vfunc_050(); virtual void vfunc_054(); virtual void vfunc_058(); virtual void vfunc_05C();
+    virtual void vfunc_060(); virtual void vfunc_064(); virtual void vfunc_068(); virtual void vfunc_06C();
+    virtual void vfunc_070(); virtual void vfunc_074(); virtual void vfunc_078(); virtual void vfunc_07C();
+    virtual void vfunc_080(); virtual void vfunc_084(); virtual void vfunc_088(); virtual void vfunc_08C();
+    virtual void vfunc_090(); virtual void vfunc_094(); virtual void vfunc_098(); virtual void vfunc_09C();
+    virtual void vfunc_0A0(); virtual void vfunc_0A4(); virtual void vfunc_0A8(); virtual void vfunc_0AC();
+    virtual void vfunc_0B0(); virtual void vfunc_0B4(); virtual void vfunc_0B8(); virtual void vfunc_0BC();
+    virtual void vfunc_0C0(); virtual void vfunc_0C4(); virtual void vfunc_0C8(); virtual void vfunc_0CC();
+    virtual void vfunc_0D0(); virtual void vfunc_0D4(); virtual void vfunc_0D8(); virtual void vfunc_0DC();
+    virtual void vfunc_0E0(); virtual void vfunc_0E4(); virtual void vfunc_0E8(); virtual void vfunc_0EC();
+    virtual void vfunc_0F0(); virtual void vfunc_0F4(); virtual void vfunc_0F8(); virtual void vfunc_0FC();
+    virtual void vfunc_100(); virtual void vfunc_104(); virtual void vfunc_108(); virtual void vfunc_10C();
+    virtual void vfunc_110(); virtual void vfunc_114();
+    virtual void vfunc_118(bool enable);
+    virtual bool vfunc_11C();
+};
+
+class RenderInterface
+{
+public:
+    virtual void vfunc_00(); virtual void vfunc_04(); virtual void vfunc_08(); virtual void vfunc_0C();
+    virtual void vfunc_10(); virtual void vfunc_14(); virtual void vfunc_18(); virtual void vfunc_1C();
+    virtual void vfunc_20(); virtual void vfunc_24(); virtual void vfunc_28(); virtual void vfunc_2C();
+    virtual void vfunc_30(); virtual void vfunc_34(); virtual void vfunc_38(); virtual void vfunc_3C();
+    virtual void vfunc_40();
+    virtual void vfunc_44(int value);
+    virtual void vfunc_48(int value);
+};
+
+class RenderContext
+{
+public:
+    void sub_00683DC0(const Vector3* position);
+
+    RenderInterface* m_interface;
+};
+
+class EffectParams
+{
+public:
+    virtual void vfunc_00(); virtual void vfunc_04(); virtual void vfunc_08(); virtual void vfunc_0C();
+    virtual void vfunc_10(); virtual void vfunc_14(); virtual void vfunc_18();
+    virtual void vfunc_1C(unsigned int tag, float value);
+};
+
+struct DecalMaterial
+{
+    int m_field00;
+    int m_field04;
+    int m_field08;
+    EffectParams* m_params;
+};
+
+class DecalMesh
+{
+public:
+    virtual ~DecalMesh();
+    virtual void vfunc_04();
+
+    DecalMaterial* m_material;
+};
+
+enum DecalState
+{
+    DECAL_ACTIVE = 0,
+    DECAL_FADING = 1,
+    DECAL_REMOVE = 2,
+    DECAL_FREE = 3
+};
+
+struct DecalEntry
+{
+    int m_id;
+    int m_field04;
+    Vector3 m_position;
+    int m_state;
+    int m_field18;
+    float m_fade;
+    DecalMesh* m_mesh;
+};
+
+static const unsigned int kParamFade = 0x45444146;
+
+extern RenderDevice* DAT_00831684;
+extern RenderContext* DAT_00831688;
+
+namespace renderer
+{
+
+class DecalPrimitive
+{
+public:
+    virtual ~DecalPrimitive();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    int m_field10;
+    int m_field14;
+    int m_field18;
+    int m_field1C;
+    int m_field20;
+    int m_field24;
+    int m_field28;
+    int m_field2C;
+    int m_field30;
+    int m_field34;
+    int m_entryCount;
+    DecalEntry* m_entries;
+};
+
+void DecalPrimitive::vfunc_08()
+{
+    bool savedState = DAT_00831684->vfunc_11C();
+    DAT_00831684->vfunc_118(false);
+
+    for (int i = 0; i < m_entryCount; ++i)
+    {
+        if (m_entries[i].m_mesh != 0 &&
+            m_entries[i].m_mesh->m_material != 0 &&
+            (m_entries[i].m_state == DECAL_ACTIVE || m_entries[i].m_state == DECAL_FADING))
+        {
+            if (m_entries[i].m_state == DECAL_FADING)
+            {
+                float fraction = m_entries[i].m_fade / 3000.0f;
+                float fade = 1.0f - fraction;
+                DecalMaterial* material = m_entries[i].m_mesh->m_material;
+                material->m_params->vfunc_1C(kParamFade, fade);
+            }
+
+            DAT_00831688->m_interface->vfunc_44(0);
+            DAT_00831688->sub_00683DC0(&m_entries[i].m_position);
+            m_entries[i].m_mesh->vfunc_04();
+            DAT_00831688->m_interface->vfunc_48(0);
+
+            if (m_entries[i].m_state == DECAL_FADING)
+            {
+                DecalMaterial* material = m_entries[i].m_mesh->m_material;
+                material->m_params->vfunc_1C(kParamFade, 0.0f);
+            }
+        }
+        else if (m_entries[i].m_state == DECAL_REMOVE)
+        {
+            delete m_entries[i].m_mesh;
+            m_entries[i].m_mesh = 0;
+            m_entries[i].m_id = 0;
+            m_entries[i].m_state = DECAL_FREE;
+        }
+    }
+
+    DAT_00831684->vfunc_118(savedState);
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] sub_0046D9C0 (0x0046D9C0, 252 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -143157,7 +143908,173 @@ void Class_0046F0F0::sub_0046F0F0() {
     }
 }
 
-// [TODO] 0x0046F110 renderer::InstancePrimitive::vfunc_08 (284 B)
+// ============================================================================
+// [VERIFIED] renderer::InstancePrimitive::vfunc_08 (0x0046F110, 284 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Marks each batch instance hidden based on view sphere and occlusion tests, updates batch LOD parameters, then submits batch to queue.
+// ============================================================================
+// bin: pc
+// va: 0x0046F110
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Marks each batch instance hidden based on view sphere and occlusion tests, updates batch LOD parameters, then submits batch to queue.
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct BoundingSphere
+{
+    Vector3 center;
+    float radius;
+};
+
+struct InstanceEntry
+{
+    unsigned char unknown_00[0x4C];
+    BoundingSphere bounds;          // 0x4C
+    unsigned char unknown_5C[0x04];
+    bool hidden;                    // 0x60
+};
+
+class InstanceBatch
+{
+public:
+    InstanceEntry* sub_00649B20(int index);
+    void sub_00649C80(float value);
+    void sub_00649CC0(float value);
+    void sub_00650BA0(int value);
+
+    unsigned char unknown_00[0x0C];
+    int m_instanceCount;            // 0x0C
+    unsigned char unknown_10[0x10];
+    float m_value20;                // 0x20
+};
+
+class CullingView
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_0C() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_14() = 0;
+    virtual void vfunc_18() = 0;
+    virtual void vfunc_1C() = 0;
+    virtual void vfunc_20() = 0;
+    virtual void vfunc_24() = 0;
+    virtual void vfunc_28() = 0;
+    virtual void vfunc_2C() = 0;
+    virtual void vfunc_30() = 0;
+    virtual void vfunc_34() = 0;
+    virtual void vfunc_38() = 0;
+    virtual void vfunc_3C() = 0;
+    virtual void vfunc_40() = 0;
+    virtual void vfunc_44() = 0;
+    virtual void vfunc_48() = 0;
+    virtual void vfunc_4C() = 0;
+    virtual void vfunc_50() = 0;
+    virtual void vfunc_54() = 0;
+    virtual bool IsSphereVisible(const Vector3& center, float radius) = 0;   // 0x58
+    virtual void vfunc_5C() = 0;
+    virtual void GetViewPoint(Vector3& point) = 0;                          // 0x60
+};
+
+class RenderQueue
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_0C() = 0;
+    virtual void Submit(InstanceBatch* batch) = 0;                          // 0x10
+};
+
+struct RenderSettings
+{
+    unsigned char unknown_000[0x1D4];
+    float m_value1D4;               // 0x1D4
+    float m_value1D8;               // 0x1D8
+};
+
+struct RenderContext
+{
+    unsigned char unknown_00[0x1C];
+    RenderSettings* m_settings;     // 0x1C
+};
+
+CullingView* sub_00461AD0();
+int sub_00460980(Vector3 center, float radius);
+
+extern RenderContext* DAT_008111D0;
+extern RenderQueue* DAT_00811368;
+
+namespace renderer
+{
+
+class InstancePrimitive
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+
+    unsigned char unknown_04[0x48];
+    float m_value4C;                // 0x4C
+    unsigned char unknown_50[0x04];
+    int m_value54;                  // 0x54
+    unsigned char unknown_58[0x20];
+    InstanceBatch* m_batch;         // 0x78
+};
+
+void InstancePrimitive::vfunc_08()
+{
+    int count = m_batch->m_instanceCount;
+    if (count <= 0)
+    {
+        return;
+    }
+
+    CullingView* view = sub_00461AD0();
+    Vector3 viewPoint;
+    view->GetViewPoint(viewPoint);
+
+    for (int i = 0; i < count; ++i)
+    {
+        InstanceEntry* entry = m_batch->sub_00649B20(i);
+        if (entry == 0)
+        {
+            continue;
+        }
+
+        BoundingSphere sphere = entry->bounds;
+        if (!view->IsSphereVisible(sphere.center, sphere.radius))
+        {
+            entry->hidden = true;
+            continue;
+        }
+
+        entry->hidden = (sub_00460980(sphere.center, sphere.radius) == 2);
+    }
+
+    RenderSettings* settings = DAT_008111D0->m_settings;
+    if (m_value4C > 0.0f)
+    {
+        m_batch->sub_00649C80(settings->m_value1D4 * 0.0174532925f);
+        m_batch->sub_00649CC0(m_value4C);
+        m_batch->m_value20 = settings->m_value1D8;
+    }
+
+    m_batch->sub_00650BA0(m_value54);
+    DAT_00811368->Submit(m_batch);
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] renderer::InstanceContainer::vfunc_03 (0x0046F230, 30 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -148205,7 +149122,150 @@ void __cdecl sub_004738C0(int arg0) {
     DAT_008113D4 += 1;
 }
 
-// [TODO] 0x00473940 renderer::RainRenderable::vfunc_09 (350 B)
+// ============================================================================
+// [VERIFIED] renderer::RainRenderable::vfunc_09 (0x00473940, 350 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Blends between random tilt angles, updates the rain from the view, and draws it.
+// ============================================================================
+// bin: pc
+// va: 0x00473940
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Blends between random tilt angles, updates the rain from the view, and draws it.
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class RotationMatrix
+{
+public:
+    void sub_006609d0(float angle);
+
+    float m_rows[12];
+};
+
+class RandomGenerator
+{
+public:
+    float sub_0042b070(float minimum, float maximum);
+};
+
+class ViewSource
+{
+public:
+    virtual void vfunc_00(); virtual void vfunc_01(); virtual void vfunc_02(); virtual void vfunc_03();
+    virtual void vfunc_04(); virtual void vfunc_05(); virtual void vfunc_06(); virtual void vfunc_07();
+    virtual void vfunc_08(); virtual void vfunc_09(); virtual void vfunc_0a(); virtual void vfunc_0b();
+    virtual void vfunc_0c(); virtual void vfunc_0d(); virtual void vfunc_0e(); virtual void vfunc_0f();
+    virtual void vfunc_10(); virtual void vfunc_11(); virtual void vfunc_12(); virtual void vfunc_13();
+    virtual void vfunc_14(); virtual void vfunc_15(); virtual void vfunc_16(); virtual void vfunc_17();
+    virtual void vfunc_18(); virtual void vfunc_19(); virtual void vfunc_1a();
+    virtual void vfunc_1b(const Vector3* localPoint, Vector3* worldPoint);
+};
+
+class RainDrawable
+{
+public:
+    virtual void vfunc_00(); virtual void vfunc_01(); virtual void vfunc_02(); virtual void vfunc_03();
+    virtual void vfunc_04(); virtual void vfunc_05(); virtual void vfunc_06(); virtual void vfunc_07();
+    virtual void vfunc_08(void* device, int flags);
+};
+
+struct RenderContext
+{
+    int unknown_00;
+    int unknown_04;
+    void* device;
+};
+
+extern bool DAT_007c0af4;
+extern float DAT_00763ffc;
+extern float DAT_0073c460;
+// Both uses of this retail tilt limit are the range endpoints below.
+static float DAT_007c0b1c = 0.49866551f;
+extern RandomGenerator* DAT_00831660;
+
+ViewSource* sub_00461ad0();
+
+static inline float FloatAbs(float value)
+{
+    *reinterpret_cast<unsigned int*>(&value) &= 0x7fffffffu;
+    return value;
+}
+
+namespace renderer
+{
+    class RainRenderable
+    {
+    public:
+        virtual void vfunc_00(); virtual void vfunc_01(); virtual void vfunc_02();
+        virtual void vfunc_03(); virtual void vfunc_04(); virtual void vfunc_05();
+        virtual void vfunc_06(); virtual void vfunc_07(); virtual void vfunc_08();
+        virtual void vfunc_09(RenderContext* context);
+
+        void sub_00473030(RenderContext* context);
+        void sub_00473500(RenderContext* context);
+
+        unsigned char unknown_004[0xc0];
+        Vector3 m_viewOffset;
+        unsigned char unknown_0d0[0x0c];
+        bool m_enabled;
+        bool m_extraPass;
+        unsigned char unknown_0de[0x2a];
+        RainDrawable* m_drawable;
+        RotationMatrix m_rotation;
+        float m_positionX;
+        float m_positionY;
+        float m_positionZ;
+        unsigned char unknown_148[0x264];
+        float m_previousAngle;
+        float m_targetAngle;
+        float m_blend;
+        float m_blendStep;
+    };
+}
+
+void renderer::RainRenderable::vfunc_09(RenderContext* context)
+{
+    if (!m_enabled || !DAT_007c0af4)
+        return;
+
+    if (FloatAbs(m_blend - DAT_00763ffc) <= DAT_0073c460)
+    {
+        m_previousAngle = m_targetAngle;
+        m_blend = 0.0f;
+        m_targetAngle = DAT_00831660->sub_0042b070(-DAT_007c0b1c, DAT_007c0b1c);
+        m_blendStep = DAT_00763ffc / DAT_00831660->sub_0042b070(500.0f, 2000.0f);
+    }
+    else
+    {
+        m_blend += m_blendStep;
+    }
+
+    Vector3 viewPosition;
+    ViewSource* view = sub_00461ad0();
+    if (view != 0)
+        view->vfunc_1b(&m_viewOffset, &viewPosition);
+
+    if (m_drawable != 0)
+    {
+        m_rotation.sub_006609d0((DAT_00763ffc - m_blend) * m_previousAngle + m_targetAngle * m_blend);
+        m_positionX = viewPosition.x;
+        m_positionY = viewPosition.y;
+        float& positionZ = m_positionZ;
+        positionZ = viewPosition.z;
+        m_drawable->vfunc_08(context->device, 0);
+    }
+
+    if (m_extraPass)
+        sub_00473500(context);
+
+    sub_00473030(context);
+}
+
 // ============================================================================
 // [VERIFIED] sub_00473AA0 (0x00473AA0, 31 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -155117,7 +156177,159 @@ void Class_00479A40::sub_00479A40(int a1) {
 }
 
 // [TODO] 0x00479A90 renderer::VehicleContainer::vfunc_14 (248 B)
-// [TODO] 0x00479B90 sub_00479B90 (297 B)
+// ============================================================================
+// [VERIFIED] sub_00479B90 (0x00479B90, 297 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Every tenth tick while enabled, rebuilds bounds from transformed part boxes and copies the sphere radius when under a limit.
+// ============================================================================
+// bin: pc
+// va: 0x00479B90
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Every tenth tick while enabled, rebuilds bounds from transformed part boxes and copies the sphere radius when under a limit.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct Matrix4
+{
+    float m[4][4];
+};
+
+struct Sphere
+{
+    Vec3 center;
+    float radius;
+};
+
+struct Box
+{
+    Vec3 min;
+    Vec3 max;
+
+    void sub_004791A0(const Matrix4* transform, Box* out);
+    void sub_00427080(const Vec3& point);
+    void sub_004202D0(Sphere& out) const;
+
+    void TransformInPlace(const Matrix4* transform)
+    {
+        sub_004791A0(transform, this);
+    }
+};
+
+struct Part
+{
+    unsigned char unknown00[0x10];
+    Box bounds;
+};
+
+struct PartRef
+{
+    Part* part;
+    unsigned short matrixIndex;
+};
+
+struct PartRefArray
+{
+    PartRef* first;
+    PartRef* last;
+    PartRef* capacityEnd;
+
+    unsigned int size() const
+    {
+        return (unsigned int)(last - first);
+    }
+
+    const PartRef& operator[](unsigned int index) const
+    {
+        return first[index];
+    }
+};
+
+struct Skeleton
+{
+    unsigned char unknown00[0x24];
+    PartRefArray parts;
+};
+
+struct Model
+{
+    unsigned char unknown00[0x44];
+    Skeleton* skeleton;
+};
+
+struct Pose
+{
+    unsigned char unknown00[0x10];
+    Matrix4* matrices;
+};
+
+extern float DAT_00746614;
+
+class BoundsTracker
+{
+public:
+    void sub_00479B90();
+
+private:
+    unsigned char unknown00[0x10];
+    Box m_bounds;
+    Sphere m_sphere;
+    unsigned char unknown38[0x88];
+    Pose* m_pose;
+    Model* m_model;
+    unsigned int m_tick;
+    unsigned char unknownCC[0x08];
+    bool m_enabled;
+};
+
+void BoundsTracker::sub_00479B90()
+{
+    if (m_enabled && m_tick % 10 == 0)
+    {
+        Box& bounds = m_bounds;
+
+        bounds.min.x = 1.0e12f;
+        bounds.min.y = 1.0e12f;
+        bounds.min.z = 1.0e12f;
+        bounds.max.x = -1.0e12f;
+        bounds.max.y = -1.0e12f;
+        bounds.max.z = -1.0e12f;
+
+        {
+            unsigned short count = (unsigned short)m_model->skeleton->parts.size();
+            for (unsigned short i = 0; i < count; ++i)
+            {
+                const PartRef& ref = m_model->skeleton->parts[i];
+                const Part* part = ref.part;
+                {
+                    unsigned int matrixIndex = ref.matrixIndex;
+
+                    Box box = part->bounds;
+                    box.TransformInPlace(&m_pose->matrices[matrixIndex]);
+
+                    bounds.sub_00427080(box.min);
+                    bounds.sub_00427080(box.max);
+                }
+            }
+        }
+
+        {
+            Sphere sphere;
+            bounds.sub_004202D0(sphere);
+            if (sphere.radius < DAT_00746614)
+            {
+                m_sphere.radius = sphere.radius;
+            }
+        }
+    }
+    ++m_tick;
+}
+
 // ============================================================================
 // [VERIFIED] renderer::VehicleRenderable::vfunc_09 (0x00479CC0, 44 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -192499,7 +193711,77 @@ bool Root::sub_004960A0(Arg v,short idx){
 struct Self{unsigned char*data;int pad4;short size,capacity,grow,cursor;void sub_00495CD0(short);bool sub_00496130(const unsigned char*,short);};
 bool Self::sub_00496130(const unsigned char*p,short index){unsigned char value=*p;if(size+1>capacity){if(!grow)return false;sub_00495CD0((short)(grow+size));}if(size>index){int k=size;unsigned count=(unsigned short)(size-index);do{data[k]=data[k-1];--k;}while(--count);}data[index]=value;++size;if(index<cursor)++cursor;return true;}
 
-// [TODO] 0x004961C0 sub_004961C0 (146 B)
+// ============================================================================
+// [VERIFIED] sub_004961C0 = TypeS32Vector_getData (0x004961C0, 146 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Formats each list entry into a new 1024-byte buffer, appending one after another, then removes a single trailing space.
+// ============================================================================
+// bin: pc
+// va: 0x004961C0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Formats each list entry into a new 1024-byte buffer, appending one after another, then removes a single trailing space.
+class StringList
+{
+public:
+    char** m_items;
+    int m_unknown04;
+    short m_count;
+    short m_unknown0A;
+    short m_unknown0C;
+    short m_cursor;
+
+    bool GetNext(char*& item)
+    {
+        if (m_cursor >= 0 && m_cursor < m_count)
+        {
+            item = m_items[m_cursor];
+            ++m_cursor;
+            return true;
+        }
+        return false;
+    }
+
+    bool GetFirst(char*& item)
+    {
+        m_cursor = 0;
+        return GetNext(item);
+    }
+};
+
+extern "C" char* strcpy(char*,const char*);
+extern "C" unsigned int strlen(const char* text);
+
+extern const char DAT_0073A84C[];
+
+void* sub_0048AA00(unsigned int size);
+int sub_0048A320(char* buffer, int bufferSize, const char* format, ...);
+
+char* sub_004961C0(StringList* list)
+{
+    char* buffer = static_cast<char*>(sub_0048AA00(0x400));
+    strcpy(buffer, "");
+    int length = 0;
+    char* item;
+
+    if (list->GetFirst(item))
+    {
+        do
+        {
+            sub_0048A320(buffer + length, 0x400 - length, DAT_0073A84C, item);
+            length = static_cast<int>(strlen(buffer));
+        }
+        while (list->GetNext(item));
+
+        if (length > 0 && buffer[length - 1] == ' ')
+        {
+            buffer[length - 1] = '\0';
+        }
+    }
+
+    return buffer;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00496260 = TypeF32Vector_getData (0x00496260, 148 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -196281,7 +197563,66 @@ bool sub_0049A610(void* obj,int argc,const char** argv) {
 }
 
 // [TODO] 0x0049A650 sub_0049A650 (224 B)
-// [TODO] 0x0049A730 sub_0049A730 (133 B)
+// ============================================================================
+// [VERIFIED] sub_0049A730 = Script::GlobalSoundSetMusicBase (0x0049A730, 133 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Builds a parameter block from argv strings (key, lookup value, 'n'/'i' flags, integer count) and hands it to sub_004A4640.
+// ============================================================================
+// bin: pc
+// va: 0x0049A730
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Builds a parameter block from argv strings (key, lookup value, 'n'/'i' flags, integer count) and hands it to sub_004A4640.
+
+struct Key
+{
+    unsigned int lo;
+    unsigned int hi;
+
+    void sub_0043FEE0(const char* name);
+};
+
+struct Params
+{
+    Key key;
+    int value;
+    int isN;
+    int isI;
+    int amount;
+    bool done;
+    int unk1C;
+
+    Params()
+    {
+        key.lo = 0;
+        key.hi = 0;
+        value = 0;
+        done = false;
+    }
+};
+
+extern int (__cdecl *DAT_0072F1F0)(const char* text);
+
+int __cdecl sub_006DC190(const char* name, int flags);
+void __cdecl sub_004A4640(Params* params);
+
+void __cdecl sub_0049A730(int context, int argc, char** argv)
+{
+    Params params;
+
+    Key key;
+    key.sub_0043FEE0(argv[1]);
+    const char* lookupName = argv[2];
+    params.key = key;
+
+    params.value = sub_006DC190(lookupName, 0);
+    params.isN = (argv[3][0] == 'n');
+    params.isI = (argv[4][0] == 'i');
+    params.amount = DAT_0072F1F0(argv[5]);
+
+    sub_004A4640(&params);
+}
+
 // ============================================================================
 // [VERIFIED] sub_0049A7C0 (0x0049A7C0, 7 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -200349,7 +201690,89 @@ void Class_0049E5D0::sub_0049E5D0(int arg0, int arg1) {
     ptr0->unk08 = m_Field74->unk54;
 }
 
-// [TODO] 0x0049E650 sub_0049E650 (239 B)
+// ============================================================================
+// [VERIFIED] sub_0049E650 (0x0049E650, 239 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets child +0x54 by decrement-clamp or by tiers of +0xAC; if child kind differs from 1, passes sub_004A61A0 result to sub_004A5D70
+// ============================================================================
+// bin: pc
+// va: 0x0049E650
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets child +0x54 by decrement-clamp or by tiers of +0xAC; if child kind differs from 1, passes sub_004A61A0 result to sub_004A5D70
+
+struct ChildToken
+{
+    int value;
+};
+
+class ChildObject
+{
+public:
+    ChildToken* sub_004A61A0(ChildToken* out, int flag);
+    void sub_004A5D70(ChildToken* token);
+
+    char unknown_00[0x54];
+    float level_54;
+    char unknown_58[0x1C];
+    unsigned kind : 4;
+};
+
+class OwnerObject
+{
+public:
+    void sub_0049E650();
+
+    char unknown_00[0x80];
+    ChildObject* child_80;
+    char unknown_84[0x28];
+    float rating_AC;
+};
+
+extern float DAT_007495EC;
+extern float DAT_00730C8C;
+extern float DAT_0072F994;
+extern float DAT_00763FFC;
+extern float DAT_0073050C;
+extern float DAT_007644EC;
+extern float DAT_00747680;
+extern float DAT_007303C8;
+extern float DAT_00764008;
+extern float DAT_0075F8FC;
+
+void OwnerObject::sub_0049E650()
+{
+    ChildToken token;
+    ChildObject* child = child_80;
+
+    if (child == 0)
+        return;
+
+    float level;
+    if (rating_AC < DAT_007495EC)
+    {
+        level = child->level_54 - DAT_00730C8C;
+        if (level < DAT_0072F994)
+            level = DAT_0072F994;
+    }
+    else
+    {
+        level = DAT_00763FFC;
+        if (rating_AC < DAT_0073050C)
+            level = DAT_0073050C;
+        else if (rating_AC < DAT_007644EC)
+            level = DAT_00747680;
+        else if (rating_AC < DAT_007303C8)
+            level = DAT_007303C8;
+        else if (rating_AC < DAT_00764008)
+            level = DAT_0075F8FC;
+    }
+    child->level_54 = level;
+
+    if (1 != child_80->kind)
+        child_80->sub_004A5D70(child_80->sub_004A61A0(&token, 1));
+}
+
 // [TODO] 0x0049E740 sub_0049E740 (305 B)
 // ============================================================================
 // [VERIFIED] sub_0049E880 (0x0049E880, 121 B)
@@ -203453,7 +204876,112 @@ bool Obj::sub_004A2780(Arg* arg){
  return result->channel->sub_004A5D70(&Key(key),1);
 }
 
-// [TODO] 0x004A2A30 sub_004A2A30 (267 B)
+// ============================================================================
+// [VERIFIED] sub_004A2A30 (0x004A2A30, 267 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets up three shared objects and a 768-byte buffer while heap 6 is active.
+// ============================================================================
+// bin: pc
+// va: 0x004A2A30
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets up three shared objects and a 768-byte buffer while heap 6 is active.
+typedef unsigned int size_t;
+
+void* sub_004A5470(size_t size);
+void* sub_0043CE00(size_t size);
+
+class Class_0043C710_and_0043C730
+{
+public:
+    explicit Class_0043C710_and_0043C730(int heap);
+    ~Class_0043C710_and_0043C730();
+
+private:
+    int m_previousHeap;
+};
+
+typedef Class_0043C710_and_0043C730 ScopedHeap;
+
+class Class_004A5480
+{
+public:
+    static void* operator new(size_t size)
+    {
+        return sub_004A5470(size);
+    }
+
+    static void operator delete(void* block);
+};
+
+class Class_004A61E0 : public Class_004A5480
+{
+public:
+    Class_004A61E0(int mode, int field1, int field2);
+
+private:
+    int m_data[31];
+};
+
+struct Entry
+{
+    Class_004A61E0* object;
+    int m_rest[18];
+};
+
+template <class T>
+class HeapBuffer
+{
+public:
+    explicit HeapBuffer(size_t capacity = 0)
+        : m_first(0), m_last(0), m_end(0)
+    {
+        if (capacity)
+            Allocate(capacity);
+    }
+
+    void Allocate(size_t count)
+    {
+        m_first = static_cast<T*>(sub_0043CE00(count * sizeof(T)));
+        if (m_first != 0)
+        {
+            m_last = m_first;
+            m_end = m_first + count;
+        }
+        else
+        {
+            m_last = 0;
+            m_end = 0;
+        }
+    }
+
+private:
+    T* m_first;
+    T* m_last;
+    T* m_end;
+    int m_field0C;
+};
+
+extern Class_004A61E0* DAT_0081cc74;
+extern Entry DAT_0081ccc4[2];
+extern HeapBuffer<char>* DAT_0081cc3c;
+
+void sub_004A2A30()
+{
+    ScopedHeap guard(6);
+
+    DAT_0081cc74 = new Class_004A61E0(1, 4, 4);
+
+    for (unsigned int i = 0; i < 2; ++i)
+    {
+        DAT_0081ccc4[i].object = new Class_004A61E0(1, 4, 4);
+    }
+
+    HeapBuffer<char>* buffer = new HeapBuffer<char>;
+    DAT_0081cc3c = buffer;
+    buffer->Allocate(0x300);
+}
+
 // ============================================================================
 // [VERIFIED] sub_004A2B40 (0x004A2B40, 15 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -217020,7 +218548,163 @@ void HandleForwarder::sub_004ADAE0(int arg)
     }
 }
 
-// [TODO] 0x004ADB50 sub_004ADB50 (238 B)
+// ============================================================================
+// [VERIFIED] sub_004ADB50 (0x004ADB50, 238 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Releases the state prop's owned child, decrements the instance count and cleans up its handles and collision trackers.
+// ============================================================================
+// bin: pc
+// va: 0x004ADB50
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// verify: python portal/verify.py pc_004ADB50.cpp --va 0x004ADB50 --bin pc --match ??1StatePropEngine@@QAE@XZ
+// how: US PC retail disassembly and local compiler checks.
+// what: Releases the state prop's owned child, decrements the instance count and cleans up its handles and collision trackers.
+
+extern int DAT_0081CDBC;
+
+class OwnedGroup
+{
+public:
+    void sub_004ACA60();
+
+private:
+    void* m_children[4];
+    int m_count;
+    bool m_field14;
+};
+
+class Class_0069D0D0
+{
+public:
+    void sub_0069D0D0(int cookie);
+};
+
+Class_0069D0D0* sub_004625D0(int id);
+void sub_00462340(int* id);
+
+// Retail RTTI gives the six interfaces, their order and the tracker types.
+// Callback names describe their listener roles. Unconfirmed argument types
+// stand in for individual 32-bit stack slots.
+namespace pure3d { namespace prop {
+class StatePropListener { public: virtual void OnStatePropChange(int, void*); };
+} }
+
+struct IDamageListener { virtual void OnDamage(int); };
+struct IDamageStateListener { virtual void OnDamageState(); };
+struct IDamagePropStateListener { virtual void OnDamagePropState(); };
+struct IDestroyListener { virtual void OnDestroy(); };
+struct IPercentDamageListener { virtual void OnPercentDamage(float); };
+
+class GenericColliderTracker
+{
+public:
+    virtual void* GetCollider(int index) = 0;
+    virtual void SetCollider(int index, void* collider) = 0;
+    ~GenericColliderTracker() {}
+
+private:
+    unsigned char* m_flags;
+    int m_capacity;
+    int m_count;
+};
+
+class GameObject;
+class Explosion;
+
+template <class T>
+class ScriptObjectPointer
+{
+    int m_id;
+};
+
+template <class T, int Capacity>
+class ColliderTracker : public GenericColliderTracker
+{
+public:
+    virtual void* GetCollider(int index);
+    virtual void SetCollider(int index, void* collider);
+
+private:
+    T m_colliders[Capacity];
+    unsigned char m_slotFlags[Capacity];
+};
+
+class RegisteredHandle
+{
+public:
+    ~RegisteredHandle()
+    {
+        if (m_id != 0)
+        {
+            Class_0069D0D0* target = sub_004625D0(m_id);
+            if (target != 0 && m_cookie != 0)
+            {
+                target->sub_0069D0D0(m_cookie);
+            }
+            m_cookie = 0;
+            sub_00462340(&m_id);
+            m_id = 0;
+        }
+    }
+
+private:
+    int m_kind;
+    int m_id;
+    int m_cookie;
+};
+
+// The unwind action for the member at +0xD0 calls its destructor directly.
+class Class_004DE490
+{
+public:
+    ~Class_004DE490();
+
+private:
+    int m_data[14];
+};
+
+class StatePropEngine : public pure3d::prop::StatePropListener,
+                        public IDamageListener, public IDamageStateListener,
+                        public IDamagePropStateListener, public IDestroyListener,
+                        public IPercentDamageListener
+{
+public:
+    ~StatePropEngine();
+
+    virtual void OnStatePropChange(int, void*);
+    virtual void OnDamage(int);
+    virtual void OnDamageState();
+    virtual void OnDamagePropState();
+    virtual void OnDestroy();
+    virtual void OnPercentDamage(float);
+
+    void sub_004AD640();
+
+private:
+    ColliderTracker<ScriptObjectPointer<GameObject*>, 2> m_gameObjects;
+    ColliderTracker<Explosion*, 3> m_explosions;
+    int m_unknown54[28];
+    RegisteredHandle m_handleC4;
+    Class_004DE490 m_memberD0;
+    int m_unknown108[12];
+    OwnedGroup* m_ownedChild;
+    int m_unknown13C[6];
+};
+
+StatePropEngine::~StatePropEngine()
+{
+    sub_004AD640();
+
+    OwnedGroup* child = m_ownedChild;
+    if (child != 0)
+    {
+        child->sub_004ACA60();
+        ::operator delete(child);
+    }
+
+    --DAT_0081CDBC;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004ADC40 (0x004ADC40, 232 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -223138,7 +224822,136 @@ bool Class_004B4510::sub_004B4510()
     return true;
 }
 
-// [TODO] 0x004B4560 sub_004B4560 (125 B)
+// ============================================================================
+// [VERIFIED] sub_004B4560 (0x004B4560, 125 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Checks unmasked entries up to the owner's limit and returns 8 for flags 1-3, otherwise 0x40 for state 0x40 or 1.
+// ============================================================================
+// bin: pc
+// va: 0x004B4560
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Checks unmasked entries up to the owner's limit and returns 8 for flags 1-3, otherwise 0x40 for state 0x40 or 1.
+extern int DAT_0073bd1c;
+
+struct Entry
+{
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int state : 19;
+};
+
+class EntryList
+{
+public:
+    Entry** first;
+    Entry** last;
+
+    unsigned int size() const
+    {
+        return (unsigned int)(last - first);
+    }
+
+    Entry* operator[](unsigned int index) const
+    {
+        return first[index];
+    }
+};
+
+struct Owner
+{
+    int field_00;
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+    int field_30;
+    int field_34;
+    int field_38;
+    int field_3C;
+    int field_40;
+    int field_44;
+    int field_48;
+    int field_4C;
+    unsigned char field_50;
+    unsigned char field_51;
+    unsigned char entryLimit;
+};
+
+static unsigned int ClampCount(unsigned int count, unsigned int limit)
+{
+    return (limit < count) ? limit : count;
+}
+
+class EntryScanner
+{
+public:
+    int field_00;
+    Owner* owner;
+    int field_08;
+    EntryList* entries;
+
+    int sub_004B4560();
+};
+
+int EntryScanner::sub_004B4560()
+{
+    if (owner == 0)
+    {
+        return 1;
+    }
+
+    int matchedCount = 0;
+    int flaggedCount = 0;
+
+    unsigned int entryCount = entries->size();
+    unsigned int count = ClampCount(entryCount, owner->entryLimit);
+
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        int state = (*entries)[i]->state;
+
+        if ((state & DAT_0073bd1c) != 0)
+        {
+            continue;
+        }
+
+        if ((state & 0xe) != 0)
+        {
+            ++flaggedCount;
+        }
+        else if (state == 0x40)
+        {
+            ++matchedCount;
+        }
+    }
+
+    if (flaggedCount != 0)
+    {
+        return 8;
+    }
+
+    if (matchedCount != 0)
+    {
+        return 0x40;
+    }
+
+    return 1;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004B45E0 (0x004B45E0, 76 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -230653,7 +232466,80 @@ Buffer_004BA5D0::Buffer_004BA5D0(const Buffer_004BA5D0& other) {
         last = copy(other.first, other.last - other.first, first);
 }
 
-// [TODO] 0x004BA650 sub_004BA650 (175 B)
+// ============================================================================
+// [VERIFIED] sub_004BA650 (0x004BA650, 175 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Picks a random index into a list's entry array other than an excluded one, stores it, and returns sub_00673C00 on that entry or 0.
+// ============================================================================
+// bin: pc
+// va: 0x004BA650
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Picks a random index into a list's entry array other than an excluded one, stores it, and returns sub_00673C00 on that entry or 0.
+struct RandomState
+{
+    unsigned int high;
+    unsigned int low;
+};
+
+extern RandomState *DAT_00831660;
+
+class ListEntry
+{
+public:
+    int sub_00673C00();
+};
+
+struct EntryList
+{
+    unsigned char unknown00[0x30];
+    ListEntry **entries;
+    unsigned char unknown34[4];
+    short count;
+};
+
+inline unsigned int NextRandom(unsigned int &high, unsigned int &low)
+{
+    high = 36969 * (high & 0xFFFF) + (high >> 16);
+    low = 18000 * (low & 0xFFFF) + (low >> 16);
+    return (high << 16) + (low & 0xFFFF);
+}
+
+class EntryPicker
+{
+public:
+    int sub_004BA650(short *outIndex, EntryList *list, short excluded);
+};
+
+int EntryPicker::sub_004BA650(short *outIndex, EntryList *list, short excluded)
+{
+    if (list == 0)
+        return 0;
+
+    int count = list->count;
+    if (count == 0)
+    {
+        *outIndex = -1;
+        return 0;
+    }
+
+    *outIndex = 0;
+    if (count > 1)
+    {
+        do
+        {
+            *outIndex = (short)(NextRandom(DAT_00831660->high, DAT_00831660->low) % (unsigned int)count);
+        }
+        while (excluded == *outIndex);
+    }
+
+    ListEntry *entry = list->entries[*outIndex];
+    int result = 0;
+    if (entry)
+        result = entry->sub_00673C00();
+    return result;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004BA700 (0x004BA700, 115 B)
 // By: fyreic | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -241852,7 +243738,162 @@ void Ctrl::sub_004C22B0(Target* t, float* out, Params* p, Scale* s)
     t->sub_006C83E0(&v);
 }
 
-// [TODO] 0x004C2450 sub_004C2450 (358 B)
+// ============================================================================
+// [VERIFIED] sub_004C2450 (0x004C2450, 358 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Rate-limits a channel toward a flag-adjusted target, then stores a negated scaled lookup and sends a scaled vector to a receiver
+// ============================================================================
+// bin: pc
+// va: 0x004C2450
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Rate-limits a channel toward a flag-adjusted target, then stores a negated scaled lookup and sends a scaled vector to a receiver
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct MotionBlock
+{
+    float m_00[6];
+    float m_18;
+    float m_1c[12];
+    Vec3 m_4c;
+    float m_58[17];
+};
+
+class Body
+{
+public:
+    float sub_004D2230();
+
+    unsigned char m_unk000[0x1B8];
+    MotionBlock m_1b8;
+};
+
+float __cdecl sub_004C2250(float, float);
+
+class OutputBlock
+{
+public:
+    float m_00[4];
+    float m_10;
+    float Set(float a, float b, float scale)
+    {
+        m_10 = -(sub_004C2250(a, b) * scale);
+        return m_10;
+    }
+};
+
+struct Target
+{
+    unsigned char m_unk00[0x20];
+    float m_20;
+    unsigned char m_unk24[0x30];
+    OutputBlock m_54;
+};
+
+class Receiver
+{
+public:
+    void sub_006C83E0(const Vec3* v);
+};
+
+struct Channel
+{
+    unsigned char m_unk0[0x8];
+    float m_8;
+};
+
+struct Limits
+{
+    unsigned char m_unk00[0xC];
+    float m_c;
+    unsigned char m_unk10[0x20];
+    float m_30;
+    float m_34;
+};
+
+struct TimeStep
+{
+    unsigned char m_unk0[0xC];
+    float m_c;
+};
+
+extern float DAT_0072fac4;
+extern float DAT_0075f8fc;
+extern float DAT_00763ffc;
+extern float DAT_007495e8;
+extern float DAT_0072f994;
+extern float DAT_0073c458;
+
+// Retail helper from the verified implementation by dnb4ever (claude-haiku).
+float __cdecl sub_004C2250(float a1, float a2)
+{
+    if (a1 < DAT_0072f994) {
+        return ((DAT_007495e8 * a1) * a1) * a2;
+    }
+    if (a1 > DAT_0072f994) {
+        return ((DAT_00763ffc * a1) * a1) * a2;
+    }
+    return ((DAT_0072f994 * a1) * a1) * a2;
+}
+
+class Controller
+{
+public:
+    void sub_004C1D80(bool* first, bool* second);
+    void sub_004C2450(Receiver* receiver, Channel* channel, Limits* limits, TimeStep* step);
+
+    void* m_0;
+    Body* m_4;
+    Target* m_8;
+};
+
+void Controller::sub_004C2450(Receiver* receiver, Channel* channel, Limits* limits, TimeStep* step)
+{
+    float target = m_8->m_20;
+    bool first = false;
+    bool second = false;
+    sub_004C1D80(&first, &second);
+
+    if (first || second)
+    {
+        float offset = (first && second) ? DAT_0072fac4 : DAT_0075f8fc;
+        if (target > offset - DAT_00763ffc)
+            target -= offset;
+        else
+            target = DAT_007495e8;
+    }
+
+    float maxDecrease = limits->m_34 * step->m_c;
+    float maxIncrease = limits->m_30 * step->m_c;
+    float delta = target - channel->m_8;
+    if (delta > DAT_0072f994)
+    {
+        if (delta > maxIncrease)
+            delta = maxIncrease;
+    }
+    else if (delta < -maxDecrease)
+    {
+        delta = -maxDecrease;
+    }
+    channel->m_8 += delta;
+
+    float scale = m_4->sub_004D2230() * limits->m_c * DAT_0073c458;
+    MotionBlock block = m_4->m_1b8;
+    OutputBlock& output = m_8->m_54;
+    float factor = output.Set(block.m_18, channel->m_8, scale);
+
+    Vec3 v;
+    v.x = block.m_4c.x * factor;
+    v.y = block.m_4c.y * factor;
+    v.z = block.m_4c.z * factor;
+    receiver->sub_006C83E0(&v);
+}
+
 // ============================================================================
 // [VERIFIED] sub_004C25C0 (0x004C25C0, 473 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -255053,7 +257094,102 @@ void Class_004CFC00::sub_004CFC00() {
     m_Field00 = -1;
 }
 
-// [TODO] 0x004CFC40 sub_004CFC40 (174 B)
+// ============================================================================
+// [VERIFIED] sub_004CFC40 (0x004CFC40, 174 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Constructor building 3-entry and 8-entry member arrays, setting default tuning values, clearing four fields, then running setup.
+// ============================================================================
+// bin: pc
+// va: 0x004CFC40
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Constructor building 3-entry and 8-entry member arrays, setting default tuning values, clearing four fields, then running setup.
+
+class Class_004CCBC0_and_004CCCA0
+{
+public:
+    Class_004CCBC0_and_004CCCA0();
+    ~Class_004CCBC0_and_004CCCA0();
+
+private:
+    int m_field00;
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    int m_field10;
+    int m_field14;
+};
+
+class Class_004CE420_and_004CFC00
+{
+public:
+    Class_004CE420_and_004CFC00();
+    ~Class_004CE420_and_004CFC00();
+
+private:
+    int m_field00;
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    int m_field10;
+    int m_field14;
+    int m_field18;
+    int m_field1C;
+    int m_field20;
+    int m_field24;
+    int m_field28;
+    int m_field2C;
+    int m_field30;
+    int m_field34;
+    int m_field38;
+    int m_field3C;
+    int m_field40;
+    int m_field44;
+};
+
+class Class_004CFC40
+{
+public:
+    Class_004CFC40();
+
+    void sub_004CE440() throw();
+
+private:
+    Class_004CCBC0_and_004CCCA0 m_slots[3];
+    float m_field48;
+    float m_field4C;
+    float m_field50;
+    float m_field54;
+    float m_field58;
+    float m_field5C;
+    float m_field60;
+    int m_field64;
+    float m_field68;
+    int m_field6C;
+    Class_004CE420_and_004CFC00 m_entries[8];
+    int m_field2B0;
+    int m_field2B4;
+    int m_field2B8;
+    int m_field2BC;
+};
+
+Class_004CFC40::Class_004CFC40()
+    : m_field48(60.0f),
+      m_field50(50.0f),
+      m_field54(2.0f),
+      m_field5C(30.0f),
+      m_field64(8),
+      m_field68(0.25f),
+      m_field6C(0)
+{
+    m_field2B0 = 0;
+    m_field2B4 = 0;
+    m_field2B8 = 0;
+    int& last = m_field2BC;
+    last = 0;
+    sub_004CE440();
+}
+
 // ============================================================================
 // [VERIFIED] sub_004CFCF0 (0x004CFCF0, 94 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -262890,7 +265026,145 @@ extern "C" void __cdecl sub_004D79E0(float* a, volatile float* b, float* m, floa
     out[2] = out[2] + z * m[10];
 }
 
-// [TODO] 0x004D7AB0 sub_004D7AB0 (338 B)
+// ============================================================================
+// [VERIFIED] sub_004D7AB0 (0x004D7AB0, 338 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Replaces the owner's ref-counted node with one built from a new y-up plane shape, then binds that node to the source's target.
+// ============================================================================
+// bin: pc
+// va: 0x004D7AB0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Replaces the owner's ref-counted node with one built from a new y-up plane shape, then binds that node to the source's target.
+
+void* sub_0043CE00(unsigned int size);
+
+extern void* DAT_00801774;
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+
+    Vector3(float initX, float initY, float initZ)
+        : x(initX), y(initY), z(initZ)
+    {
+    }
+};
+
+struct Plane
+{
+    float a;
+    float b;
+    float c;
+    float d;
+
+    Plane(const Vector3& normal, const Vector3& point)
+        : a(normal.x),
+          b(normal.y),
+          c(normal.z),
+          d(-((normal.z * point.z) + (normal.y * point.y) + (normal.x * point.x)))
+    {
+    }
+};
+
+class CRefNode
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+
+    void sub_006C5440(void* target);
+};
+
+template <class T>
+class CRefPtr
+{
+public:
+    CRefPtr& operator=(T* other)
+    {
+        if (other != 0)
+        {
+            other->AddRef();
+        }
+        if (m_ptr != 0)
+        {
+            m_ptr->Release();
+        }
+        m_ptr = other;
+        return *this;
+    }
+
+    T* Get() const
+    {
+        return m_ptr;
+    }
+
+private:
+    T* m_ptr;
+};
+
+class CNodeSource
+{
+public:
+    virtual void Slot0();
+    virtual void* GetTarget();
+};
+
+class Class_0043CE70
+{
+public:
+    static void* operator new(unsigned int size)
+    {
+        return sub_0043CE00(size);
+    }
+
+    static void operator delete(void* block);
+};
+
+class Class_006C6C10 : public Class_0043CE70
+{
+public:
+    explicit Class_006C6C10(const Plane& plane);
+
+private:
+    unsigned int m_storage[15];
+};
+
+CRefNode* sub_006C5E80(Class_006C6C10* shape, void* context, int flags);
+
+class CPlaneNodeOwner
+{
+public:
+    void sub_004D7AB0();
+
+private:
+    unsigned int m_field0;
+    CNodeSource* m_source;
+    CRefPtr<CRefNode> m_node;
+};
+
+void CPlaneNodeOwner::sub_004D7AB0()
+{
+    if (m_source == 0)
+    {
+        return;
+    }
+
+    static Vector3 s_origin(0.0f, 0.0f, 0.0f);
+    static Vector3 s_up(0.0f, 1.0f, 0.0f);
+
+    Class_006C6C10* shape = new Class_006C6C10(Plane(s_up, s_origin));
+    m_node = sub_006C5E80(shape, DAT_00801774, 0);
+
+    void* target = m_source->GetTarget();
+    if (target != 0 && m_node.Get() != 0)
+    {
+        m_node.Get()->sub_006C5440(target);
+    }
+}
+
 // [TODO] 0x004D7C10 sub_004D7C10 (704 B)
 // [TODO] 0x004D7ED0 WheelControlCalculator::vfunc_01 (841 B)
 // [TODO] 0x004D8220 sub_004D8220 (1941 B)
@@ -270680,7 +272954,97 @@ void Class_004DEA70::sub_004DEA70(bool arg0) {
     m_Field04 = -1;
 }
 
-// [TODO] 0x004DEAF0 sub_004DEAF0 (280 B)
+// ============================================================================
+// [VERIFIED] sub_004DEAF0 (0x004DEAF0, 280 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears the controller's slots and temporarily switches heaps to copy the owner's collision object.
+// ============================================================================
+// bin: pc
+// va: 0x004DEAF0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Clears the controller's slots and temporarily switches heaps to copy the owner's collision object.
+class IHeap;
+IHeap* sub_004D0740();
+
+class Class_0043C710_and_0043C730
+{
+public:
+    explicit Class_0043C710_and_0043C730(IHeap* heap);
+    ~Class_0043C710_and_0043C730();
+private:
+    IHeap* m_previousHeap;
+};
+typedef Class_0043C710_and_0043C730 ScopedHeap;
+
+namespace ravenphysics
+{
+    // The copy constructor installs CollisionObject's retail vtable.
+    class Class_006C5530
+    {
+    public:
+        Class_006C5530(const Class_006C5530& source);
+        virtual void AddRef();
+        virtual void Release();
+    private:
+        unsigned int m_refCount;
+        int m_fields[22];
+    };
+    typedef Class_006C5530 CollisionObject;
+}
+
+using ravenphysics::CollisionObject;
+
+struct OwnerData
+{
+    void* m_header;
+    CollisionObject* m_source;
+};
+
+class SlotController
+{
+public:
+    SlotController* sub_004DEAF0(OwnerData* owner);
+private:
+    OwnerData* m_owner;
+    CollisionObject* m_object;
+    void* m_slots[30];
+    int m_count;
+    bool m_flag;
+};
+
+SlotController* SlotController::sub_004DEAF0(OwnerData* owner)
+{
+    m_owner = owner;
+    m_object = 0;
+    m_count = 0;
+    m_flag = false;
+    for (int i = 0; i < 30; ++i)
+    {
+        m_slots[i] = 0;
+    }
+
+    OwnerData* current = m_owner;
+    if (current != 0)
+    {
+        ScopedHeap guard(sub_004D0740());
+        if (current->m_source != 0)
+        {
+            CollisionObject* created = new CollisionObject(*current->m_source);
+            if (created != 0)
+            {
+                created->AddRef();
+            }
+            if (m_object != 0)
+            {
+                m_object->Release();
+            }
+            m_object = created;
+        }
+    }
+    return this;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004DEC10 (0x004DEC10, 62 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -271624,7 +273988,95 @@ void Class_004DFBD0::sub_004DFBD0(Arg*a1,int a2){
  }
 }
 
-// [TODO] 0x004DFC50 sub_004DFC50 (179 B)
+// ============================================================================
+// [VERIFIED] sub_004DFC50 (0x004DFC50, 179 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: If index is valid, creates or frees a handle to match its source, fetches a 64-byte state for key, applies it, clears a flag.
+// ============================================================================
+// bin: pc
+// va: 0x004DFC50
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: If index is valid, creates or frees a handle to match its source, fetches a 64-byte state for key, applies it, clears a flag.
+
+struct StateBlock
+{
+    unsigned int m_words[16];
+};
+
+struct HandleSource
+{
+    int m_unknown00;
+    int m_param04;
+    int m_param08;
+};
+
+void* sub_00465840(int param04, int param08, int flags);
+void sub_004624B0(void* handle, int mode, int flags);
+void sub_00462340(void** handleSlot);
+void sub_00462440(void* handle);
+void sub_004623D0(void* handle, StateBlock* state);
+
+class HandleBinding
+{
+public:
+    HandleSource* m_source;
+    void* m_handle;
+
+    void sub_004DE9B0(StateBlock* state);
+};
+
+class BoundObject
+{
+public:
+    int m_index;
+    int m_unknown04;
+    HandleBinding m_binding;
+    int m_unknown10;
+    int m_dirty;
+
+    bool sub_004DEEE0(int key, StateBlock* outState);
+    void sub_004DFC50(int key);
+};
+
+void BoundObject::sub_004DFC50(int key)
+{
+    if (m_index < 0)
+        return;
+
+    HandleBinding& binding = m_binding;
+    HandleSource* source = binding.m_source;
+    void** handleSlot = &binding.m_handle;
+    bool hasHandle = *handleSlot != 0;
+
+    if (source == 0)
+    {
+        if (hasHandle)
+        {
+            sub_004624B0(*handleSlot, 1, 0);
+            sub_00462340(handleSlot);
+            *handleSlot = 0;
+        }
+    }
+    else if (hasHandle != true)
+    {
+        *handleSlot = sub_00465840(source->m_param04, source->m_param08, 0);
+    }
+
+    HandleBinding* current = &m_binding;
+    StateBlock state;
+    if (sub_004DEEE0(key, &state))
+        current->sub_004DE9B0(&state);
+
+    if (current->m_handle != 0)
+        sub_00462440(current->m_handle);
+
+    if (current->m_handle != 0)
+        sub_004623D0(current->m_handle, &state);
+
+    m_dirty = 0;
+}
+
 // [TODO] 0x004DFD10 sub_004DFD10 (1562 B)
 // ============================================================================
 // [VERIFIED] sub_004E0330 (0x004E0330, 151 B)
@@ -272728,7 +275180,83 @@ void Class_004E1430::sub_004E1430(int arg0, int arg1, int arg2) {
     }
 }
 
-// [TODO] 0x004E1490 sub_004E1490 (202 B)
+// ============================================================================
+// [VERIFIED] sub_004E1490 (0x004E1490, 202 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Shifts stored transform by -amount along its second row, saves amount and translated origin, then passes matrix to attached node.
+// ============================================================================
+// bin: pc
+// va: 0x004E1490
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Shifts stored transform by -amount along its second row, saves amount and translated origin, then passes matrix to attached node.
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class Matrix4
+{
+public:
+    float m[4][4];
+
+    void sub_00660C90(const Vector3* v);
+};
+
+struct AttachedNode;
+
+void sub_00420870(AttachedNode* node, const Matrix4* matrix);
+
+class Entity
+{
+public:
+    int           unk00[6];
+    float         m_amount;
+    int           unk1C[10];
+    Vector3       m_position;
+    int           unk50[17];
+    Vector3       m_origin;
+    AttachedNode* m_attached;
+    int           unkA4[64];
+    Matrix4       m_transform;
+
+    void sub_004E1490(const float* amount);
+};
+
+void Entity::sub_004E1490(const float* amount)
+{
+    Matrix4 matrix = m_transform;
+    float value = *amount;
+    float scale = -value;
+
+    Vector3 offset;
+    offset.x = matrix.m[1][0] * scale + m_position.x;
+    offset.y = matrix.m[1][1] * scale + m_position.y;
+    offset.z = matrix.m[1][2] * scale + m_position.z;
+
+    matrix.sub_00660C90(&offset);
+
+    m_amount = value;
+    Vector3& origin = m_origin;
+    origin.x = matrix.m[3][0];
+    origin.y = matrix.m[3][1];
+    origin.z = matrix.m[3][2];
+
+    if (m_attached != 0)
+    {
+        sub_00420870(m_attached, &matrix);
+        return;
+    }
+
+    const Vector3& position = m_position;
+    origin.x = position.x;
+    origin.y = position.y;
+    origin.z = position.z;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004E1560 (0x004E1560, 123 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -302139,7 +304667,74 @@ void GlanceAtOvertakingPed::vfunc_03()
     m_Field08.sub_00401200(sub_00401330(5000, 10000));
 }
 
-// [TODO] 0x004F8F30 GlanceAbsentMindedly::vfunc_01 (133 B)
+// ============================================================================
+// [VERIFIED] GlanceAbsentMindedly::vfunc_01 (0x004F8F30, 133 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects a normalized random glance or a fixed downward angle, then sets the corresponding timer range.
+// ============================================================================
+// bin: pc
+// va: 0x004F8F30
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Selects a normalized random glance or a fixed downward angle, then sets the corresponding timer range.
+float sub_004C10F0();
+
+extern "C" double __cdecl sin(double value);
+extern "C" double __cdecl cos(double value);
+
+class GlanceVector
+{
+public:
+    float x;
+    float y;
+    float z;
+
+    void sub_00660640();
+};
+
+class GlanceTimer
+{
+public:
+    int m_state;
+
+    void sub_00401460(int minTime, int maxTime);
+};
+
+class GlanceAbsentMindedly
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    GlanceTimer m_timer;
+    GlanceVector m_direction;
+};
+
+void GlanceAbsentMindedly::vfunc_01()
+{
+    if (sub_004C10F0() < 0.33f)
+    {
+        GlanceVector* direction = &m_direction;
+        float random = sub_004C10F0();
+        direction->y = 0.5f;
+        direction->x = random * 2.0f - 1.0f;
+        direction->z = 1.0f;
+        direction->sub_00660640();
+        m_timer.sub_00401460(700, 1000);
+    }
+    else
+    {
+        const double angle = 0.47123891115188604;
+        m_direction.y = (float)-sin(angle);
+        m_direction.x = 0.0f;
+        m_direction.z = (float)cos(angle);
+        m_timer.sub_00401460(700, 2000);
+    }
+}
+
 // ============================================================================
 // [VERIFIED] GlanceAbsentMindedly::vfunc_03 (0x004F8FC0, 32 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -306920,7 +309515,84 @@ void S::sub_004FC840(Arg*arg){
 
 // [TODO] 0x004FC950 sub_004FC950 (625 B)
 // [TODO] 0x004FCBD0 sub_004FCBD0 (736 B)
-// [TODO] 0x004FCEB0 sub_004FCEB0 (205 B)
+// ============================================================================
+// [VERIFIED] sub_004FCEB0 (0x004FCEB0, 205 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Offsets the source position along a direction by 0.2 plus a scaled height sampled at the adjusted texture coordinates.
+// ============================================================================
+// bin: pc
+// va: 0x004FCEB0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Offsets the source position along a direction by 0.2 plus a scaled height sampled at the adjusted texture coordinates.
+struct Vec2
+{
+    float x;
+    float y;
+};
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+
+    Vec3()
+    {
+    }
+
+    Vec3(float ax, float ay, float az)
+        : x(ax), y(ay), z(az)
+    {
+    }
+};
+
+inline Vec3 operator*(const Vec3& v, float s)
+{
+    return Vec3(v.x * s, v.y * s, v.z * s);
+}
+
+inline Vec3 operator+(const Vec3& a, const Vec3& b)
+{
+    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+class HeightSampler
+{
+public:
+    float sub_00572680(const Vec2& coord);
+};
+
+struct SourceObject
+{
+    HeightSampler* sampler;
+    int unknown04;
+    Vec3 position;
+};
+
+class Unk004FCEB0
+{
+public:
+    Vec3 sub_004FCEB0(const SourceObject* src, const Vec3& dir, const Vec2& uv, float scale);
+
+private:
+    Vec2 ScaleTexCoord(Vec2 coord) const
+    {
+        coord.y *= m_scaleY;
+        return coord;
+    }
+
+    int unknown000[63];
+    float m_scaleY;
+};
+
+Vec3 Unk004FCEB0::sub_004FCEB0(const SourceObject* src, const Vec3& dir, const Vec2& uv, float scale)
+{
+    HeightSampler* sampler = src->sampler;
+    float value = sampler->sub_00572680(ScaleTexCoord(uv));
+    return src->position + dir * 0.2f + dir * value * scale;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004FCF80 (0x004FCF80, 593 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -308840,7 +311512,105 @@ bool Class_004FEFC0::sub_004FEFC0(int arg0) {
     return false;
 }
 
-// [TODO] 0x004FF030 sub_004FF030 (320 B)
+// ============================================================================
+// [VERIFIED] sub_004FF030 (0x004FF030, 320 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Checks whether the two characters are compatible by comparing their type codes and names.
+// ============================================================================
+// bin: pc
+// va: 0x004FF030
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Checks whether the two characters are compatible by comparing their type codes and names.
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class CharacterObject : public ScriptObject
+{
+public:
+    int m_unk004[43];
+    int m_type;
+    int m_unk0B4[21];
+    const char* m_name;
+};
+
+ScriptObject* __cdecl sub_00443A30(int handle, int flags);
+
+extern int (__cdecl *DAT_0072F244)(const char* lhs, const char* rhs);
+
+class OwnerObject
+{
+    int GetHandle() const { return m_handle; }
+
+public:
+    bool sub_004FEFC0(CharacterObject* other);
+    bool sub_004FF030(CharacterObject* other);
+
+    int m_unk000[10];
+    int m_handle;
+};
+
+bool OwnerObject::sub_004FF030(CharacterObject* other)
+{
+    bool result = false;
+    ScriptObject* found = sub_00443A30(GetHandle(), 0);
+    CharacterObject* self = dynamic_cast<CharacterObject*>(found);
+
+    if (self != 0 && other != 0)
+    {
+        int otherType = other->m_type;
+
+        if (sub_004FEFC0(other))
+            return true;
+
+        switch (self->m_type)
+        {
+        case 1:
+            if (otherType == 2 || otherType == 3)
+                result = true;
+            break;
+
+        case 2:
+            if (otherType == 1 || otherType == 3 || otherType == 5)
+                result = true;
+            break;
+
+        case 3:
+            if (otherType == 1 || otherType == 2)
+            {
+                result = true;
+            }
+            else if (otherType == 3)
+            {
+                const char* selfName = self->m_name;
+                if (selfName != 0)
+                {
+                    const char* otherName = other->m_name;
+                    if (otherName != 0 && DAT_0072F244(selfName, otherName) != 0)
+                        result = true;
+                }
+            }
+            break;
+
+        case 5:
+            if (otherType == 2)
+                result = true;
+            break;
+
+        case 0:
+            result = false;
+            break;
+        }
+
+        return result;
+    }
+
+    return false;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004FF170 (0x004FF170, 61 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -327725,7 +330495,122 @@ void Class_00514420::sub_00514420(int id, int node, int a3, char a4, char a5, ch
     m_Field78 = a4;
 }
 
-// [TODO] 0x005144D0 AITask_Patrol::vfunc_37 (310 B)
+// ============================================================================
+// [VERIFIED] AITask_Patrol::vfunc_37 (0x005144D0, 310 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects the nearest, first, or last patrol waypoint and clears the pending flag when the path is usable.
+// ============================================================================
+// bin: pc
+// va: 0x005144D0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Selects the nearest, first, or last patrol waypoint and clears the pending flag when the path is usable.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct Unit
+{
+    unsigned char m_unknown00[0x64];
+    Vec3 m_position;
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class PathGroup : public ScriptObject
+{
+public:
+    const Vec3* sub_0051EF50(int pathParam, unsigned int index);
+};
+
+Unit* sub_00443A00(int handle);
+ScriptObject* sub_00443A30(int handle, int flags);
+
+extern "C" double __cdecl sqrt(double value);
+
+class AITask_Patrol
+{
+    int GetPathHandle() const { return m_pathHandle; }
+
+public:
+    virtual void vfunc_37();
+    void sub_005137F0(PathGroup* path);
+
+    int m_unknown04[7];
+    int m_unitHandle;
+    int m_targetHandle;
+    int m_unknown28[9];
+    int m_pathHandle;
+    int m_pathParam;
+    unsigned int m_waypointCount;
+    int m_unknown58[8];
+    bool m_startAtNearest;
+    bool m_startAtFirst;
+    unsigned char m_unknown7A[3];
+    bool m_pending;
+    unsigned char m_unknown7E[2];
+    short m_currentWaypoint;
+};
+
+void AITask_Patrol::vfunc_37()
+{
+    Unit* unit = sub_00443A00(m_unitHandle);
+    sub_00443A00(m_targetHandle);
+
+    ScriptObject* object = sub_00443A30(GetPathHandle(), 0);
+    PathGroup* path = dynamic_cast<PathGroup*>(object);
+
+    if (path != 0 && m_waypointCount != 0)
+    {
+        Vec3 position = unit->m_position;
+
+        if (m_startAtNearest)
+        {
+            int bestIndex = -1;
+            float bestDistance = -1.0f;
+
+            for (unsigned int i = 0; i < m_waypointCount; ++i)
+            {
+                const Vec3* point = path->sub_0051EF50(m_pathParam, i);
+                float dx = position.x - point->x;
+                float dy = position.y - point->y;
+                float dz = position.z - point->z;
+                float distance = (float)sqrt(dx * dx + dy * dy + dz * dz);
+
+                if (bestIndex < 0 || distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestIndex = (int)i;
+                }
+            }
+
+            m_currentWaypoint = (short)bestIndex;
+        }
+        else
+        {
+            if (m_startAtFirst)
+            {
+                m_currentWaypoint = 0;
+            }
+            else
+            {
+                m_currentWaypoint = (short)(m_waypointCount - 1);
+            }
+            sub_005137F0(path);
+        }
+
+        m_pending = false;
+    }
+}
+
 // ============================================================================
 // [VERIFIED] AITask_DestroyObject::vfunc_40 (0x00514610, 180 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -336940,7 +339825,99 @@ void CoverManager::sub_0051B6C0(CoverObject* cover)
     }
 }
 
-// [TODO] 0x0051B780 sub_0051B780 (164 B)
+// ============================================================================
+// [VERIFIED] sub_0051B780 (0x0051B780, 164 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Swap-removes an owner's slot from parallel entry and handle arrays, then stores the slot index in the moved owner's 7-bit field.
+// ============================================================================
+// bin: pc
+// va: 0x0051B780
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Swap-removes an owner's slot from parallel entry and handle arrays, then stores the slot index in the moved owner's 7-bit field.
+
+template<class T>
+inline void RemoveSlot(T* dest, T*& end)
+{
+    --end;
+    if (dest < end)
+        *dest = *end;
+}
+
+struct SlotOwner
+{
+    unsigned int m_unknown00[29];
+    unsigned int m_flagsLow : 4;
+    unsigned int m_slotIndex : 7;
+    unsigned int m_flagsHigh : 21;
+};
+
+struct SlotEntry
+{
+    int m_value00;
+    int m_value04;
+    int m_value08;
+    int m_value0C;
+    int m_value10;
+    int m_value14;
+    int m_value18;
+    int m_value1C;
+
+    SlotEntry& operator=(const SlotEntry& other)
+    {
+        m_value00 = other.m_value00;
+        m_value04 = other.m_value04;
+        m_value08 = other.m_value08;
+        m_value0C = other.m_value0C;
+        m_value10 = other.m_value10;
+        m_value14 = other.m_value14;
+        m_value18 = other.m_value18;
+        m_value1C = other.m_value1C;
+        return *this;
+    }
+};
+
+struct SlotHandle
+{
+    int m_ownerId;
+    int m_value04;
+    int m_value08;
+};
+
+SlotOwner* sub_00443A00(int ownerId);
+
+class SlotTable
+{
+public:
+    void sub_0051B780(SlotOwner* owner);
+
+private:
+    int m_entryAllocator;
+    SlotEntry* m_entriesFirst;
+    SlotEntry* m_entriesLast;
+    SlotEntry* m_entriesEnd;
+    int m_handleAllocator;
+    SlotHandle* m_handlesFirst;
+    SlotHandle* m_handlesLast;
+    SlotHandle* m_handlesEnd;
+};
+
+void SlotTable::sub_0051B780(SlotOwner* owner)
+{
+    unsigned int slot = owner->m_slotIndex;
+    SlotEntry* entry = m_entriesFirst + slot;
+    SlotHandle* handle = m_handlesFirst + slot;
+
+    RemoveSlot(entry, m_entriesLast);
+    RemoveSlot(handle, m_handlesLast);
+
+    if (slot < (unsigned int)(m_entriesLast - m_entriesFirst))
+    {
+        SlotOwner* moved = sub_00443A00(handle->m_ownerId);
+        moved->m_slotIndex = slot;
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_0051B830 (0x0051B830, 79 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -342853,7 +345830,113 @@ void Ring::sub_00520470(const Block* src) {
  }
 }
 
-// [TODO] 0x00520550 sub_00520550 (288 B)
+// ============================================================================
+// [VERIFIED] sub_00520550 (0x00520550, 288 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Fills the ring by advancing a copy of the last entry and adds each new entry to the shared list if space permits.
+// ============================================================================
+// bin: pc
+// va: 0x00520550
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Fills the ring by advancing a copy of the last entry and adds each new entry to the shared list if space permits.
+
+// The scope at [ebp-0x14] restores the previous heap on both normal and exceptional exits.
+class Heap;
+extern Heap* DAT_007C95A4;
+
+class Class_0043C710_and_0043C730
+{
+public:
+    explicit Class_0043C710_and_0043C730(Heap* heap);
+    ~Class_0043C710_and_0043C730();
+
+private:
+    Heap* m_previousHeap;
+};
+
+typedef Class_0043C710_and_0043C730 ScopedHeap;
+
+class Item
+{
+public:
+    Item sub_0051A530(int flags) const;
+
+private:
+    int m_field00;
+    int m_field04;
+    int m_field08;
+    int m_index;
+};
+
+struct ItemArray
+{
+    Item** m_begin;
+    Item** m_end;
+    Item** m_capacityEnd;
+};
+
+ItemArray* sub_0051FFB0();
+
+class ItemRing
+{
+public:
+    void sub_00520550();
+
+private:
+    bool IsFull() const
+    {
+        return m_tail >= m_last;
+    }
+
+    Item*& Back()
+    {
+        if (m_tail == m_first)
+            return *(m_last - 1);
+        if (m_tail > m_last)
+            return *(m_head - 1);
+        return m_tail[-1];
+    }
+
+    void PushBack(Item* item)
+    {
+        if (m_tail < m_last)
+        {
+            if (m_tail != 0)
+                *m_tail = item;
+            ++m_tail;
+            if (m_tail == m_last)
+                m_tail = m_first;
+            if (m_head == m_tail)
+                m_tail += m_last - m_first;
+        }
+    }
+
+    Item** m_head;
+    Item** m_tail;
+    Item** m_first;
+    Item** m_last;
+};
+
+void ItemRing::sub_00520550()
+{
+    while (!IsFull())
+    {
+        ScopedHeap useHeap(DAT_007C95A4);
+
+        Item* item = new Item(Back()->sub_0051A530(0));
+        PushBack(item);
+
+        ItemArray* items = sub_0051FFB0();
+        if (items->m_end < items->m_capacityEnd)
+        {
+            Item** slot = items->m_end++;
+            if (slot != 0)
+                *slot = item;
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_00520670 (0x00520670, 193 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -343736,7 +346819,127 @@ void Ctr::sub_005211F0(){
  f54=0;
 }
 
-// [TODO] 0x005212A0 sub_005212A0 (210 B)
+// ============================================================================
+// [VERIFIED] sub_005212A0 (0x005212A0, 210 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads owner position; resets tracker if owner inactive, else steps tracker and either notifies owner or resets tracker.
+// ============================================================================
+// bin: pc
+// va: 0x005212A0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Reads owner position; resets tracker if owner inactive, else steps tracker and either notifies owner or resets tracker.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+
+    Vec3& operator=(const Vec3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+};
+
+class Notifier
+{
+public:
+    void sub_005085D0();
+};
+
+class Owner
+{
+public:
+    bool sub_00572270();
+    bool sub_00573230();
+    Notifier* sub_00574010();
+
+    const Vec3& GetPosition() const
+    {
+        return m_position;
+    }
+
+    unsigned char m_unknown00[0x64];
+    Vec3 m_position;
+};
+
+class Timer
+{
+public:
+    void sub_00401490();
+
+    int m_values[4];
+};
+
+class Tracker
+{
+public:
+    bool sub_0051F4E0(Vec3& position, int arg1, int arg2);
+
+    void Reset(const Vec3& position)
+    {
+        m_timer.sub_00401490();
+        m_target = position;
+    }
+
+    int m_unknown00;
+    Timer m_timer;
+    Vec3 m_target;
+};
+
+class Controller
+{
+public:
+    void sub_005211F0();
+    void sub_005212A0(int arg1, int arg2);
+
+    void* m_listBegin;
+    void* m_listEnd;
+    unsigned char m_unknown08[0x48];
+    int m_state;
+    unsigned char m_unknown54[0x08];
+    Owner* m_owner;
+    Tracker m_tracker;
+    bool m_flag80;
+    bool m_flag81;
+};
+
+void Controller::sub_005212A0(int arg1, int arg2)
+{
+    Owner* owner = m_owner;
+    {
+        Vec3 position = owner->GetPosition();
+
+        if (!owner->sub_00572270())
+        {
+            m_tracker.Reset(position);
+            return;
+        }
+
+        if (!m_tracker.sub_0051F4E0(position, arg1, arg2))
+        {
+            return;
+        }
+
+        if (m_state == 1 && !owner->sub_00573230())
+        {
+            owner->sub_00574010()->sub_005085D0();
+            if (m_listBegin != m_listEnd)
+            {
+                m_flag81 = false;
+            }
+            return;
+        }
+
+        sub_005211F0();
+        m_tracker.Reset(position);
+    }
+}
+
 // [TODO] 0x00521380 sub_00521380 (626 B)
 // ============================================================================
 // [VERIFIED] sub_00521600 (0x00521600, 278 B)
@@ -364885,7 +368088,112 @@ Class_0052D380::Class_0052D380()
 {
 }
 
-// [TODO] 0x0052D3D0 AIActionBroadcastStimulus::vfunc_06 (124 B)
+// ============================================================================
+// [VERIFIED] AIActionBroadcastStimulus::vfunc_06 (0x0052D3D0, 124 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Broadcasts the action's stimulus type from the owner's position within its radius to a target resolved from a handle and returns 1.
+// ============================================================================
+// bin: pc
+// va: 0x0052D3D0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Broadcasts the action's stimulus type from the owner's position within its radius to a target resolved from a handle and returns 1.
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class AIAgent
+{
+public:
+    int m_header[25];
+    Vector3 m_position;
+};
+
+class Class_0052C260
+{
+public:
+    Class_0052C260(const Class_0052C260& other);
+    ~Class_0052C260();
+
+private:
+    int m_value;
+};
+
+typedef Class_0052C260 StimulusHandle;
+
+class StimulusTarget
+{
+public:
+    StimulusTarget(const StimulusTarget& other);
+    ~StimulusTarget();
+
+private:
+    int m_kind;
+    int m_id;
+    int m_agent;
+    int m_extra;
+};
+
+struct StimulusSource
+{
+    int kind;
+    Vector3 position;
+    int flags;
+};
+
+extern StimulusTarget sub_004F9950(StimulusHandle handle);
+
+extern void sub_005084A0(int stimulusType,
+                         const StimulusSource* source,
+                         float radius,
+                         AIAgent* owner,
+                         int arg4,
+                         int arg5,
+                         StimulusTarget target);
+
+class AIActionBroadcastStimulus
+{
+    AIAgent* GetOwner() const { return m_owner; }
+
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual int vfunc_06();
+
+private:
+    int m_field04;
+    AIAgent* m_owner;
+    char m_stimulusType;
+    float m_radius;
+    StimulusHandle m_target;
+};
+
+int AIActionBroadcastStimulus::vfunc_06()
+{
+    StimulusSource source;
+    source.kind = 0;
+    source.position = m_owner->m_position;
+    source.flags = 0;
+
+    sub_005084A0(m_stimulusType,
+                 &source,
+                 m_radius,
+                 GetOwner(),
+                 0,
+                 0,
+                 sub_004F9950(m_target));
+
+    return 1;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0052D450 = AIActionExecuteSimpleScriptMethod::AIActionExecuteSimpleScriptMethod (0x0052D450, 88 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -373276,7 +376584,182 @@ D::~D() {
  end=begin;if(begin)r.alloc->free(begin);
 }
 
-// [TODO] 0x00531C70 sub_00531C70 (305 B)
+// ============================================================================
+// [VERIFIED] sub_00531C70 (0x00531C70, 305 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reserves space for four entries on heap 0 and fills the list with default entries.
+// ============================================================================
+// bin: pc
+// va: 0x00531C70
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Reserves space for four entries on heap 0 and fills the list with default entries.
+
+#include <new>
+
+class IHeap
+{
+public:
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+    virtual void Unknown08() = 0;
+    virtual void Unknown0C() = 0;
+    virtual void* Alloc(unsigned int size) = 0;
+    virtual void Free(void* block) = 0;
+};
+
+extern IHeap* sub_006DC470(int index);
+
+class HeapRef
+{
+public:
+    explicit HeapRef(IHeap* heap)
+        : m_heap(heap)
+    {
+        m_heap->AddRef();
+    }
+
+    HeapRef(const HeapRef& other)
+        : m_heap(other.m_heap)
+    {
+        m_heap->AddRef();
+    }
+
+    ~HeapRef()
+    {
+        m_heap->Release();
+    }
+
+    IHeap* Get() const
+    {
+        return m_heap;
+    }
+
+private:
+    IHeap* m_heap;
+};
+
+class HeapAllocator
+{
+public:
+    explicit HeapAllocator(const HeapRef& heap)
+        : m_heap(heap)
+    {
+    }
+
+    void* Allocate(unsigned int size) const
+    {
+        return m_heap.Get()->Alloc(size);
+    }
+
+    void Deallocate(void* block) const
+    {
+        m_heap.Get()->Free(block);
+    }
+
+private:
+    HeapRef m_heap;
+};
+
+template <class T>
+class HeapVector
+{
+public:
+    explicit HeapVector(const HeapRef& heap, unsigned int initialCapacity = 0)
+        : m_allocator(heap)
+    {
+        m_begin = 0;
+        m_end = 0;
+        m_capacity = 0;
+        if (initialCapacity != 0)
+            Buy(initialCapacity);
+    }
+
+    // The two integer vectors in each entry use sub_00530EC0 for deep copies.
+    HeapVector(const HeapVector& other);
+
+    ~HeapVector()
+    {
+        T* const last = m_end;
+        for (T* current = m_begin; current != last; ++current)
+            current->~T();
+        m_end = m_begin;
+        if (m_begin != 0)
+            m_allocator.Deallocate(m_begin);
+    }
+
+    void Reserve(unsigned int count)
+    {
+        Buy(count);
+    }
+
+    void PushBack(const T& value)
+    {
+        if (m_end < m_capacity)
+            new (m_end++) T(value);
+    }
+
+private:
+    void Buy(unsigned int count)
+    {
+        m_begin = static_cast<T*>(m_allocator.Allocate(count * sizeof(T)));
+        if (m_begin != 0)
+        {
+            m_end = m_begin;
+            m_capacity = m_begin + count;
+        }
+        else
+        {
+            m_end = 0;
+            m_capacity = 0;
+        }
+    }
+
+    T* m_begin;
+    T* m_end;
+    T* m_capacity;
+    HeapAllocator m_allocator;
+};
+
+// The generated memberwise copy is sub_005316D0. It copies single bytes at +0x18 and +0x28.
+struct Class_00531770
+{
+    Class_00531770();
+
+    int m_Field00;
+    int m_Field04;
+    int m_Field08;
+    int m_Field0C;
+    int m_Field10;
+    int m_Field14;
+    unsigned char m_Field18;
+    int m_Field1C;
+    int m_Field20;
+    int m_Field24;
+    unsigned char m_Field28;
+    HeapVector<int> m_first;
+    HeapVector<int> m_second;
+    int m_tail;
+};
+typedef Class_00531770 Entry;
+
+class sub_00531C70
+{
+public:
+    sub_00531C70();
+
+private:
+    HeapVector<Entry> m_entries;
+};
+
+sub_00531C70::sub_00531C70()
+    : m_entries(HeapRef(sub_006DC470(0)))
+{
+    m_entries.Reserve(4);
+    for (int i = 0; i < 4; ++i)
+        m_entries.PushBack(Entry());
+}
+
 // ============================================================================
 // [VERIFIED] sub_00531DB0 (0x00531DB0, 5 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -387299,7 +390782,140 @@ int __cdecl sub_0053B3F0(int arg0) {
     return 65535;
 }
 
-// [TODO] 0x0053B480 sub_0053B480 (308 B)
+// ============================================================================
+// [VERIFIED] sub_0053B480 (0x0053B480, 308 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Extends a node path via sub_0053B0E0 until a type-1 node is reached; returns it, emptied if it equals the owner's current path.
+// ============================================================================
+// bin: pc
+// va: 0x0053B480
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Extends a node path via sub_0053B0E0 until a type-1 node is reached; returns it, emptied if it equals the owner's current path.
+
+extern "C" void* __cdecl memcpy(void*, const void*, unsigned int);
+
+struct NodeEntry
+{
+    unsigned char unk00[5];
+    unsigned char type;
+    unsigned char unk06[12];
+    unsigned short link;
+};
+
+struct NodePath
+{
+    unsigned int count;
+    unsigned short ids[4];
+
+    NodePath() : count(0) {}
+    NodePath(const NodePath& path)
+    {
+        count = path.count;
+        unsigned short* dest = ids;
+        memcpy(dest, path.ids, sizeof(ids));
+    }
+};
+
+struct NodeTable
+{
+    int unk00;
+    int unk04;
+    int unk08;
+    NodeEntry* entries;
+};
+
+struct PathOwner
+{
+    int unk00;
+    NodePath current;
+};
+
+extern NodeEntry DAT_00824C60;
+
+class NodeNavigator
+{
+public:
+    int unk00;
+    int unk04;
+    NodeTable* table;
+    int unk0C;
+    int unk10;
+    PathOwner* owner;
+
+    void sub_0053B0E0(int arg1, const NodeEntry* from, NodePath* path, NodePath* step,
+                      int* extra, int flag, int depth, int arg2);
+    NodePath sub_0053B480(int arg1, int arg2);
+
+    const NodeEntry* startNode(const NodePath& path) const
+    {
+        if (path.count > 0)
+        {
+            NodeEntry* entries = table->entries;
+            return &entries[entries[path.ids[path.count - 1]].link];
+        }
+        return &DAT_00824C60;
+    }
+
+    int junctionDepth(const NodePath& path) const
+    {
+        if (path.count > 0)
+        {
+            int branches = 0;
+            for (unsigned int i = 0; i < path.count - 1; ++i)
+            {
+                if (table->entries[path.ids[i]].type == 2)
+                    ++branches;
+            }
+            return branches + 1;
+        }
+        return 0;
+    }
+
+    bool isCurrent(const NodePath& path) const
+    {
+        const NodePath& current = owner->current;
+        if (path.count != current.count)
+            return false;
+        for (unsigned int i = 0; i < path.count; ++i)
+        {
+            if (path.ids[i] != current.ids[i])
+                return false;
+        }
+        return true;
+    }
+};
+
+NodePath NodeNavigator::sub_0053B480(int arg1, int arg2)
+{
+    NodePath path;
+
+    do
+    {
+        const NodeEntry* from = startNode(path);
+        int depth = junctionDepth(path);
+
+        NodePath step;
+        int extra = 0;
+        sub_0053B0E0(arg1, from, &path, &step, &extra, 0, depth, arg2);
+
+        if (step.count == 0)
+            break;
+
+        for (int i = 0; i < (int)step.count; ++i)
+        {
+            path.ids[path.count] = step.ids[i];
+            ++path.count;
+        }
+    }
+    while (table->entries[path.ids[path.count - 1]].type != 1);
+
+    if (isCurrent(path))
+        path.count = 0;
+
+    return path;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0053B5C0 (0x0053B5C0, 139 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -409748,7 +413364,169 @@ if(sub_0055C440(&position,flag)->sub_0055BDB0()) {position=saved;return false;}
 return true;
 }
 
-// [TODO] 0x00549C40 sub_00549C40 (302 B)
+// ============================================================================
+// [VERIFIED] sub_00549C40 (0x00549C40, 302 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets destination 2*(origin+heading*rand(1,8))-target from global entity or type-2 child; if lookup test fails, runs follow-up, returns true
+// ============================================================================
+// bin: pc
+// va: 0x00549C40
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets destination 2*(origin+heading*rand(1,8))-target from global entity or type-2 child; if lookup test fails, runs follow-up, returns true
+
+struct Vector2
+{
+    float x;
+    float z;
+
+    Vector2()
+    {
+    }
+
+    Vector2& operator*=(float scale)
+    {
+        x *= scale;
+        z *= scale;
+        return *this;
+    }
+
+    Vector2(float ax, float az)
+        : x(ax), z(az)
+    {
+    }
+};
+
+inline Vector2 operator+(const Vector2& a, const Vector2& b)
+{
+    return Vector2(a.x + b.x, a.z + b.z);
+}
+
+inline Vector2 operator-(const Vector2& a, const Vector2& b)
+{
+    return Vector2(a.x - b.x, a.z - b.z);
+}
+
+inline Vector2 operator*(const Vector2& v, float s)
+{
+    return Vector2(v.x * s, v.z * s);
+}
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct Vector4
+{
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+struct Matrix4
+{
+    Vector4 right;
+    Vector4 up;
+    Vector4 at;
+    Vector4 pos;
+};
+
+class Entity
+{
+public:
+    unsigned char m_unknown00[0x34];
+    Matrix4 m_matrix;
+};
+
+class LinkedState
+{
+public:
+    const Vector3& sub_00636EF0();
+};
+
+class LinkedEntity : public Entity
+{
+public:
+    unsigned char m_unknown74[0x54];
+    int m_type;
+
+    LinkedState* sub_00636650();
+};
+
+class ControlledEntity : public Entity
+{
+public:
+    LinkedEntity* sub_005755D0();
+};
+
+class RandomSource
+{
+public:
+    float sub_0042B070(float minValue, float maxValue);
+};
+
+class LookupResult
+{
+public:
+    bool sub_0055BDB0();
+};
+
+LookupResult* __stdcall sub_0055C440(const Vector2& position, unsigned char layer);
+
+extern ControlledEntity* DAT_00825a78;
+extern RandomSource* DAT_00831660;
+
+class Wanderer
+{
+public:
+    unsigned char m_unknown00[0x30];
+    Entity* m_target;
+    unsigned char m_unknown34[0x28];
+    Vector2 m_destination;
+    unsigned char m_unknown64[0x11];
+    unsigned char m_layer;
+
+    void sub_005487D0();
+    bool sub_00549C40();
+};
+
+bool Wanderer::sub_00549C40()
+{
+    ControlledEntity* controlled = DAT_00825a78;
+    if (controlled == 0)
+        return false;
+
+    Vector2 dir(controlled->m_matrix.at.x, controlled->m_matrix.at.z);
+    dir *= 10.0f;
+    Vector2 pos(controlled->m_matrix.pos.x, controlled->m_matrix.pos.z);
+
+    LinkedEntity* linked = controlled->sub_005755D0();
+    if (linked != 0 && linked->m_type == 2)
+    {
+        LinkedState* state = linked->sub_00636650();
+        pos = Vector2(linked->m_matrix.pos.x, linked->m_matrix.pos.z);
+        const Vector3& heading = state->sub_00636EF0();
+        dir = Vector2(heading.x, heading.z);
+    }
+
+    const Vector4& targetPos = m_target->m_matrix.pos;
+    Vector2 other(targetPos.x, targetPos.z);
+    float distance = DAT_00831660->sub_0042B070(1.0f, 8.0f);
+
+    m_destination = (pos + dir * distance) * 2.0f - other;
+
+    if (!sub_0055C440(m_destination, m_layer)->sub_0055BDB0())
+    {
+        sub_005487D0();
+        return true;
+    }
+    return false;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00549D70 (0x00549D70, 136 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -428810,7 +432588,121 @@ void __cdecl sub_0055B690(ShallowWater* water, Class_0055B690_Reader* reader)
 }
 
 // [TODO] 0x0055B710 WaterDataShallowAreaLoader::vfunc_06 (388 B)
-// [TODO] 0x0055B8A0 WaterDataDockLoader::vfunc_06 (329 B)
+// ============================================================================
+// [VERIFIED] WaterDataDockLoader::vfunc_06 (0x0055B8A0, 329 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Reads a water dock's name, flag and XZ point list from the load stream into a new dock object and stores it in the output pointer.
+// ============================================================================
+// bin: pc
+// va: 0x0055B8A0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Reads a water dock's name, flag and XZ point list from the load stream into a new dock object and stores it in the output pointer.
+class DataStream
+{
+public:
+    void sub_006EB050(void* buffer, int count, int elementSize, int swapBytes);
+};
+
+class LoadContext
+{
+public:
+    int m_unknown000[161];
+    DataStream* m_stream;
+};
+
+struct Vec2
+{
+    float x;
+    float y;
+};
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+class Class_0055B270
+{
+public:
+    Class_0055B270();
+
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void SetName(const char* name);
+
+    void sub_0055B2F0(int pointCount);
+    void sub_0055B230(int index, const Vec2& point);
+
+    int m_unknown04[4];
+    bool m_flag;
+    int m_unknown18[3];
+};
+
+typedef Class_0055B270 WaterDockData;
+
+class WaterDataDockLoader
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+
+    static int ReadFlagAndPointCount(LoadContext* context, WaterDockData* dock)
+    {
+        int value;
+
+        context->m_stream->sub_006EB050(&value, 1, 4, 1);
+        dock->m_flag = value != 0;
+
+        context->m_stream->sub_006EB050(&value, 1, 4, 1);
+        return value;
+    }
+
+    virtual void vfunc_06(WaterDockData** result, void* unknown1, LoadContext* context, void* unknown2);
+};
+
+void WaterDataDockLoader::vfunc_06(WaterDockData** result, void* unknown1, LoadContext* context, void* unknown2)
+{
+    char name[256];
+    unsigned char nameLength;
+
+    context->m_stream->sub_006EB050(&nameLength, 1, 1, 1);
+    int length = nameLength;
+    context->m_stream->sub_006EB050(name, length, 1, 1);
+    name[length] = 0;
+
+    WaterDockData* dock = new WaterDockData;
+    dock->SetName(name);
+
+    {
+        int pointCount = ReadFlagAndPointCount(context, dock);
+        dock->sub_0055B2F0(pointCount);
+
+        for (int i = 0; i < pointCount; ++i)
+        {
+            Vec3 position;
+            context->m_stream->sub_006EB050(&position, 3, 4, 1);
+
+            Vec2 point;
+            point.x = position.x;
+            point.y = position.z;
+            dock->sub_0055B230(i, point);
+        }
+    }
+
+    *result = dock;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0055B9F0 (0x0055B9F0, 71 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -484978,7 +488870,88 @@ struct Obj{bool sub_00571F50(const Request&);};
 Request __cdecl sub_00587CE0(Obj*,int,const char**);
 bool __cdecl sub_00587EF0(Obj*o,int argc,const char**argv){Request r=sub_00587CE0(o,argc,argv);bool result=o->sub_00571F50(r);return result;}
 
-// [TODO] 0x00587F80 sub_00587F80 (215 B)
+// ============================================================================
+// [VERIFIED] sub_00587F80 = Script::CharacterObject_RequestVocalAfterTargetFinished (0x00587F80, 215 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Casts a looked-up object, gives it a new handle with value 2000, then passes the previous-index lookup and handle to the owner
+// ============================================================================
+// bin: pc
+// va: 0x00587F80
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Casts a looked-up object, gives it a new handle with value 2000, then passes the previous-index lookup and handle to the owner
+class Class_0052C290
+{
+public:
+    ~Class_0052C290() { sub_0052C290(); }
+    void sub_0052C290();
+
+    void* m_ptr;
+};
+
+class Class_006EBBD0
+{
+public:
+    ~Class_006EBBD0() { sub_006EBBD0(); }
+    void sub_006EBBD0();
+
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0C;
+};
+
+struct Class_0041A6E0
+{
+    Class_006EBBD0 m_first;
+    Class_006EBBD0 m_second;
+    int m_20;
+    int m_24;
+    int m_28;
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class CharacterObject : public ScriptObject
+{
+public:
+    void sub_0057C4B0(Class_0052C290& handle, int value);
+};
+
+class Owner
+{
+public:
+    void sub_00576E90(Class_0041A6E0& result, Class_0052C290& handle);
+};
+
+struct Source
+{
+    int m_00;
+    int m_04;
+    int m_08;
+};
+
+ScriptObject* sub_00444540(int id, int flags);
+Class_0052C290 sub_00529C40();
+Class_0041A6E0 sub_00587CE0(Owner* owner, int index, int* key);
+
+void sub_00587F80(Owner* owner, int index, Source* source)
+{
+    int id = source->m_08;
+    ScriptObject* found = sub_00444540(id, 0);
+    CharacterObject* target = dynamic_cast<CharacterObject*>(found);
+
+    Class_0052C290 handle = sub_00529C40();
+    target->sub_0057C4B0(handle, 2000);
+
+    Class_0041A6E0 result = sub_00587CE0(owner, index - 1, &source->m_04);
+    owner->sub_00576E90(result, handle);
+}
+
 // ============================================================================
 // [VERIFIED] sub_00588060 = Script::CharacterObject_StartRailShooter (0x00588060, 73 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -489868,7 +493841,100 @@ void __cdecl sub_0058AEF0(void)
     DAT_00827224.sub_004BF5D0(DAT_00827228);
 }
 
-// [TODO] 0x0058AF10 sub_0058AF10 (220 B)
+// ============================================================================
+// [VERIFIED] sub_0058AF10 (0x0058AF10, 220 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Initializes the sniper state, clamps its field of view and calculates the zoom from the ratio of two tangents.
+// ============================================================================
+// bin: pc
+// va: 0x0058AF10
+// verify: --match ??0SniperState@@QAE@HH@Z
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Initializes the sniper state, clamps its field of view and calculates the zoom from the ratio of two tangents.
+
+extern "C" double __cdecl tan(double);
+
+extern const float DAT_007495f0;
+extern const double DAT_00749a58;
+extern const float DAT_0072f3c8;
+extern const float DAT_007644ec;
+
+class Class_00442A90_and_00442C20
+{
+public:
+    Class_00442A90_and_00442C20(int arg1, int arg2);
+    ~Class_00442A90_and_00442C20();
+
+    virtual void Update();
+
+protected:
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+};
+
+class Class_004BF590
+{
+public:
+    explicit Class_004BF590(int value);
+
+private:
+    int m_value;
+};
+
+static inline float ClampToRange(float value, const float& low, const float& high)
+{
+    return (value >= low && value <= high) ? value : (value > high ? high : low);
+}
+
+class SniperState : public Class_00442A90_and_00442C20
+{
+public:
+    SniperState(int arg1, int arg2);
+
+private:
+    Class_004BF590 m_30;
+    float m_34;
+    float m_fov;
+    float m_minFov;
+    float m_maxFov;
+    float m_44;
+    float m_zoom;
+    float m_4c;
+    float m_50;
+};
+
+SniperState::SniperState(int arg1, int arg2)
+    : Class_00442A90_and_00442C20(arg1, arg2),
+      m_30(0)
+{
+    float requested = DAT_007495f0;
+
+    m_4c = 45.0f;
+    m_50 = 45.0f;
+    m_34 = 0.0f;
+    m_fov = 25.0f;
+    m_minFov = 5.0f;
+    m_maxFov = 55.0f;
+    m_44 = 20.0f;
+
+    m_fov = ClampToRange(requested, m_minFov, m_maxFov);
+
+    double referenceTan = (double)tan(DAT_00749a58);
+    double radians = m_fov * DAT_0072f3c8;
+    float currentTan = (float)tan(radians * DAT_007644ec);
+    m_zoom = (float)(referenceTan / currentTan);
+}
+
 // ============================================================================
 // [VERIFIED] sub_0058AFF0 = SniperState::~SniperState (0x0058AFF0, 79 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -490082,7 +494148,112 @@ void Owner2::sub_0058B1E0() {
     if (c) ((Ent*)c)->sub_004020D0(a4);
 }
 
-// [TODO] 0x0058B480 sub_0058B480 (252 B)
+// ============================================================================
+// [VERIFIED] sub_0058B480 (0x0058B480, 252 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Lowers the requested state from 2 to 1 or from 3 to 2 based on flags, the local entity, and its direction.
+// ============================================================================
+// bin: pc
+// va: 0x0058B480
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Lowers the requested state from 2 to 1 or from 3 to 2 based on flags, the local entity, and its direction.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+
+    float sub_006605D0() const;
+};
+
+struct StateFlags
+{
+    unsigned char unk00[0x24];
+    bool flag24;
+    bool flag25;
+};
+
+struct EntityData
+{
+    unsigned char unk000[0xE8];
+    Vec3 vecE8;
+};
+
+struct Entity
+{
+    unsigned char unk000[0x1AC];
+    EntityData* data1AC;
+};
+
+class Manager
+{
+public:
+    bool sub_0056E0B0();
+};
+
+Entity* sub_00443A00(int id);
+Manager* sub_0056E730();
+
+extern Entity* DAT_00825A78;
+extern float DAT_0072FA30;
+extern double DAT_0072FA80;
+
+extern "C" double sin(double);
+
+class StateFilter
+{
+public:
+    int sub_0058B480(int state);
+
+private:
+    int m_entityId;
+    StateFlags* m_flags;
+};
+
+int StateFilter::sub_0058B480(int state)
+{
+    if (m_flags != 0)
+    {
+        switch (state)
+        {
+        case 2:
+            if (!m_flags->flag24)
+                state = 1;
+            break;
+
+        case 3:
+            if (m_flags->flag25)
+            {
+                Entity* entity = sub_00443A00(m_entityId);
+                if (DAT_00825A78 == 0 || entity != DAT_00825A78)
+                    break;
+
+                if (sub_0056E730()->sub_0056E0B0())
+                {
+                    EntityData* data = sub_00443A00(m_entityId)->data1AC;
+                    if (data == 0)
+                        break;
+
+                    {
+                        Vec3 v = data->vecE8;
+                        if (!(v.sub_006605D0() > DAT_0072FA30))
+                            break;
+
+                        static float s_limit = (float)sin(DAT_0072FA80);
+                        if (!(v.y <= s_limit))
+                            break;
+                    }
+                }
+            }
+            state = 2;
+            break;
+        }
+    }
+    return state;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0058B580 (0x0058B580, 11 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -496083,7 +500254,125 @@ NISObjectPositionAction::~NISObjectPositionAction()
     }
 }
 
-// [TODO] 0x0058FAF0 NISObjectPositionAction::vfunc_07 (248 B)
+// ============================================================================
+// [VERIFIED] NISObjectPositionAction::vfunc_07 (0x0058FAF0, 248 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Applies the NIS action's heading and position to its target when found and always returns false.
+// ============================================================================
+// bin: pc
+// va: 0x0058FAF0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Applies the NIS action's heading and position to its target when found and always returns false.
+struct Vec3
+{
+    Vec3() {}
+    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
+
+    float x;
+    float y;
+    float z;
+};
+
+class Matrix4
+{
+public:
+    void sub_006608C0();
+    void sub_00660C90(const Vec3& position);
+    void sub_00660D10(const Vec3& forward, const Vec3& up);
+
+    float m[4][4];
+};
+
+void __stdcall sub_006614D0(Matrix4* matrix, const Matrix4* other);
+
+class NISTargetObject
+{
+public:
+    virtual void vfunc_00() = 0; virtual void vfunc_01() = 0; virtual void vfunc_02() = 0; virtual void vfunc_03() = 0;
+    virtual void vfunc_04() = 0; virtual void vfunc_05() = 0; virtual void vfunc_06() = 0; virtual void vfunc_07() = 0;
+    virtual void vfunc_08() = 0; virtual void vfunc_09() = 0; virtual void vfunc_10() = 0; virtual void vfunc_11() = 0;
+    virtual void vfunc_12() = 0; virtual void vfunc_13() = 0; virtual void vfunc_14() = 0; virtual void vfunc_15() = 0;
+    virtual void vfunc_16() = 0; virtual void vfunc_17() = 0; virtual void vfunc_18() = 0; virtual void vfunc_19() = 0;
+    virtual void vfunc_20() = 0; virtual void vfunc_21() = 0; virtual void vfunc_22() = 0; virtual void vfunc_23() = 0;
+    virtual void vfunc_24() = 0; virtual void vfunc_25() = 0; virtual void vfunc_26() = 0; virtual void vfunc_27() = 0;
+    virtual void vfunc_28() = 0; virtual void vfunc_29() = 0; virtual void vfunc_30() = 0; virtual void vfunc_31() = 0;
+    virtual void vfunc_32(const Matrix4* transform) = 0;
+};
+
+class NISWorld
+{
+public:
+    const Matrix4* sub_0043E020();
+};
+
+struct NISObjectPositionData
+{
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0C;
+    int m_10;
+    unsigned int m_objectKey;
+    Vec3 m_position;
+    float m_heading;
+
+    Vec3 Position() const { return m_position; }
+};
+
+class NISObjectPositionAction
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_01() = 0;
+    virtual void vfunc_02() = 0;
+    virtual void vfunc_03() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_05() = 0;
+    virtual void vfunc_06() = 0;
+    virtual bool vfunc_07(int arg);
+
+    int m_04;
+    NISObjectPositionData* m_data;
+};
+
+extern unsigned int DAT_00827318;
+extern unsigned int DAT_007D2754;
+extern NISWorld* DAT_0080ECF4;
+
+unsigned int sub_006DC230(unsigned int context, unsigned int key);
+NISTargetObject* sub_004447B0(unsigned int key);
+void sub_004BEC90(float angle, Vec3* direction);
+
+bool NISObjectPositionAction::vfunc_07(int)
+{
+    unsigned int key = m_data->m_objectKey;
+    if (key != DAT_00827318)
+    {
+        key = sub_006DC230(DAT_007D2754, key);
+    }
+
+    NISTargetObject* target = sub_004447B0(key);
+    if (target == 0)
+    {
+        return false;
+    }
+
+    float heading = m_data->m_heading;
+    Vec3 forward(0.0f, 0.0f, 1.0f);
+    sub_004BEC90(heading * 0.0174532924f, &forward);
+
+    Matrix4 transform;
+    transform.sub_006608C0();
+    transform.sub_00660D10(forward, Vec3(0.0f, 1.0f, 0.0f));
+    transform.sub_00660C90(m_data->Position());
+    sub_006614D0(&transform, DAT_0080ECF4->sub_0043E020());
+
+    target->vfunc_32(&transform);
+
+    return false;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0058FBF0 = NISCharacterAnimationAction::~NISCharacterAnimationAction (0x0058FBF0, 126 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -500620,7 +504909,143 @@ bool NISRenderableAnimationAction::vfunc_07(int a1)
     return sub_00592510();
 }
 
-// [TODO] 0x00592C80 NISRenderableAnimationAction::vfunc_12 (199 B)
+// ============================================================================
+// [VERIFIED] NISRenderableAnimationAction::vfunc_12 (0x00592C80, 199 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Advances the animation using the global clock and reports whether the action remains active.
+// ============================================================================
+// bin: pc
+// va: 0x00592C80
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Advances the animation using the global clock and reports whether the action remains active.
+
+class NISAnimationData;
+
+class NISRenderableSubObject
+{
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6(int value);
+};
+
+class NISRenderableObject
+{
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6();
+    virtual void vfunc_7();
+    virtual void vfunc_8();
+    virtual void vfunc_9();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual float vfunc_13();
+    virtual void vfunc_14(float time);
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual void vfunc_18();
+    virtual void vfunc_19();
+    virtual void vfunc_20();
+    virtual void vfunc_21();
+    virtual void vfunc_22();
+    virtual void vfunc_23();
+    virtual void vfunc_24();
+    virtual void vfunc_25();
+    virtual void vfunc_26();
+    virtual int vfunc_27();
+
+    NISRenderableSubObject* sub_0055EFB0();
+};
+
+class GlobalClock
+{
+public:
+    float sub_00440FA0();
+
+private:
+    int unknown_00;
+};
+
+struct GlobalQueue
+{
+    char unknown_000[0xC8];
+    unsigned int field_C8;
+    unsigned int field_CC;
+};
+
+struct GlobalContext
+{
+    char unknown_000[0xA8];
+    GlobalClock clock;
+    GlobalQueue* queue;
+};
+
+extern GlobalContext* DAT_0080ECF4;
+extern float DAT_007D159C;
+
+float sub_00591A50(float time, NISAnimationData* animation, int mode);
+
+class NISRenderableAnimationAction
+{
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6();
+    virtual void vfunc_7();
+    virtual void vfunc_8();
+    virtual void vfunc_9();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual bool vfunc_12(float deltaTime);
+
+    bool sub_00592510();
+
+private:
+    int field_04;
+    int field_08;
+    NISAnimationData* m_animation;
+    int field_10;
+    NISRenderableObject* m_renderable;
+};
+
+bool NISRenderableAnimationAction::vfunc_12(float deltaTime)
+{
+    if (m_renderable == 0)
+        return false;
+
+    if (m_animation != 0)
+    {
+        float time = DAT_0080ECF4->clock.sub_00440FA0();
+        time = sub_00591A50(time, m_animation, m_renderable->vfunc_27());
+        m_renderable->vfunc_14(time);
+        m_renderable->vfunc_9();
+        m_renderable->sub_0055EFB0()->vfunc_6(0);
+        if (m_renderable->vfunc_13() - DAT_007D159C * 0.5f > time)
+            return true;
+    }
+
+    if (sub_00592510() != false)
+        return true;
+    else
+        return DAT_0080ECF4->queue->field_CC < DAT_0080ECF4->queue->field_C8 ? true : false;
+}
+
 // ============================================================================
 // [VERIFIED] NISVehicleAnimationAction::vfunc_07 (0x00592D50, 459 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -531136,7 +535561,107 @@ int Class_005A3DB0::sub_005A3DB0()
     return 0;
 }
 
-// [TODO] 0x005A3DD0 sub_005A3DD0 (179 B)
+// ============================================================================
+// [VERIFIED] sub_005A3DD0 (0x005A3DD0, 179 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Places the widget at minus one sixth of the display dimensions and sets it to twice the display size.
+// ============================================================================
+// bin: pc
+// va: 0x005A3DD0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Places the widget at minus one sixth of the display dimensions and sets it to twice the display size.
+
+class DisplayDevice
+{
+public:
+    virtual void Unknown00() = 0;
+    virtual void Unknown04() = 0;
+    virtual void Unknown08() = 0;
+    virtual void Unknown0C() = 0;
+    virtual void Unknown10() = 0;
+    virtual void Unknown14() = 0;
+    virtual void Unknown18() = 0;
+    virtual void Unknown1C() = 0;
+    virtual void Unknown20() = 0;
+    virtual void Unknown24() = 0;
+    virtual void Unknown28() = 0;
+    virtual void Unknown2C() = 0;
+    virtual void Unknown30() = 0;
+    virtual int GetHeight() = 0;
+    virtual int GetWidth() = 0;
+};
+
+class Widget
+{
+public:
+    virtual void Unknown00() = 0;
+    virtual void Unknown04() = 0;
+    virtual void Unknown08() = 0;
+    virtual void Unknown0C() = 0;
+    virtual void Unknown10() = 0;
+    virtual void Unknown14() = 0;
+    virtual void Unknown18() = 0;
+    virtual void Unknown1C() = 0;
+    virtual void Unknown20() = 0;
+    virtual void Unknown24() = 0;
+    virtual void Unknown28() = 0;
+    virtual void Unknown2C() = 0;
+    virtual void Unknown30() = 0;
+    virtual void Unknown34() = 0;
+    virtual void Unknown38() = 0;
+    virtual void Unknown3C() = 0;
+    virtual void Unknown40() = 0;
+    virtual void Unknown44() = 0;
+    virtual void Unknown48() = 0;
+    virtual void Unknown4C() = 0;
+    virtual void Unknown50() = 0;
+    virtual void Unknown54() = 0;
+    virtual void Unknown58() = 0;
+    virtual void Unknown5C() = 0;
+    virtual void Unknown60() = 0;
+    virtual void Unknown64() = 0;
+    virtual void Unknown68() = 0;
+    virtual void Unknown6C() = 0;
+    virtual void Unknown70() = 0;
+    virtual void Unknown74() = 0;
+    virtual void Unknown78() = 0;
+    virtual void Unknown7C() = 0;
+    virtual void Unknown80() = 0;
+    virtual void SetPosition(short x, short y) = 0;
+    virtual void GetPosition(short* x, short* y) = 0;
+    virtual void SetSize(short width, short height) = 0;
+    virtual void GetSize(short* width, short* height) = 0;
+};
+
+extern DisplayDevice* DAT_00831680;
+
+class WidgetLayoutHandler
+{
+public:
+    void sub_005A3DD0(Widget* widget, int unused1, int unused2);
+};
+
+void WidgetLayoutHandler::sub_005A3DD0(Widget* widget, int, int)
+{
+    float displayWidth = (float)DAT_00831680->GetWidth();
+    float displayHeight = (float)DAT_00831680->GetHeight();
+
+    short posX;
+    short posY;
+    widget->GetPosition(&posX, &posY);
+
+    short sizeWidth;
+    short sizeHeight;
+    widget->GetSize(&sizeWidth, &sizeHeight);
+
+    widget->SetPosition((short)(displayWidth * (-1.0f / 6.0f)),
+                        (short)(displayHeight * (-1.0f / 6.0f)));
+
+    widget->SetSize((short)(displayWidth * 2.0f),
+                    (short)(displayHeight * 2.0f));
+}
+
 // ============================================================================
 // [VERIFIED] sub_005A3E90 (0x005A3E90, 25 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -541944,7 +546469,95 @@ void Class_005AE1E0::sub_005AE1E0(int a1, int a2, int a3, int a4, bool a5, bool 
     m_Field45 = (unsigned char)((((a7 & 1) << 1) | (a6 & 1)) << 1) | (m_Field45 & 249);
 }
 
-// [TODO] 0x005AE240 sub_005AE240 (251 B)
+// ============================================================================
+// [VERIFIED] sub_005AE240 (0x005AE240, 251 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Moves an entity toward a target point by a clamped fraction of the distance and updates its position; returns true if it moved.
+// ============================================================================
+// bin: pc
+// va: 0x005AE240
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Moves an entity toward a target point by a clamped fraction of the distance and updates its position; returns true if it moved.
+
+extern "C" double __cdecl sqrt(double value);
+
+extern float DAT_00764544;
+extern float DAT_0072F994;
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+
+    Vec3()
+    {
+    }
+
+    Vec3(float ax, float ay, float az)
+        : x(ax), y(ay), z(az)
+    {
+    }
+
+    Vec3& operator=(const Vec3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+
+    void sub_00660640();
+};
+
+inline Vec3 operator+(const Vec3& a, const Vec3& b)
+{
+    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+class Entity
+{
+public:
+    unsigned char m_unknown000[0xDC];
+    Vec3 m_position;
+
+    void sub_006756B0(const Vec3& position);
+};
+
+bool sub_005AE240(Entity* entity, const Vec3& target, float fraction, float maxFraction)
+{
+    bool moved = false;
+
+    Vec3 delta;
+    delta.x = target.x - entity->m_position.x;
+    delta.y = target.y - entity->m_position.y;
+    delta.z = target.z - entity->m_position.z;
+
+    float distance = (float)sqrt(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x);
+
+    if (distance > DAT_00764544)
+    {
+        if (fraction == DAT_0072F994 || fraction > maxFraction)
+        {
+            fraction = maxFraction;
+        }
+
+        delta.sub_00660640();
+
+        float scale = distance * fraction;
+        moved = true;
+        delta.x *= scale;
+        delta.y *= scale;
+        delta.z *= scale;
+    }
+
+    delta = delta + entity->m_position;
+    entity->sub_006756B0(delta);
+
+    return moved;
+}
+
 // ============================================================================
 // [VERIFIED] sub_005AE340 (0x005AE340, 307 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -674253,7 +678866,67 @@ void Class_00602790::sub_00602790(int arg0, int arg1) {
     }
 }
 
-// [TODO] 0x006027F0 sub_006027F0 (105 B)
+// ============================================================================
+// [VERIFIED] sub_006027F0 (0x006027F0, 105 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Binary-searches one of two sorted pointer tables for a key. Index 2 searches both and returns the first match or null.
+// ============================================================================
+// bin: pc
+// va: 0x006027F0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Binary-searches one of two sorted pointer tables for a key. Index 2 searches both and returns the first match or null.
+extern "C" __declspec(dllimport) void* __cdecl bsearch(const void* key, const void* base, unsigned int count, unsigned int width, int (__cdecl* compare)(const void*, const void*));
+
+int __cdecl sub_005F7390(const void* key, const void* element);
+
+struct SortedPointerTable
+{
+    void* allocator;
+    void** first;
+    void** last;
+    void** capacityEnd;
+};
+
+class SortedTableSet
+{
+public:
+    void* sub_006027F0(int key, int tableIndex);
+
+private:
+    unsigned char m_unknown00[0x58];
+    SortedPointerTable m_tables[2];
+};
+
+void* SortedTableSet::sub_006027F0(int key, int tableIndex)
+{
+    if (tableIndex == 2)
+    {
+        for (int i = 0; i < 2; ++i)
+        {
+            void* found = sub_006027F0(key, i);
+            if (found != 0)
+            {
+                return found;
+            }
+        }
+    }
+    else
+    {
+        unsigned int count = m_tables[tableIndex].last - m_tables[tableIndex].first;
+        void** entry = (void**)bsearch(&key,
+                                       m_tables[tableIndex].first,
+                                       count,
+                                       sizeof(void*),
+                                       sub_005F7390);
+        if (entry != 0)
+        {
+            return *entry;
+        }
+    }
+    return 0;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00602860 (0x00602860, 48 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -699197,7 +703870,115 @@ extern "C" bool __stdcall sub_00611130(Object* object)
     return false;
 }
 
-// [TODO] 0x00611190 sub_00611190 (333 B)
+// ============================================================================
+// [VERIFIED] sub_00611190 (0x00611190, 333 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects an actor position or attachment point and adjusts its height according to the actor state and mode.
+// ============================================================================
+// bin: pc
+// va: 0x00611190
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Selects an actor position or attachment point and adjusts its height according to the actor state and mode.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+
+    Vec3& operator=(const Vec3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+};
+
+class Class_005E1BB0
+{
+public:
+    void sub_00668440(const char* text);
+
+    Class_005E1BB0(const char* text)
+    {
+        sub_00668440(text);
+    }
+
+    ~Class_005E1BB0();
+
+    int m_id;
+};
+
+class Actor
+{
+public:
+    const Vec3& sub_00572480(int pointIndex);
+
+    unsigned int m_unknown000[25];
+    Vec3 m_position;
+    unsigned int m_unknown070[18];
+    int m_nameId;
+};
+
+extern const char DAT_0072f5a8[];
+extern const float DAT_007dde2c;
+extern const float DAT_007dde30;
+extern const float DAT_007dde34;
+extern const float DAT_007dde38;
+
+bool sub_00612c10(Actor* actor);
+bool sub_00612c40(Actor* actor);
+bool sub_00612c70(Actor* actor);
+
+void sub_00611190(Actor* actor, Vec3* out, int mode)
+{
+    *out = actor->m_position;
+
+    if (sub_00612c10(actor))
+    {
+        Class_005E1BB0 name(DAT_0072f5a8);
+
+        int nameId = actor->m_nameId;
+        if (nameId == name.m_id)
+        {
+            out->y += DAT_007dde38;
+        }
+        else
+        {
+            switch (mode)
+            {
+            case 0:
+            {
+                const Vec3& point = actor->sub_00572480(11);
+                const float offset = DAT_007dde34;
+                *out = point;
+                out->y += offset;
+                break;
+            }
+            case 1:
+                *out = actor->sub_00572480(13);
+                break;
+            case 2:
+                *out = actor->sub_00572480(3);
+                break;
+            default:
+                *out = actor->m_position;
+                break;
+            }
+        }
+    }
+    else if (sub_00612c40(actor))
+    {
+        out->y += DAT_007dde30;
+    }
+    else if (sub_00612c70(actor))
+    {
+        out->y += DAT_007dde2c;
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_006112E0 (0x006112E0, 17 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -750227,7 +755008,80 @@ void Class_00634E10::sub_00634E10()
     vfunc_64();
 }
 
-// [TODO] 0x00634E20 sub_00634E20 (161 B)
+// ============================================================================
+// [VERIFIED] sub_00634E20 = Script::WheeledVehicleObject_SetWheelDestroyed (0x00634E20, 161 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resolves an entity's linked target and calls it with a converted value, a parsed flag and an optional static zero vector.
+// ============================================================================
+// bin: pc
+// va: 0x00634E20
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Resolves an entity's linked target and calls it with a converted value, a parsed flag and an optional static zero vector.
+
+struct CVector3
+{
+    float x;
+    float y;
+    float z;
+
+    CVector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
+};
+
+class CTarget
+{
+public:
+    void sub_004C36A0(int value, bool flag, const CVector3 *offset);
+};
+
+struct CLink
+{
+    int m_unknown00;
+    int m_unknown04;
+    int m_unknown08;
+    int m_unknown0C;
+    CTarget *m_target;
+
+    CTarget *GetTarget() const { return m_target; }
+};
+
+class CEntity
+{
+public:
+    CLink *sub_00636650();
+};
+
+struct CArgs
+{
+    int m_unknown00;
+    int m_unknown04;
+    const char *m_value;
+    const char *m_flag;
+    const char *m_useOffset;
+};
+
+extern int (__cdecl *DAT_0072f1f0)(const char *text);
+
+bool __cdecl sub_004C05C0(const char *text);
+
+void __cdecl sub_00634E20(CEntity *entity, int /*reserved*/, const CArgs *args)
+{
+    if (entity == 0)
+        return;
+
+    CTarget *target = entity->sub_00636650() ? entity->sub_00636650()->GetTarget() : 0;
+    if (target == 0)
+        return;
+
+    int value = DAT_0072f1f0(args->m_value);
+    bool flag = sub_004C05C0(args->m_flag);
+    bool useOffset = sub_004C05C0(args->m_useOffset);
+
+    static CVector3 s_zero(0.0f, 0.0f, 0.0f);
+
+    target->sub_004C36A0(value, flag, useOffset ? &s_zero : 0);
+}
+
 // ============================================================================
 // [VERIFIED] sub_00634ED0 = ConcreteClassRep<WheeledVehicleObject>::ConcreteClassRep (0x00634ED0, 115 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -767823,7 +772677,68 @@ int Class_0063D060::sub_0063D060(short idx)
     return 0;
 }
 
-// [TODO] 0x0063D140 sub_0063D140 (165 B)
+// ============================================================================
+// [VERIFIED] sub_0063D140 (0x0063D140, 165 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Unpacks two packed 32-bit words into a 3-float vector: sign-flagged 18-bit X and Z, 10-bit Y, each scaled by constants.
+// ============================================================================
+// bin: pc
+// va: 0x0063D140
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Unpacks two packed 32-bit words into a 3-float vector: sign-flagged 18-bit X and Z, 10-bit Y, each scaled by constants.
+struct Vec3f
+{
+    float x;
+    float y;
+    float z;
+};
+
+extern const float DAT_007495e8;
+extern const float DAT_00763ffc;
+// Retail startup sets these scales at 0x00729500 and 0x007294D0.
+static float DAT_0082ed54;
+static float DAT_0082ed48;
+
+struct PackedVectorScales
+{
+    PackedVectorScales()
+    {
+        DAT_0082ed48 = 0.25f;
+        DAT_0082ed54 = 0.125f;
+    }
+};
+
+static PackedVectorScales s_scales;
+
+class PackedVec
+{
+public:
+    Vec3f sub_0063D140() const;
+
+private:
+    unsigned int m_word0;
+    unsigned int m_word1;
+};
+
+Vec3f PackedVec::sub_0063D140() const
+{
+    unsigned int word0 = m_word0;
+    unsigned int word1 = m_word1;
+
+    int magnitudeX = (int)(word0 & 0x3ffff);
+    int magnitudeZ = (int)(word1 & 0x3ffff);
+
+    float signX = (word0 & 0x40000) ? DAT_007495e8 : DAT_00763ffc;
+    float signZ = (word1 & 0x40000) ? DAT_007495e8 : DAT_00763ffc;
+
+    Vec3f result;
+    result.x = (float)magnitudeX * DAT_0082ed54 * signX;
+    result.y = (float)(int)((word0 >> 19) & 0x3ff) * DAT_0082ed48;
+    result.z = (float)magnitudeZ * DAT_0082ed54 * signZ;
+    return result;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0063D1F0 (0x0063D1F0, 53 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -799007,7 +803922,85 @@ int Class_00653310::sub_00653310(int arg0, int arg1, int arg2) {
     return result;
 }
 
-// [TODO] 0x00653340 sub_00653340 (386 B)
+// ============================================================================
+// [VERIFIED] sub_00653340 (0x00653340, 386 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Applies each color channel's gamma to the base ramp and sends the corrected colors to the render device.
+// ============================================================================
+// bin: pc
+// va: 0x00653340
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Applies each color channel's gamma to the base ramp and sends the corrected colors to the render device.
+struct GammaRamp
+{
+    unsigned short red[256];
+    unsigned short green[256];
+    unsigned short blue[256];
+};
+
+struct RenderDevice;
+
+typedef void (*RenderDeviceMethod)();
+
+typedef void (__stdcall *RenderDeviceSetGammaRampFn)(RenderDevice* device, unsigned int swapChain, unsigned long flags, const GammaRamp* ramp);
+
+struct RenderDevice
+{
+    RenderDeviceMethod* methods;
+};
+
+extern "C" double __cdecl pow(double x, double y);
+
+
+class GammaController
+{
+public:
+    void sub_00653340(float red, float green, float blue);
+
+private:
+    unsigned char unknown_000[0x10];
+    RenderDevice* device;
+    unsigned char unknown_014[0x168];
+    GammaRamp* baseRamp;
+    unsigned char unknown_180[0x7C];
+    float redGamma;
+    float greenGamma;
+    float blueGamma;
+};
+
+void GammaController::sub_00653340(float red, float green, float blue)
+{
+    const double scale = 65535.0;
+    const double normalize = 1.0 / scale;
+    double redExponent = 1.0 / red;
+
+    this->redGamma = red;
+    this->greenGamma = green;
+    this->blueGamma = blue;
+
+    double greenExponent = 1.0 / green;
+    double blueExponent = 1.0 / blue;
+
+    const GammaRamp* source = this->baseRamp;
+    GammaRamp ramp;
+
+    for (int i = 0; i < 256; ++i)
+    {
+        double redLevel = pow(source->red[i] * normalize, redExponent);
+        double greenLevel = pow(source->green[i] * normalize, greenExponent);
+        double blueLevel = pow(source->blue[i] * normalize, blueExponent);
+
+        ramp.red[i] = static_cast<unsigned short>((1.0 < redLevel ? 1.0 : redLevel) * scale);
+        ramp.green[i] = static_cast<unsigned short>((1.0 < greenLevel ? 1.0 : greenLevel) * scale);
+        ramp.blue[i] = static_cast<unsigned short>((1.0 < blueLevel ? 1.0 : blueLevel) * scale);
+    }
+
+    RenderDevice* renderDevice = this->device;
+    RenderDeviceSetGammaRampFn setGammaRamp = reinterpret_cast<RenderDeviceSetGammaRampFn>(renderDevice->methods[21]);
+    setGammaRamp(renderDevice, 0, 1, &ramp);
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::d3dDisplay::vfunc_30 (0x006534D0, 78 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -808795,7 +813788,129 @@ void d3dContext::vfunc_38(unsigned a, unsigned b, unsigned c, unsigned d, unsign
 }
 }
 
-// [TODO] 0x006592E0 pure3d::d3dContext::vfunc_39 (113 B)
+// ============================================================================
+// [VERIFIED] pure3d::d3dContext::vfunc_39 (0x006592E0, 113 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets flag 0x205, stores a virtual query and four state range floats in globals, rescales the range pair, calls two virtuals and an aux helper
+// ============================================================================
+// bin: pc
+// va: 0x006592E0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sets flag 0x205, stores a virtual query and four state range floats in globals, rescales the range pair, calls two virtuals and an aux helper
+
+// The adjacent restore routine reads this saved state.
+static int DAT_008315bc;
+static float DAT_008315b0;
+static float DAT_008315b4;
+static float DAT_008315b8;
+static float DAT_008315c0;
+extern const float DAT_007644ec;
+
+namespace pure3d
+{
+
+struct d3dRange
+{
+    float first;
+    float second;
+    float third;
+    float fourth;
+
+    void SaveAndScale()
+    {
+        float start = first;
+        DAT_008315c0 = start;
+        DAT_008315b0 = second;
+        DAT_008315b4 = third;
+        DAT_008315b8 = fourth;
+        first = DAT_007644ec * start;
+        second = start;
+    }
+};
+
+struct d3dState
+{
+    unsigned char unk_00[0x24];
+    d3dRange range;
+};
+
+class d3dContextAux
+{
+public:
+    void sub_0065F610();
+};
+
+class d3dContext
+{
+public:
+    virtual void vfunc_0() = 0;
+    virtual void vfunc_1() = 0;
+    virtual void vfunc_2() = 0;
+    virtual void vfunc_3() = 0;
+    virtual void vfunc_4() = 0;
+    virtual void vfunc_5() = 0;
+    virtual void vfunc_6() = 0;
+    virtual void vfunc_7() = 0;
+    virtual void vfunc_8() = 0;
+    virtual void vfunc_9() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_11() = 0;
+    virtual void vfunc_12() = 0;
+    virtual void vfunc_13() = 0;
+    virtual void vfunc_14() = 0;
+    virtual void vfunc_15() = 0;
+    virtual void vfunc_16() = 0;
+    virtual void vfunc_17() = 0;
+    virtual void vfunc_18() = 0;
+    virtual void vfunc_19() = 0;
+    virtual void vfunc_20() = 0;
+    virtual void vfunc_21() = 0;
+    virtual void vfunc_22() = 0;
+    virtual void vfunc_23(int value) = 0;
+    virtual void vfunc_24() = 0;
+    virtual void vfunc_25() = 0;
+    virtual void vfunc_26(int value) = 0;
+    virtual int vfunc_27() = 0;
+    virtual void vfunc_28() = 0;
+    virtual void vfunc_29() = 0;
+    virtual void vfunc_30() = 0;
+    virtual void vfunc_31() = 0;
+    virtual void vfunc_32() = 0;
+    virtual void vfunc_33() = 0;
+    virtual void vfunc_34() = 0;
+    virtual void vfunc_35() = 0;
+    virtual void vfunc_36() = 0;
+    virtual void vfunc_37() = 0;
+    virtual void vfunc_38() = 0;
+    virtual void vfunc_39();
+
+    unsigned char unk_004[0x148];
+    d3dState* m_state;
+    unsigned char unk_150[0xB0];
+    d3dContextAux* m_aux;
+    unsigned char unk_204;
+    bool m_flag205;
+};
+
+void d3dContext::vfunc_39()
+{
+    m_flag205 = true;
+    DAT_008315bc = vfunc_27();
+
+    m_state->range.SaveAndScale();
+
+    vfunc_26(2);
+    vfunc_23(0);
+
+    if (m_aux != 0)
+    {
+        m_aux->sub_0065F610();
+    }
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::d3dContext::vfunc_40 (0x00659360, 72 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -824313,7 +829428,164 @@ void d3dExtStaticShadowGen::vfunc_10()
 
 }
 
-// [TODO] 0x0065DAD0 sub_0065DAD0 (338 B)
+// ============================================================================
+// [VERIFIED] sub_0065DAD0 = pure3d::d3dExtStaticShadowGen::d3dExtStaticShadowGen (0x0065DAD0, 338 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Initializes fields, allocates a render-state object, sets ATST/LIT/SHMD/BLMD states, then calls two device resource-creation helpers.
+// ============================================================================
+// bin: pc
+// va: 0x0065DAD0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Initializes fields, allocates a render-state object, sets ATST/LIT/SHMD/BLMD states, then calls two device resource-creation helpers.
+enum RenderStateId
+{
+    STATE_ATST = 0x54535441,
+    STATE_LIT  = 0x0054494C,
+    STATE_SHMD = 0x444D4853,
+    STATE_BLMD = 0x444D4C42
+};
+
+class RenderContext;
+
+class RenderStateSet
+{
+public:
+    virtual void Apply();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual void Unknown0C();
+    virtual void Unknown10();
+    virtual void Unknown14();
+    virtual void SetState(unsigned int id, int value);
+
+    RenderStateSet* sub_0065BD30(RenderContext* context);
+};
+
+class RenderDevice
+{
+public:
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual void Unknown0C();
+    virtual void Unknown10();
+    virtual void Unknown14();
+    virtual void Unknown18();
+    virtual void Unknown1C();
+    virtual void Unknown20();
+    virtual void Unknown24();
+    virtual void Unknown28();
+    virtual void Unknown2C();
+    virtual void Unknown30();
+    virtual int GetValue34();
+    virtual int GetValue38();
+    virtual void Unknown3C();
+    virtual void Unknown40();
+    virtual void Unknown44();
+    virtual void Unknown48();
+    virtual void Unknown4C();
+    virtual void Unknown50();
+    virtual void Unknown54();
+    virtual void Unknown58();
+    virtual void Unknown5C();
+    virtual void Unknown60();
+    virtual void Unknown64();
+    virtual void Unknown68();
+    virtual void Unknown6C();
+    virtual void Unknown70();
+    virtual int GetValue74();
+};
+
+class RenderContext
+{
+public:
+    int m_unknown000[0x87];
+    RenderDevice* m_device;
+};
+
+class RenderObject
+{
+public:
+    RenderObject* sub_0065DAD0(RenderContext* context);
+
+    void** m_vftable;
+    int m_004;
+    int m_008;
+    int m_00C;
+    int m_010;
+    int m_014;
+    int m_018;
+    int m_01C;
+    void* m_resource020;
+    int m_024;
+    void* m_resource028;
+    int m_02C;
+    int m_030;
+    int m_034[32];
+    int m_0B4;
+    int m_0B8;
+    int m_0BC;
+    int m_0C0;
+    RenderStateSet* m_stateSet;
+    unsigned long m_color;
+    int m_0CC[31];
+    int m_148;
+    int m_14C;
+    int m_150;
+    int m_154;
+    RenderContext* m_context;
+    bool m_15C;
+};
+
+extern void* DAT_007687E4[];
+
+void* sub_0043CE00(unsigned int size);
+int sub_00655180(int value0, int value1, int value2, int value3, int format, void** result, float scale);
+int sub_00655300(int value0, int value1, int format, int value3, int value4, void** result, float scale);
+
+RenderObject* RenderObject::sub_0065DAD0(RenderContext* context)
+{
+    m_vftable = DAT_007687E4;
+    m_004 = 0;
+    m_008 = 0;
+    m_010 = 0;
+    m_014 = 0;
+    m_018 = 0;
+    m_resource020 = 0;
+    m_024 = 0;
+    m_02C = 0;
+    m_030 = 0;
+    m_0B4 = 0;
+    m_0B8 = 0;
+    m_0BC = 0;
+    unsigned long& color = m_color;
+    color = 0xFF808080UL;
+    m_148 = -1;
+    m_14C = -1;
+    m_150 = -1;
+    m_154 = -1;
+    m_context = context;
+    m_15C = false;
+
+    RenderStateSet* stateSet = static_cast<RenderStateSet*>(sub_0043CE00(0x9C));
+    m_stateSet = stateSet != 0 ? stateSet->sub_0065BD30(context) : 0;
+
+    m_stateSet->SetState(STATE_ATST, 0);
+    m_stateSet->SetState(STATE_LIT, 0);
+    m_stateSet->SetState(STATE_SHMD, 0);
+    m_stateSet->SetState(STATE_BLMD, 4);
+    m_stateSet->Apply();
+
+    RenderDevice* device = m_context->m_device;
+    sub_00655180(device->GetValue38(), device->GetValue34(), 1, 1, 0x15, &m_resource020, 1.0f);
+
+    device = m_context->m_device;
+    sub_00655300(device->GetValue38(), device->GetValue34(), 0x15, device->GetValue74(), 0, &m_resource028, 1.0f);
+
+    return this;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0065DC30 = pure3d::d3dExtDepthOfField::~d3dExtDepthOfField (0x0065DC30, 131 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -835603,7 +840875,112 @@ void Pose::vfunc_10()
 
 }
 
-// [TODO] 0x00669A20 sub_00669A20 (146 B)
+// ============================================================================
+// [VERIFIED] sub_00669A20 = pure3d::Pose::Pose (0x00669A20, 146 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Initializes a transform-array object in place: binds a source, allocates 64/12/16-byte arrays per item, sets them up, applies flags
+// ============================================================================
+// bin: pc
+// va: 0x00669A20
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Initializes a transform-array object in place: binds a source, allocates 64/12/16-byte arrays per item, sets them up, applies flags
+struct Matrix44
+{
+    float m[4][4];
+};
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct Quaternion
+{
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+class SourceObject
+{
+public:
+    virtual void Prepare();
+
+    int m_04;
+    int m_08;
+    int m_count;
+    int GetCount() const { return m_count; }
+};
+
+extern void* DAT_00768CFC[];
+
+void* sub_0043CE00(unsigned int size);
+
+class TransformArrays
+{
+public:
+    virtual void vfunc00();
+    virtual void vfunc01();
+    virtual void vfunc02();
+    virtual void vfunc03();
+    virtual void vfunc04();
+    virtual void vfunc05();
+    virtual void vfunc06();
+    virtual void vfunc07(int arg);
+
+    TransformArrays* sub_00669A20(SourceObject* source);
+    void sub_00669680();
+
+    int m_04;
+    SourceObject* m_source;
+    int m_useCount;
+    Matrix44* m_matrices;
+    Quaternion* m_rotations;
+    Vector3* m_positions;
+    unsigned char m_count;
+    unsigned char m_flags;
+    void* m_buffer;
+};
+
+TransformArrays* TransformArrays::sub_00669A20(SourceObject* source)
+{
+    m_flags |= 1;
+    m_04 = 0;
+    *reinterpret_cast<void***>(this) = DAT_00768CFC;
+    m_source = source;
+    m_useCount = 0;
+
+    m_source->Prepare();
+
+    m_count = static_cast<unsigned char>(m_source->GetCount());
+
+    unsigned int size = m_count * (sizeof(Matrix44) + sizeof(Vector3) + sizeof(Quaternion));
+    void* block = sub_0043CE00(size);
+    m_buffer = block;
+    m_matrices = static_cast<Matrix44*>(block);
+    m_positions = reinterpret_cast<Vector3*>(m_matrices + m_count);
+    m_rotations = reinterpret_cast<Quaternion*>(m_positions + m_count);
+
+    sub_00669680();
+
+    unsigned char flags = m_flags;
+    if (flags & 1)
+    {
+        m_useCount += 1;
+    }
+    if (flags & 2)
+    {
+        vfunc07(0);
+        m_flags &= ~2;
+    }
+
+    return this;
+}
+
 // ============================================================================
 // [VERIFIED] sub_00669AC0 = pure3d::CharacterPose::~CharacterPose (0x00669AC0, 125 B)
 // By: dnb4ever | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -851872,7 +857249,139 @@ Text* Text::vfunc_03(int a1)
 
 } }
 
-// [TODO] 0x00674680 pure3d::frontend::Polygon::vfunc_12 (309 B)
+// ============================================================================
+// [VERIFIED] pure3d::frontend::Polygon::vfunc_12 (0x00674680, 309 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Emits a frontend polygon's vertices to its prim stream as one or two triangles, with an optional two-direction alpha gradient.
+// ============================================================================
+// bin: pc
+// va: 0x00674680
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Emits a frontend polygon's vertices to its prim stream as one or two triangles, with an optional two-direction alpha gradient.
+
+extern int DAT_00831ab8;
+
+namespace pure3d
+{
+namespace frontend
+{
+
+struct Vector
+{
+    Vector(float px, float py, float pz) : x(px), y(py), z(pz) {}
+
+    float x;
+    float y;
+    float z;
+};
+
+struct Point
+{
+    float x;
+    float y;
+};
+
+class PrimStream
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void Vertex(const Vector& position, unsigned int colour);
+};
+
+class Polygon
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+
+private:
+    unsigned int mUnknown04[4];
+    unsigned int mColour;
+    unsigned int mUnknown18[7];
+    Point mPoints[4];
+    signed char mNumPoints;
+    unsigned char mGradientMode;
+    unsigned char mStartAlpha;
+    unsigned char mEndAlpha;
+    PrimStream* mStream;
+};
+
+void Polygon::vfunc_12()
+{
+    if (DAT_00831ab8 == 0)
+    {
+        return;
+    }
+
+    unsigned int colour = mColour;
+
+    Vector v0(mPoints[0].x, mPoints[0].y, 0.0f);
+    Vector v1(mPoints[1].x, mPoints[1].y, 0.0f);
+    Vector v2(mPoints[2].x, mPoints[2].y, 0.0f);
+    Vector v3(mPoints[3].x, mPoints[3].y, 0.0f);
+
+    PrimStream* stream = mStream;
+
+    unsigned int c0 = colour;
+    unsigned int c1 = colour;
+    unsigned int c2 = colour;
+    unsigned int c3 = colour;
+
+    if (mGradientMode == 1)
+    {
+        c0 = ((unsigned int)mStartAlpha << 24) | (colour & 0x00ffffff);
+        c1 = ((unsigned int)mEndAlpha << 24) | (colour & 0x00ffffff);
+        c2 = ((unsigned int)mEndAlpha << 24) | (colour & 0x00ffffff);
+        c3 = ((unsigned int)mStartAlpha << 24) | (colour & 0x00ffffff);
+    }
+    else if (mGradientMode == 2)
+    {
+        c0 = ((unsigned int)mStartAlpha << 24) | (colour & 0x00ffffff);
+        c1 = ((unsigned int)mStartAlpha << 24) | (colour & 0x00ffffff);
+        c2 = ((unsigned int)mEndAlpha << 24) | (colour & 0x00ffffff);
+        c3 = ((unsigned int)mEndAlpha << 24) | (colour & 0x00ffffff);
+    }
+
+    stream->Vertex(v0, c0);
+    stream->Vertex(v1, c1);
+    stream->Vertex(v2, c2);
+
+    if (mNumPoints > 3)
+    {
+        stream->Vertex(v0, c0);
+        stream->Vertex(v2, c2);
+        stream->Vertex(v3, c3);
+    }
+}
+
+}
+}
+
 // ============================================================================
 // [VERIFIED] sub_006747C0 (0x006747C0, 5 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -862435,7 +867944,91 @@ void Class_0067E180::sub_0067E180(int a1, int a2, int a3, int a4)
     }
 }
 
-// [TODO] 0x0067E1F0 sub_0067E1F0 (149 B)
+// ============================================================================
+// [VERIFIED] sub_0067E1F0 (0x0067E1F0, 149 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Transforms a point and scales x and y by half the reciprocal depth, clearing the output for missing sources or zero depth.
+// ============================================================================
+// bin: pc
+// va: 0x0067E1F0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Transforms a point and scales x and y by half the reciprocal depth, clearing the output for missing sources or zero depth.
+#include <string.h>
+
+class Matrix;
+
+class Vec3
+{
+public:
+    float x;
+    float y;
+    float z;
+
+    void sub_006606D0(const Matrix* m);
+};
+
+class TransformSource
+{
+public:
+    virtual void vf00() = 0;
+    virtual void vf04() = 0;
+    virtual void vf08() = 0;
+    virtual void vf0C() = 0;
+    virtual void vf10() = 0;
+    virtual void vf14() = 0;
+    virtual void vf18() = 0;
+    virtual void vf1C() = 0;
+    virtual void vf20() = 0;
+    virtual void vf24() = 0;
+    virtual void vf28() = 0;
+    virtual void vf2C() = 0;
+    virtual void vf30() = 0;
+    virtual void vf34() = 0;
+    virtual void vf38() = 0;
+    virtual const Matrix* GetMatrix() = 0;
+};
+
+class PointProjector
+{
+public:
+    int m_field00;
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    int m_field10;
+    int m_field14;
+    TransformSource* m_source;
+
+    void sub_0067E1F0(Vec3 point, Vec3* out);
+};
+
+void PointProjector::sub_0067E1F0(Vec3 point, Vec3* out)
+{
+    if (m_source == 0)
+    {
+        out->x = out->y = out->z = 0.0f;
+        return;
+    }
+    else
+    {
+        Vec3 v = point;
+        v.sub_006606D0(m_source->GetMatrix());
+
+        if (v.z != 0.0f)
+        {
+            float invZ = 1.0f / v.z;
+            memcpy(&out->z, &v.z, sizeof(float));
+            out->x = v.x * invZ * 0.5f;
+            out->y = v.y * invZ * 0.5f;
+        }
+        else
+        {
+            out->x = out->y = out->z = 0.0f;
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_0067E290 (0x0067E290, 81 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -866634,7 +872227,163 @@ void Class_00683720::sub_00683720()
     }
 }
 
-// [TODO] 0x00683790 renderer::DecalContainer::vfunc_14 (317 B)
+// ============================================================================
+// [VERIFIED] renderer::DecalContainer::vfunc_14 (0x00683790, 317 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Combines the decals' bounds and updates the bounding sphere, using a unit box when empty.
+// ============================================================================
+// bin: pc
+// va: 0x00683790
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Combines the decals' bounds and updates the bounding sphere, using a unit box when empty.
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+
+    Vector3& operator=(const Vector3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+
+    void set(float ax, float ay, float az)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+    }
+};
+
+struct Sphere
+{
+    Vector3 center;
+    float radius;
+};
+
+struct AABB
+{
+    Vector3 min;
+    Vector3 max;
+
+    void sub_00427080(const Vector3& point);
+    Sphere sub_004202d0() const;
+
+    void merge(AABB other)
+    {
+        sub_00427080(other.min);
+        sub_00427080(other.max);
+    }
+};
+
+namespace renderer
+{
+
+class Decal
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1C();
+    virtual void vfunc_20();
+    virtual void vfunc_24();
+    virtual void vfunc_28();
+    virtual void vfunc_2C();
+    virtual void vfunc_30();
+    virtual void vfunc_34();
+
+    AABB getBounds()
+    {
+        vfunc_34();
+        return m_bounds;
+    }
+
+    unsigned int unk_04;
+    unsigned int unk_08;
+    unsigned int unk_0C;
+    AABB m_bounds;
+};
+
+struct DecalEntry
+{
+    Decal* decal;
+    unsigned int unk_04;
+    unsigned int unk_08;
+    unsigned int unk_0C;
+};
+
+struct DecalArray
+{
+    unsigned int m_allocator;
+    DecalEntry* m_begin;
+    DecalEntry* m_end;
+    DecalEntry* m_capacity;
+
+    unsigned int size() const
+    {
+        return static_cast<unsigned int>(m_end - m_begin);
+    }
+
+    DecalEntry& operator[](unsigned int index)
+    {
+        return m_begin[index];
+    }
+};
+
+class DecalContainer
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+
+    unsigned int unk_04;
+    unsigned int unk_08;
+    unsigned int unk_0C;
+    AABB m_bounds;
+    Sphere m_sphere;
+    unsigned int unk_38;
+    unsigned int unk_3C;
+    DecalArray m_decals;
+};
+
+void DecalContainer::vfunc_14()
+{
+    const unsigned int count = m_decals.size();
+
+    if (count != 0)
+    {
+        m_bounds = m_decals[0].decal->getBounds();
+
+        for (unsigned int i = 1; i < count; ++i)
+        {
+            m_bounds.merge(m_decals[i].decal->getBounds());
+        }
+
+        m_sphere = m_bounds.sub_004202d0();
+    }
+    else
+    {
+        m_bounds.min.set(0.0f, 0.0f, 0.0f);
+        m_bounds.max.set(1.0f, 1.0f, 1.0f);
+        m_sphere = m_bounds.sub_004202d0();
+    }
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] sub_006838D0 (0x006838D0, 38 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -889528,7 +895277,200 @@ CompositeDrawable::ActivePrimitiveList::~ActivePrimitiveList()
 
 }
 
-// [TODO] 0x00694910 sub_00694910 (311 B)
+// ============================================================================
+// [VERIFIED] sub_00694910 = pure3d::CompositeDrawable::CompositeDrawable (0x00694910, 311 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copy-initializes an entity from another: base copy, cloned child group with owner links, resource, binding and controller.
+// ============================================================================
+// bin: pc
+// va: 0x00694910
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copy-initializes an entity from another: base copy, cloned child group with owner links, resource, binding and controller.
+class Entity;
+class Resource;
+
+extern void* DAT_0076ad2c[];
+
+void* sub_0043CE00(unsigned int size);
+
+class ObjectBase
+{
+public:
+    ObjectBase* sub_0069CE40(const ObjectBase& other);
+
+    void* m_vftable;
+    int m_04;
+    int m_08;
+    int m_0c;
+    int m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+    int m_30;
+    int m_34;
+    int m_38;
+    int m_3c;
+};
+
+class Child : public ObjectBase
+{
+public:
+    Entity* m_owner;
+};
+
+struct ChildEntry
+{
+    Child* m_child;
+    int m_data;
+};
+
+struct ChildArray
+{
+    ChildEntry* m_begin;
+    ChildEntry* m_end;
+    ChildEntry* m_capacity;
+
+    unsigned int size() const
+    {
+        return static_cast<unsigned int>(m_end - m_begin);
+    }
+};
+
+class ChildGroup
+{
+public:
+    virtual void AddRef() = 0;
+
+    ChildGroup* sub_00694780(const ChildGroup& other);
+    void sub_00693700();
+
+    int m_04;
+    int m_08;
+    int m_0c;
+    int m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    ChildArray m_children;
+};
+
+class Resource
+{
+public:
+    Resource* sub_00669460();
+};
+
+class Binding
+{
+public:
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+    virtual void VirtualSlot2() = 0;
+    virtual void VirtualSlot3() = 0;
+    virtual void VirtualSlot4() = 0;
+    virtual Binding* Clone() = 0;
+
+    void sub_0066DB60(Resource* resource);
+};
+
+class Controller
+{
+public:
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+    virtual void VirtualSlot2() = 0;
+    virtual void VirtualSlot3() = 0;
+    virtual void VirtualSlot4() = 0;
+    virtual Controller* Clone() = 0;
+
+    void sub_006A1BC0(Entity* owner);
+};
+
+class Entity : public ObjectBase
+{
+public:
+    Entity* sub_00694910(const Entity& other);
+    void sub_00693C20(Resource* resource);
+    void sub_006943F0(int value);
+
+    Resource* m_resource;
+    ChildGroup* m_group;
+    int m_pending;
+    Binding* m_binding;
+    Controller* m_controller;
+};
+
+Entity* Entity::sub_00694910(const Entity& other)
+{
+    sub_0069CE40(other);
+    m_vftable = DAT_0076ad2c;
+    m_resource = 0;
+    m_group = 0;
+    m_pending = 0;
+    m_binding = 0;
+    m_controller = 0;
+
+    if (other.m_group != 0)
+    {
+        void* memory = sub_0043CE00(sizeof(ChildGroup));
+        m_group = memory != 0 ? static_cast<ChildGroup*>(memory)->sub_00694780(*other.m_group) : 0;
+        m_group->AddRef();
+        m_group->sub_00693700();
+
+        for (unsigned short i = 0; i < static_cast<unsigned short>(m_group->m_children.size()); ++i)
+        {
+            Child* child = m_group->m_children.m_begin[i].m_child;
+            if (child != 0)
+                child->m_owner = this;
+        }
+    }
+
+    if (other.m_resource != 0)
+    {
+        if (other.m_binding != 0)
+            sub_00693C20(other.m_resource->sub_00669460());
+        else
+            sub_00693C20(other.m_resource);
+    }
+
+    if (other.m_binding != 0)
+    {
+        Binding* binding = other.m_binding->Clone();
+        if (binding != 0)
+            binding->AddRef();
+        if (m_binding != 0)
+            m_binding->Release();
+        m_binding = binding;
+        Binding*& clone = m_binding;
+        if (clone != 0)
+            clone->sub_0066DB60(m_resource);
+    }
+
+    if (other.m_controller != 0)
+    {
+        Controller* controller = other.m_controller->Clone();
+        if (controller != 0)
+            controller->AddRef();
+        if (m_controller != 0)
+            m_controller->Release();
+        m_controller = controller;
+        Controller*& clone = m_controller;
+        if (clone != 0)
+            clone->sub_006A1BC0(this);
+    }
+
+    if (other.m_pending != 0)
+        sub_006943F0(0);
+
+    return this;
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::CompositeDrawable::vfunc_05 (0x00694A50, 31 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -897319,7 +903261,115 @@ Geometry* Geometry::vfunc_03(int a1)
 
 }
 
-// [TODO] 0x0069CCE0 sub_0069CCE0 (175 B)
+// ============================================================================
+// [VERIFIED] sub_0069CCE0 = pure3d::Geometry::Geometry (0x0069CCE0, 175 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copy constructor: copies base, sets vtable and defaults, shares +0x5C ref, creates +0x60 link, clones and attaches +0x64 object.
+// ============================================================================
+// bin: pc
+// va: 0x0069CCE0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copy constructor: copies base, sets vtable and defaults, shares +0x5C ref, creates +0x60 link, clones and attaches +0x64 object.
+extern void* DAT_0076B37C[];
+
+void* sub_0043CE00(unsigned int size);
+
+class Object0069CCE0;
+
+class SharedResource
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+};
+
+class OwnerLink
+{
+public:
+    virtual void AddRef();
+    OwnerLink* sub_006AA560(Object0069CCE0* owner);
+};
+
+class OwnedComponent
+{
+public:
+    virtual void AddRef();
+    virtual void Release();
+    virtual void VFunc08();
+    virtual void VFunc0C();
+    virtual void VFunc10();
+    virtual OwnedComponent* Clone();
+    virtual void VFunc18();
+    virtual void SetOwner(Object0069CCE0* owner);
+};
+
+class ObjectBase00683BA0
+{
+public:
+    ObjectBase00683BA0* sub_00683BA0(const ObjectBase00683BA0* other);
+
+protected:
+    void** m_vtable;
+    unsigned int m_baseState[19];
+};
+
+class Object0069CCE0 : public ObjectBase00683BA0
+{
+public:
+    Object0069CCE0* sub_0069CCE0(const Object0069CCE0* other);
+
+private:
+    unsigned char m_flag;
+    unsigned int m_value54;
+    float m_scale;
+    SharedResource* m_shared;
+    OwnerLink* m_link;
+    OwnedComponent* m_component;
+};
+
+Object0069CCE0* Object0069CCE0::sub_0069CCE0(const Object0069CCE0* other)
+{
+    sub_00683BA0(other);
+    m_vtable = DAT_0076B37C;
+    m_flag = 0;
+    m_value54 = 0;
+    m_scale = 1.0f;
+    m_shared = 0;
+    m_link = 0;
+    m_component = 0;
+
+    SharedResource* shared = other->m_shared;
+    if (shared != 0)
+        shared->AddRef();
+    if (m_shared != 0)
+        m_shared->Release();
+    m_shared = shared;
+
+    if (other->m_link != 0)
+    {
+        void* memory = sub_0043CE00(0x18);
+        OwnerLink* link = memory != 0 ? static_cast<OwnerLink*>(memory)->sub_006AA560(this) : 0;
+        m_link = link;
+        link->AddRef();
+    }
+
+    if (other->m_component != 0)
+    {
+        OwnedComponent* component = other->m_component->Clone();
+        if (component != 0)
+            component->AddRef();
+        if (m_component != 0)
+            m_component->Release();
+        m_component = component;
+        OwnedComponent*& clone = m_component;
+        if (clone != 0)
+            clone->SetOwner(this);
+    }
+
+    return this;
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::Geometry::vfunc_05 (0x0069CD90, 31 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -901244,7 +907294,155 @@ void Class_0069F6B0::sub_0069F6B0(int arg0) {
     m_Field38 = ptr;
 }
 
-// [TODO] 0x0069F6E0 pure3d::ExpressionAnimationController::vfunc_09 (159 B)
+// ============================================================================
+// [VERIFIED] pure3d::ExpressionAnimationController::vfunc_09 (0x0069F6E0, 159 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears the weights, samples each group's STE float channel at the current frame and updates the expression state.
+// ============================================================================
+// bin: pc
+// va: 0x0069F6E0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Clears the weights, samples each group's STE float channel at the current frame and updates the expression state.
+namespace pure3d
+{
+
+class AnimationChannel
+{
+public:
+    void sub_0066F280(float frame, float* outValue);
+};
+
+class GroupName
+{
+public:
+    unsigned int uid;
+};
+
+class AnimationGroup
+{
+public:
+    AnimationChannel* sub_0066DF20(unsigned int channelId, unsigned int channelType);
+
+    const GroupName* GetName() const
+    {
+        return &name;
+    }
+
+    int unk00;
+    GroupName name;
+};
+
+class Animation
+{
+public:
+    AnimationGroup* sub_0066DF70(int index);
+
+    int GetNumGroups() const
+    {
+        return numGroups;
+    }
+
+    int unk00;
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int numGroups;
+};
+
+class ExpressionSlotTable
+{
+public:
+    int sub_0068FF90(const GroupName* name);
+};
+
+class ExpressionState
+{
+public:
+    void sub_00690760(int param);
+
+    ExpressionSlotTable* GetTable() const
+    {
+        return table;
+    }
+
+    void SetValue(int index, float value)
+    {
+        values[index] = value;
+    }
+
+    int unk00;
+    int unk04;
+    int unk08;
+    ExpressionSlotTable* table;
+    float* values;
+};
+
+class ExpressionAnimationController
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_01() = 0;
+    virtual void vfunc_02() = 0;
+    virtual void vfunc_03() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_05() = 0;
+    virtual void vfunc_06() = 0;
+    virtual void vfunc_07() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_09();
+
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int unk24;
+    float m_frame;
+    int unk2C;
+    Animation* m_animation;
+    ExpressionState* m_state;
+    int m_param38;
+    int m_numWeights;
+    float* m_weights;
+};
+
+void ExpressionAnimationController::vfunc_09()
+{
+    for (int w = 0; w < m_numWeights; ++w)
+    {
+        m_weights[w] = 0.0f;
+    }
+
+    // The channel lookup compares the tag at channel + 8, then the virtual type ID.
+    const unsigned int steTag = 'S' | ('T' << 8) | ('E' << 16);
+    const unsigned int floatType = 'F' | ('L' << 8) | ('T' << 16) | ('1' << 24);
+    int numGroups = m_animation->GetNumGroups();
+    for (int g = 0; g < numGroups; ++g)
+    {
+        AnimationGroup* group = m_animation->sub_0066DF70(g);
+        AnimationChannel* channel = group->sub_0066DF20(steTag, floatType);
+        if (channel)
+        {
+            float sampled;
+            channel->sub_0066F280(m_frame, &sampled);
+            m_state->SetValue(m_state->GetTable()->sub_0068FF90(group->GetName()), sampled);
+        }
+    }
+
+    m_state->sub_00690760(m_param38);
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::ExpressionAnimationController::vfunc_03 (0x0069F780, 88 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -901528,7 +907726,76 @@ int Mat_0069F8D0::sub_0069F8D0(int a1, int a2, int a3, int a4, int a5)
     return (int)b;
 }
 
-// [TODO] 0x0069F950 sub_0069F950 (273 B)
+// ============================================================================
+// [VERIFIED] sub_0069F950 (0x0069F950, 273 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sums 16 cosine waves per grid cell and writes scaled X/Y byte pairs into a width*height array of 16-bit values.
+// ============================================================================
+// bin: pc
+// va: 0x0069F950
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Sums 16 cosine waves per grid cell and writes scaled X/Y byte pairs into a width*height array of 16-bit values.
+
+extern "C" double __cdecl pow(double, double);
+extern "C" double __cdecl cos(double);
+
+extern float DAT_0072FAB8;
+extern float DAT_0072F994;
+
+struct WaveComponent
+{
+    float amplitude;
+    float unk04;
+    float unk08;
+    float dirX;
+    float dirY;
+    float freqU;
+    float freqV;
+    float speed;
+};
+
+class WaveField
+{
+public:
+    void sub_0069F950(int time, int level, int width, int height, unsigned short* out);
+
+private:
+    int unk00;
+    int unk04;
+    WaveComponent waves[16];
+};
+
+void WaveField::sub_0069F950(int time, int level, int width, int height, unsigned short* out)
+{
+    float power = (float)pow(1.5, -(double)level);
+    float strength = 32.0f * power;
+    float phase = (float)time * DAT_0072FAB8;
+
+    for (int y = 0; y < height; ++y)
+    {
+        float v = (float)y / (float)height;
+
+        for (int x = 0; x < width; ++x)
+        {
+            float u = (float)x / (float)width;
+            float sumX = DAT_0072F994;
+            float sumY = DAT_0072F994;
+
+            for (int k = 0; k < 16; ++k)
+            {
+                const WaveComponent& w = waves[k];
+                float c = (float)cos(phase * w.speed - u * w.freqU - v * w.freqV) * w.amplitude;
+                sumX += c * w.dirX;
+                sumY += c * w.dirY;
+            }
+
+            *out++ = (unsigned short)(((unsigned char)(int)(sumY * strength) << 8) |
+                                      (unsigned char)(int)(sumX * strength));
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_0069FA70 (0x0069FA70, 97 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -906729,7 +912996,144 @@ Class_006A1A10* Class_006A1A10::sub_006A1A10(int a1)
     return this;
 }
 
-// [TODO] 0x006A1A60 sub_006A1A60 (293 B)
+// ============================================================================
+// [VERIFIED] sub_006A1A60 (0x006A1A60, 293 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Caches row indices and visibility channels, clearing both arrays if the table or its owner is missing.
+// ============================================================================
+// bin: pc
+// va: 0x006A1A60
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Caches row indices and visibility channels, clearing both arrays if the table or its owner is missing.
+
+void sub_0043CE70(void* block);
+
+class Channel;
+
+enum ChannelTag
+{
+    VisibilityTag = 'V' | ('I' << 8) | ('S' << 16),
+    BooleanType = 'B' | ('O' << 8) | ('O' << 16) | ('L' << 24)
+};
+
+class TableRow
+{
+public:
+    int m_unknown00;
+    int m_id;
+
+    Channel* sub_0066DF20(unsigned int name, unsigned int type);
+};
+
+class Table
+{
+public:
+    int m_unknown00[9];
+    int m_rowCount;
+
+    TableRow* sub_0066DF70(int index);
+};
+
+class IdLookup
+{
+public:
+    unsigned short sub_00693760(const int& id);
+};
+
+class LookupOwner
+{
+public:
+    int m_unknown00[17];
+    IdLookup* m_lookup;
+};
+
+template <class T>
+class RowArray
+{
+public:
+    T* m_begin;
+    T* m_end;
+    T* m_capacity;
+
+    int Size() const
+    {
+        return (int)(m_end - m_begin);
+    }
+
+    T& operator[](int index)
+    {
+        return m_begin[index];
+    }
+
+    void Release()
+    {
+        if (m_begin != 0)
+            sub_0043CE70(m_begin);
+        m_begin = 0;
+        m_end = 0;
+    }
+};
+
+class IndexArray : public RowArray<unsigned short>
+{
+public:
+    bool sub_006A1980(unsigned int count, const unsigned short& fill);
+};
+
+class ChannelArray : public RowArray<Channel*>
+{
+public:
+    bool sub_00468D60(unsigned int count, Channel* const& fill);
+};
+
+class RowStateCache
+{
+public:
+    int m_unknown00[12];
+    Table* m_table;
+    LookupOwner* m_owner;
+    ChannelArray m_visibility;
+    IndexArray m_indices;
+
+    void sub_006A1A60();
+};
+
+void RowStateCache::sub_006A1A60()
+{
+    if (m_table != 0 && m_owner != 0)
+    {
+        int count = m_table->m_rowCount;
+
+        if (m_indices.Size() != count)
+        {
+            m_indices.Release();
+            unsigned short fill = 0;
+            m_indices.sub_006A1980(count, fill);
+        }
+
+        if (m_visibility.Size() != count)
+        {
+            m_visibility.Release();
+            Channel* fill = 0;
+            m_visibility.sub_00468D60(count, fill);
+        }
+
+        for (int i = 0; i < count; ++i)
+        {
+            int id = m_table->sub_0066DF70(i)->m_id;
+            IdLookup* lookup = m_owner->m_lookup;
+            m_indices[i] = lookup->sub_00693760(id);
+            m_visibility[i] = m_table->sub_0066DF70(i)->sub_0066DF20(VisibilityTag, BooleanType);
+        }
+    }
+    else
+    {
+        m_indices.Release();
+        m_visibility.Release();
+    }
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::CompDrawVisibilityAnimationController::vfunc_26 (0x006A1B90, 36 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -914437,7 +920841,42 @@ unsigned int* sub_006A7EE0(unsigned int* out, unsigned int color, char delta)
     return out;
 }
 
-// [TODO] 0x006A7FA0 sub_006A7FA0 (87 B)
+// ============================================================================
+// [VERIFIED] sub_006A7FA0 (0x006A7FA0, 87 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Adjusts the alpha of a packed color within 0 to 255 and leaves the RGB channels unchanged.
+// ============================================================================
+// bin: pc
+// va: 0x006A7FA0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Adjusts the alpha of a packed color within 0 to 255 and leaves the RGB channels unchanged.
+extern const int DAT_0076c38c[4];
+extern const int DAT_0076c39c[4];
+
+class PackedColor
+{
+public:
+    unsigned int rgb : 24;
+    unsigned int alpha : 8;
+
+    PackedColor()
+    {
+    }
+};
+
+PackedColor sub_006A7FA0(PackedColor color, signed char delta)
+{
+    if (delta != 0)
+    {
+        const int sum = (int)color.alpha + delta;
+        // The sign bit and bit 8 select the masks for underflow, in-range sums and overflow.
+        const int range = ((sum >> 31) & 1) | ((sum >> 7) & 2);
+        color.alpha = (unsigned int)((DAT_0076c38c[range] & sum) | DAT_0076c39c[range]);
+    }
+    return color;
+}
+
 // ============================================================================
 // [VERIFIED] sub_006A8000 (0x006A8000, 60 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -915461,7 +921900,170 @@ HDRConverter* HDRConverter::vfunc_00(int a1)
 
 }
 
-// [TODO] 0x006A9430 pure3d::HDRConverter::vfunc_01 (306 B)
+// ============================================================================
+// [VERIFIED] pure3d::HDRConverter::vfunc_01 (0x006A9430, 306 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Creates an image with the source name and dimensions, then locks its surface to convert the pixels.
+// ============================================================================
+// bin: pc
+// va: 0x006A9430
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Creates an image with the source name and dimensions, then locks its surface to convert the pixels.
+
+class EntityName
+{
+public:
+    void sub_00668370(const EntityName& source);
+
+    unsigned int mValue;
+};
+
+class SourceImage
+{
+public:
+    virtual void vfunc_00();
+
+    int mRefCount;
+    EntityName mName;
+    int mWidth;
+    int mHeight;
+
+    int Height() const { return mHeight; }
+};
+
+class Surface
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_0A();
+    virtual void vfunc_0B();
+    virtual void vfunc_0C();
+    virtual void* Lock(int mipLevel, void* rect);
+    virtual void Unlock(int mipLevel);
+};
+
+class TargetImage
+{
+public:
+    virtual void vfunc_00();
+    virtual void Release();
+
+    TargetImage* sub_0069BC50();
+    bool sub_0069BC70(int width, int height, int bitDepth, int alphaDepth, int mipLevels, int format, int usage, int priority);
+
+    int mRefCount;
+    EntityName mName;
+    Surface* mSurface;
+};
+
+class ErrorSource
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual int vfunc_02();
+};
+
+void* __cdecl sub_006E97D0(unsigned int size);
+bool __cdecl sub_006DED30(const char* message, const char* file, int line);
+extern "C" void __cdecl __debugbreak(void);
+
+extern ErrorSource* DAT_0083167C;
+extern const char DAT_0076A358[];
+extern const char DAT_0076A398[];
+extern const char DAT_0076A3D0[];
+extern const char DAT_0076C4D0[];
+
+namespace pure3d
+{
+    class HDRConverter
+    {
+    public:
+        virtual void vfunc_00();
+        virtual TargetImage* vfunc_01(SourceImage* source, int unused);
+        virtual void vfunc_02();
+        virtual void vfunc_03();
+        virtual void vfunc_04();
+        virtual void vfunc_05();
+        virtual void vfunc_06();
+        virtual void vfunc_07(SourceImage* source, void* pixels);
+    };
+}
+
+TargetImage* pure3d::HDRConverter::vfunc_01(SourceImage* source, int)
+{
+    TargetImage* image;
+    void* memory = sub_006E97D0(sizeof(TargetImage));
+    if (memory)
+    {
+        image = static_cast<TargetImage*>(memory)->sub_0069BC50();
+    }
+    else
+    {
+        image = 0;
+    }
+
+    if (source)
+    {
+        image->mName.sub_00668370(source->mName);
+    }
+
+    if (!image->sub_0069BC70(source->mWidth, source->Height(), 32, 8, 0, 0x1d, 0, 1))
+    {
+        switch (DAT_0083167C->vfunc_02())
+        {
+        case 1:
+            break;
+
+        case 200:
+            if (sub_006DED30(DAT_0076A358, DAT_0076C4D0, 0x1cf))
+            {
+                __debugbreak();
+            }
+            image->Release();
+            image = 0;
+            break;
+
+        case 201:
+            if (sub_006DED30(DAT_0076A398, DAT_0076C4D0, 0x1d4))
+            {
+                __debugbreak();
+            }
+            image->Release();
+            image = 0;
+            break;
+
+        default:
+            if (sub_006DED30(DAT_0076A3D0, DAT_0076C4D0, 0x1d9))
+            {
+                __debugbreak();
+            }
+            image->Release();
+            image = 0;
+            break;
+        }
+    }
+
+    if (image)
+    {
+        Surface* surface = image->mSurface;
+        vfunc_07(source, surface->Lock(0, 0));
+        surface->Unlock(0);
+    }
+
+    return image;
+}
+
 // ============================================================================
 // [VERIFIED] pure3d::HDRHandler::vfunc_16 (0x006A9570, 58 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -929080,7 +935682,145 @@ void Class_006C83E0::sub_006C83E0(int a1)
     }
 }
 
-// [TODO] 0x006C8430 sub_006C8430 (373 B)
+// ============================================================================
+// [VERIFIED] sub_006C8430 (0x006C8430, 373 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates smoothed squared lengths of two vectors; after a delay countdown, returns true if both are under owner limits and shape test fails
+// ============================================================================
+// bin: pc
+// va: 0x006C8430
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Updates smoothed squared lengths of two vectors; after a delay countdown, returns true if both are under owner limits and shape test fails
+
+extern float DAT_00763ffc;
+extern float DAT_007f54e0;
+extern float DAT_007f54e4;
+
+union FloatBits
+{
+    float asFloat;
+    int asInt;
+};
+
+inline float AbsBits(float value)
+{
+    FloatBits bits;
+    bits.asFloat = value;
+    bits.asInt &= 0x7fffffff;
+    return bits.asFloat;
+}
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+
+    float LengthSquared() const
+    {
+        return x * x + y * y + z * z;
+    }
+};
+
+struct SmoothedValue
+{
+    float value;
+    float rate;
+
+    float Update(float sample)
+    {
+        value = (DAT_00763ffc - rate) * value + sample * rate;
+        return value;
+    }
+};
+
+struct MotionLimits
+{
+    int unknown_00[6];
+    float maxAverageA;
+    float maxAverageB;
+};
+
+struct ShapeInfo
+{
+    short type;
+    short unknown_02;
+    int unknown_04[8];
+    float axes[3][3];
+};
+
+struct MotionOwner
+{
+    int unknown_00[9];
+    ShapeInfo** shapes;
+    int unknown_28[10];
+    MotionLimits* limits;
+};
+
+class MotionMonitor
+{
+public:
+    bool sub_006C8430(float deltaTime);
+
+    int unknown_00;
+    int unknown_04;
+    short delayCounter;
+    short unknown_0A;
+    int unknown_0C[16];
+    Vector3 vectorA;
+    Vector3 vectorB;
+    int unknown_64[30];
+    SmoothedValue smoothedA;
+    SmoothedValue smoothedB;
+    int unknown_EC;
+    MotionOwner* owner;
+};
+
+bool MotionMonitor::sub_006C8430(float deltaTime)
+{
+    float lengthB = vectorB.LengthSquared();
+    float lengthA = vectorA.LengthSquared();
+    float averageA = smoothedA.Update(lengthA);
+    float averageB = smoothedB.Update(lengthB);
+
+    if (delayCounter == 0)
+    {
+        MotionOwner* currentOwner = owner;
+        MotionLimits* limits = currentOwner->limits;
+
+        if (averageA < limits->maxAverageA && averageB < limits->maxAverageB)
+        {
+            ShapeInfo* shape = *currentOwner->shapes;
+
+            if (shape->type == 2)
+            {
+                if (AbsBits(shape->axes[0][2]) < DAT_007f54e4 &&
+                    AbsBits(shape->axes[1][2]) < DAT_007f54e4 &&
+                    AbsBits(shape->axes[2][2]) < DAT_007f54e4)
+                {
+                    return false;
+                }
+            }
+            else if (shape->type == 1)
+            {
+                if (DAT_00763ffc - DAT_007f54e0 < AbsBits(shape->axes[0][2]) &&
+                    AbsBits(shape->axes[0][2]) < DAT_007f54e0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+    else
+    {
+        --delayCounter;
+    }
+
+    return false;
+}
+
 // ============================================================================
 // [VERIFIED] sub_006C85B0 (0x006C85B0, 89 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -930990,7 +937730,127 @@ void* BroadPhaseDetectorSweepAndPrune::vfunc_08()
 
 }
 
-// [TODO] 0x006CE720 sub_006CE720 (236 B)
+// ============================================================================
+// [VERIFIED] sub_006CE720 = ravenphysics::BroadPhaseDetectorSweepAndPrune::~BroadPhaseDetectorSweepAndPrune (0x006CE720, 236 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Cleans up the child object, lists and buffers before restoring the base virtual table.
+// ============================================================================
+// bin: pc
+// va: 0x006CE720
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Cleans up the child object, lists and buffers before restoring the base virtual table.
+extern void* DAT_0077122c[];
+extern void* DAT_0073523c[];
+
+void __cdecl sub_0043CE70(void* block);
+void __cdecl sub_006CD7E0(void* item, void* context);
+
+typedef void (__cdecl* ItemCallback)(void* item, void* context);
+
+class VObject
+{
+public:
+    virtual void vf00() = 0;
+    virtual void vf04() = 0;
+};
+
+struct Array
+{
+    void* m_begin;
+    void* m_end;
+    void* m_capacity;
+    int m_field0C;
+
+    void Free()
+    {
+        m_end = m_begin;
+        if (m_begin != 0)
+            sub_0043CE70(m_begin);
+    }
+};
+
+struct Buffer
+{
+    void* m_data;
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+};
+
+class List
+{
+public:
+    void sub_006E90F0(ItemCallback callback, void* context);
+
+    void Shutdown()
+    {
+        sub_006E90F0(&sub_006CD7E0, this);
+        m_owner->vf04();
+    }
+
+    int m_field00;
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    int m_field10;
+    int m_field14;
+    VObject* m_owner;
+};
+
+class Object
+{
+public:
+    void sub_006CD950();
+    void sub_006CE720();
+
+    void** m_vftable;
+    int m_field04;
+    Array m_array08;
+    Array m_array18;
+    Array m_arrays28[2];
+    Buffer m_buffer48;
+    Buffer m_buffer58;
+    List m_list68;
+    List m_list84;
+    Array m_arrayA0;
+    Array m_arrayB0;
+    int m_fieldC0;
+    VObject* m_child;
+};
+
+void Object::sub_006CE720()
+{
+    m_vftable = DAT_0077122c;
+    sub_006CD950();
+
+    if (m_child != 0)
+        m_child->vf04();
+
+    m_arrayB0.Free();
+    m_arrayA0.Free();
+
+    m_list84.Shutdown();
+    m_list68.Shutdown();
+
+    sub_0043CE70(m_buffer58.m_data);
+    sub_0043CE70(m_buffer48.m_data);
+
+    int count = 2;
+    Array* array = m_arrays28 + count;
+    do
+    {
+        --array;
+        array->Free();
+    }
+    while (--count != 0);
+
+    m_array18.Free();
+    m_array08.Free();
+
+    m_vftable = DAT_0073523c;
+}
+
 // ============================================================================
 // [VERIFIED] sub_006CE810 (0x006CE810, 259 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -934662,7 +941522,94 @@ Class_006D8430* Class_006D8430::sub_006D8430()
     return this;
 }
 
-// [TODO] 0x006D8440 sub_006D8440 (183 B)
+// ============================================================================
+// [VERIFIED] sub_006D8440 (0x006D8440, 183 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Floors the min of two linked surface values, then uses sqrt(-2*g*|h|)/|speed|*scale when |speed|*value <= that sqrt
+// ============================================================================
+// bin: pc
+// va: 0x006D8440
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Floors the min of two linked surface values, then uses sqrt(-2*g*|h|)/|speed|*scale when |speed|*value <= that sqrt
+extern "C" double __cdecl sqrt(double);
+
+extern float DAT_00859e10;
+extern float DAT_007713c0;
+extern float DAT_0073c724;
+
+inline float FastAbs(float value)
+{
+    // VC7.1 x86 uses 32-bit IEEE floats. Clear only the sign bit.
+    union { unsigned int bits; float number; } magnitude;
+    magnitude.number = value;
+    magnitude.bits &= 0x7fffffffu;
+    return magnitude.number;
+}
+
+struct SurfaceData
+{
+    int m_unknown00;
+    int m_unknown04;
+    int m_unknown08;
+    float m_value;
+};
+
+struct LinkedObject
+{
+    int m_unknown00, m_unknown04, m_unknown08, m_unknown0C;
+    int m_unknown10, m_unknown14, m_unknown18, m_unknown1C;
+    int m_unknown20, m_unknown24, m_unknown28, m_unknown2C;
+    int m_unknown30, m_unknown34, m_unknown38, m_unknown3C;
+    int m_unknown40, m_unknown44, m_unknown48, m_unknown4C;
+    SurfaceData* m_surface;
+};
+
+struct ObjectPair
+{
+    LinkedObject* m_first;
+    int m_unknown04, m_unknown08, m_unknown0C, m_unknown10, m_unknown14;
+    LinkedObject* m_second;
+    int m_unknown1C, m_unknown20, m_unknown24, m_unknown28;
+    int m_unknown2C, m_unknown30, m_unknown34, m_unknown38, m_unknown3C;
+    float m_gravity;
+};
+
+class ContactLimiter
+{
+public:
+    float sub_006D8440();
+
+    ObjectPair* m_pair;
+    int m_unknown04;
+    float m_height;
+    int m_unknown0C, m_unknown10, m_unknown14, m_unknown18;
+    float m_speed;
+};
+
+float ContactLimiter::sub_006D8440()
+{
+    ObjectPair* pair = m_pair;
+    float first = pair->m_first->m_surface->m_value;
+    float second = pair->m_second->m_surface->m_value;
+
+    float result = (first < second) ? first : second;
+    result = (DAT_00859e10 < result) ? result : DAT_00859e10;
+
+    float gravity = -pair->m_gravity;
+    float lift = gravity * FastAbs(m_height);
+    float reach = (float)sqrt(lift + lift);
+
+    if (FastAbs(m_speed) > DAT_007713c0 && FastAbs(m_speed) * result <= reach)
+    {
+        float& limited = result;
+        limited = reach / FastAbs(m_speed);
+        limited *= DAT_0073c724;
+    }
+
+    return result;
+}
+
 // [TODO] 0x006D8500 sub_006D8500 (832 B)
 // ============================================================================
 // [VERIFIED] sub_006D8840 (0x006D8840, 551 B)
@@ -939304,7 +946251,155 @@ void Class_006DD640::sub_006DD640()
     m_Field00 = &DAT_0073523c;
 }
 
-// [TODO] 0x006DD670 sub_006DD670 (319 B)
+// ============================================================================
+// [VERIFIED] sub_006DD670 (0x006DD670, 319 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: DirectInput object enum callback: skips one GUID type, appends a new control, maps its offset, and adds an actuator if flagged.
+// ============================================================================
+// bin: pc
+// va: 0x006DD670
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: DirectInput object enum callback: skips one GUID type, appends a new control, maps its offset, and adds an actuator if flagged.
+
+extern "C" int __cdecl memcmp(const void* first, const void* second, unsigned int size);
+
+struct Guid
+{
+    unsigned long data1;
+    unsigned short data2;
+    unsigned short data3;
+    unsigned char data4[8];
+};
+
+struct DeviceObjectInstance
+{
+    unsigned long size;
+    Guid typeGuid;
+    unsigned long offset;
+    unsigned long type;
+    unsigned long flags;
+};
+
+class InputDevice;
+
+class InputControl
+{
+public:
+    virtual void Activate();
+
+    InputControl* sub_006DD140(InputDevice* device, const DeviceObjectInstance* instance, int extra);
+
+    unsigned char unknown004[0x170];
+    InputControl* next;
+};
+
+class ActuatorControl
+{
+public:
+    virtual void Activate();
+
+    ActuatorControl* sub_006DCE40(const DeviceObjectInstance* instance, int dataOffset);
+
+    unsigned char unknown004[0x198];
+    ActuatorControl* next;
+};
+
+class InputDevice
+{
+public:
+    unsigned char unknown000[0x264];
+    InputControl* controlHead;
+    InputControl* controlTail;
+    int controlCount;
+    ActuatorControl* actuatorHead;
+    ActuatorControl* actuatorTail;
+    int actuatorCount;
+};
+
+void* __cdecl sub_006DC390(void* heap, unsigned int size);
+
+extern void* DAT_0085ae7c;
+extern void* DAT_007f5a70;
+extern bool DAT_0085ae80;
+extern int DAT_0085aa74[];
+extern const Guid DAT_007746bc;
+
+int __stdcall sub_006DD670(const DeviceObjectInstance* instance, void* reference)
+{
+    InputDevice* device = (InputDevice*)reference;
+
+    if (device != 0)
+    {
+        int controlIndex = device->controlCount;
+
+        if (memcmp(&instance->typeGuid, &DAT_007746bc, sizeof(Guid)) != 0)
+        {
+            InputControl* control;
+            void* heap = DAT_0085ae7c;
+            DAT_007f5a70 = heap;
+            InputControl* controlMemory = (InputControl*)sub_006DC390(heap, 0x178);
+            if (controlMemory != 0)
+            {
+                control = controlMemory->sub_006DD140(device, instance, 0);
+            }
+            else
+            {
+                control = 0;
+            }
+
+            if (DAT_0085ae80)
+            {
+                DAT_0085aa74[instance->offset] = device->controlCount;
+            }
+
+            if (device->controlHead == 0)
+            {
+                device->controlHead = control;
+            }
+            else
+            {
+                device->controlTail->next = control;
+            }
+            control->next = 0;
+            device->controlTail = control;
+            control->Activate();
+            device->controlCount += 1;
+
+            if ((instance->flags & 1) != 0)
+            {
+                ActuatorControl* actuator;
+                heap = DAT_0085ae7c;
+                DAT_007f5a70 = heap;
+                ActuatorControl* actuatorMemory = (ActuatorControl*)sub_006DC390(heap, 0x1a0);
+                if (actuatorMemory != 0)
+                {
+                    actuator = actuatorMemory->sub_006DCE40(instance, controlIndex * 4);
+                }
+                else
+                {
+                    actuator = 0;
+                }
+
+                if (device->actuatorHead == 0)
+                {
+                    device->actuatorHead = actuator;
+                }
+                else
+                {
+                    device->actuatorTail->next = actuator;
+                }
+                actuator->next = 0;
+                device->actuatorTail = actuator;
+                actuator->Activate();
+                device->actuatorCount += 1;
+            }
+        }
+    }
+
+    return 1;
+}
+
 // [TODO] 0x006DD7B0 sub_006DD7B0 (1187 B)
 // ============================================================================
 // [VERIFIED] core::ControllerInputPointDirectInput::vfunc_01 (0x006DDC60, 23 B)
@@ -968968,7 +976063,79 @@ Class_006E9550* Class_006E9550::sub_006E9550(int a1, int a2, int a3)
     return this;
 }
 
-// [TODO] 0x006E95A0 sub_006E95A0 (167 B)
+// ============================================================================
+// [VERIFIED] sub_006E95A0 (0x006E95A0, 167 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Inserts a key/value into an open-addressing hash table, reusing empty or deleted slots, and grows the table when load exceeds its limit.
+// ============================================================================
+// bin: pc
+// va: 0x006E95A0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Inserts a key/value into an open-addressing hash table, reusing empty or deleted slots, and grows the table when load exceeds its limit.
+
+class HashTable;
+
+class HashTableIterator
+{
+public:
+    HashTable* m_table;
+    int m_hash;
+    int m_index;
+    int m_step;
+
+    HashTableIterator(HashTable* table)
+        : m_table(table), m_hash(0), m_index(0), m_step(0)
+    {
+    }
+
+    void* sub_006E93A0(unsigned int key);
+    void* sub_006E9450();
+};
+
+class HashTable
+{
+public:
+    void** m_values;
+    unsigned int* m_keys;
+    int m_deletedMarker;
+    unsigned short m_capacity;
+    unsigned short m_count;
+    unsigned short m_deletedCount;
+    unsigned short m_field12;
+    unsigned short m_maxLoadPercent;
+
+    void sub_006E91B0(int newCapacity);
+    void sub_006E95A0(unsigned int key, void* value);
+};
+
+void HashTable::sub_006E95A0(unsigned int key, void* value)
+{
+    HashTableIterator it(this);
+
+    void* slot = it.sub_006E93A0(key);
+    while (slot != 0 && slot != &it.m_table->m_deletedMarker)
+    {
+        slot = it.sub_006E9450();
+    }
+
+    void** entry = &m_values[it.m_index];
+    int index = it.m_index;
+    if (*entry == &m_deletedMarker)
+    {
+        --m_deletedCount;
+    }
+    *entry = value;
+    m_keys[index] = key;
+
+    ++m_count;
+    int capacity = m_capacity;
+    if ((m_count * 100) / capacity > m_maxLoadPercent)
+    {
+        sub_006E91B0(capacity * 2);
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_006E9650 (0x006E9650, 12 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -969866,7 +977033,96 @@ int Class_006E9F50::sub_006E9F50()
     return 1;
 }
 
-// [TODO] 0x006E9F60 sub_006E9F60 (185 B)
+// ============================================================================
+// [VERIFIED] sub_006E9F60 (0x006E9F60, 185 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Stores the new value and switches timing contexts, optionally recording the elapsed time on return.
+// ============================================================================
+// bin: pc
+// va: 0x006E9F60
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Stores the new value and switches timing contexts, optionally recording the elapsed time on return.
+
+struct TimingContext;
+
+struct QueueEntry
+{
+    int first;
+    int second;
+};
+
+extern TimingContext DAT_0085ce34;
+extern TimingContext* DAT_0085ce4c;
+// The two retail references are the context save and restore below.
+static int DAT_0085ce50 = 0;
+extern int DAT_0085ce54;
+
+TimingContext* sub_006DF3E0();
+void sub_006DF3F0(TimingContext* context);
+__int64 sub_006DC000();
+int sub_006DC360(int value);
+
+class TimedQueue
+{
+public:
+    void sub_006E9F60(int value, bool recordElapsed);
+
+private:
+    unsigned int PendingCount() const
+    {
+        if (m_head <= m_tail)
+        {
+            return m_tail - m_head;
+        }
+        return (m_tail - m_bufferBegin) + (m_bufferEnd - m_head);
+    }
+
+    int m_field00;
+    int m_field04;
+    __int64 m_startTime;
+    unsigned __int64 m_elapsed;
+    int m_active;
+    int m_field1C;
+    int m_field20;
+    QueueEntry* m_head;
+    QueueEntry* m_tail;
+    QueueEntry* m_bufferBegin;
+    QueueEntry* m_bufferEnd;
+    int m_field34;
+    int m_field38;
+    int m_field3C;
+    int m_field40;
+    int m_field44;
+    int m_field48;
+    int m_value;
+};
+
+void TimedQueue::sub_006E9F60(int value, bool recordElapsed)
+{
+    m_value = value;
+
+    if (sub_006DF3E0() == DAT_0085ce4c)
+    {
+        if (PendingCount() > 0 || m_active != 0)
+        {
+            m_startTime = sub_006DC000();
+            m_elapsed = 0;
+            DAT_0085ce54 = sub_006DC360(DAT_0085ce50);
+            sub_006DF3F0(&DAT_0085ce34);
+        }
+    }
+    else
+    {
+        if (recordElapsed)
+        {
+            m_elapsed = (unsigned int)sub_006DC000() - (unsigned int)m_startTime;
+        }
+        DAT_0085ce50 = sub_006DC360(DAT_0085ce54);
+        sub_006DF3F0(DAT_0085ce4c);
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_006EA020 (0x006EA020, 64 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -982673,7 +989929,165 @@ struct Cmp0E10{char pad[8];Key0E10*m_8;int sub_006F0E10(Other0E10* volatile o);}
 int Cmp0E10::sub_006F0E10(Other0E10* volatile o){Key0E10*k=m_8;return k->cmp(o);}
 
 // [TODO] 0x006F0E30 sub_006F0E30 (244 B)
-// [TODO] 0x006F0F30 sub_006F0F30 (189 B)
+// ============================================================================
+// [VERIFIED] sub_006F0F30 (0x006F0F30, 189 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Finds the node for a key; if absent, creates one from the context registry entry, adds it to the node map and list, and returns it.
+// ============================================================================
+// bin: pc
+// va: 0x006F0F30
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Finds the node for a key; if absent, creates one from the context registry entry, adds it to the node map and list, and returns it.
+
+class NodeCache;
+class Node;
+
+void* sub_006FD9C0(unsigned int size);
+
+struct NodeMapLink
+{
+    unsigned int m_mapLink00;
+    unsigned int m_mapLink04;
+    unsigned int m_mapLink08;
+    unsigned int m_mapLink0C;
+};
+
+struct NodeListLink
+{
+    unsigned int m_listLink00;
+    unsigned int m_listLink04;
+    unsigned int m_listLink08;
+    unsigned int m_listLink0C;
+};
+
+struct RegistryEntry
+{
+    unsigned int m_unknown00, m_unknown04, m_unknown08, m_unknown0C;
+    unsigned int m_unknown10, m_unknown14, m_unknown18, m_unknown1C;
+    unsigned int m_unknown20, m_unknown24, m_unknown28;
+    unsigned int m_key;
+};
+
+class EntryRegistry
+{
+public:
+    RegistryEntry* sub_004A2250(unsigned int key);
+
+    unsigned int m_unknown00;
+};
+
+class NodeCacheContext
+{
+public:
+    unsigned int m_unknown00, m_unknown04, m_unknown08, m_unknown0C;
+    unsigned int m_unknown10, m_unknown14, m_unknown18, m_unknown1C;
+    unsigned int m_unknown20, m_unknown24;
+    EntryRegistry m_registry;
+};
+
+class Node : public NodeMapLink, public NodeListLink
+{
+public:
+    Node(RegistryEntry* entry, NodeCache* cache)
+        : m_unknown20(0),
+          m_unknown24(0),
+          m_unknown28(0),
+          m_unknown2C(0),
+          m_entry(entry),
+          m_cache(cache)
+    {
+    }
+
+    static void* operator new(unsigned int size)
+    {
+        return sub_006FD9C0(size);
+    }
+
+    unsigned int m_unknown20;
+    unsigned int m_unknown24;
+    unsigned int m_unknown28;
+    unsigned int m_unknown2C;
+    RegistryEntry* m_entry;
+    NodeCache* m_cache;
+};
+
+class NodeMap;
+
+class NodeKeyMatcher
+{
+public:
+    NodeKeyMatcher(NodeMap* map, const unsigned int* key)
+        : m_map(map),
+          m_key(key)
+    {
+    }
+
+    virtual bool Matches(const Node* node) const;
+
+    NodeMap* m_map;
+    const unsigned int* m_key;
+};
+
+class NodeMap
+{
+public:
+    Node* sub_006F0D70(unsigned int key);
+    void sub_006F2860(Node* node, NodeKeyMatcher* matcher, int flags);
+
+    unsigned int m_unknown00;
+    unsigned int m_unknown04;
+    unsigned int m_unknown08;
+    unsigned int m_unknown0C;
+    unsigned int m_unknown10;
+};
+
+class NodeList
+{
+public:
+    void sub_006F2C00(NodeListLink* link);
+
+    unsigned int m_unknown00;
+    unsigned int m_unknown04;
+    unsigned int m_unknown08;
+};
+
+class NodeCache
+{
+public:
+    Node* sub_006F0F30(unsigned int key);
+
+    unsigned int m_unknown00;
+    unsigned int m_unknown04;
+    NodeMap m_nodes;
+    NodeList m_list;
+    unsigned int m_unknown28, m_unknown2C, m_unknown30, m_unknown34;
+    unsigned int m_unknown38, m_unknown3C, m_unknown40, m_unknown44;
+    unsigned int m_unknown48, m_unknown4C, m_unknown50, m_unknown54;
+    unsigned int m_unknown58, m_unknown5C, m_unknown60, m_unknown64;
+    unsigned int m_unknown68, m_unknown6C, m_unknown70, m_unknown74;
+    NodeCacheContext* m_context;
+};
+
+Node* NodeCache::sub_006F0F30(unsigned int key)
+{
+    Node* found = m_nodes.sub_006F0D70(key);
+    if (found == 0)
+    {
+        NodeCacheContext* context = m_context;
+        RegistryEntry* entry = context->m_registry.sub_004A2250(key);
+        if (entry != 0)
+        {
+            Node* node = new Node(entry, this);
+            NodeKeyMatcher matcher(&m_nodes, &entry->m_key);
+            m_nodes.sub_006F2860(node, &matcher, 0);
+            m_list.sub_006F2C00(node);
+            return node;
+        }
+    }
+    return found;
+}
+
 // ============================================================================
 // [VERIFIED] sub_006F0FF0 (0x006F0FF0, 128 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -984284,7 +991698,80 @@ Node* Obj::sub_006F24C0(Node* n) {
  return c!=end?c:0;
 }
 
-// [TODO] 0x006F2510 sub_006F2510 (91 B)
+// ============================================================================
+// [VERIFIED] sub_006F2510 (0x006F2510, 91 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Counts the nodes of a sentinel-terminated binary tree by walking it in order from the leftmost node to the end.
+// ============================================================================
+// bin: pc
+// va: 0x006F2510
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Counts the nodes of a sentinel-terminated binary tree by walking it in order from the leftmost node to the end.
+
+struct TreeNode
+{
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode* parent;
+};
+
+class NodeTree
+{
+public:
+    int sub_006F2510();
+
+private:
+    TreeNode* First(TreeNode* node)
+    {
+        while (node->left != &m_nil)
+            node = node->left;
+        return node;
+    }
+
+    TreeNode* Next(TreeNode* node)
+    {
+        TreeNode* next;
+        if (node->right != &m_nil)
+        {
+            next = node->right;
+            while (next->left != &m_nil)
+                next = next->left;
+        }
+        else
+        {
+            next = node->parent;
+            while (next != &m_nil && node == next->right)
+            {
+                node = next;
+                next = next->parent;
+            }
+        }
+
+        if (next == &m_nil)
+            return 0;
+        return next;
+    }
+
+    TreeNode* m_root;
+    TreeNode m_nil;
+};
+
+int NodeTree::sub_006F2510()
+{
+    int count = 0;
+    if (m_root != &m_nil)
+    {
+        TreeNode* node = First(m_root);
+        do
+        {
+            ++count;
+            node = Next(node);
+        } while (node);
+    }
+    return count;
+}
+
 // ============================================================================
 // [VERIFIED] sub_006F2570 (0x006F2570, 80 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -1004262,7 +1011749,66 @@ void __cdecl sub_006FF3B0(int a1, Source_006FF3B0* source)
     sub_006F3410(a1, first, second);
 }
 
-// [TODO] 0x006FF3F0 sub_006FF3F0 (154 B)
+// ============================================================================
+// [VERIFIED] sub_006FF3F0 (0x006FF3F0, 154 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Searches a 64-bit-keyed binary tree for a key and returns the last in-order node with an equal key, or 0 if none.
+// ============================================================================
+// bin: pc
+// va: 0x006FF3F0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Searches a 64-bit-keyed binary tree for a key and returns the last in-order node with an equal key, or 0 if none.
+
+struct TreeNode
+{
+    TreeNode *left;
+    TreeNode *right;
+    unsigned int field_08;
+    unsigned int field_0C;
+    unsigned int field_10;
+    unsigned int field_14;
+    unsigned __int64 key;
+};
+
+class KeyTree
+{
+public:
+    TreeNode *root;
+    TreeNode nil;
+
+    TreeNode *sub_006F24C0(TreeNode *node);
+    TreeNode *sub_006FF3F0(const unsigned __int64 &key);
+};
+
+TreeNode *KeyTree::sub_006FF3F0(const unsigned __int64 &key)
+{
+    TreeNode *node = root;
+
+    while (node != &nil)
+    {
+        int compare = (key < node->key) ? -1 : (key > node->key ? 1 : 0);
+        if (compare < 0)
+            node = node->left;
+        else if (compare > 0)
+            node = node->right;
+        else
+        {
+            TreeNode *next = sub_006F24C0(node);
+            while (next != 0)
+            {
+                if (key < next->key || key > next->key)
+                    break;
+                node = next;
+                next = sub_006F24C0(next);
+            }
+            return node;
+        }
+    }
+
+    return 0;
+}
+
 // ============================================================================
 // [VERIFIED] om::TRbTree<om::PointerUid, 0>::Comp<om::PointerUid, 0, unsigned __int64>::vfunc_00 (0x006FF490, 61 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -1007904,7 +1015450,135 @@ extern "C" int __stdcall sub_00702530(Obj* self, int a2, int a3) {
   return 1;
 }
 
-// [TODO] 0x007025A0 movie::BinkCallback::vfunc_04 (218 B)
+// ============================================================================
+// [VERIFIED] movie::BinkCallback::vfunc_04 (0x007025A0, 218 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Handles a completed Bink read by flagging a size mismatch or advancing the ring buffer and updating counters and timing.
+// ============================================================================
+// bin: pc
+// va: 0x007025A0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Handles a completed Bink read by flagging a size mismatch or advancing the ring buffer and updating counters and timing.
+class MovieReader
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1C();
+    virtual void vfunc_20();
+    virtual void vfunc_24();
+    virtual void vfunc_28();
+    virtual void vfunc_2C();
+    virtual void vfunc_30();
+    virtual void vfunc_34();
+    virtual void vfunc_38();
+    virtual void vfunc_3C();
+    virtual void vfunc_40();
+    virtual int vfunc_44();
+};
+
+struct BinkIoPrivate
+{
+    unsigned int field_00;
+    MovieReader* reader;
+    unsigned int field_08;
+    unsigned int lastOffset;
+    unsigned int field_10;
+    unsigned int currentOffset;
+    int fileHandle;
+    unsigned int ringStart;
+    unsigned int ringEnd;
+    unsigned int field_24;
+    unsigned int ringWrite;
+    unsigned int ringFree;
+    int mode;
+    unsigned int timeStamp;
+};
+
+struct BinkIo
+{
+    unsigned int field_00;
+    unsigned int field_04;
+    unsigned int field_08;
+    unsigned int field_0C;
+    unsigned int field_10;
+    unsigned int field_14;
+    unsigned int field_18;
+    unsigned int field_1C;
+    volatile unsigned int readError;
+    volatile unsigned int readBusy;
+    volatile unsigned int bytesRead;
+    volatile unsigned int working;
+    volatile unsigned int totalTime;
+    volatile unsigned int field_34;
+    volatile unsigned int idleTime;
+    volatile unsigned int busyTime;
+    volatile unsigned int field_40;
+    volatile unsigned int peakBufferUsed;
+    volatile unsigned int field_48;
+    volatile unsigned int bufferUsed;
+    BinkIoPrivate privateData;
+};
+
+unsigned int sub_006DEBB0(int handle, int request);
+unsigned int sub_0070271E();
+void sub_00702090();
+
+namespace movie
+{
+
+class BinkCallback
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04(BinkIo* io);
+};
+
+void BinkCallback::vfunc_04(BinkIo* io)
+{
+    BinkIoPrivate* data = &io->privateData;
+    unsigned int bytes = data->currentOffset - data->lastOffset;
+
+    if (bytes != 0x4000 &&
+        bytes != sub_006DEBB0(data->fileHandle, data->reader->vfunc_44()))
+    {
+        io->readBusy = 0;
+        io->readError = 1;
+        return;
+    }
+
+    io->bytesRead += bytes;
+
+    data->lastOffset = data->currentOffset;
+    data->ringWrite += bytes;
+    if (data->ringWrite >= data->ringEnd)
+        data->ringWrite = data->ringStart;
+    data->ringFree -= bytes;
+
+    io->bufferUsed += bytes;
+    if (io->bufferUsed > io->peakBufferUsed)
+        io->peakBufferUsed = io->bufferUsed;
+
+    data->timeStamp = sub_0070271E() - data->timeStamp;
+    io->totalTime += data->timeStamp;
+
+    if (data->mode == 0 && io->working == 0)
+        io->idleTime += data->timeStamp;
+    else
+        io->busyTime += data->timeStamp;
+
+    io->readBusy = 0;
+    sub_00702090();
+}
+
+}
+
 // ============================================================================
 // [VERIFIED] movie::BinkCallback::vfunc_03 (0x00702680, 8 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4

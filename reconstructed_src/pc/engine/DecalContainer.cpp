@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/DecalContainer.cpp (12 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/DecalContainer.cpp (13 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 12 of 13 functions matched (92.31%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 13 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -471,6 +469,163 @@ int Self::sub_00683690(unsigned index)
         } while (i < count);
     }
     return 0;
+}
+
+// ============================================================================
+// [VERIFIED] renderer::DecalContainer::vfunc_14 (0x00683790, 317 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Combines the decals' bounds and updates the bounding sphere, using a unit box when empty.
+// ============================================================================
+// bin: pc
+// va: 0x00683790
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Combines the decals' bounds and updates the bounding sphere, using a unit box when empty.
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+
+    Vector3& operator=(const Vector3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+
+    void set(float ax, float ay, float az)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+    }
+};
+
+struct Sphere
+{
+    Vector3 center;
+    float radius;
+};
+
+struct AABB
+{
+    Vector3 min;
+    Vector3 max;
+
+    void sub_00427080(const Vector3& point);
+    Sphere sub_004202d0() const;
+
+    void merge(AABB other)
+    {
+        sub_00427080(other.min);
+        sub_00427080(other.max);
+    }
+};
+
+namespace renderer
+{
+
+class Decal
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+    virtual void vfunc_18();
+    virtual void vfunc_1C();
+    virtual void vfunc_20();
+    virtual void vfunc_24();
+    virtual void vfunc_28();
+    virtual void vfunc_2C();
+    virtual void vfunc_30();
+    virtual void vfunc_34();
+
+    AABB getBounds()
+    {
+        vfunc_34();
+        return m_bounds;
+    }
+
+    unsigned int unk_04;
+    unsigned int unk_08;
+    unsigned int unk_0C;
+    AABB m_bounds;
+};
+
+struct DecalEntry
+{
+    Decal* decal;
+    unsigned int unk_04;
+    unsigned int unk_08;
+    unsigned int unk_0C;
+};
+
+struct DecalArray
+{
+    unsigned int m_allocator;
+    DecalEntry* m_begin;
+    DecalEntry* m_end;
+    DecalEntry* m_capacity;
+
+    unsigned int size() const
+    {
+        return static_cast<unsigned int>(m_end - m_begin);
+    }
+
+    DecalEntry& operator[](unsigned int index)
+    {
+        return m_begin[index];
+    }
+};
+
+class DecalContainer
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_04();
+    virtual void vfunc_08();
+    virtual void vfunc_0C();
+    virtual void vfunc_10();
+    virtual void vfunc_14();
+
+    unsigned int unk_04;
+    unsigned int unk_08;
+    unsigned int unk_0C;
+    AABB m_bounds;
+    Sphere m_sphere;
+    unsigned int unk_38;
+    unsigned int unk_3C;
+    DecalArray m_decals;
+};
+
+void DecalContainer::vfunc_14()
+{
+    const unsigned int count = m_decals.size();
+
+    if (count != 0)
+    {
+        m_bounds = m_decals[0].decal->getBounds();
+
+        for (unsigned int i = 1; i < count; ++i)
+        {
+            m_bounds.merge(m_decals[i].decal->getBounds());
+        }
+
+        m_sphere = m_bounds.sub_004202d0();
+    }
+    else
+    {
+        m_bounds.min.set(0.0f, 0.0f, 0.0f);
+        m_bounds.max.set(1.0f, 1.0f, 1.0f);
+        m_sphere = m_bounds.sub_004202d0();
+    }
+}
+
 }
 
 // ============================================================================

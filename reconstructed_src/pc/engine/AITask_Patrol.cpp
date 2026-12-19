@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_Patrol.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_Patrol.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 6 functions matched (66.67%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 5 of 6 functions matched (83.33%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -146,6 +146,122 @@ int AITask_Patrol::vfunc_40()
     }
     static int s_00823888 = ((int (__cdecl*)(int))DAT_0072F1F0)(sub_00491F50((int)DAT_007400B8));
     return s_00823888;
+}
+
+// ============================================================================
+// [VERIFIED] AITask_Patrol::vfunc_37 (0x005144D0, 310 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects the nearest, first, or last patrol waypoint and clears the pending flag when the path is usable.
+// ============================================================================
+// bin: pc
+// va: 0x005144D0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Selects the nearest, first, or last patrol waypoint and clears the pending flag when the path is usable.
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct Unit
+{
+    unsigned char m_unknown00[0x64];
+    Vec3 m_position;
+};
+
+class ScriptObject
+{
+public:
+    virtual ~ScriptObject();
+};
+
+class PathGroup : public ScriptObject
+{
+public:
+    const Vec3* sub_0051EF50(int pathParam, unsigned int index);
+};
+
+Unit* sub_00443A00(int handle);
+ScriptObject* sub_00443A30(int handle, int flags);
+
+extern "C" double __cdecl sqrt(double value);
+
+class AITask_Patrol
+{
+    int GetPathHandle() const { return m_pathHandle; }
+
+public:
+    virtual void vfunc_37();
+    void sub_005137F0(PathGroup* path);
+
+    int m_unknown04[7];
+    int m_unitHandle;
+    int m_targetHandle;
+    int m_unknown28[9];
+    int m_pathHandle;
+    int m_pathParam;
+    unsigned int m_waypointCount;
+    int m_unknown58[8];
+    bool m_startAtNearest;
+    bool m_startAtFirst;
+    unsigned char m_unknown7A[3];
+    bool m_pending;
+    unsigned char m_unknown7E[2];
+    short m_currentWaypoint;
+};
+
+void AITask_Patrol::vfunc_37()
+{
+    Unit* unit = sub_00443A00(m_unitHandle);
+    sub_00443A00(m_targetHandle);
+
+    ScriptObject* object = sub_00443A30(GetPathHandle(), 0);
+    PathGroup* path = dynamic_cast<PathGroup*>(object);
+
+    if (path != 0 && m_waypointCount != 0)
+    {
+        Vec3 position = unit->m_position;
+
+        if (m_startAtNearest)
+        {
+            int bestIndex = -1;
+            float bestDistance = -1.0f;
+
+            for (unsigned int i = 0; i < m_waypointCount; ++i)
+            {
+                const Vec3* point = path->sub_0051EF50(m_pathParam, i);
+                float dx = position.x - point->x;
+                float dy = position.y - point->y;
+                float dz = position.z - point->z;
+                float distance = (float)sqrt(dx * dx + dy * dy + dz * dz);
+
+                if (bestIndex < 0 || distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestIndex = (int)i;
+                }
+            }
+
+            m_currentWaypoint = (short)bestIndex;
+        }
+        else
+        {
+            if (m_startAtFirst)
+            {
+                m_currentWaypoint = 0;
+            }
+            else
+            {
+                m_currentWaypoint = (short)(m_waypointCount - 1);
+            }
+            sub_005137F0(path);
+        }
+
+        m_pending = false;
+    }
 }
 
 // ============================================================================

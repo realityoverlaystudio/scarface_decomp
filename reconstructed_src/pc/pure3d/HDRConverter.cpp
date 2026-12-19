@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/HDRConverter.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, pure3d/HDRConverter.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 8 functions matched (75.00%). NOT COMPLETE YET.
-// The 2 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 7 of 8 functions matched (87.50%). NOT COMPLETE YET.
+// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -66,6 +66,170 @@ HDRConverter* HDRConverter::vfunc_00(int a1)
     return this;
 }
 
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::HDRConverter::vfunc_01 (0x006A9430, 306 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Creates an image with the source name and dimensions, then locks its surface to convert the pixels.
+// ============================================================================
+// bin: pc
+// va: 0x006A9430
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Creates an image with the source name and dimensions, then locks its surface to convert the pixels.
+
+class EntityName
+{
+public:
+    void sub_00668370(const EntityName& source);
+
+    unsigned int mValue;
+};
+
+class SourceImage
+{
+public:
+    virtual void vfunc_00();
+
+    int mRefCount;
+    EntityName mName;
+    int mWidth;
+    int mHeight;
+
+    int Height() const { return mHeight; }
+};
+
+class Surface
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_0A();
+    virtual void vfunc_0B();
+    virtual void vfunc_0C();
+    virtual void* Lock(int mipLevel, void* rect);
+    virtual void Unlock(int mipLevel);
+};
+
+class TargetImage
+{
+public:
+    virtual void vfunc_00();
+    virtual void Release();
+
+    TargetImage* sub_0069BC50();
+    bool sub_0069BC70(int width, int height, int bitDepth, int alphaDepth, int mipLevels, int format, int usage, int priority);
+
+    int mRefCount;
+    EntityName mName;
+    Surface* mSurface;
+};
+
+class ErrorSource
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual int vfunc_02();
+};
+
+void* __cdecl sub_006E97D0(unsigned int size);
+bool __cdecl sub_006DED30(const char* message, const char* file, int line);
+extern "C" void __cdecl __debugbreak(void);
+
+extern ErrorSource* DAT_0083167C;
+extern const char DAT_0076A358[];
+extern const char DAT_0076A398[];
+extern const char DAT_0076A3D0[];
+extern const char DAT_0076C4D0[];
+
+namespace pure3d
+{
+    class HDRConverter
+    {
+    public:
+        virtual void vfunc_00();
+        virtual TargetImage* vfunc_01(SourceImage* source, int unused);
+        virtual void vfunc_02();
+        virtual void vfunc_03();
+        virtual void vfunc_04();
+        virtual void vfunc_05();
+        virtual void vfunc_06();
+        virtual void vfunc_07(SourceImage* source, void* pixels);
+    };
+}
+
+TargetImage* pure3d::HDRConverter::vfunc_01(SourceImage* source, int)
+{
+    TargetImage* image;
+    void* memory = sub_006E97D0(sizeof(TargetImage));
+    if (memory)
+    {
+        image = static_cast<TargetImage*>(memory)->sub_0069BC50();
+    }
+    else
+    {
+        image = 0;
+    }
+
+    if (source)
+    {
+        image->mName.sub_00668370(source->mName);
+    }
+
+    if (!image->sub_0069BC70(source->mWidth, source->Height(), 32, 8, 0, 0x1d, 0, 1))
+    {
+        switch (DAT_0083167C->vfunc_02())
+        {
+        case 1:
+            break;
+
+        case 200:
+            if (sub_006DED30(DAT_0076A358, DAT_0076C4D0, 0x1cf))
+            {
+                __debugbreak();
+            }
+            image->Release();
+            image = 0;
+            break;
+
+        case 201:
+            if (sub_006DED30(DAT_0076A398, DAT_0076C4D0, 0x1d4))
+            {
+                __debugbreak();
+            }
+            image->Release();
+            image = 0;
+            break;
+
+        default:
+            if (sub_006DED30(DAT_0076A3D0, DAT_0076C4D0, 0x1d9))
+            {
+                __debugbreak();
+            }
+            image->Release();
+            image = 0;
+            break;
+        }
+    }
+
+    if (image)
+    {
+        Surface* surface = image->mSurface;
+        vfunc_07(source, surface->Lock(0, 0));
+        surface->Unlock(0);
+    }
+
+    return image;
 }
 
 // ============================================================================
