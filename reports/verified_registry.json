@@ -410146,7 +410146,7 @@
       "va": "0x00666E10",
       "size": 157,
       "symbol": "sub_00666E10",
-      "match": "sub_00666E10@Spline",
+      "match": "sub_00666E10@Class_00666E10",
       "flags": "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4",
       "source": "portal",
       "verified_by": "dnb4ever",
