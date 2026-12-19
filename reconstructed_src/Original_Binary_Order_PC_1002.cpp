@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,620 of 23,819 functions matched (94.97%). NOT COMPLETE YET.
-// The 1,199 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,627 of 23,819 functions matched (95.00%). NOT COMPLETE YET.
+// The 1,192 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -6144,7 +6144,96 @@ void Obj_00405EA0::sub_00405EA0(Deq*d){
 }
 
 // [TODO] 0x00405F50 sub_00405F50 (418 B)
-// [TODO] 0x00406100 sub_00406100 (305 B)
+// ============================================================================
+// [VERIFIED] sub_00406100 (0x00406100, 305 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Computes a push-out vector from a ring buffer of planes, adding biased depth along each penetrated normal, for up to three passes.
+// ============================================================================
+// bin: pc
+// va: 0x00406100
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Computes a push-out vector from a ring buffer of planes, adding biased depth along each penetrated normal, for up to three passes.
+
+extern float DAT_0072f994;
+extern float DAT_0072f3ac;
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct CollisionPlane
+{
+    Vector3 normal;
+    float   d;
+    float   extra[4];
+};
+
+struct PlaneRing
+{
+    CollisionPlane* head;
+    CollisionPlane* tail;
+    CollisionPlane* bufferBegin;
+    CollisionPlane* bufferEnd;
+
+    unsigned int Count() const
+    {
+        if (head <= tail)
+            return (unsigned int)(tail - head);
+        return (unsigned int)((tail - bufferBegin) + (bufferEnd - head));
+    }
+
+    const CollisionPlane& At(int index) const
+    {
+        int firstSpan = (int)(bufferEnd - head);
+        if (index < firstSpan)
+            return head[index];
+        return bufferBegin[index - firstSpan];
+    }
+};
+
+void sub_00406100(const PlaneRing& planes, Vector3& push)
+{
+    unsigned int pass = 0;
+    push.x = push.y = push.z = 0.0f;
+
+    bool moved;
+    do
+    {
+        if (pass >= 3)
+            break;
+
+        moved = false;
+        for (unsigned int i = 0; i < planes.Count(); ++i)
+        {
+            float depth = -planes.At((int)i).d;
+            const Vector3& n = planes.At((int)i).normal;
+            depth -= n.z * push.z + n.y * push.y + n.x * push.x;
+            if (depth <= DAT_0072f994)
+                continue;
+
+            const Vector3& normal = planes.At((int)i).normal;
+            depth += DAT_0072f3ac;
+            moved = true;
+
+            Vector3 delta;
+            delta.x = depth * normal.x;
+            delta.y = depth * normal.y;
+            delta.z = depth * normal.z;
+
+            push.x += delta.x;
+            push.y += delta.y;
+            push.z += delta.z;
+        }
+
+        ++pass;
+    }
+    while (moved);
+}
+
 // [TODO] 0x00406240 sub_00406240 (360 B)
 // ============================================================================
 // [VERIFIED] sub_004063B0 (0x004063B0, 60 B)
@@ -158417,7 +158506,166 @@ void __cdecl sub_0047F070(int a1)
     sub_0047E550(a1);
 }
 
-// [TODO] 0x0047F0A0 sub_0047F0A0 (309 B)
+// ============================================================================
+// [VERIFIED] sub_0047F0A0 (0x0047F0A0, 309 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Resolves a name to an id, creates a ref-counted object for an owner and appends a pooled record for it to a global queue
+// ============================================================================
+// bin: pc
+// va: 0x0047F0A0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Resolves a name to an id, creates a ref-counted object for an owner and appends a pooled record for it to a global queue
+struct OwnerData;
+
+class Manager
+{
+public:
+    void sub_0047BEF0();
+};
+
+class RefObject
+{
+public:
+    virtual void AddRef() = 0;
+    virtual void Release() = 0;
+
+    void sub_0047D2A0();
+    void sub_0047CF40(int value);
+
+    int field_04;
+    int field_08;
+    int field_0C;
+    int field_10;
+    int field_14;
+    int field_18;
+    int field_1C;
+    int field_20;
+    int field_24;
+    int field_28;
+    int field_2C;
+    int field_30;
+    int field_34;
+    int field_38;
+    int field_3C;
+    int field_40;
+    char field_44;
+    char field_45;
+};
+
+class Builder
+{
+public:
+    RefObject *sub_0047D250();
+};
+
+struct Record
+{
+    short key;
+    short handle;
+    int id;
+    RefObject *object;
+};
+
+class RecordPool
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_0C() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void vfunc_14() = 0;
+    virtual void vfunc_18() = 0;
+    virtual void vfunc_1C() = 0;
+    virtual void vfunc_20() = 0;
+    virtual void vfunc_24() = 0;
+    virtual void vfunc_28() = 0;
+    virtual void vfunc_2C() = 0;
+    virtual void vfunc_30() = 0;
+    virtual void vfunc_34() = 0;
+    virtual void vfunc_38() = 0;
+    virtual void vfunc_3C() = 0;
+    virtual Record *Allocate() = 0;
+};
+
+class RecordQueue
+{
+public:
+    void sub_004C02E0(int index);
+    void sub_004C04D0(Record *record);
+};
+
+extern int (__cdecl *DAT_0072F244)(const char *, const char *);
+extern char DAT_00738D20[];
+extern RecordPool *DAT_00811D34;
+extern RecordQueue DAT_00811D48;
+extern short DAT_00811D50;
+
+int __cdecl sub_004F1C00();
+int __cdecl sub_0043CC30(const char *name);
+OwnerData *__cdecl sub_0047DE40(int key);
+Manager *__cdecl sub_0047BDB0();
+short __cdecl sub_0047CCD0(const char *name);
+int __cdecl sub_0047CAD0(short handle, int id, int flags);
+Builder *__stdcall sub_0047CDD0(OwnerData *owner, int param, int id);
+char __cdecl sub_0047E0B0(int key);
+
+inline int LookupNameId(const char *text)
+{
+    if (DAT_0072F244(DAT_00738D20, text) == 0)
+        return sub_004F1C00();
+    return sub_0043CC30(text);
+}
+
+void __cdecl sub_0047F0A0(int key, const char *source, const char *name, int value, int flags)
+{
+    int id = LookupNameId(name);
+    if (id == -1)
+        return;
+
+    OwnerData *owner = sub_0047DE40(key);
+    sub_0047BDB0()->sub_0047BEF0();
+
+    if (owner == 0 || source == 0)
+        return;
+
+    short handle = sub_0047CCD0(source);
+    if (flags == 0)
+        flags = 4;
+
+    int param = 0;
+    if (handle >= 0)
+    {
+        int nameId = sub_0043CC30(name);
+        param = sub_0047CAD0(handle, nameId, flags);
+    }
+
+    RefObject *object = sub_0047CDD0(owner, param, id)->sub_0047D250();
+    if (object == 0)
+        return;
+
+    object->field_45 = sub_0047E0B0(key);
+    object->AddRef();
+    object->sub_0047D2A0();
+
+    Record *record = DAT_00811D34->Allocate();
+    record->key = (short)key;
+    record->handle = handle;
+    record->id = id;
+
+    if (DAT_00811D50 == 0x80)
+        DAT_00811D48.sub_004C02E0(0);
+
+    record->object = object;
+    object->AddRef();
+    record->object->sub_0047CF40(value);
+
+    DAT_00811D48.sub_004C04D0(record);
+
+    object->Release();
+}
+
 // ============================================================================
 // [VERIFIED] sub_0047F1E0 (0x0047F1E0, 22 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -254961,7 +255209,135 @@ void Class_004D16F0::sub_004D16F0() {
     }
 }
 
-// [TODO] 0x004D1710 sub_004D1710 (309 B)
+// ============================================================================
+// [VERIFIED] sub_004D1710 (0x004D1710, 309 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Gets a model attach point in world space, sets a member effect's matrix and clamped scale, and returns the translation matrix
+// ============================================================================
+// bin: pc
+// va: 0x004D1710
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Gets a model attach point in world space, sets a member effect's matrix and clamped scale, and returns the translation matrix
+extern float DAT_0073C970;
+extern float DAT_0072F994;
+extern float DAT_00763FFC;
+extern float DAT_00747680;
+
+struct Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+struct Matrix
+{
+    Vec3 right;
+    float rightW;
+    Vec3 up;
+    float upW;
+    Vec3 at;
+    float atW;
+    Vec3 pos;
+    float posW;
+
+    void sub_006608C0();
+    void sub_00660C90(const Vec3& position);
+    void sub_006610F0(const Vec3& input, Vec3& output) const;
+};
+
+class Model
+{
+public:
+    unsigned char unknown000[0x88];
+    int attachIndex;
+
+    bool sub_004CCF10(int index, Matrix* outMatrix);
+};
+
+struct ModelInstance
+{
+    Model* model;
+};
+
+struct ModelHolder
+{
+    ModelInstance* instance;
+};
+
+class Effect
+{
+public:
+    void sub_004DE9B0(const Matrix& matrix);
+    void sub_004DD150(float value);
+};
+
+inline float ComputeLevelScale()
+{
+    return 0.11999999f;
+}
+
+inline float ClampRange(float value, float low, float high)
+{
+    return (value >= low && value <= high) ? value : (value > high ? high : low);
+}
+
+class Entity
+{
+public:
+    unsigned char unknown000[0x0C];
+    ModelHolder* m_holder;
+    unsigned char unknown010[0x24];
+    Matrix m_transform;
+    unsigned char unknown074[0x150];
+    float m_level;
+    unsigned char unknown1C8[0x314];
+    Effect m_effect;
+
+    Model* GetModel() const
+    {
+        return (m_holder != 0 && m_holder->instance != 0) ? m_holder->instance->model : 0;
+    }
+
+    int* GetAttachIndex() const
+    {
+        int* result = 0;
+        if (m_holder != 0 && m_holder->instance != 0 && m_holder->instance->model != 0)
+            result = &m_holder->instance->model->attachIndex;
+        return result;
+    }
+
+    Matrix sub_004D1710();
+};
+
+Matrix Entity::sub_004D1710()
+{
+    Model* model = GetModel();
+    int* attachIndex = GetAttachIndex();
+    Vec3 position = m_transform.pos;
+    Matrix matrix;
+
+    if (attachIndex != 0)
+    {
+        int index = *attachIndex;
+        if (index >= 0 && model != 0 && model->sub_004CCF10(index, &matrix))
+            m_transform.sub_006610F0(matrix.pos, position);
+    }
+
+    matrix.sub_006608C0();
+    matrix.sub_00660C90(position);
+    m_effect.sub_004DE9B0(matrix);
+
+    static float s_levelScale = ComputeLevelScale();
+
+    m_effect.sub_004DD150(
+        ClampRange((m_level - DAT_0073C970) * s_levelScale, DAT_0072F994, DAT_00763FFC)
+            * DAT_00747680 + DAT_00763FFC);
+
+    return matrix;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004D1850 (0x004D1850, 30 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -301235,7 +301611,99 @@ int Class_004FB7E0::sub_004FB7E0(int arg0) {
 }
 
 // [TODO] 0x004FB810 sub_004FB810 (449 B)
-// [TODO] 0x004FB9E0 sub_004FB9E0 (233 B)
+// ============================================================================
+// [VERIFIED] sub_004FB9E0 (0x004FB9E0, 233 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Handles a stable kind-11 queue entry, then sends a fixed text to the target once its value reaches a global threshold
+// ============================================================================
+// bin: pc
+// va: 0x004FB9E0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Handles a stable kind-11 queue entry, then sends a fixed text to the target once its value reaches a global threshold
+class TextString
+{
+public:
+    TextString(const char* text)
+    {
+        sub_00668440(text);
+    }
+
+    ~TextString();
+
+    void sub_00668440(const char* text);
+
+private:
+    char* m_text;
+};
+
+struct QueueEntry
+{
+    unsigned char m_data[3];
+    unsigned char m_flags;
+};
+
+class ActionQueue
+{
+public:
+    bool sub_0050C1E0();
+    int sub_00673C00();
+    QueueEntry* sub_0051EBA0();
+
+private:
+    unsigned char m_unknown0000[0x1D3];
+};
+
+class TargetObject
+{
+public:
+    int sub_00572250();
+    void sub_00576FC0(TextString* text, int threshold, int flags);
+};
+
+extern const char DAT_0073EAF4[];
+extern int DAT_007CF5A8;
+
+class ActionOwner
+{
+public:
+    void sub_004FB9E0(TargetObject*& target, int unused);
+    void sub_004FAEC0(int entryId);
+
+private:
+    bool IsQueueBlocked()
+    {
+        return m_queue.sub_0050C1E0() || m_locked != false;
+    }
+
+    unsigned char m_unknown0000[0x39C];
+    ActionQueue m_queue;
+    bool m_locked;
+};
+
+void ActionOwner::sub_004FB9E0(TargetObject*& target, int unused)
+{
+    if (!IsQueueBlocked())
+    {
+        int entryId = m_queue.sub_00673C00();
+        if (entryId != 0 && !IsQueueBlocked() && m_queue.sub_00673C00() == entryId)
+        {
+            int kind = m_queue.sub_0051EBA0()->m_flags & 0x0F;
+            if (kind == 11)
+            {
+                sub_004FAEC0(entryId);
+
+                TargetObject* object = target;
+                if (object->sub_00572250() >= DAT_007CF5A8)
+                {
+                    TextString text(DAT_0073EAF4);
+                    object->sub_00576FC0(&text, DAT_007CF5A8, 0);
+                }
+            }
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_004FBAD0 (0x004FBAD0, 848 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -822065,7 +822533,104 @@ bool Class_006633C0::sub_006633C0(const float* in)
     return true;
 }
 
-// [TODO] 0x00663440 sub_00663440 (309 B)
+// ============================================================================
+// [VERIFIED] sub_00663440 (0x00663440, 309 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Computes a capped cylinder's outward normal at a point: normalized radial offset, or the signed axis when nearer an end cap.
+// ============================================================================
+// bin: pc
+// va: 0x00663440
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Computes a capped cylinder's outward normal at a point: normalized radial offset, or the signed axis when nearer an end cap.
+
+extern float DAT_0072f994;
+extern float DAT_007495e8;
+extern float DAT_00763ffc;
+
+class Vec3
+{
+public:
+    float x;
+    float y;
+    float z;
+
+    Vec3() {}
+    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
+
+    Vec3& operator=(const Vec3& o)
+    {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        return *this;
+    }
+
+    Vec3 operator-(const Vec3& o) const
+    {
+        return Vec3(x - o.x, y - o.y, z - o.z);
+    }
+
+    Vec3 operator*(float s) const
+    {
+        return Vec3(x * s, y * s, z * s);
+    }
+
+    float Dot(const Vec3& o) const
+    {
+        return x * o.x + y * o.y + z * o.z;
+    }
+
+    float LengthSq() const
+    {
+        return x * x + y * y + z * z;
+    }
+
+    Vec3 PlusScaled(const Vec3& v, float s) const
+    {
+        return Vec3(x + s * v.x, y + s * v.y, z + s * v.z);
+    }
+
+    void sub_00660640();
+};
+
+class Cylinder
+{
+public:
+    Vec3 center;
+    Vec3 axis;
+    float halfHeight;
+    float radius;
+
+    void sub_00663440(const Vec3& point, Vec3* out) const;
+};
+
+void Cylinder::sub_00663440(const Vec3& point, Vec3* out) const
+{
+    Vec3 d = point - center;
+    float t = d.Dot(axis);
+
+    float absT = t;
+    *reinterpret_cast<unsigned int*>(&absT) &= 0x7fffffffu;
+    float capExcess = absT - halfHeight;
+
+    Vec3 radial = d.PlusScaled(axis, -t);
+    float lenSq = radial.LengthSq();
+
+    float sideError = lenSq - radius * radius;
+    *reinterpret_cast<unsigned int*>(&sideError) &= 0x7fffffffu;
+
+    if (!(capExcess * capExcess < sideError) && lenSq != DAT_0072f994)
+    {
+        *out = radial;
+        out->sub_00660640();
+        return;
+    }
+
+    float sign = (t < DAT_0072f994) ? DAT_007495e8 : DAT_00763ffc;
+    *out = axis * sign;
+}
+
 // [TODO] 0x00663580 sub_00663580 (201 B)
 // ============================================================================
 // [VERIFIED] sub_00663650 (0x00663650, 165 B)
@@ -871436,7 +872001,138 @@ VertexOffsetExpressionMixer::~VertexOffsetExpressionMixer()
 
 }
 
-// [TODO] 0x00690B80 sub_00690B80 (309 B)
+// ============================================================================
+// [VERIFIED] sub_00690B80 (0x00690B80, 309 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Splits an index list (header -groupCount, start) into ascending runs, one group each; otherwise only resizes the item array.
+// ============================================================================
+// bin: pc
+// va: 0x00690B80
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Splits an index list (header -groupCount, start) into ascending runs, one group each; otherwise only resizes the item array.
+
+struct GroupEntry
+{
+    int m_count;
+    int m_offset;
+    int m_unknown08;
+    int m_unknown0C;
+
+    GroupEntry() : m_count(0), m_offset(0) {}
+};
+
+struct ItemEntry
+{
+    int m_unknown00;
+    int m_unknown04;
+    int m_unknown08;
+    int m_unknown0C;
+    int m_unknown10;
+    int m_unknown14;
+};
+
+class IndexArray
+{
+public:
+    int* m_first;
+    int* m_last;
+    int* m_end;
+
+    unsigned int size() const { return (unsigned int)(m_last - m_first); }
+    int& operator[](unsigned int index) { return m_first[index]; }
+};
+
+class GroupArray
+{
+public:
+    GroupEntry* m_first;
+    GroupEntry* m_last;
+    GroupEntry* m_end;
+
+    GroupEntry& operator[](unsigned int index) { return m_first[index]; }
+    void sub_00690A80(unsigned int newSize, const GroupEntry& fill);
+};
+
+class ItemArray
+{
+public:
+    ItemEntry* m_first;
+    ItemEntry* m_last;
+    ItemEntry* m_end;
+
+    void sub_00690900(unsigned int newSize, const ItemEntry& fill);
+};
+
+struct IndexSource
+{
+    int m_unknown00;
+    int m_unknown04;
+    int m_unknown08;
+    int m_unknown0C;
+    int m_unknown10;
+    int m_unknown14;
+    int m_unknown18;
+    IndexArray m_indices;
+};
+
+class GroupBuilder
+{
+public:
+    int m_unknown00;
+    int m_unknown04;
+    int m_unknown08;
+    IndexSource* m_source;
+    int m_unknown10;
+    int m_unknown14;
+    int m_unknown18;
+    ItemArray m_items;
+    GroupArray m_groups;
+
+    void sub_00690970(GroupEntry* group, unsigned int count, int* indices, unsigned int start);
+    void sub_00690B80();
+};
+
+void GroupBuilder::sub_00690B80()
+{
+    IndexArray& indices = m_source->m_indices;
+
+    if (indices.size() >= 2)
+    {
+        int header = indices[0];
+        if (header < 0)
+        {
+            unsigned int groupIndex = 0;
+
+            m_groups.sub_00690A80((unsigned int)-header, GroupEntry());
+            m_items.sub_00690900((unsigned int)indices[1], ItemEntry());
+
+            unsigned int runStart = (unsigned int)indices[1];
+            int lastValue = -1;
+
+            for (unsigned int i = runStart; i < indices.size(); ++i)
+            {
+                if (indices[i] <= lastValue)
+                {
+                    sub_00690970(&m_groups[groupIndex], i - runStart, &indices[runStart], runStart);
+                    ++groupIndex;
+                    runStart = i;
+                    lastValue = -1;
+                }
+                else
+                {
+                    lastValue = indices[i];
+                }
+            }
+
+            sub_00690970(&m_groups[groupIndex], indices.size() - runStart, &indices[runStart], runStart);
+            return;
+        }
+    }
+
+    m_items.sub_00690900(indices.size(), ItemEntry());
+}
+
 // [TODO] 0x00690CC0 sub_00690CC0 (164 B)
 // ============================================================================
 // [VERIFIED] pure3d::VertexOffsetExpressionMixer::vfunc_03 (0x00690D70, 30 B)
@@ -877963,7 +878659,174 @@ Class_00694710 *Class_00694710::sub_00694710(unsigned short count) {
     return this;
 }
 
-// [TODO] 0x00694780 sub_00694780 (310 B)
+// ============================================================================
+// [VERIFIED] sub_00694780 (0x00694780, 310 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Copy constructor that resets the refcount, copies a flag, allocates two byte arrays and an entry array, copies entries and clones held objects
+// ============================================================================
+// bin: pc
+// va: 0x00694780
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Copy constructor that resets the refcount, copies a flag, allocates two byte arrays and an entry array, copies entries and clones held objects
+
+void* sub_0043CE00(unsigned int size);
+
+class RefCountedObject
+{
+public:
+    RefCountedObject() : m_refCount(0) {}
+
+    virtual void AddRef();
+    virtual void Release();
+    virtual void VirtualSlot08();
+    virtual void VirtualSlot0C();
+    virtual void VirtualSlot10();
+    virtual RefCountedObject* Clone();
+
+protected:
+    int m_refCount;
+};
+
+class ObjectRef
+{
+public:
+    RefCountedObject* Get() const
+    {
+        return m_object;
+    }
+
+    ObjectRef& operator=(RefCountedObject* object)
+    {
+        if (object != 0)
+            object->AddRef();
+        if (m_object != 0)
+            m_object->Release();
+        m_object = object;
+        return *this;
+    }
+
+private:
+    RefCountedObject* m_object;
+};
+
+struct Entry
+{
+    ObjectRef m_object;
+    unsigned short m_value;
+    unsigned char m_enabled : 1;
+};
+
+struct EntryAllocator
+{
+    EntryAllocator() {}
+};
+
+class ByteArray
+{
+public:
+    unsigned int Size() const
+    {
+        return static_cast<unsigned int>(m_end - m_begin);
+    }
+
+    void Allocate(unsigned int size)
+    {
+        if (size != 0 &&
+            (m_begin = static_cast<unsigned char*>(sub_0043CE00(size))) != 0)
+        {
+            m_end = m_begin + size;
+        }
+        else
+        {
+            m_begin = 0;
+            m_end = 0;
+        }
+    }
+
+    unsigned char& operator[](unsigned int index)
+    {
+        return m_begin[index];
+    }
+
+    const unsigned char& operator[](unsigned int index) const
+    {
+        return m_begin[index];
+    }
+
+private:
+    unsigned char* m_begin;
+    unsigned char* m_end;
+    unsigned char* m_capacityEnd;
+};
+
+class EntryArray
+{
+public:
+    void sub_00694250(unsigned int count, const EntryAllocator& allocator);
+
+    unsigned int Size() const
+    {
+        return static_cast<unsigned int>(m_end - m_begin);
+    }
+
+    Entry& operator[](unsigned int index)
+    {
+        return m_begin[index];
+    }
+
+    const Entry& operator[](unsigned int index) const
+    {
+        return m_begin[index];
+    }
+
+private:
+    Entry* m_begin;
+    Entry* m_end;
+    Entry* m_capacityEnd;
+};
+
+class sub_00694780 : public RefCountedObject
+{
+public:
+    sub_00694780(const sub_00694780& other);
+
+    virtual RefCountedObject* Clone();
+
+private:
+    bool m_flag;
+    ByteArray m_firstBytes;
+    ByteArray m_secondBytes;
+    EntryArray m_entries;
+};
+
+sub_00694780::sub_00694780(const sub_00694780& other)
+    : RefCountedObject(),
+      m_flag(other.m_flag)
+{
+    m_firstBytes.Allocate(other.m_firstBytes.Size());
+    m_secondBytes.Allocate(other.m_secondBytes.Size());
+    m_entries.sub_00694250(other.m_entries.Size(), EntryAllocator());
+
+    const unsigned int count = other.m_entries.Size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        m_firstBytes[i] = other.m_firstBytes[i];
+        m_secondBytes[i] = other.m_secondBytes[i];
+        m_entries[i].m_value = other.m_entries[i].m_value;
+
+        Entry& target = m_entries[i];
+        target.m_enabled = other.m_entries[i].m_enabled;
+
+        RefCountedObject* source = other.m_entries[i].m_object.Get();
+        if (source != 0)
+        {
+            ObjectRef& slot = m_entries[i].m_object;
+            slot = source->Clone();
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_006948C0 = pure3d::CompositeDrawable::ActivePrimitiveList::~ActivePrimitiveList (0x006948C0, 78 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /Zp4
