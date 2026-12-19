@@ -3960,9 +3960,31 @@ on it before keeping it.
 * **Floating point.** Naming the three products in a vector dot product can change x87
   scheduling. Grouping and temporary precision can affect rounding. Check the target bytes
   before drawing conclusions about the expression.
+* **Record updates.** When clearing an entry and transferring flags, bind a reference to
+  the array pointer and another to the first field being cleared. The pointer reference
+  preserves reloads after stores. This reversed the base and index registers in four
+  address encodings without changing the loop in 0x00685A80.
+* **Range length.** Read the end pointer once through a const volatile reference before
+  subtracting the start. For a trivial pointer subscript the tool can also name the owner
+  and repeat the lookup at the call site. VC7.1 folded both reads into one in 0x004ADAE0.
+* **Weighted calls.** Ordering the reads of a by-value blend and a global float kept the
+  x87 subtraction ahead of the next sample's first coefficient load in 0x004C64A0.
+* **Text buffers.** After allocation, read the output pointer once and walk a separate
+  cursor through the first copy, including the terminator. This kept the buffer in EDI
+  and the cursor in EDX in 0x006EBAE0.
+
+These are compiler experiments. An exact match does not establish that the original source
+used volatile qualifiers. Keep the ordinary ordering, aliasing and bounds checks in view
+when reviewing a candidate.
 
 In a replay with compiler build 13.10.3052, none of 26 selected near-miss drafts matched
-unchanged. The portal reproduced 11 of the 22 solved functions in 19 additional source
-attempts. Each attempt can try several compiler profiles. This measures the drafts used to
-develop the moves. Success on the remaining queue may differ. The normal checks for exact
-length, every byte and every address still apply.
+unchanged. The earlier rules reproduced 11 matches in 19 extra source attempts. With the
+new rules the same drafts produced 15 matches in 25 extra attempts. Each attempt can try
+several compiler profiles. We used these drafts to develop the rules, so this is a
+regression check. Success on the remaining queue may differ.
+
+**Checking repeated addresses.** All references to one data symbol within a function must
+agree on its base address after subtracting the relocation addend. In 0x004C64A0, changing
+one of two references to the same zero constant used to pass when another location held
+the same four bytes. The verifier now rejects the conflicting address. Different fields
+of one object can still use different offsets.

@@ -1558,6 +1558,10 @@ def compare_function(target: bytes, fn: ObjFunction, coff: CoffObject, fn_va: Op
     status = ["match"] * max(n_t, n_c)
     mismatch: List[str] = []
     checked = unverified = 0
+    # The linker assigns one base to a COFF symbol, even when several copies of
+    # its data (especially 0.0f) happen to exist in the image. Key by index so
+    # independent symbols with the same spelling remain independent.
+    data_bases: Dict[int, int] = {}
     ext_seen: Dict[str, int] = {}
     statics: Dict[str, int] = {}          # function-local statics and guards -> the one address each is used for
     zero_fill: Dict[str, Tuple[int, int]] = {}   # uninitialized data in the zero-filled tail -> (address, size)
@@ -1625,7 +1629,13 @@ def compare_function(target: bytes, fn: ObjFunction, coff: CoffObject, fn_va: Op
                 # linker, so their bytes in the .obj are placeholders: leave them out.
                 masked = {o - sym.value + k for (o, _si, _t) in sec.relocs
                           if sym.value <= o < end for k in range(4)}
-                if static_local_of(fn.name, sym, coff) and not any(payload):
+                # Compare bases after removing the signed addend. Two different
+                # fields of the same object can legitimately have different targets.
+                base = data_bases.setdefault(si, sym_va_in_orig)
+                if base != sym_va_in_orig:
+                    verdict, why = "bad", (f"+0x{off:X}: '{sym.name}' refers to two different data bases "
+                                           f"(0x{base:08X} and 0x{sym_va_in_orig:08X})")
+                elif static_local_of(fn.name, sym, coff) and not any(payload):
                     # a function-local static without a start value, or the guard of one: tied by agreement
                     verdict, why = tie_static(statics, sym, image, sym_va_in_orig)
                     if why:

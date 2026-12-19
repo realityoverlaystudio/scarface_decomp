@@ -114,12 +114,159 @@ def _products(code, text):
             yield "dot", code[:m.start()] + terms + m[1] + "return px + py + pz;" + code[m.end():]
 
 
+def _end_read(code, text):
+    # Preserve the two pointer loads and the original narrowing. A helper taking
+    # a reference lets VC7.1 change its register choice across the following loop.
+    if "ReadRangeEnd" in text:
+        return
+    pattern = (rf"^([ \t]+)({_ID}\*{{1,2}}) ({_ID});\s+\2 ({_ID});\s+"
+               rf"((?:unsigned short|int) {_ID}\(\) const\s*\{{\s*"
+               rf"return (?:\(unsigned short\))?\(?)\4 - \3\)?;\s*\}}")
+    for m in re.finditer(pattern, text, re.M):
+        indent, pointer, begin, end, prefix = m.groups()
+        if begin == end:
+            continue
+        helper = (f"static {pointer} ReadRangeEnd({pointer} const volatile& end)\n"
+                  f"{indent}{{\n{indent}    return end;\n{indent}}}\n\n{indent}")
+        tail = m.end(5) + len(end)
+        changed = code[:m.start(5)] + helper + prefix + f"ReadRangeEnd({end})"
+        yield "end_read", changed + code[tail:]
+
+        # A trivial, read-only subscript can be inlined at both uses. The
+        # compiler must coalesce the loads for this to match the single fetch.
+        if "rangeOwner" in text or "volatile" in text or not pointer.endswith("**"):
+            continue
+        element = pointer[:-2]
+        subscript = (rf"\s*{element}\* operator\[\]\(unsigned char ({_ID})\) const\s*"
+                     rf"\{{\s*return {begin}\[\1\];\s*\}}\s*\}};")
+        if len(re.findall(r"operator\s*\[\s*\]", text)) != 1 or not re.match(subscript, text[m.end():]):
+            continue
+        lookup = (rf"^([ \t]+){element}\* ({_ID}) = ({_ID})->(m_\w+)"
+                  rf"(->m_\w+->m_\w+\[\(unsigned char\){_ID}\]);\n"
+                  rf"\1if \(\2 != 0\)\s*\{{\s*(\2)->{_ID}\({_ID}\);\s*\}}")
+        for use in re.compile(lookup, re.M).finditer(text, m.end()):
+            types = re.findall(rf"^[ \t]+({_ID})\* {use[4]};", text[:use.start()], re.M)
+            if len(types) != 1 or not text[:use.start()].rstrip().endswith("{"):
+                continue
+            # Require the chain to lead to this array, not another class
+            # whose subscript could execute arbitrary code on a second call.
+            member, array = use[5].split("[", 1)[0].split("->")[1:]
+            record = re.search(rf"\bstruct ({_ID})\s*\{{\s*$", text[:m.start()])
+            outer = re.search(rf"\bstruct {types[0]}\s*\{{[^}}]*?\b({_ID})\* {member};", text)
+            if not record or not outer or not re.search(
+                    rf"\bstruct {outer[1]}\s*\{{[^}}]*?\b{record[1]} {array};", text):
+                continue
+            local = f"{use[1]}{types[0]}* rangeOwner = {use[3]}->{use[4]};\n"
+            access = "rangeOwner" + use[5]
+            yield "range_lookup", (changed + code[tail:use.start()] + local
+                                   + f"{use[1]}{element}* {use[2]} = {access}"
+                                   + code[use.end(5):use.start(6)] + access + code[use.end(6):])
+
+
+def _weighted_calls(code, text):
+    # Keep both calls and their arithmetic in place. Order the two x87 reads
+    # without guessing the value or address of the floating-point constant.
+    call = rf"({_ID}(?:->|\.){_ID})\([\w., \t\[\]]+\)"
+    pair = (rf"\b{_ID} = {call} \* \(({_ID}) - ({_ID})\)\s*"
+            rf"\+ \1\([\w., \t\[\]]+\) \* \3;")
+    for m in re.finditer(pair, text):
+        _, weight, blend = m.groups()
+        if weight == blend or not re.search(rf"^extern (?:const )?float {weight};", text, re.M):
+            continue
+        # Only qualify a by-value parameter on the definition. Leave all
+        # declarations, pointer/reference parameters and other functions alone.
+        head = list(re.finditer(rf"^float (?:{_ID}::)*{_ID}\(([^(){{}};]+)\)\s*\{{", text[:m.start()], re.M))
+        if not head:
+            continue
+        params = head[-1]
+        depth = 1
+        for brace in re.findall(r"[{}]", text[params.end():m.start()]):
+            depth += 1 if brace == "{" else -1
+            if depth == 0:
+                break
+        if not depth:
+            continue
+        arg = re.search(rf"(?:^|,)\s*(float {blend})\s*(?=,|$)", params[1])
+        if not arg or re.search(rf"\bfloat (?:{weight}|{blend})\b", text[params.end():m.start()]):
+            continue
+        pos = params.start(1) + arg.start(1)
+        yield "weighted_reads", (code[:pos] + "volatile " + code[pos:m.start(2)]
+                                 + f"static_cast<const volatile float&>({weight})" + code[m.end(2):])
+
+
+def _buffer_copy(code, text):
+    # A freshly allocated destination followed by two string copies. Keep
+    # the saved buffer separate from the first copy's advancing cursor.
+    if "writeCursor" in text or "copiedChar" in text:
+        return
+    pattern = (rf"^([ \t]+)const char\* ({_ID}) = ({_ID})(?:\(\);\n|;\n"
+               rf"\1if \(\2 == ({_ID})\)\s+\2 = ({_ID});\n)"
+               rf"\1char\* ({_ID}) = ({_ID});\n\1strcpy\(\6, \2\);"
+               rf"(?=\n\1strcpy\(\6 \+ )")
+    for m in re.finditer(pattern, text, re.M):
+        indent, src, field, sentinel, fallback, buf, slot = m.groups()
+        names = [name for name in m.groups()[1:] if name]
+        if len(set(names)) != len(names) or re.search(rf"\b{src}\b", text[m.end():]):
+            continue
+        before = text[:m.start()]
+        if not re.search(rf"char\* {slot};\s+{_ID}\(&{slot}, [^;{{}}\0]+\);\s*$", before):
+            continue
+        getter = field
+        if sentinel:
+            alias = re.search(rf"const char\* ({_ID})\(\) const\s*\{{\s*return {field} == {sentinel}"
+                              rf" \? {fallback} : {field};\s*\}}", before)
+            if not alias:
+                continue
+            getter = alias[1]
+        if f"{getter}()" not in before[before.rfind(f"char* {slot};"):]:
+            continue
+        lines = [f"const char* {src} = {getter}();",
+                 f"char* {buf} = static_cast<char* volatile&>({slot});",
+                 f"char* writeCursor = {buf};", "char copiedChar;", "do", "{",
+                 f"    copiedChar = *{src}++;", "    *writeCursor++ = copiedChar;",
+                 "} while (copiedChar);"]
+        yield "buffer_copy", code[:m.start()] + "\n".join(indent + line for line in lines) + code[m.end():]
+
+
+def _record_refs(code, text):
+    # Do not cache the pointer value. Stores through an entry may alias it.
+    # Bind the pointer itself by reference for the rest of the record stores
+    # and for the destination of a matching flag transfer, never the source.
+    if "recordBase" in text or "entrySlot" in text:
+        return
+    stores = (rf"^([ \t]+)(m_\w+)\[({_ID})\]\.({_ID}) = 0;\n"
+              rf"((?:\1\2\[\3\]\.{_ID} = (?:{_ID}|0);\n){{2,6}})")
+    for m in re.finditer(stores, text, re.M):
+        indent, ptr, index, field, rest = m.groups()
+        decl = re.findall(rf"^[ \t]+({_ID})\* {ptr};", text[:m.start()], re.M)
+        if len(decl) != 1 or not text[:m.start()].rstrip().endswith(("{", ";")):
+            continue
+        record = decl[0]
+        first = re.search(rf"\bstruct {record}\s*\{{[^{{}}\0]*?\b({_ID}\*) {field};", text[:m.start()])
+        if not first:
+            continue
+        ref = f"{record}*& recordBase = {ptr};"
+        body = (f"{indent}{first[1]}& entrySlot = {ptr}[{index}].{field};\n"
+                f"{indent}entrySlot = 0;\n{indent}{ref}\n" + rest.replace(ptr + "[", "recordBase["))
+        yield "record_ref", code[:m.start()] + body + code[m.end():]
+        flags = (rf"^([ \t]+)return \({ptr}\[({_ID})\]\.({_ID}) & (\d+)\)\s*"
+                 rf"\? \({ptr}\[({_ID})\]\.\3 \|= \4\)\s*"
+                 rf": \({ptr}\[\5\]\.\3 &= ~\4u?\);")
+        flag = re.compile(flags, re.M).search(text, m.end())
+        if (flag and flag[2] != flag[5] and text[:flag.start()].rstrip().endswith("{")
+                and "};" not in text[m.end():flag.start()] and f".{flag[3]} = 0;" in rest):
+            dest = flag[0].replace(f"{ptr}[{flag[5]}]", f"recordBase[{flag[5]}]")
+            yield "record_flags", (code[:m.start()] + body + code[m.end():flag.start()]
+                                   + flag[1] + ref + "\n" + dest + code[flag.end():])
+
+
 def variants(code: str):
     """Yield bounded (label, source) pairs, also usable by the CLI steering tool."""
     if len(code) > 65536 or re.search(r"^[ \t]*#(?!include\b)", code, re.M) or "\\\n" in code:
         return
     # A sentinel preserves offsets and prevents matches spanning comments or literals.
     text = _SKIP.sub(lambda m: "\0" * len(m[0]), code)
-    moves = (item for move in (_handle, _indices, _products, _copies) for item in move(code, text))
+    rules = (_handle, _indices, _products, _copies, _end_read, _weighted_calls, _buffer_copy, _record_refs)
+    moves = (item for rule in rules for item in rule(code, text))
     for number, (label, candidate) in enumerate(islice(moves, LIMIT), 1):
         yield f"vc71_{label}_{number}", candidate
