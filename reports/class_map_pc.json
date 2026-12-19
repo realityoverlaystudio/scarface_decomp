@@ -9,11 +9,11 @@
  },
  "stats": {
   "virtual": 6880,
-  "constructor": 1745,
+  "constructor": 1759,
   "destructor": 908,
-  "vtable store": 342,
-  "callers": 2112,
-  "functions": 23797,
+  "vtable store": 329,
+  "callers": 2109,
+  "functions": 23819,
   "classes": 2361
  },
  "columns": [
@@ -4142,8 +4142,8 @@
   [
    "0x0042C3A0",
    "ActionMap",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x0042C410",
@@ -5176,18 +5176,6 @@
    "FrontEndManager::LoadingDrawHandler",
    "vtable store",
    "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline (after FrontEndManager::DrawHandler)"
-  ],
-  [
-   "0x00438F30",
-   "MapHUD2",
-   "callers",
-   "every caller (2) is a method of the class"
-  ],
-  [
-   "0x00438F50",
-   "MapHUD2",
-   "callers",
-   "every caller (2) is a method of the class"
   ],
   [
    "0x00438F70",
@@ -6380,8 +6368,8 @@
   [
    "0x00442410",
    "GameSet",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x004424A0",
@@ -17984,8 +17972,8 @@
   [
    "0x00508FC0",
    "AIBehavior",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x00509830",
@@ -18116,8 +18104,8 @@
   [
    "0x0050CDA0",
    "AIStimulusTable",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x0050CE50",
@@ -18452,8 +18440,8 @@
   [
    "0x0050F440",
    "AITask_CodeAbstract",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x0050F510",
@@ -27674,8 +27662,8 @@
   [
    "0x0055F100",
    "CameraManager",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x0055F290",
@@ -36282,6 +36270,12 @@
    "slot 2"
   ],
   [
+   "0x005C0030",
+   "ConcreteClassRep<LaunderCashHUD>",
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
+  ],
+  [
    "0x005C0060",
    "ConcreteClassRep<VehicleSelectionHUD>",
    "virtual",
@@ -37706,8 +37700,8 @@
   [
    "0x005C7870",
    "HUDHealth",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x005C7970",
@@ -41360,8 +41354,8 @@
   [
    "0x005E5130",
    "PauseMenuPageRewards::PauseMenuPageCheatItem",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x005E5220",
@@ -41948,8 +41942,8 @@
   [
    "0x005E81B0",
    "EffectsObject",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x005E8330",
@@ -44750,8 +44744,8 @@
   [
    "0x006047B0",
    "SpawnTemplateGroup",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x00604860",
@@ -51566,8 +51560,8 @@
   [
    "0x00632440",
    "ActiveAirplaneObject",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x006324E0",
@@ -51818,8 +51812,8 @@
   [
    "0x00633CC0",
    "ActiveBoatObject",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x00633D60",
@@ -51932,8 +51926,8 @@
   [
    "0x00634860",
    "ActiveHelicopterObject",
-   "vtable store",
-   "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
+   "constructor",
+   "stores the class's virtual table at offset 0 of this and returns this"
   ],
   [
    "0x00634900",
@@ -58858,12 +58852,6 @@
    "pure3d::frontend::FeString",
    "virtual",
    "slot 1; scalar deleting destructor"
-  ],
-  [
-   "0x00673960",
-   "FETextObject",
-   "callers",
-   "every caller (3) is a method of the class"
   ],
   [
    "0x006739F0",
@@ -71945,35 +71933,5 @@
    "vtable store",
    "stores the class's virtual table at offset 0 of this but does not return it: a destructor no scalar deleting destructor calls, or code that builds the object inline"
   ]
- ],
- "compared_with_scarface_p3d": {
-  "virtual": {
-   "agree": 5333,
-   "only ours": 898,
-   "differ": 649
-  },
-  "constructor": {
-   "agree": 1463,
-   "only ours": 109,
-   "differ": 173
-  },
-  "destructor": {
-   "agree": 668,
-   "only ours": 137,
-   "differ": 103
-  },
-  "vtable store": {
-   "agree": 226,
-   "differ": 82,
-   "only ours": 34
-  },
-  "callers": {
-   "agree": 1403,
-   "differ": 304,
-   "only ours": 405
-  },
-  "only theirs": {
-   "functions": 7730
-  }
- }
+ ]
 }

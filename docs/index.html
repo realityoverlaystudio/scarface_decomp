@@ -416,6 +416,10 @@
             through the same compiler the developers used: Microsoft Visual C++ 7.1, from 2003. When the result
             is identical to the game, byte for byte, that function is done. Nobody has to take anyone's word for
             it: the compiler decides.</p>
+          <p>How do we tell what a function does? Take a constructor, the code that sets up a new object.
+            The portal looks for clues in how the game saves and returns that object. Following it through
+            longer setup sequences helped us spot 13 more likely constructors. Each one still needs
+            the same byte-for-byte check to count as a match.</p>
           <p>The PS2 version was built from the same code with a different compiler, Metrowerks CodeWarrior for PS2.
             That one runs on decomp.me, so PS2 functions are compiled there and checked the same way, against your
             own copy of the game.</p>
