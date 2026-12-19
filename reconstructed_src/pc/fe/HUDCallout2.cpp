@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/HUDCallout2.cpp (3 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/HUDCallout2.cpp (4 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 4 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -111,6 +109,146 @@ public:
 void* HUDCallout2::vfunc_00()
 {
     return DAT_0082A038;
+}
+
+// ============================================================================
+// [VERIFIED] HUDCallout2::vfunc_54 (0x005D82B0, 328 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Removes eligible items after their timed update, refreshes surviving items of each removed type or clears its IDs, and signals an empty list.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_005D82B0.cpp --va 0x005D82B0 --bin pc --match sub_005D82B0@Obj
+// bin: pc
+// what: Removes eligible items after their timed update, refreshes surviving items of each removed type or clears its IDs, and signals an empty list.
+// va: 0x005D82B0
+// tool: gpt-6.3-astra
+// how: read
+
+extern "C" void __cdecl OperatorDelete(void* p);
+
+struct Thing {
+    int sub_00673EA0(int a);
+};
+
+struct Item {
+    struct ItemData {
+        char pad[0x28];
+        Thing* value;
+    };
+    ItemData* data;
+    unsigned int f4;
+    int f8;
+    int type;
+    bool sub_005D6840(int a);
+    void sub_005D7340();
+    void sub_005D7160(int r);
+};
+
+struct Obj {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36(int, int);
+    char pad4[0x60];
+    char flag;
+    Item** begin;
+    Item** end;
+    int pad70[2];
+    Item** cur;
+    void sub_005D82B0(int a1);
+    int ids[20];
+};
+
+static __forceinline void shiftItems(Item** src, Item** last, Item** dest) {
+    while (src != last)
+        *dest++ = *src++;
+}
+
+void Obj::sub_005D82B0(int a1) {
+    cur = begin;
+    if (begin != end) {
+        do {
+            Item* item = *cur;
+            bool done;
+            int code;
+            if (!item) goto next;
+            code = item->type;
+            if (flag) {
+                if (code == 9 || code == 1 || code == 3 || code == 6) goto next;
+            }
+            if (!item->sub_005D6840(a1)) goto next;
+            item->sub_005D7340();
+            item->sub_005D7340();
+            OperatorDelete(item);
+            {
+                Item** c = cur;
+                cur = c - 1;
+                shiftItems(c + 1, end, c);
+                --end;
+            }
+            {
+                register int n = *(Item**volatile*)&end - begin;
+                done=false;
+                register int i=0;
+                if (n <= 0)
+                    goto clearIds;
+                do {
+                        Item* it = begin[i];
+                        if (it && it->type == code) {
+                            done = true;
+                            Item::ItemData* data = *(Item::ItemData* volatile*)&it->data;
+                            it->sub_005D7160(data->value->sub_00673EA0(0));
+                        }
+                } while (++i < n);
+                if (!*(const volatile bool*)&done) {
+                clearIds:
+                    int* slot = ids;
+                    int remaining = 20;
+                    do {
+                        if (*slot == code)
+                            *slot = -1;
+                        ++slot;
+                    } while (--remaining);
+                }
+            }
+        next:
+            cur = cur + 1;
+        } while (*(Item** volatile*)&cur != end);
+    }
+    if (begin == end)
+        slot36(0, 1);
 }
 
 // ============================================================================
