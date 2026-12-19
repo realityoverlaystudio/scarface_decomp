@@ -4,8 +4,8 @@
 export const levels = [
   {key:"easy", label:"Easy", max:250, count:20},
   {key:"medium", label:"Medium", max:500, count:10},
-  {key:"hard", label:"Hard", max:1000, count:5},
-  {key:"expert", label:"Expert", max:null, count:3},
+  {key:"hard", label:"Hard", max:1000, count:6},
+  {key:"expert", label:"Expert", max:null, count:5},
 ];
 const WEEK = 7 * 86400;
 const REPO = "scarface-decomp/scarface_decomp";

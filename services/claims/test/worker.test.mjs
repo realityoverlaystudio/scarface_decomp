@@ -113,8 +113,9 @@ test("one name can't hold more than 60 functions at once", async () => {
 
 import { catalogue, githubCommand } from "../src/batches.js";
 
-const fakeMap = {bins:{pc:{start:0x401000, d:Array(52).fill(256),
-  s:[...Array(46).fill(100),251,500,501,1000,1001,2000],m:"1"+"0".repeat(51),
+const sizes = [...Array(46).fill(100),251,500,501,600,700,800,900,1000,1001,1100,1200,1300,2000];
+const fakeMap = {bins:{pc:{start:0x401000, d:Array(sizes.length).fill(256),
+  s:sizes,m:"1"+"0".repeat(sizes.length-1),
   better:{1:"Test, quoted"},names:{2:"other"}}}};
 const pool = catalogue(fakeMap);
 
@@ -139,7 +140,7 @@ async function local(t) {
 
 test("concurrent batches skip ordinary claims and published rows, renew and release by owner",async t=>{
   const {batch,request,send,DB}=await local(t);
-  assert.deepEqual((await batch()).levels.map(l=>l.free),[45,2,2,2]);
+  assert.deepEqual((await batch()).levels.map(l=>l.free),[45,2,6,5]);
   const id=pool[0].id;
   await request("claim",{...B,id});
   const claim={...A,action:"claim",level:"easy"};
@@ -188,7 +189,7 @@ test("GitHub event ownership, replay, portal handoff, empty buckets and expiry",
   assert.equal((await batch({...B,action:"claim",level:"expert"})).status,409);
   const g=(await batch()).claims[0];
   assert.equal(g.name,"@aliceGH");
-  assert.equal(g.items.length,2);
+  assert.equal(g.items.length,5);
   assert.equal((await request("claim",{...A,id:g.items[0].id})).holder,"@aliceGH");
   assert.ok((await gh(3,"/batch release 0x"+g.items[0].id.slice(3))).ok);
   assert.ok((await gh(4,"/batch send Alice")).ok);
@@ -204,7 +205,7 @@ test("GitHub event ownership, replay, portal handoff, empty buckets and expiry",
 test("portal and GitHub validate sizes against each level before allocating", async t=>{
   const {batch,gh}=await local(t);
   let cid=0;
-  for (const [level,max] of Object.entries({easy:20, medium:10, hard:5, expert:3})) {
+  for (const [level,max] of Object.entries({easy:20, medium:10, hard:6, expert:5})) {
     for (const count of [0,-1,max+1,1.5,"2",true,null,[1]]) {
       const result=await batch({...A,action:"claim",level,count});
       assert.equal(result.ok,false);
@@ -214,10 +215,14 @@ test("portal and GitHub validate sizes against each level before allocating", as
       assert.equal((await gh(++cid,"/batch "+level+" "+bad)).ok,false);
     }
     assert.equal((await batch()).claims.length,0);
+    const available=Math.min(max, pool.filter(r=>r.level===level).length);
     const claim=await batch({...A,action:"claim",level,count:max});
     assert.ok(claim.ok);
-    assert.equal((await batch()).claims[0].items.length, Math.min(max, pool.filter(r=>r.level===level).length));
+    assert.equal((await batch()).claims[0].items.length,available);
     assert.ok((await batch({...A,action:"release",batch:claim.batch})).ok);
+    assert.ok((await gh(++cid,"/batch "+level+" "+max)).ok);
+    assert.equal((await batch()).claims[0].items.length,available);
+    assert.ok((await gh(++cid,"/batch release")).ok);
     assert.ok((await gh(++cid,"/batch "+level+" 1")).ok);
     assert.equal((await batch()).claims[0].items.length,1);
     assert.ok((await gh(++cid,"/batch release")).ok);

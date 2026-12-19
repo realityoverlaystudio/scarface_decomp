@@ -45,8 +45,8 @@ A new request returns your existing batch if you already have one.
 |---|---|---|
 | `/batch easy 5` | 1–250 | 20 |
 | `/batch medium 3` | 251–500 | 10 |
-| `/batch hard 2` | 501–1,000 | 5 |
-| `/batch expert 1` | 1,001+ | 3 |
+| `/batch hard 6` | 501–1,000 | 6 |
+| `/batch expert 5` | 1,001+ | 5 |
 
 Each account can hold one batch for seven days. Renew with `/batch renew`, check with `/batch status`,
 or return work with `/batch release 0x00401234` (example address) or `/batch release` for the remainder.
