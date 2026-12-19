@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/PersistentSpawnObject.cpp (6 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/PersistentSpawnObject.cpp (7 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 6 of 7 functions matched (85.71%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 7 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -377,5 +375,62 @@ void PersistentSpawnObject::vfunc_56(int a1)
     } else if (m_FieldAC.Size() > 0) {
         vfunc_57(a1);
     }
+}
+
+// ============================================================================
+// [VERIFIED] PersistentSpawnObject::vfunc_51 (0x005FCBD0, 227 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Returns false if the object's name is set and its hashed key matches a nonzero ID in the selected node list, otherwise true.
+// ============================================================================
+// verify: python portal/verify.py reports/to_submit/pc_005FCBD0.cpp --va 0x005FCBD0 --bin pc --match sub_005FCBD0@Obj
+// bin: pc
+// what: Returns false if the object's name is set and its hashed key matches a nonzero ID in the selected node list, otherwise true.
+// va: 0x005FCBD0
+// tool: gpt-6.2-sol
+// how: read
+
+extern "C" int DAT_00822AF8;
+extern "C" int DAT_0082EA74;
+extern "C" char DAT_0082EA70[];
+extern "C" int __cdecl sub_006DC190(int,int);
+struct Node {char pad[12];int id;};
+struct Ent {char pad[0x30];Node** arr;int pad34;short count;};
+struct Ctx{Ent* sub_004BF5D0(int);};
+struct Vec {
+ Node** first;Node** last;
+ __forceinline unsigned size() const {return last-first;}
+};
+struct Obj{
+ char pad[0x98];Vec a;char gap[12];Vec b;char gap2[0x74];int name;
+ bool sub_005FCBD0();
+};
+bool Obj::sub_005FCBD0(){
+ bool result=true;
+ int id=sub_006DC190(name,0);
+ if(a.size()>0){
+  Ent* e=*(Ent**)(DAT_00822AF8+0x40);
+  int n=e->count;
+  int i=0;
+  if(n>0){
+   Node** arr=e->arr;
+   do{
+    Node* p=arr[(short)i];
+    if(name && p->id && p->id==id)result=false;
+    ++i;
+   }while(i<n);
+  }
+ }else if(b.size()>0){
+  Ctx* c=(Ctx*)DAT_0082EA70;
+  int n=c->sub_004BF5D0(DAT_0082EA74)->count;
+  int i=0;
+  if(n>0){
+   do{
+    Node* p=c->sub_004BF5D0(DAT_0082EA74)->arr[(short)i];
+    if(name && p->id && p->id==id) result=false;
+    ++i;
+   }while(i<n);
+  }
+ }
+ return result;
 }
 
