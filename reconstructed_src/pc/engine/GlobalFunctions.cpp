@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (16134 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (16135 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16,134 of 16,952 functions matched (95.17%). NOT COMPLETE YET.
-// The 818 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 16,135 of 16,952 functions matched (95.18%). NOT COMPLETE YET.
+// The 817 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -253539,6 +253539,1029 @@ void Self::sub_005032E0(Event* ev,unsigned time,int)
         F(Handle,0x84).get()->sub_00575160();
     }
     sub_004FDA10(0);
+}
+
+// ============================================================================
+// [VERIFIED] sub_00503B20 (0x00503B20, 7826 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates a character's aim and firing commands, checking nearby characters and possible close-range attacks.
+// ============================================================================
+// bin: pc
+// va: 0x00503B20
+// tool: OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// what: Updates a character's aim and firing commands, checking nearby characters and possible close-range attacks.
+// how: Reconstructed from US PC 1.00.2 retail disassembly, referenced strings and callee behavior.
+// Path projection, frame layout, vector outputs and x87 ordering by OpenAI GPT-6.3 Astra.
+// Roles below are inferred from this routine's use of each type.
+
+extern "C" double __cdecl cos(double);
+inline float absFloat(float x)
+{
+    union { float f; unsigned u; } value;
+    value.f = x;
+    value.u &= 0x7fffffff;
+    return value.f;
+}
+
+struct Vec
+{
+    float x, y, z;
+
+    Vec() {}
+    Vec(float a, float b, float c) : x(a), y(b), z(c) {}
+
+    // Bind a temporary as a writable destination for the duration of the call.
+    Vec& output() { return *this; }
+
+    Vec& reverse(const Vec& a)
+    {
+        x = -a.x;
+        y = -a.y;
+        z = -a.z;
+        return *this;
+    }
+
+    Vec sub_004012A0(const Vec&) const;
+    void sub_00401840(const Vec&, const Vec&);
+    float sub_00401880() const;
+    // The caller supplies result storage and reads it through the returned pointer.
+    Vec& sub_004018E0(Vec& result, const Vec& add) const;
+    float sub_00402AA0() const;
+    float sub_0044E9A0(const Vec&) const;
+    void sub_004C3930(float, const Vec&);
+    float sub_006605D0();
+    void sub_00660640();
+
+    Vec& operator=(const Vec& b) { x = b.x; y = b.y; z = b.z; return *this; }
+    Vec& subtract(const Vec& a, const Vec& b)
+    {
+        x = a.x - b.x;
+        y = a.y - b.y;
+        z = a.z - b.z;
+        return *this;
+    }
+
+    Vec operator-() const { return Vec(-x, -y, -z); }
+    Vec operator-(const Vec& b) const { return Vec(x-b.x, y-b.y, z-b.z); }
+    Vec operator+(const Vec& b) const { return Vec(x+b.x, y+b.y, z+b.z); }
+    Vec operator*(float k) const { return Vec(x*k, y*k, z*k); }
+
+    // The approach test computes X and Z before the Y product.
+    float alignment(const Vec& b) const
+    {
+        float px = x * b.x;
+        float pz = z * b.z;
+        return px + (y * b.y + pz);
+    }
+    float dot(const Vec& b) const { return x*b.x + (y*b.y + z*b.z); }
+    float dotYZ(const Vec& b) const { return y*b.y + z*b.z; }
+
+    // The movement test sums the horizontal components first.
+    float distanceSquared() const
+    {
+        float x2 = x * x;
+        float z2 = z * z;
+        return (x2 + z2) + y * y;
+    }
+
+    float lengthSquared() const { return x*x + y*y + z*z; }
+    void clear() { x = y = z = 0; }
+};
+
+extern "C" void* __cdecl memcpy(void*, const void*, unsigned);
+
+// Preserve the individual components before the next call uses the vector.
+__forceinline Vec readVec(const Vec& in)
+{
+    Vec out;
+    memcpy(&out.x, &in.x, sizeof(float));
+    memcpy(&out.y, &in.y, sizeof(float));
+    memcpy(&out.z, &in.z, sizeof(float));
+    return out;
+}
+
+// Keep X and Y together while the caller supplies storage for Z.
+__forceinline void pathDifference(Vec& out, const Vec& point, const Vec& origin, float& dz)
+{
+    struct XY { float x, y; } xy;
+    xy.x = point.x - origin.x;
+    xy.y = point.y - origin.y;
+    dz = point.z - origin.z;
+    out.x = xy.x;
+    out.y = xy.y;
+    out.z = dz;
+}
+
+__forceinline void combineLook(Vec& out, const Vec& point, const Vec& origin, float& dz)
+{
+    Vec d;
+    d.x = point.x + origin.x;
+    d.y = point.y + origin.y;
+    dz = point.z + origin.z;
+    out.x = d.x;
+    out.y = d.y;
+    memcpy(&out.z, &dz, sizeof(float));
+}
+
+// The blend uses v.x, v.y and the separately stored height difference.
+__forceinline Vec scaledDelta(const Vec& v, float dz, float w)
+{
+    return Vec(v.x * w, v.y * w, dz * w);
+}
+
+// The weighted look calculation evaluates X first.
+inline void subtractX(Vec& delta, const Vec& point, const Vec& from)
+{
+    delta.x = point.x - from.x;
+}
+
+Vec sub_004015A0(const Vec&, float);
+float sub_004029D0(const float&, const float&);
+float sub_004029F0(const float&, const float&);
+Vec& sub_00402A70(Vec& result, float scale, const Vec& input);
+int sub_00437550(float);
+const char* sub_00491F50(const char*);
+bool sub_00491A10(const char*, int, bool*);
+void sub_00491910(const char*, const char*);
+float sub_004C10F0();
+const Vec& sub_004FA580(Vec&, const Vec&);
+float sub_005709D0();
+float sub_005709E0();
+
+struct Class_005E1BB0
+{
+    unsigned m_Field00;
+    void sub_00668440(const char*);
+    explicit Class_005E1BB0(const char* name) { sub_00668440(name); }
+    ~Class_005E1BB0();
+};
+
+struct Aim
+{
+    bool sub_0040B090(const Vec&, const Vec&);
+};
+
+struct Weapon
+{
+    const Vec& sub_00401B20() const;
+    bool sub_004021B0() const;
+};
+
+struct State
+{
+    void sub_004ABEC0();
+    bool sub_00509E10();
+    bool sub_00509EB0();
+    void sub_00509EF0();
+    void sub_0050D070();
+    void sub_0050D0D0();
+    bool sub_0058BEB0();
+    int sub_00673C00();
+};
+
+struct Actor
+{
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+    virtual void vfunc_02();
+    virtual void vfunc_03();
+    virtual void vfunc_04();
+    virtual void vfunc_05();
+    virtual void vfunc_06();
+    virtual void vfunc_07();
+    virtual void vfunc_08();
+    virtual void vfunc_09();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16();
+    virtual void vfunc_17();
+    virtual bool vfunc_18();
+    char m_pad04[0x10-4];
+    unsigned m_Handle;
+    char m_pad14[0x54-0x14];
+    Vec m_Forward;
+    char m_pad60[4];
+    Vec m_Position;
+    char m_pad70[0xac-0x70];
+    int m_FieldAC;
+    int m_FieldB0;
+    char m_padB4[0xe8-0xb4];
+    unsigned m_FieldE8;
+    char m_padEC[0x18b-0xec];
+    bool m_Field18B;
+    char m_pad18C[0x1a8-0x18c];
+    unsigned m_Field1A8;
+    Weapon* m_Weapon;
+    char m_pad1B0[0x250-0x1b0];
+    unsigned m_Field250;
+    char m_pad254[0x2ac-0x254];
+    State m_State;
+    char m_pad2AD[0x3c4-0x2ad];
+    unsigned m_LastAttack;
+
+    bool sub_00571620();
+    Aim* sub_00571640();
+    int sub_00572250();
+    bool sub_00572270();
+    bool sub_005722B0();
+    bool sub_00572690();
+    bool sub_005729B0();
+    bool sub_00572A70();
+    bool sub_00572E30();
+    const Vec& sub_00572E60();
+    bool sub_00573140();
+    Actor* sub_005755D0();
+    unsigned attackTime() const { return m_LastAttack; }
+    bool sub_00575C00();
+    void sub_00576FC0(const Class_005E1BB0&, int, int);
+};
+
+Actor* sub_00443A00(unsigned);
+
+struct Handle
+{
+    unsigned value;
+    void sub_004BF5B0(Actor*);
+};
+
+struct Location
+{
+    unsigned m_Handle;
+    Vec m_Position;
+    bool (*m_Callback)(Vec&, unsigned);
+    void sub_004015D0();
+    void sub_004D14A0(unsigned);
+    Location(unsigned id) : m_Handle(id), m_Callback(0) { sub_004015D0(); }
+    Location() {}
+};
+
+struct LookCommand
+{
+    bool m_Field00;
+    int m_Type;
+    Location m_Location;
+    Handle m_Target;
+    float m_Field20;
+};
+
+LookCommand sub_005712C0(const Vec&, float);
+LookCommand sub_00571310(const Location&, float);
+LookCommand sub_00571330(Actor*, const Vec&, float);
+
+struct Control
+{
+    char m_pad00[0x50];
+    Vec m_Direction, m_Origin;
+    void sub_00570A40(const Vec&);
+    void sub_00570A60(const Vec&);
+};
+
+struct Commands
+{
+    bool sub_0051EAA0(int, const Vec&);
+    bool sub_0051EB00(int, bool);
+    bool sub_0051EB30(int, const LookCommand&);
+    bool sub_0051EB60(int, int, bool);
+    Control* sub_0051EBA0();
+};
+
+struct Option
+{
+    Option() {}
+    unsigned char m_Type;
+    float m_Scale;
+};
+
+Option sub_005709A0(unsigned char, float);
+
+struct Settings
+{
+    Option m_Option;
+    float m_Range;
+    char m_pad0C[0x15-0x0c];
+    bool m_Field15;
+    char m_pad16;
+    bool m_Field17;
+    char m_pad18[0x2b-0x18];
+    bool m_Field2B;
+    void sub_004FA510();
+    Settings() { sub_004FA510(); }
+};
+
+struct Mode
+{
+    char m_pad00[0x38];
+    bool m_Field38;
+};
+
+struct Context
+{
+    Actor* m_Actor;
+    Commands* m_Commands;
+    Vec m_Position, m_Origin, m_Forward;
+    char m_pad2C[0x38-0x2c];
+    Vec m_Field38;
+    char m_pad44;
+    bool m_Field45;
+    char m_pad46[0x58-0x46];
+    Vec m_TargetPosition, m_Field64, m_Field70;
+    char m_pad7C[0x88-0x7c];
+    Vec m_Direction;
+    int m_Field94;
+    unsigned m_Timestamp;
+    float m_Distance;
+    float m_FieldA0;
+    char m_padA4[4];
+    Actor* m_Obstruction;
+    float m_Alignment, m_Threshold;
+    bool m_FieldB4;
+    char m_padB5[3];
+    Vec m_Aim, m_Look;
+    Actor* m_Target;
+    Mode* m_Mode;
+    int m_FieldD8;
+    int m_FieldDC;
+    float m_Min, m_Max;
+    char m_padE8[4];
+    float m_FieldEC;
+    char m_padF0[8];
+    bool m_FieldF8;
+    char m_padF9;
+    bool m_FieldFA, m_FieldFB, m_FieldFC;
+    char m_padFD;
+    bool m_FieldFE, m_FieldFF;
+    char m_pad100[0x28];
+    Vec m_Field128;
+};
+
+struct ActorList
+{
+    char m_pad00[0x30];
+    Actor** m_Actors;
+    char m_pad34[4];
+    short m_Count;
+};
+
+struct World
+{
+    char m_pad00[0x40];
+    ActorList* m_List;
+};
+
+struct Clock
+{
+    char m_pad00[0x2c];
+    unsigned m_Time;
+};
+
+struct Manager
+{
+    bool sub_0051D830(Actor*, float, float, const Vec&, Vec&);
+};
+
+struct Resource
+{
+    bool sub_0044CBF0();
+};
+
+void sub_0044F8E0(Resource*);
+
+extern int DAT_007C8B7C;
+extern float DAT_007C8B9C;
+extern float DAT_007C8BC0;
+extern bool DAT_007C8BE4;
+extern Vec DAT_007C8BEC;
+extern int DAT_007CF5B0;
+extern int DAT_007CF5B8;
+extern Clock* DAT_0080AC04;
+extern World* DAT_00822AF8;
+extern Vec DAT_008236BC;
+extern bool DAT_00823708;
+extern bool DAT_00823709;
+extern Manager* DAT_00823A20;
+extern Actor* DAT_00825A78;
+extern const char DAT_0073EDE0[]; // gAINoFiring
+extern const char DAT_0073EDF8[]; // PROXIMITYWEAPONATTACK
+extern const float DAT_0073EA6C;
+extern const float DAT_00764008;
+
+// Each component of the side vector is a difference of two products.
+__forceinline float crossComponent(float a, float b, float c, float d)
+{
+    float left = a * b;
+    float right = c * d;
+    return left - right;
+}
+
+struct Pair
+{
+    unsigned a, b;
+};
+
+struct Class_00503B20
+{
+    char m_pad00[0x4c];
+    float m_Field4C;
+    char m_pad50[0x84-0x50];
+    unsigned m_ActorHandle;
+    char m_pad88[0x9c-0x88];
+    Resource* m_Resource;
+    bool m_FieldA0;
+    char m_padA1[0xd0-0xa1];
+    Pair m_FieldD0;
+    char m_padD8[4];
+    Vec m_FieldDC, m_FieldE8;
+    int m_FieldF4, m_FieldF8;
+    char m_padFC[0x120-0xfc];
+    State m_State;
+    char m_pad121[0x144-0x121];
+    Vec m_Direction;
+    char m_pad150[0x1f0-0x150];
+    Vec m_Field1F0;
+    char m_pad1FC[0x220-0x1fc];
+    unsigned m_Field220;
+    unsigned m_TargetHandle;
+    char m_pad228[0x254-0x228];
+    Handle m_AttackTarget;
+    int m_Field258;
+    char m_pad25C[0x26c-0x25c];
+    int m_Command;
+    char m_pad270[8];
+    unsigned m_LastFired;
+    Vec m_LastPosition;
+    char m_pad288[0x294-0x288];
+    float m_Threshold;
+    char m_pad298[8];
+    float m_Range;
+    char m_pad2A4[8];
+    State m_State2AC;
+    char m_pad2AD[0x31c-0x2ad];
+    unsigned m_OtherHandle;
+    float m_Height;
+    Vec m_Field324;
+    char m_pad330[4];
+    Pair m_Field334;
+    char m_pad33C[0x34c-0x33c];
+    float m_Field34C;
+    unsigned m_NextAttack;
+    char m_pad354[0x548-0x354];
+    bool m_Field548, m_Field549;
+    char m_pad54A[2];
+    bool m_Field54C;
+    char m_pad54D;
+    bool m_Field54E;
+    char m_pad54F[2];
+    bool m_Field551;
+    char m_pad552[2];
+    bool m_Field554;
+    char m_pad555[5];
+    bool m_Field55A, m_Field55B;
+    char m_pad55C;
+    bool m_Field55D;
+    char m_pad55E;
+    bool m_Field55F, m_Fire;
+    char m_pad561;
+    bool m_Field562, m_Field563, m_Field564;
+    char m_pad565;
+    bool m_Field566;
+    char m_pad567;
+    bool m_Field568;
+
+    void sub_004F9E00(int, int);
+    void sub_004F9E70(Context&);
+    bool sub_004F9EC0(Context&);
+    bool sub_004FC040(Context&);
+    Vec sub_004FD660(Context&);
+    bool sub_004FD760(Context&, bool);
+    bool sub_004FF860(Context&, unsigned);
+    bool sub_004FF8A0(Context&, unsigned);
+    void sub_00500190(Context&, unsigned, bool);
+    void sub_00500390(Context&, float, bool, const Vec&, Vec&);
+    void sub_00501A30(const Vec&, const Settings&);
+    void sub_00502A90(Context&, unsigned, Vec);
+
+    void sub_00503B20(Context& c, unsigned now, float dt);
+
+    __forceinline void blendWeaponLook(Vec& sum, Vec& dest, Weapon* weapon, float weight, Context& c)
+    {
+        Vec previous = Vec(readVec(weapon->sub_00401B20()));
+        c.m_Look = sub_00402A70(dest, 1.0f - weight, previous).sub_004018E0(
+            sum, sub_00402A70(Vec().output(), weight, c.m_Look));
+    }
+
+    __forceinline void faceAwayFromTarget(Context& c, Vec& cross)
+    {
+        const Vec& d = c.m_Target->m_Forward;
+        c.m_Commands->sub_0051EAA0(1, cross.reverse(d));
+    }
+
+    // Adjust a private copy of the candidate's position during obstruction checks.
+    __forceinline void checkObstruction(Vec point, Actor* candidate, Context& c,
+                                        const Vec& origin, const Vec& look, const Vec& side,
+                                        const float& margin, float& closest, bool& clear,
+                                        Vec& cross, Vec& lateralOffset, float& lateral, float& limit)
+    {
+        Vec offset = point - origin;
+        bool below = true;
+        if (!(offset.y < 0))
+            below = false;
+        float dist = offset.sub_006605D0();
+        float dot = look.dot(offset);
+        if (dist < 3.0f && dot < -0.9f) {
+            c.m_FieldB4 = true;
+            return;
+        }
+        if (dot < 0 || c.m_Distance + margin < dist ||
+            (c.m_Distance < DAT_00764008 && dist > c.m_Distance))
+            return;
+
+        cross.sub_00401840(look, offset);
+        bool right = true;
+        if (!(cross.y > 0))
+            right = false;
+        lateral = lateralOffset.subtract(offset,
+            sub_00402A70(Vec().output(), look.dot(offset), look)).sub_00402AA0() * dist;
+        limit = 0.5f;
+        lateral = sub_004029D0(limit, lateral);
+        if (right)
+            point.sub_004C3930(lateral, side);
+        else
+            point.sub_004C3930(-lateral, side);
+        if (below) {
+            lateral = -dist * offset.y;
+            const float& verticalLimit = 2.0f;
+            point.y += sub_004029D0(verticalLimit, lateral);
+        }
+
+        offset = point - origin;
+        dist = offset.sub_006605D0();
+        dot = look.dot(offset);
+        if ((!c.m_FieldFB && ((dist < 1.0f && dot > 0.5f) || dot >= m_Threshold)) ||
+            (c.m_FieldFB && dist < 1.0f && dot > 0.5f)) {
+            if (dist < closest) {
+                c.m_Obstruction = candidate;
+                c.m_Alignment = dot;
+                c.m_Threshold = m_Threshold;
+                closest = dist;
+            }
+            if (dist > DAT_00764008 || !candidate->sub_00572690() ||
+                candidate->sub_00572250() < DAT_007CF5B8 || c.m_FieldF8)
+                clear = false;
+        }
+    }
+
+    __forceinline void reset()
+    {
+        if (!m_Field54E) {
+            m_Field549 = false;
+            m_Field551 = false;
+            m_Field54C = false;
+            m_FieldF4 = 0;
+            m_FieldF8 = 0;
+            if (m_Resource->sub_0044CBF0())
+                sub_0044F8E0(m_Resource);
+            m_FieldDC.clear();
+            m_FieldE8.clear();
+            m_Field548 = false;
+            m_FieldA0 = false;
+            m_FieldE8 = Vec(-1000.0f, -1000.0f, -1000.0f);
+            m_Field54E = false;
+            m_State2AC.sub_00509EF0();
+        }
+    }
+};
+
+void Class_00503B20::sub_00503B20(Context& c, unsigned now, float dt)
+{
+    // The path and weapon calculations finish before the obstruction scan.
+    // The scan reuses both vectors for the cross product and the lateral offset.
+    struct Scan {
+        Vec side, scratch;
+        float margin;
+        float limit;
+    } scan;
+
+    struct Action {
+        Actor* actor;
+        int mode;
+    } action;
+    action.mode = 2;
+    action.actor = c.m_Actor;
+    Actor* target = sub_00443A00(m_TargetHandle);
+    Actor* other = sub_00443A00(m_OtherHandle);
+
+    if (target && m_Field258 && c.m_Field94 > 0) {
+        m_Field258 = 0;
+        sub_004F9E00(1, int(sub_004C10F0() * DAT_007C8BC0));
+    }
+
+    if (other && !m_Field568)
+        m_Field568 = DAT_00823A20->sub_0051D830(action.actor, c.m_Min, c.m_Max, other->m_Position, m_Field324);
+
+    if ((target && !target->sub_005722B0()) || other) {
+        m_State.sub_004ABEC0();
+        Vec direction = m_Direction;
+
+        // Predict close approaches before issuing a proximity attack.
+        if (target && target->m_FieldAC > 0 && c.m_Target && !c.m_FieldFB &&
+            c.m_Field94 >= 0 && action.actor->sub_00572250() >= DAT_007CF5B0 &&
+            !action.actor->sub_005729B0() && !action.actor->sub_00572E30() &&
+            !m_State2AC.sub_00509EB0() && !target->sub_005755D0() &&
+            now > target->attackTime() + 1500 &&
+            c.m_Forward.dot(c.m_Direction) >= 0 && now > m_NextAttack && c.m_FieldA0 < 1.5f) {
+            const Vec& velocity = target->sub_00572E60();
+            Vec predicted;
+            target->m_Position.sub_004018E0(predicted, sub_004015A0(velocity, 0.3f));
+            float rangeSquared = predicted.sub_0044E9A0(c.m_Position);
+            if (rangeSquared < 25.0f) {
+                bool close = target->sub_00573140();
+                bool active = target->sub_00575C00();
+                bool busy = target->sub_00572A70();
+                Vec forward;
+                if (velocity.sub_00401880() < 0.01f)
+                    forward = target->m_Forward;
+                else {
+                    forward = velocity;
+                    forward.sub_00660640();
+                }
+                action.actor->sub_00571640();
+                bool attack;
+                {
+                    Vec pos = Vec(predicted.x, predicted.y, predicted.z);
+                    float sy, sz;
+                    sz = forward.z * 0.85f;
+                    sy = forward.y * 0.85f;
+                    scan.side.x = forward.x * 0.85f;
+                    Vec ahead(scan.side.x + pos.x, sy + pos.y, sz + pos.z);
+                    attack = ahead.sub_0044E9A0(c.m_Position) < 1.3f * 1.3f && close;
+                }
+                if (!attack) {
+                    const Vec& attackDirection = c.m_Direction;
+                    static float cosine = (float)cos(1.04719758f);
+                    attack = c.m_Distance < 1.0f && attackDirection.dot(c.m_Forward) > cosine &&
+                             (active || !busy);
+                }
+                if (attack) {
+                    Handle* const dest = &m_AttackTarget;
+                    dest->sub_004BF5B0(target);
+                    target->m_LastAttack = now;
+                    action.actor->sub_00576FC0(Class_005E1BB0(DAT_0073EDF8), DAT_007CF5B0, 0);
+                    m_NextAttack = sub_00437550(
+                        now + int((float)(sub_004C10F0() * 1500.0f) + 500.0f) +
+                        (1.01f - m_Field4C) * DAT_007C8B9C);
+                    c.m_FieldFF = true;
+                    m_Field563 = false;
+                } else if (close && rangeSquared < 9.0f && c.m_Direction.alignment(forward) < 0 &&
+                           sub_004FF8A0(c, now)) {
+                    Vec travel = predicted - target->m_Position;
+                    float fraction;
+                    {
+                        Vec delta = c.m_Position.sub_004012A0(target->m_Position);
+                        // Project onto the path. In this expression the x and z terms are summed first.
+                        fraction = (travel.y * delta.y + (travel.z * delta.z + delta.x * travel.x))
+                                 / travel.sub_00401880();
+                    }
+                    // The clamp takes both arguments by reference. Preserve separate float temporaries.
+                    const float& cap = 1.0f;
+                    Vec& projection = scan.scratch;
+                    Vec point;
+                    point = target->m_Position.sub_004018E0(projection,
+                        sub_00402A70(Vec().output(), sub_004029F0(cap, +fraction), travel));
+                    pathDifference(direction, point, c.m_Position, projection.z);
+                    direction.sub_006605D0();
+                }
+            }
+        }
+
+        if ((target == DAT_00825A78 && !m_Field562) || m_Field562)
+            sub_004F9E70(c);
+
+        if ((!m_Field55B && !action.actor->m_State.sub_0058BEB0()) || (!target && !other)) {
+            m_Fire = DAT_007C8BE4 && m_Field55F && c.m_FieldDC > 0 && c.m_FieldFA &&
+                     c.m_FieldFC && !action.actor->sub_00572E30() &&
+                     (action.actor->sub_00572270() || action.actor->sub_005729B0() || m_State2AC.sub_00673C00() == 4) &&
+                     m_State2AC.sub_00509E10();
+            if (m_Fire && c.m_Mode && !c.m_Mode->m_Field38)
+                m_Fire = m_Field55D = !m_Field55D;
+            m_Fire = sub_004FD760(c, m_Fire);
+        } else {
+            c.m_Commands->sub_0051EAA0(1, c.m_Direction);
+            c.m_FieldFE = true;
+            m_Fire = false;
+        }
+
+        if (m_Field554 && c.m_Field94 < -DAT_007C8B7C && !c.m_FieldFE && !m_State2AC.sub_00673C00()) {
+            c.m_Commands->sub_0051EAA0(1, m_Field1F0);
+            if (target) {
+                Location loc;
+                loc.sub_004D14A0(target->m_Handle);
+                c.m_Commands->sub_0051EB30(1, sub_00571310(loc, sub_005709E0()));
+            } else
+                c.m_Commands->sub_0051EB30(1, sub_005712C0(m_Field1F0, sub_005709D0()));
+            c.m_FieldFE = true;
+        } else if ((c.m_Max * 1.25f > c.m_Distance || c.m_Field94 > -DAT_007C8B7C) && !c.m_FieldFE) {
+            Vec point = sub_004FD660(c);
+            {
+                Vec offset;
+                sub_00500390(c, dt, m_Fire, point, offset);
+                pathDifference(c.m_Aim, point + offset, c.m_Origin, scan.side.z);
+            }
+            pathDifference(c.m_Look, point, c.m_Origin, scan.side.z);
+            float weight = (c.m_Look.x * c.m_Direction.x + c.m_Direction.dotYZ(c.m_Look));
+            if (weight < DAT_00764008 && !c.m_FieldFB) {
+                if (!(0 < weight))
+                    weight = 0;
+                Vec delta;
+                subtractX(delta, point, c.m_Field38);
+                delta.y = point.y - c.m_Field38.y;
+                scan.side.z = point.z - c.m_Field38.z;
+                float& height = scan.side.z;
+
+                combineLook(c.m_Look, c.m_Look * weight,
+                            scaledDelta(delta, height, (1.0f - weight)), scan.side.z);
+                Weapon* weapon = c.m_Actor->m_Weapon;
+                if (weapon && weapon->sub_004021B0()) {
+                    c.m_Look.sub_006605D0();
+                    weight = sub_004029D0(0.4f, dt * 5.0f);
+                    blendWeaponLook(scan.side, scan.scratch, weapon, weight, c);
+                }
+            }
+            c.m_Aim.sub_006605D0();
+            c.m_Look.sub_006605D0();
+            c.m_Commands->sub_0051EAA0(1, c.m_Look);
+            c.m_Commands->sub_0051EBA0()->sub_00570A40(c.m_Aim);
+            c.m_Commands->sub_0051EBA0()->sub_00570A60(c.m_Origin);
+            if (target) {
+                Location loc(target->m_Handle);
+                c.m_Commands->sub_0051EB30(1, sub_00571310(loc, sub_005709E0()));
+            } else {
+                Vec height(0, m_Height, 0);
+                c.m_Commands->sub_0051EB30(1, sub_00571330(other, height, sub_005709E0()));
+            }
+            c.m_FieldFE = true;
+        }
+
+        // Keep the nearest obstruction and test whether firing is still allowed.
+        c.m_Obstruction = 0;
+        c.m_Alignment = 0;
+        c.m_FieldB4 = false;
+        float lateral;
+        bool clear = true;
+        ActorList* list = DAT_00822AF8->m_List;
+        int count = list->m_Count;
+        if (!sub_00443A00(m_ActorHandle)->sub_005729B0()) {
+            const Vec& look = c.m_Look;
+            Vec side(crossComponent(look.y, DAT_007C8BEC.z, look.z, DAT_007C8BEC.y),
+                     crossComponent(look.z, DAT_007C8BEC.x, look.x, DAT_007C8BEC.z),
+                     crossComponent(look.x, DAT_007C8BEC.y, look.y, DAT_007C8BEC.x));
+            Vec origin = Vec(c.m_Origin);
+            origin.y = c.m_Position.y;
+            float closest = 3.402823466e+38f;
+            scan.margin = 5.0f;
+            if (c.m_Field45)
+                scan.margin = 2.0f;
+
+            for (int i = 0; i < count; ++i) {
+                Actor* candidate = list->m_Actors[(short)i];
+                if (candidate == target || candidate == action.actor || action.actor->m_FieldB0 != candidate->m_FieldB0 ||
+                    candidate->vfunc_18() || !candidate->m_FieldAC)
+                    continue;
+                if (target && sub_00443A00(candidate->m_FieldE8) &&
+                    sub_00443A00(sub_00443A00(candidate->m_FieldE8)->m_Field250) != target)
+                    continue;
+
+                checkObstruction(candidate->m_Position, candidate, c, origin, look, side,
+                                 scan.margin, closest, clear, scan.side, scan.scratch, lateral, scan.limit);
+            }
+        }
+
+        if (m_Field563 && m_Field564 && c.m_Field94 > 0 &&
+            (c.m_Aim.x * c.m_Field70.x + c.m_Aim.dotYZ(c.m_Field70)) < 0.5f)
+            m_Field564 = false;
+
+        bool moved = false;
+        if (target && ((target->m_Position - m_LastPosition).distanceSquared() > 6.25f || c.m_Field94 < -8000))
+            moved = true;
+
+        if (c.m_FieldFB && c.m_FieldD8 != 5) {
+            if (c.m_Distance < 4.0f)
+                action.mode = 0;
+            if (m_Range > c.m_Max)
+                m_Fire = false;
+        }
+
+        if (((!c.m_FieldF8 && c.m_Field94 > -DAT_007C8B7C) ||
+            (c.m_FieldF8 && c.m_Field94 > 0 && now - c.m_Timestamp < 200)) && c.m_FieldFC) {
+            if (!c.m_FieldFB) {
+                bool allowed = true;
+                if (m_Fire && c.m_Target && !(action.actor->m_Field1A8 & 0x60))
+                    allowed = sub_004FC040(c);
+                if (m_Fire)
+                    m_Fire = allowed && (c.m_Field94 > 200 || other || !moved);
+
+                if (!action.actor->sub_005729B0()) {
+                    if (action.mode == 2) {
+                        if (!m_State.sub_00673C00())
+                            action.mode = !sub_004F9EC0(c);
+                        else
+                            action.mode = 0;
+                    }
+                    if (action.mode == 1)
+                        m_Fire = false;
+                }
+
+                if (c.m_FieldB4 && absFloat(c.m_Look.y) < 0.3f && !m_Field55A) {
+                    Actor* owner = sub_00443A00(m_ActorHandle);
+                    if (owner->sub_005729B0())
+                        m_Field220 = 0;
+                    else {
+                        m_Field55A = false;
+                        if (owner->sub_00572690() || !(float(DAT_0080AC04->m_Time - m_Field220) < 4000.0f))
+                            m_Field220 = DAT_0080AC04->m_Time + 2000;
+                    }
+                }
+
+                if (m_Fire && m_Field563 && m_Field564 && c.m_Distance > 1.1f)
+                    m_Fire = false;
+            } else {
+                Vec temp;
+                const Vec& horizontal = sub_004FA580(temp, c.m_Direction);
+                if (now > m_NextAttack &&
+                    (c.m_Forward.x * horizontal.x + c.m_Forward.y * horizontal.y +
+                     c.m_Forward.z * horizontal.z) >= 0.7f) {
+                    m_Fire = true;
+                    int delay = int(DAT_007C8B9C * 0.5f);
+                    m_NextAttack = now + delay + int(sub_004C10F0() * (1.01f - m_Field4C) * delay);
+                } else
+                    m_Fire = false;
+            }
+            if (action.actor->m_FieldAC < 4) {
+                m_Fire = false;
+                action.mode = 1;
+            }
+            if (m_Fire) {
+                m_Field564 = false;
+                m_LastFired = now;
+                if (target)
+                    m_LastPosition = target->m_Position;
+            }
+
+            if (c.m_Obstruction && (!clear || action.actor->sub_00572690()))
+                m_Fire = false;
+
+            // Register the global firing switch once, preserving its current setting.
+            if (!DAT_00823709) {
+                DAT_00823709 = true;
+                const char* saved = sub_00491F50(DAT_0073EDE0);
+                sub_00491A10(DAT_0073EDE0, 4, &DAT_00823708);
+                if (saved && *saved)
+                    sub_00491910(DAT_0073EDE0, saved);
+            }
+
+            if (c.m_FieldFB) {
+                c.m_Commands->sub_0051EB60(1, m_Command, false);
+                sub_00500190(c, now, m_Fire && !DAT_00823708);
+                action.actor->m_Field18B = false;
+            } else {
+                c.m_Commands->sub_0051EB60(1, m_Command, m_Fire && !DAT_00823708);
+                bool flag = c.m_Obstruction || c.m_FieldD8 == 9 ||
+                            c.m_FieldD8 == 15 || action.actor->m_FieldB0 == 2;
+                action.actor->m_Field18B = flag;
+            }
+
+            if (m_Field34C > 0)
+                sub_00502A90(c, now, direction);
+
+            if (!m_Field54E && !c.m_FieldFF) {
+                bool hold = m_Field566 || (c.m_Field45 && m_Range + 1.2f < c.m_Distance);
+                if (hold)
+                    hold = c.m_Distance < m_Range;
+                else
+                    hold = c.m_FieldFC || (c.m_Distance >= c.m_Min && c.m_Distance < m_Range);
+                if (hold) {
+                    m_Field566 = false;
+                    if (sub_004FF860(c, now)) {
+                        reset();
+                        if (sub_004FF8A0(c, now)) {
+                            if (c.m_Obstruction)
+                                m_State.sub_0050D070();
+                            if (direction.sub_00401880() > 0.00001f) {
+                                c.m_Field128 = direction;
+                                m_FieldD0 = m_Field334;
+                            }
+                        }
+                    }
+                } else if (c.m_Distance < c.m_Min) {
+                    Vec look = c.m_Position.sub_004012A0(c.m_TargetPosition);
+                    look.y = 0;
+                    look.sub_006605D0();
+                    if (sub_004FF8A0(c, now))
+                        c.m_Field128 = look;
+                } else if (sub_004FF8A0(c, now)) {
+                    Settings settings;
+                    settings.m_Option = sub_005709A0(2, 1.0f);
+                    settings.m_Range = sub_004029D0(
+                        sub_004029D0(DAT_0073EA6C, c.m_FieldEC), m_Range);
+                    settings.m_Field17 = false;
+                    settings.m_Field2B = m_Field562;
+                    settings.m_Field15 = true;
+                    sub_00501A30(c.m_Field64, settings);
+                    m_Field566 = true;
+                    if (c.m_Obstruction)
+                        m_State.sub_0050D070();
+                    if (direction.sub_00401880() > 0.00001f) {
+                        c.m_Field128 = direction;
+                        m_FieldD0 = m_Field334;
+                    }
+                }
+                c.m_FieldFF = true;
+            }
+        } else {
+            m_Fire = false;
+            c.m_Commands->sub_0051EB60(1, m_Command, false);
+            m_Field55D = false;
+            if (action.mode == 2 && (c.m_Field94 < -10000 || other || c.m_FieldFB))
+                action.mode = 1;
+            else {
+                if (action.mode == 2) {
+                    if (!m_State.sub_00673C00())
+                        action.mode = !sub_004F9EC0(c);
+                    else
+                        action.mode = 0;
+                }
+                if (c.m_FieldFC && action.mode == 0) {
+                    Control* control = c.m_Commands->sub_0051EBA0();
+                    const Vec& forward = control->m_Direction;
+                    const Vec& origin = control->m_Origin;
+                    if (action.actor->sub_00571620()) {
+                        Aim* aim = action.actor->sub_00571640();
+                        if (aim->sub_0040B090(forward, origin) ||
+                            aim->sub_0040B090(scan.scratch.reverse(forward), origin))
+                            action.mode = 0;
+                        else
+                            action.mode = 1;
+                    }
+                }
+            }
+            if (m_Field34C > 0)
+                sub_00502A90(c, now, DAT_008236BC);
+            else {
+                bool update = sub_004FF8A0(c, now);
+                if ((c.m_Distance < c.m_Min || (m_Range - 1.0f > c.m_Distance && m_Range > c.m_Max))
+                    && c.m_Field94 > -300) {
+                    if (update) {
+                        reset();
+                        Vec look = c.m_Position - c.m_TargetPosition;
+                        look.y = 0;
+                        look.sub_006605D0();
+                        c.m_Field128 = look;
+                        c.m_FieldFF = true;
+                    }
+                } else {
+                    if (c.m_Distance > m_Range || c.m_Field94 < -300) {
+                        if (update) {
+                            Settings settings;
+                            settings.m_Option = sub_005709A0(2, 1.0f);
+                            settings.m_Range = 0;
+                            settings.m_Field17 = false;
+                            settings.m_Field2B = m_Field562;
+                            settings.m_Field15 = true;
+                            if (c.m_FieldFB && c.m_Field94 > 0 && c.m_Distance > 4.0f)
+                                action.mode = 1;
+                            sub_00501A30(c.m_Field64, settings);
+                            m_Field566 = true;
+                        }
+                    } else if (c.m_Field94 > -300 && sub_004FF860(c, now))
+                        reset();
+
+                    if (update) {
+                        if (c.m_Obstruction)
+                            m_State.sub_0050D070();
+                        if (direction.lengthSquared() > 0.00001f) {
+                            c.m_Field128 = direction;
+                            m_FieldD0 = m_Field334;
+                        }
+                    }
+                    c.m_FieldFF = true;
+                }
+            }
+        }
+    } else {
+        c.m_Commands->sub_0051EB60(1, 11, false);
+        action.mode = 1;
+        m_State.sub_0050D0D0();
+        m_State.sub_004ABEC0();
+        if (action.actor->sub_005729B0()) {
+            faceAwayFromTarget(c, scan.side);
+        }
+    }
+
+    if (action.mode != 2)
+        c.m_Commands->sub_0051EB00(1, action.mode == 0);
 }
 
 // ============================================================================

@@ -5,8 +5,15 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-19T12:04:17Z</updated>
+  <updated>2026-12-19T17:04:24Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_00503B20 (PC, 7826 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00503B20"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00503B20</id>
+    <updated>2026-12-19T17:04:24Z</updated>
+    <summary>Updates a character's aim and firing commands, checking nearby characters and possible close-range attacks. 0x00503B20 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_005AE240 (PC, 251 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005AE240"/>
@@ -349,12 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00479B90</id>
     <updated>2026-12-19T12:03:36Z</updated>
     <summary>Every tenth tick while enabled, rebuilds bounds from transformed part boxes and copies the sphere radius when under a limit. 0x00479B90 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>WaterDataDockLoader::vfunc_06 (PC, 329 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0055B8A0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0055B8A0</id>
-    <updated>2026-12-19T12:03:35Z</updated>
-    <summary>Reads a water dock's name, flag and XZ point list from the load stream into a new dock object and stores it in the output pointer. 0x0055B8A0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
