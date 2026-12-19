@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (16076 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (16080 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 16,076 of 16,952 functions matched (94.83%). NOT COMPLETE YET.
-// The 876 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 16,080 of 16,952 functions matched (94.86%). NOT COMPLETE YET.
+// The 872 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -168396,6 +168396,117 @@ int sub_004ADAA0(T*t,int key){
 }
 
 // ============================================================================
+// [VERIFIED] sub_004ADAE0 (0x004ADAE0, 106 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Looks up an object by its handle and passes the argument to each non-null child.
+// ============================================================================
+// bin: pc
+// va: 0x004ADAE0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// what: Looks up an object by its handle and passes the argument to each non-null child.
+// how: US PC retail code takes a 16-bit count from the pointer difference, uses
+// the low byte of the loop index for the child lookup, and calls slot 0x28.
+
+class ChildEntry
+{
+public:
+    virtual void Virtual00();
+    virtual void Virtual04();
+    virtual void Virtual08();
+    virtual void Virtual0C();
+    virtual void Virtual10();
+    virtual void Virtual14();
+    virtual void Virtual18();
+    virtual void Virtual1C();
+    virtual void Virtual20();
+    virtual void Virtual24();
+    virtual void Virtual28(int arg);
+};
+
+struct ChildArray
+{
+    ChildEntry** m_begin;
+    ChildEntry** m_end;
+
+    // Keep the single read of the end pointer at +0x20. Qualifying this read
+    // also preserves VC7.1's register choices for the later child lookup.
+    static ChildEntry** ReadEnd(ChildEntry** const volatile& end)
+    {
+        return end;
+    }
+
+    unsigned short Count() const
+    {
+        return (unsigned short)(ReadEnd(m_end) - m_begin);
+    }
+
+    ChildEntry* operator[](unsigned char index) const
+    {
+        return m_begin[index];
+    }
+};
+
+struct ChildList
+{
+    char unknown_00[0x24];
+    ChildArray m_array;
+};
+
+struct OwnerData
+{
+    char unknown_00[0x48];
+    ChildList* m_children;
+
+    ChildEntry* GetChild(unsigned char index) const
+    {
+        return m_children->m_array[index];
+    }
+};
+
+struct OwnerObject
+{
+    char unknown_00[0x98];
+    OwnerData* m_data;
+};
+
+OwnerObject* sub_004625D0(int handle);
+
+class HandleForwarder
+{
+public:
+    int unknown_00;
+    int m_handle;
+
+    void sub_004ADAE0(int arg);
+};
+
+void HandleForwarder::sub_004ADAE0(int arg)
+{
+    if (m_handle == 0)
+    {
+        return;
+    }
+
+    OwnerObject* owner = sub_004625D0(m_handle);
+    if (owner == 0)
+    {
+        return;
+    }
+
+    const ChildArray& array = owner->m_data->m_children->m_array;
+    int count = array.Count();
+
+    for (int i = 0; i < count; ++i)
+    {
+        OwnerData* data = owner->m_data;
+        if (data->GetChild((unsigned char)i) != 0)
+        {
+            data->GetChild((unsigned char)i)->Virtual28(arg);
+        }
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_004ADC40 (0x004ADC40, 232 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Clears a flag, refreshes the active object and copies its updated values.
@@ -193984,6 +194095,96 @@ extern "C" void __stdcall sub_004C6400(int a1,bool a2,bool a3,Other_004C6400* o,
   o->sub_004C5F40(a1,y,x,0);
  }else if(a2) o->sub_004C5E50(a1,a5,a9,0);
  else o->sub_004C5D90(a1,a5,a6,a7,a8,0);
+}
+
+// ============================================================================
+// [VERIFIED] sub_004C64A0 (0x004C64A0, 300 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Blends two curve samples or uses a negative gain, then adjusts and scales the response.
+// ============================================================================
+// bin: pc
+// va: 0x004C64A0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// what: Blends two curve samples or uses a negative gain, then adjusts and scales the response.
+// how: US PC loads the 0x34 curve first, weights it by one minus the blend and spills that product before the second call.
+
+#include <string.h>
+
+class CurveSampler
+{
+public:
+    float sub_004C5D90(float t, float p0, float p1, float p2, float p3, bool flag);
+};
+
+inline float AbsBits(float value)
+{
+    unsigned int bits;
+    memcpy(&bits, &value, sizeof(bits));
+    bits &= 0x7fffffffu;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+class ResponseShaper
+{
+public:
+    float sub_004C64A0(float input, float blend, bool skipCurves, float factor,
+                       bool addBias, CurveSampler* sampler);
+
+private:
+    unsigned char m_unknown00[0x24];
+    float m_curveA[4];
+    float m_curveB[3];
+    float m_negativeGain;
+    float m_biasGain;
+    float m_factorGain;
+};
+
+float ResponseShaper::sub_004C64A0(float input, volatile float blend, bool skipCurves,
+                                   float factor, bool addBias, CurveSampler* sampler)
+{
+    if (!(blend >= -1.0f && blend <= 1.0f))
+    {
+        float original = blend;
+        blend = 1.0f;
+        if (!(original > 1.0f))
+        {
+            blend = -1.0f;
+        }
+    }
+
+    float result = 0.0f;
+    float magnitude = AbsBits(input);
+
+    if (blend < 0.0f)
+    {
+        result = blend * m_negativeGain;
+    }
+    else if (!skipCurves)
+    {
+        // Volatile on blend and kFullWeight keeps VC7.1 from loading curve A before the subtraction.
+        static const volatile float kFullWeight = 1.0f;
+        const float weightedB = sampler->sub_004C5D90(
+            magnitude, 0.0f, m_curveB[0], m_curveB[1], m_curveB[2], false) * (kFullWeight - blend);
+        const float sampleA = sampler->sub_004C5D90(
+            magnitude, m_curveA[0], m_curveA[1], m_curveA[2], m_curveA[3], false);
+        result = weightedB + sampleA * blend;
+    }
+
+    if (addBias)
+    {
+        result += blend * m_biasGain;
+    }
+
+    result = -result;
+
+    float absFactor = AbsBits(factor);
+    float scale = (absFactor < 1.0f) ? absFactor : 1.0f;
+
+    float gain = scale * m_factorGain;
+    gain += 1.0f - scale;
+
+    return result * gain;
 }
 
 // ============================================================================
@@ -581306,6 +581507,135 @@ void sub_00685A00_Obj::sub_00685A00(S_685A00* s) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_00685A80 (0x00685A80, 303 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Removes every copy of an entry, fills each gap from the end and counts the removals.
+// ============================================================================
+// bin: pc
+// va: 0x00685A80
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC code walks backward by 32 bytes per record, copies bit 3 and clears the old tail.
+// what: Removes every copy of an entry, fills each gap from the end and counts the removals.
+extern int DAT_007f3058;
+
+struct SlotRecord
+{
+    void* m_entry;
+    int m_value;
+    int m_unused08;
+    int m_unused0c;
+    int m_unused10;
+    int m_unused14;
+    unsigned int m_flags;
+    int m_extra;
+};
+
+class SlotArray
+{
+public:
+    int m_unused00;
+    int m_unused04;
+    int m_unused08;
+    int m_size;
+    int m_count;
+    void** m_data;
+
+    void* GetAt(int index) const
+    {
+        if (index < m_size)
+            return m_data[index];
+        return 0;
+    }
+
+    int GetLastIndex() const
+    {
+        return m_count - 1;
+    }
+
+    void sub_00689170(int index, void* value);
+    void sub_00689200(int index);
+};
+
+class SlotTable
+{
+public:
+    SlotArray* m_array;
+    SlotRecord* m_records;
+
+    void ClearSlot(int index)
+    {
+        m_array->sub_00689170(index, 0);
+        void*& slot = m_records[index].m_entry;
+        slot = 0;
+
+        // VC7.1 reloads the record base after each store through this reference.
+        SlotRecord*& records = m_records;
+        records[index].m_value = DAT_007f3058;
+        records[index].m_extra = 0;
+        records[index].m_flags = 0;
+    }
+
+    unsigned int& CopyFlag8(int dest, int src)
+    {
+        SlotRecord*& records = m_records;
+        return (m_records[src].m_flags & 8)
+            ? (records[dest].m_flags |= 8)
+            : (records[dest].m_flags &= ~8u);
+    }
+
+    void sub_00685340(int index, void* entry);
+};
+
+class SlotOwner
+{
+public:
+    int m_unused00;
+    int m_unused04;
+    int m_unused08;
+    int m_unused0c;
+    int m_unused10;
+    int m_unused14;
+    int m_unused18;
+    int m_unused1c;
+    int m_removedCount;
+
+    SlotTable* sub_00683EA0(void* entry);
+    void sub_00685A80(void* entry);
+};
+
+void SlotOwner::sub_00685A80(void* entry)
+{
+    if (!entry)
+        return;
+
+    SlotTable* table = sub_00683EA0(entry);
+
+    int index = table->m_array->GetLastIndex();
+    while (index >= 0)
+    {
+        if (table->m_array->GetAt(index) == entry)
+        {
+            int last = table->m_array->GetLastIndex();
+
+            if (index == last)
+            {
+                table->ClearSlot(index);
+            }
+            else
+            {
+                table->sub_00685340(index, table->m_array->GetAt(last));
+                table->CopyFlag8(index, last);
+                table->ClearSlot(last);
+            }
+
+            table->m_array->sub_00689200(last);
+            ++m_removedCount;
+        }
+        --index;
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_00685BB0 (0x00685BB0, 56 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Passes each slot of the given list, or zero for unused slots, to one of the object's methods.
@@ -637341,6 +637671,95 @@ public:
 bool Class_006EBA00::sub_006EBAC0(const Class_006EBA00 &other) const
 {
     return !sub_006EBA00(other);
+}
+
+// ============================================================================
+// [VERIFIED] sub_006EBAE0 (0x006EBAE0, 231 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Appends a string, reusing the current buffer if it is unshared and has enough space.
+// ============================================================================
+// bin: pc
+// va: 0x006EBAE0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// what: Appends a string, reusing the current buffer if it is unshared and has enough space.
+// how: Retail checks the two shorts before the text and otherwise copies both strings into a new buffer.
+
+struct StringHeader
+{
+    unsigned short references;
+    unsigned short capacity;
+};
+
+class StringBuffer
+{
+public:
+    void sub_006EB750();
+};
+
+extern char* DAT_007f6398;
+extern char DAT_0072fc64[];
+
+extern "C" char* __cdecl strcpy(char* dest, const char* src);
+void __cdecl sub_006EB630(char** outBuffer, const char* source, unsigned int length, unsigned int capacity);
+
+class String
+{
+public:
+    String& sub_006EBAE0(const String& other);
+
+private:
+    const char* Chars() const
+    {
+        return m_data == DAT_007f6398 ? DAT_0072fc64 : m_data;
+    }
+
+    char* m_data;
+    unsigned short m_storage;
+    unsigned short m_unknown6;
+    unsigned short m_length;
+};
+
+String& String::sub_006EBAE0(const String& other)
+{
+    unsigned int oldLength = m_length;
+    unsigned int newLength = other.m_length + oldLength;
+
+    if (m_storage == 2)
+    {
+        const StringHeader* header = reinterpret_cast<const StringHeader*>(m_data) - 1;
+        if (header->references <= 1 && header->capacity >= newLength)
+        {
+            strcpy(m_data + oldLength, other.Chars());
+            m_length = static_cast<unsigned short>(newLength);
+            return *this;
+        }
+    }
+
+    char* allocated;
+    sub_006EB630(&allocated, Chars(), oldLength, newLength);
+
+    const char* source = Chars();
+    // Read the output slot once into the saved base pointer before advancing a separate cursor.
+    char* buffer = static_cast<char* volatile&>(allocated);
+    char* dst = buffer;
+    char c;
+    do
+    {
+        c = *source++;
+        *dst++ = c;
+    } while (c);
+
+    strcpy(buffer + m_length, other.Chars());
+
+    if (m_storage == 2)
+    {
+        reinterpret_cast<StringBuffer*>(m_data)->sub_006EB750();
+    }
+
+    m_data = buffer;
+    m_storage = 2;
+    m_length += other.m_length;
+    return *this;
 }
 
 // ============================================================================

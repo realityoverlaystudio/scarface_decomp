@@ -5,8 +5,36 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-19T08:45:13Z</updated>
+  <updated>2026-12-19T10:23:24Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_006EBAE0 (PC, 231 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006EBAE0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006EBAE0</id>
+    <updated>2026-12-19T10:23:24Z</updated>
+    <summary>Appends a string, reusing the current buffer if it is unshared and has enough space. 0x006EBAE0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00685A80 (PC, 303 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00685A80"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00685A80</id>
+    <updated>2026-12-19T10:23:23Z</updated>
+    <summary>Removes every copy of an entry, fills each gap from the end and counts the removals. 0x00685A80 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_004C64A0 (PC, 300 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004C64A0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004C64A0</id>
+    <updated>2026-12-19T10:23:23Z</updated>
+    <summary>Blends two curve samples or uses a negative gain, then adjusts and scales the response. 0x004C64A0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_004ADAE0 (PC, 106 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004ADAE0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004ADAE0</id>
+    <updated>2026-12-19T10:23:23Z</updated>
+    <summary>Looks up an object by its handle and passes the argument to each non-null child. 0x004ADAE0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_006A58B0 (PC, 843 bytes) by dnb4ever</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A58B0"/>
@@ -328,33 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x00405F50</id>
     <updated>2026-12-19T00:14:13Z</updated>
     <summary>Appends ring items whose position dot products with existing entries stay below the threshold, copying vectors and setting a y-threshold flag. 0x00405F50 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006FDA10 (PC, 221 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006FDA10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006FDA10</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Returns a new node linked to the parent and hub lists with an initialized object, or null when the parent's configured entry limit is reached. 0x006FDA10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::BlendFrameController::vfunc_26 (PC, 525 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0066ADF0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0066ADF0</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Adds a timed layer or replaces the layer set, clamps its time, initializes its weight, and passes the time bounds to a virtual method. 0x0066ADF0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005E83F0 (PC, 608 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005E83F0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005E83F0</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Counts downward hits for active actors and updates effects using hit data or a selected actor position qualified by a plane or part check. 0x005E83F0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005D8EA0 (PC, 252 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005D8EA0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005D8EA0</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Checks the live and hidden states of three global entries, updates two list entries, and refreshes the selection layout. 0x005D8EA0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
