@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/ExpressionAnimationController.cpp (4 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, core/ExpressionAnimationController.cpp (5 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 4 of 5 functions matched (80.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 5 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -67,6 +65,155 @@ bool Class_0069F5B0::sub_0069F5B0(int arg0) {
         return true;
     }
     return false;
+}
+
+// ============================================================================
+// [VERIFIED] pure3d::ExpressionAnimationController::vfunc_09 (0x0069F6E0, 159 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Clears the weights, samples each group's STE float channel at the current frame and updates the expression state.
+// ============================================================================
+// bin: pc
+// va: 0x0069F6E0
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Clears the weights, samples each group's STE float channel at the current frame and updates the expression state.
+namespace pure3d
+{
+
+class AnimationChannel
+{
+public:
+    void sub_0066F280(float frame, float* outValue);
+};
+
+class GroupName
+{
+public:
+    unsigned int uid;
+};
+
+class AnimationGroup
+{
+public:
+    AnimationChannel* sub_0066DF20(unsigned int channelId, unsigned int channelType);
+
+    const GroupName* GetName() const
+    {
+        return &name;
+    }
+
+    int unk00;
+    GroupName name;
+};
+
+class Animation
+{
+public:
+    AnimationGroup* sub_0066DF70(int index);
+
+    int GetNumGroups() const
+    {
+        return numGroups;
+    }
+
+    int unk00;
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int numGroups;
+};
+
+class ExpressionSlotTable
+{
+public:
+    int sub_0068FF90(const GroupName* name);
+};
+
+class ExpressionState
+{
+public:
+    void sub_00690760(int param);
+
+    ExpressionSlotTable* GetTable() const
+    {
+        return table;
+    }
+
+    void SetValue(int index, float value)
+    {
+        values[index] = value;
+    }
+
+    int unk00;
+    int unk04;
+    int unk08;
+    ExpressionSlotTable* table;
+    float* values;
+};
+
+class ExpressionAnimationController
+{
+public:
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_01() = 0;
+    virtual void vfunc_02() = 0;
+    virtual void vfunc_03() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_05() = 0;
+    virtual void vfunc_06() = 0;
+    virtual void vfunc_07() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_09();
+
+    int unk04;
+    int unk08;
+    int unk0C;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1C;
+    int unk20;
+    int unk24;
+    float m_frame;
+    int unk2C;
+    Animation* m_animation;
+    ExpressionState* m_state;
+    int m_param38;
+    int m_numWeights;
+    float* m_weights;
+};
+
+void ExpressionAnimationController::vfunc_09()
+{
+    for (int w = 0; w < m_numWeights; ++w)
+    {
+        m_weights[w] = 0.0f;
+    }
+
+    // The channel lookup compares the tag at channel + 8, then the virtual type ID.
+    const unsigned int steTag = 'S' | ('T' << 8) | ('E' << 16);
+    const unsigned int floatType = 'F' | ('L' << 8) | ('T' << 16) | ('1' << 24);
+    int numGroups = m_animation->GetNumGroups();
+    for (int g = 0; g < numGroups; ++g)
+    {
+        AnimationGroup* group = m_animation->sub_0066DF70(g);
+        AnimationChannel* channel = group->sub_0066DF20(steTag, floatType);
+        if (channel)
+        {
+            float sampled;
+            channel->sub_0066F280(m_frame, &sampled);
+            m_state->SetValue(m_state->GetTable()->sub_0068FF90(group->GetName()), sampled);
+        }
+    }
+
+    m_state->sub_00690760(m_param38);
+}
+
 }
 
 // ============================================================================

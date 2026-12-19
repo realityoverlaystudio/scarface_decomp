@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlanceAbsentMindedly.cpp (3 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlanceAbsentMindedly.cpp (4 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 3 of 4 functions matched (75.00%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 4 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -73,6 +71,74 @@ extern "C" void __fastcall sub_004F89A0(char *arg0, int arg1, int arg2) {
         ->sub_0051EB30((unsigned int)0,
                        (unsigned int)(int)sub_00571270((int)&local_array, (int)&((Unk_004F89A0 *)arg0)->unk14,
                                                        (float)((Unk_004F89A0 *)arg0)->sub_005709D0()));
+}
+
+// ============================================================================
+// [VERIFIED] GlanceAbsentMindedly::vfunc_01 (0x004F8F30, 133 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Selects a normalized random glance or a fixed downward angle, then sets the corresponding timer range.
+// ============================================================================
+// bin: pc
+// va: 0x004F8F30
+// tool: Claude Code (claude-opus-5-5) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// how: US PC retail disassembly and local compiler checks.
+// what: Selects a normalized random glance or a fixed downward angle, then sets the corresponding timer range.
+float sub_004C10F0();
+
+extern "C" double __cdecl sin(double value);
+extern "C" double __cdecl cos(double value);
+
+class GlanceVector
+{
+public:
+    float x;
+    float y;
+    float z;
+
+    void sub_00660640();
+};
+
+class GlanceTimer
+{
+public:
+    int m_state;
+
+    void sub_00401460(int minTime, int maxTime);
+};
+
+class GlanceAbsentMindedly
+{
+public:
+    virtual void vfunc_00();
+    virtual void vfunc_01();
+
+    int m_field04;
+    int m_field08;
+    int m_field0C;
+    GlanceTimer m_timer;
+    GlanceVector m_direction;
+};
+
+void GlanceAbsentMindedly::vfunc_01()
+{
+    if (sub_004C10F0() < 0.33f)
+    {
+        GlanceVector* direction = &m_direction;
+        float random = sub_004C10F0();
+        direction->y = 0.5f;
+        direction->x = random * 2.0f - 1.0f;
+        direction->z = 1.0f;
+        direction->sub_00660640();
+        m_timer.sub_00401460(700, 1000);
+    }
+    else
+    {
+        const double angle = 0.47123891115188604;
+        m_direction.y = (float)-sin(angle);
+        m_direction.x = 0.0f;
+        m_direction.z = (float)cos(angle);
+        m_timer.sub_00401460(700, 2000);
+    }
 }
 
 // ============================================================================
