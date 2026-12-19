@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Claim a PC work batch
     url: https://github.com/scarface-decomp/scarface_decomp/issues/581
-    about: Choose a difficulty, download a CSV, renew or release a batch in one shared thread.
+    about: Choose a difficulty and batch size, download a CSV, renew or release work in one shared thread.
   - name: See active PC claims
     url: https://scarface-decomp.pages.dev/batches.html
     about: Search reservations from GitHub and the portal by contributor, function or address.

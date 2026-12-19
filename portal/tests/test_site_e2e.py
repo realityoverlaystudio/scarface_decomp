@@ -27,7 +27,7 @@ PROG = json.loads((FIX / "progress.json").read_text(encoding="utf-8"))
 
 
 # Everything the Cloudflare build serves from docs/ besides data/.
-STATIC = ("index.html", "404.html", "versions.html", "join.html", "function.html", "feed.xml", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og.jpg",
+STATIC = ("index.html", "batches.html", "batches.css", "404.html", "versions.html", "join.html", "function.html", "feed.xml", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og.jpg",
           "robots.txt", "sitemap.xml", "scarface-setup.bat")
 # Folders and files every page needs beside it: its script, the fonts, and the headers Cloudflare adds.
 ASSETS = ("js", "fonts", "_headers")
@@ -480,7 +480,7 @@ def test_404_page(site, browser):
     ctx.close()
 
 
-SITE_PAGES = ("index.html", "function.html", "versions.html", "join.html", "404.html")
+SITE_PAGES = ("index.html", "batches.html", "function.html", "versions.html", "join.html", "404.html")
 
 
 def test_pages_have_no_inline_script_or_google_fonts():
@@ -819,3 +819,29 @@ def test_the_join_page_says_the_three_ways_and_the_agent_sentence(site, browser)
     for script in ("portal/doctor.py", "portal/agent.py", "portal/scripts/submit_matches.py", "AGENTS.md",
                    "START_PORTAL.bat", "start_portal.sh"):
         assert (ROOT / script).is_file(), script
+
+
+def test_batch_command_size_on_the_public_board(site, browser):
+    _, url = site
+    ctx = browser.new_context(viewport={"width": 375, "height": 860})
+    page = ctx.new_page()
+    page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.copied=s}})")
+    level = dict(label="Medium", key="medium", count=10, max=500, free=31)
+    def board(route):
+        route.fulfill(json=dict(ok=True, now=1900000000, levels=[level], claims=[]),
+                      headers={"Access-Control-Allow-Origin": "*"})
+    page.route("https://scarface-claims.scarface-decomp.workers.dev/v1/batches", board)
+    try:
+        page.goto(url + "batches.html")
+        size = page.get_by_role("combobox", name="Medium batch size")
+        assert size.input_value() == "10"
+        size.select_option("3")
+        page.get_by_role("button", name="Copy /batch medium 3", exact=True).click()
+        assert page.evaluate("window.copied") == "/batch medium 3"
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        level["free"] = 2
+        page.get_by_role("button", name="Refresh").click()
+        page.get_by_role("button", name="Copy /batch medium 2", exact=True).wait_for()
+        assert size.input_value() == "2"
+    finally:
+        ctx.close()

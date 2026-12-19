@@ -97,6 +97,9 @@ async function change(db, rows, body, name, github=null) {
   if (action==="claim") {
     const spec = levels.find(l=>l.key===level);
     if (!spec) return fail("Pick easy, medium, hard or expert.");
+    const {count = spec.count} = body;
+    if (!Number.isInteger(count) || count < 1 || count > spec.count)
+      return fail("Choose a whole number from 1 to "+spec.count+" for "+level+".");
     const skip = new Set(Array.isArray(body.exclude) ? body.exclude : []);
     const ids = rows.filter(r=>r.level===level && !skip.has(r.id)).map(r=>r.id);
     const uuid = crypto.randomUUID();
@@ -107,7 +110,7 @@ async function change(db, rows, body, name, github=null) {
       "WHERE NOT EXISTS (SELECT 1 FROM claims WHERE id=value) "+
       "AND NOT EXISTS (SELECT 1 FROM claims WHERE "+user+"=?8 AND batch_id IS NOT NULL) "+
       "ORDER BY key LIMIT max(0,min(?9,60-(SELECT count(*) FROM claims WHERE "+user+"=?8)))",
-      name,t,expires,uuid,level,github,JSON.stringify(ids),who,spec.count);
+      name,t,expires,uuid,level,github,JSON.stringify(ids),who,count);
     if (r.meta.changes) return {ok:true,batch:uuid,message:"Reserved "+r.meta.changes+" "+level+
       (r.meta.changes===1?" function":" functions")+" for seven days."};
     const existing = await mine();
@@ -160,9 +163,9 @@ export async function githubCommand(db, rows, comment, get=fetch) {
       !Number.isSafeInteger(c.user.id) || !/^[a-z0-9-]{1,39}$/i.test(c.user.login) ||
       !Number.isFinite(age) || age< -30 || age>1800 || c.created_at!==c.updated_at)
     return fail("Post a fresh, unedited command on the batch thread.",403);
-  const m = /^\/batch (easy|medium|hard|expert|status|renew|release(?: (?:0x)?[0-9a-f]{8})?|send [A-Za-z0-9][A-Za-z0-9 ._()'\-]{0,39})$/i.exec(c.body.trim());
-  if (!m) return fail("Use /batch easy, medium, hard, expert, status, renew, release or send followed by a portal handle.");
-  const [cmd,arg] = m[1].toLowerCase().split(" ");
+  const m = /^\/batch +((?:easy|medium|hard|expert)(?: +[0-9]+)?|status|renew|release(?: (?:0x)?[0-9a-f]{8})?|send [A-Za-z0-9][A-Za-z0-9 ._()'\-]{0,39})$/i.exec(c.body.trim());
+  if (!m) return fail("Try /batch medium 3. Use easy, medium, hard or expert with an optional whole number. See #581 for other commands.");
+  const [cmd,arg] = m[1].toLowerCase().split(/ +/);
   const action = levels.some(l=>l.key===cmd) ? "claim" : cmd;
   const github=String(c.user.id);
   if (action==="status") return change(db,rows,{action},"@"+c.user.login,github);
@@ -170,7 +173,8 @@ export async function githubCommand(db, rows, comment, get=fetch) {
     "ON CONFLICT(github_id) DO UPDATE SET last_comment=excluded.last_comment WHERE last_comment<excluded.last_comment")
     .bind(github,comment).run();
   if (!record.meta.changes) return fail("Already processed or superseded. Check the live board.",409);
-  return change(db,rows,{action,level:cmd,target:m[1].slice(5),id:cmd==="release"&&arg ? "pc_"+arg.slice(-8).toUpperCase():undefined},
+  const count = action==="claim" && arg !== undefined ? Number(arg) : undefined;
+  return change(db,rows,{action,level:cmd,count,target:m[1].slice(5),id:cmd==="release"&&arg ? "pc_"+arg.slice(-8).toUpperCase():undefined},
     "@"+c.user.login,github);
 }
 

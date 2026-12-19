@@ -8,7 +8,7 @@
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-007787?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/rrutherrfordd)
 [![Progress](https://scarface-decomp.pages.dev/badge.svg)](https://scarface-decomp.pages.dev/explore.html)
 
-**Pick up work** in the portal under **Work batches**, or comment `/batch easy`, `/batch medium`, `/batch hard` or `/batch expert` on [#581](https://github.com/scarface-decomp/scarface_decomp/issues/581). [See who is working on each function](https://scarface-decomp.pages.dev/batches.html), download your CSV and return unfinished work. Reservations last seven days and can be renewed. Never post your PIN.
+**Pick up work** in the portal under **Work batches** or comment on [#581](https://github.com/scarface-decomp/scarface_decomp/issues/581). Choose a size by difficulty (Easy 1–20, Medium 1–10, Hard 1–5, Expert 1–3). For example, `/batch medium 3` requests three functions. Omit the number for the maximum. [See who is working on each function](https://scarface-decomp.pages.dev/batches.html), download your CSV and return unfinished work. Reservations last seven days and can be renewed. Never post your PIN.
 
 **Website and live progress: [scarface-decomp.pages.dev](https://scarface-decomp.pages.dev)** ·
 **Map of the code: [Explore](https://scarface-decomp.pages.dev/explore.html)** ·

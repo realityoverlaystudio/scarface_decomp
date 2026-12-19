@@ -128,7 +128,13 @@ async function local(t) {
     body?{method:"POST",body:JSON.stringify(body)}:{}),{DB});
   const request=async (path,body)=>(await send(path,body)).json();
   for(const u of [A,B]) await request("identity",{...u,register:true});
-  return {DB,send,request,batch:body=>request("batches",body)};
+  const gh=(comment,body,overrides={})=>{
+    const date=new Date().toISOString();
+    return githubCommand(DB,pool,comment,async()=>Response.json({
+      id:comment,issue_url:"https://api.github.com/repos/scarface-decomp/scarface_decomp/issues/581",
+      created_at:date,updated_at:date,user:{login:"aliceGH",id:811,type:"User"},body,...overrides}));
+  };
+  return {DB,send,request,batch:body=>request("batches",body),gh};
 }
 
 test("concurrent batches skip ordinary claims and published rows, renew and release by owner",async t=>{
@@ -172,13 +178,7 @@ test("concurrent batches skip ordinary claims and published rows, renew and rele
 });
 
 test("GitHub event ownership, replay, portal handoff, empty buckets and expiry",async t=>{
-  const {batch,request,DB}=await local(t);
-  const gh=(comment,body,overrides={})=>{
-    const date=new Date().toISOString();
-    return githubCommand(DB,pool,comment,async()=>Response.json({
-      id:comment,issue_url:"https://api.github.com/repos/scarface-decomp/scarface_decomp/issues/581",
-      created_at:date,updated_at:date,user:{login:"aliceGH",id:811,type:"User"},body,...overrides}));
-  };
+  const {batch,request,DB,gh}=await local(t);
   assert.equal((await gh(1,"/batch expert",{issue_url:"another repo"})).status,403);
   assert.equal((await gh(1,"/batch easy",{updated_at:"edited"})).status,403);
   const a=await gh(2,"/batch expert");
@@ -199,4 +199,43 @@ test("GitHub event ownership, replay, portal handoff, empty buckets and expiry",
   DB.raw.exec("UPDATE claims SET expires_at=1");
   assert.equal((await batch()).claims.length,0);
   assert.ok((await batch({...B,action:"claim",level:"expert"})).ok);
+});
+
+test("portal and GitHub validate sizes against each level before allocating", async t=>{
+  const {batch,gh}=await local(t);
+  let cid=0;
+  for (const [level,max] of Object.entries({easy:20, medium:10, hard:5, expert:3})) {
+    for (const count of [0,-1,max+1,1.5,"2",true,null,[1]]) {
+      const result=await batch({...A,action:"claim",level,count});
+      assert.equal(result.ok,false);
+      assert.ok(result.error.includes("1 to "+max));
+    }
+    for (const bad of ["0","-1","1.5","2e0","2 extra",max+1]) {
+      assert.equal((await gh(++cid,"/batch "+level+" "+bad)).ok,false);
+    }
+    assert.equal((await batch()).claims.length,0);
+    const claim=await batch({...A,action:"claim",level,count:max});
+    assert.ok(claim.ok);
+    assert.equal((await batch()).claims[0].items.length, Math.min(max, pool.filter(r=>r.level===level).length));
+    assert.ok((await batch({...A,action:"release",batch:claim.batch})).ok);
+    assert.ok((await gh(++cid,"/batch "+level+" 1")).ok);
+    assert.equal((await batch()).claims[0].items.length,1);
+    assert.ok((await gh(++cid,"/batch release")).ok);
+  }
+});
+
+test("custom sizes survive retries, download and transfer without overlapping claims", async t=>{
+  const {batch,gh,send}=await local(t);
+  const [p,g]=await Promise.all([batch({...A,action:"claim",level:"easy",count:5}),gh(1,"/batch easy 3")]);
+  assert.ok(p.ok && g.ok);
+  assert.equal((await gh(2,"/batch easy 20")).batch,g.batch);
+  const claims=(await batch()).claims;
+  assert.equal(claims.find(c=>c.batch===p.batch).items.length,5);
+  assert.equal(claims.find(c=>c.batch===g.batch).items.length,3);
+  assert.equal(new Set(claims.flatMap(c=>c.items.map(i=>i.id))).size,8);
+  const csv=await send("batches/"+g.batch+".csv");
+  assert.equal((await csv.text()).trim().split("\n").length,4);
+  assert.ok((await gh(3,"/batch send Bob")).ok);
+  assert.ok((await batch({...B,action:"accept",batch:g.batch})).ok);
+  assert.equal((await batch()).claims.find(c=>c.name==="Bob").items.length,3);
 });
