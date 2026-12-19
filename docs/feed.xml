@@ -68,7 +68,7 @@
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004CAF30"/>
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x004CAF30</id>
     <updated>2026-12-19T00:14:14Z</updated>
-    <summary>Updates latch flags and a hold timer from a trigger value, then writes (x, y) or a rotated (-y, x) pair to outputs. 0x004CAF30 in the PC version, matched byte for byte with its original.</summary>
+    <summary>Updates input latches and a hold timer, then outputs (x, y), (-y, x) or (x, 0) based on the trigger and axis thresholds. 0x004CAF30 in the PC version, matched byte for byte with its original.</summary>
   </entry>
   <entry>
     <title>sub_00695F60 (PC, 332 bytes) by dnb4ever</title>

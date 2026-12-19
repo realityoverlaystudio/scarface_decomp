@@ -249151,7 +249151,7 @@ float __cdecl sub_004CAF10(float a1)
 // ============================================================================
 // [VERIFIED] sub_004CAF30 (0x004CAF30, 362 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
-// What it does: Updates latch flags and a hold timer from a trigger value, then writes (x, y) or a rotated (-y, x) pair to outputs.
+// What it does: Updates input latches and a hold timer, then outputs (x, y), (-y, x) or (x, 0) based on the trigger and axis thresholds.
 // ============================================================================
 // bin: pc
 // va: 0x004CAF30
