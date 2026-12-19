@@ -1,0 +1,42 @@
+{
+ "schema": "scarface_descriptions_v1",
+ "by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+ "descriptions": {
+  "pc:0x00424950": {
+   "what": "Tests the line between two points for a world collision and returns true on a hit.",
+   "how": "read"
+  },
+  "pc:0x00421DA0": {
+   "what": "Looks up the surface type for a collision and returns null if the surface index is outside the table.",
+   "how": "read"
+  },
+  "pc:0x00428EF0": {
+   "what": "Passes the contact point and direction to the character bullet hit handler and returns whether it accepted the hit.",
+   "how": "read"
+  },
+  "pc:0x005ED170": {
+   "what": "Returns a pointer to the starting position of the bullet trace.",
+   "how": "read"
+  },
+  "pc:0x005ED180": {
+   "what": "Returns a pointer to the current endpoint of the bullet trace, which a world hit shortens to the impact point.",
+   "how": "read"
+  },
+  "pc:0x005ED190": {
+   "what": "Returns the stored surface type for the bullet trace, which the hit handler checks before comparing the contact point with the endpoint.",
+   "how": "read"
+  },
+  "pc:0x00614C20": {
+   "what": "Rebuilds the eight-slot target ranking, clears unused entries and refreshes the line-of-sight check for at most one valid candidate.",
+   "how": "read"
+  },
+  "pc:0x00613410": {
+   "what": "Clears the stored handle, ranking values and visibility flag for each target slot left unused after ranking.",
+   "how": "read"
+  },
+  "pc:0x004BF5B0": {
+   "what": "Stores the supplied object’s handle, or clears the stored handle if no object was supplied.",
+   "how": "read"
+  }
+ }
+}
