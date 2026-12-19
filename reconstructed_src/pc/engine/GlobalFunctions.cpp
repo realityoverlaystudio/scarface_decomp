@@ -15832,12 +15832,13 @@ void __cdecl sub_00410410(void)
 
 // ============================================================================
 // [VERIFIED] sub_004108B0 (0x004108B0, 232 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 2 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_004108B0.cpp --va 0x004108B0 --bin pc --match 'sub_004108B0' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 // bin: pc
 // va: 0x004108B0
-// tool: Claude Opus 5.5
+// tool: Claude Opus 5.5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original contributor: xRostro
 // Same shape as sub_0041C900: the first call builds two entries and hands them to sub_006436B0.
 
 void* __cdecl OperatorNew(unsigned int size);
@@ -15854,20 +15855,20 @@ extern "C" void __cdecl sub_0040F330(void);
 
 typedef void (__cdecl* CallbackFn)(void);
 
-class EntryBase
+class Class_006437E0
 {
 public:
-    EntryBase(const char* name);
+    Class_006437E0(const char* name);
     virtual void Invoke();
     void* operator new(unsigned int size) { return OperatorNew(size); }
     int m_Field04;
 };
 
-class FunctionEntry : public EntryBase
+class FunctionEntry : public Class_006437E0
 {
 public:
     FunctionEntry(const char* name, CallbackFn function)
-        : EntryBase(name), m_Function(function)
+        : Class_006437E0(name), m_Function(function)
     {
     }
     virtual void Invoke();
@@ -15875,20 +15876,20 @@ public:
 };
 
 // Base of the first entry: its constructor is out of line at 0x00643930.
-class EntryBase2
+class Class_00643930
 {
 public:
-    EntryBase2(const char* name);
+    Class_00643930(const char* name);
     virtual void Invoke();
     void* operator new(unsigned int size) { return OperatorNew(size); }
     int m_Field04;
 };
 
-class TypedEntry : public EntryBase2
+class TypedEntry : public Class_00643930
 {
 public:
     TypedEntry(const char* name, void* field08, int field0C, CallbackFn function)
-        : EntryBase2(name), m_Field08(field08), m_Field0C(field0C), m_Function(function)
+        : Class_00643930(name), m_Field08(field08), m_Field0C(field0C), m_Function(function)
     {
     }
     virtual void Invoke();
@@ -15915,12 +15916,13 @@ void __cdecl sub_004108B0(void)
 
 // ============================================================================
 // [VERIFIED] sub_004109A0 (0x004109A0, 232 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 2 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_004109A0.cpp --va 0x004109A0 --bin pc --match 'sub_004109A0' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 // bin: pc
 // va: 0x004109A0
-// tool: Claude Opus 5.5
+// tool: Claude Opus 5.5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original contributor: xRostro
 // Same shape as sub_0041C900 and sub_004108B0: the first call builds two entries and hands them to sub_006436B0.
 
 void* __cdecl OperatorNew(unsigned int size);
@@ -15937,20 +15939,20 @@ extern "C" void __cdecl sub_0040F330(void);
 
 typedef void (__cdecl* CallbackFn)(void);
 
-class EntryBase
+class Class_006437E0
 {
 public:
-    EntryBase(const char* name);
+    Class_006437E0(const char* name);
     virtual void Invoke();
     void* operator new(unsigned int size) { return OperatorNew(size); }
     int m_Field04;
 };
 
-class FunctionEntryB : public EntryBase
+class FunctionEntryB : public Class_006437E0
 {
 public:
     FunctionEntryB(const char* name, CallbackFn function)
-        : EntryBase(name), m_Function(function)
+        : Class_006437E0(name), m_Function(function)
     {
     }
     virtual void Invoke();
@@ -15958,20 +15960,20 @@ public:
 };
 
 // Base of the first entry: its constructor is out of line at 0x00643930.
-class EntryBase2
+class Class_00643930
 {
 public:
-    EntryBase2(const char* name);
+    Class_00643930(const char* name);
     virtual void Invoke();
     void* operator new(unsigned int size) { return OperatorNew(size); }
     int m_Field04;
 };
 
-class TypedEntryB : public EntryBase2
+class TypedEntryB : public Class_00643930
 {
 public:
     TypedEntryB(const char* name, void* field08, int field0C, CallbackFn function)
-        : EntryBase2(name), m_Field08(field08), m_Field0C(field0C), m_Function(function)
+        : Class_00643930(name), m_Field08(field08), m_Field0C(field0C), m_Function(function)
     {
     }
     virtual void Invoke();
@@ -20405,12 +20407,13 @@ void Class_004147D0::sub_004147D0()
 
 // ============================================================================
 // [VERIFIED] sub_004147F0 = SimpleLocomotionAnimationSet::SimpleLocomotionAnimationSet (0x004147F0, 124 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 4 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_004147F0.cpp --va 0x004147F0 --bin pc --match '??0SimpleLocomotionAnimationSet@@'
 // bin: pc
 // va: 0x004147F0
-// tool: Claude Opus 5.5
+// tool: Claude Opus 5.5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original contributor: xRostro
 // The array of nine entries at +0x10 is a real array: the compiler builds it with its
 // eh vector constructor iterator (0x0070284D) and the game's exception record lists the
 // matching eh vector destructor iterator for it.
@@ -20425,11 +20428,11 @@ public:
 };
 
 // A 16-byte entry: constructor 0x004E4360, destructor 0x004147D0.
-class Entry_004E4360
+class Class_004E4360_and_004147D0
 {
 public:
-    Entry_004E4360();
-    ~Entry_004E4360();
+    Class_004E4360_and_004147D0();
+    ~Class_004E4360_and_004147D0();
     char m_Data[0x10];
 };
 
@@ -20447,7 +20450,7 @@ public:
     SimpleLocomotionAnimationSet(int a1);
     char m_pad04[0x8];
     int m_Field0C;                    // +0x0C
-    Entry_004E4360 m_Field10[9];      // +0x10
+    Class_004E4360_and_004147D0 m_Field10[9];      // +0x10
     int m_FieldA0;                    // +0xA0
     Class_00409CE0 m_FieldA4;         // +0xA4
 };
@@ -36402,16 +36405,16 @@ return result;
 
 // ============================================================================
 // [VERIFIED] sub_00425150 (0x00425150, 139 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts a heap of 16-byte records by their float key (standard library std::sort_heap).
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_00425150.cpp --va 0x00425150 --bin pc --match '?$sort_heap@'
+// verify: python portal/verify.py reports/to_submit/pc_00425150.cpp --va 0x00425150 --bin pc --match '?$sort_heap@' --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
 // bin: pc
 // va: 0x00425150
 // what: Sorts a heap of 16-byte records by their float key (standard library std::sort_heap).
 // how: twin
 // unit: byte twin of xb 0x00016910 (sub_00016910): its verified C++ with the addresses renamed (portal/scripts/port_twins.py)
-// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py
+// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py + OpenAI GPT-6.3 Astra (reference repair)
 
 #include <algorithm>
 
@@ -54046,8 +54049,12 @@ extern "C" void __cdecl sub_00436A60(int *first, int hole, int len, int value, C
 
 // ============================================================================
 // [VERIFIED] sub_00436AE0 (0x00436AE0, 95 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
+// bin: pc
+// va: 0x00436AE0
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// what: Builds the shared object on first use and saves its address each time.
 // sub_00436AE0 (PC 0x00436AE0, 95 bytes)
 // Accessor for a function-local static object, like GetInstance (sub_00518E30): built on
 // first use (constructor 0x004365A0, destructor registered with atexit), and its address
@@ -54062,6 +54069,12 @@ public:
 };
 
 extern "C" Class_004365A0* DAT_0080AC04;
+
+// The exit callback at 0x0072C990 poisons the saved pointer.
+inline Class_004365A0::~Class_004365A0()
+{
+    DAT_0080AC04 = reinterpret_cast<Class_004365A0*>(0xDDDDDDDDu);
+}
 
 Class_004365A0* __cdecl sub_00436AE0(void)
 {
@@ -54147,15 +54160,18 @@ template void std::sort<Class_00436CE0**, bool (__cdecl*)(Class_00436CE0*, Class
 
 // ============================================================================
 // [VERIFIED] sub_00436E80 (0x00436E80, 238 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 3 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of object pointers with a compare function (the standard library's std::sort loop).
 // ============================================================================
 // bin: pc
 // va: 0x00436E80
 // what: Sorts an array of object pointers with a compare function (the standard library's std::sort loop).
-// tool: Claude Opus 5.5 (std::_Sort instantiation, recognised from the disassembly)
-// verify: python portal/verify.py reports/to_submit/pc_00436E80.cpp --va 0x00436E80 --bin pc --match '?$_Sort@'
+// Original match by RRutherrfordd (Founder)
+// tool: Claude Opus 5.5 (std::_Sort instantiation, recognised from the disassembly) + OpenAI GPT-6.3 Astra (reference repair)
+// verify: python portal/verify.py reports/to_revise/pc_00436E80.cpp --va 0x00436E80 --bin pc --match '?$_Sort@' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 
+// /G7 reproduces the called partition (00436CE0), insertion sort (00499840)
+// and heap construction (00442680) routines as well as this loop.
 #include <algorithm>
 
 // The objects being sorted; only their pointers are moved, so nothing of the class is needed here.
@@ -54169,15 +54185,18 @@ template void std::_Sort<Class_00436E80 **, int, CompareFn_00436E80>(Class_00436
 
 // ============================================================================
 // [VERIFIED] sub_00436F70 (0x00436F70, 238 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 3 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of object pointers with a compare function (the standard library's std::sort loop).
 // ============================================================================
 // bin: pc
 // va: 0x00436F70
 // what: Sorts an array of object pointers with a compare function (the standard library's std::sort loop).
-// tool: Claude Opus 5.5 (std::_Sort instantiation, recognised from the disassembly)
-// verify: python portal/verify.py reports/to_submit/pc_00436F70.cpp --va 0x00436F70 --bin pc --match '?$_Sort@'
+// Original match by RRutherrfordd (Founder)
+// tool: Claude Opus 5.5 (std::_Sort instantiation, recognised from the disassembly) + OpenAI GPT-6.3 Astra (reference repair)
+// verify: python portal/verify.py reports/to_revise/pc_00436F70.cpp --va 0x00436F70 --bin pc --match '?$_Sort@' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 
+// /G7 reproduces the called partition (00436CE0), insertion sort (00499840)
+// and heap construction (00442680) routines as well as this loop.
 #include <algorithm>
 
 // The objects being sorted; only their pointers are moved, so nothing of the class is needed here.
@@ -67755,17 +67774,20 @@ GameSet::~GameSet()
 
 // ============================================================================
 // [VERIFIED] sub_00442960 (0x00442960, 238 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 3 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of 4-byte elements with a caller-supplied ordering function, the standard library's quicksort loop.
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_00442960.cpp --va 0x00442960 --bin pc --match '?$_Sort@'
+// verify: python portal/verify.py reports/to_revise/pc_00442960.cpp --va 0x00442960 --bin pc --match '?$_Sort@' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 // bin: pc
 // va: 0x00442960
 // what: Sorts an array of 4-byte elements with a caller-supplied ordering function, the standard library's quicksort loop.
 // how: twin
 // unit: byte twin of xb 0x00029D30 (sub_00029D30): its verified C++ with the addresses renamed (portal/scripts/port_twins.py)
-// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py
+// Original match by RRutherrfordd (Founder)
+// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py + OpenAI GPT-6.3 Astra (reference repair)
 
+// /G7 reproduces the called partition (00436CE0), insertion sort (00499840)
+// and heap construction (00442680) routines as well as this loop.
 #include <algorithm>
 
 // The sorted elements are 4 bytes wide and handed to the ordering function by value; what they
@@ -102299,12 +102321,12 @@ Class_00465520::Class_00465520()
 
 // ============================================================================
 // [VERIFIED] sub_00465840 (0x00465840, 322 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00465840.cpp --va 0x00465840 --bin pc --match sub_00465840
 // bin: pc
 // va: 0x00465840
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same opening as sub_00465BC0 (0x00465BC0); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -102340,14 +102362,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_00470D70 : public Class_0043CE70
+class Class_00470D70 : public Class_006E9810
 {
 public:
     Class_00470D70(int, int);
@@ -102371,12 +102393,12 @@ int __cdecl sub_00465840(int a1, Object* a2, int a3)
 
 // ============================================================================
 // [VERIFIED] sub_00465990 (0x00465990, 553 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00465990.cpp --va 0x00465990 --bin pc --match sub_00465990
 // bin: pc
 // va: 0x00465990
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -102430,14 +102452,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_00477B20 : public Class_0043CE70
+class Class_00477B20 : public Class_006E9810
 {
 public:
     Class_00477B20(Item*);
@@ -102654,12 +102676,12 @@ int __cdecl sub_00465D50(int a1, int a2)
 
 // ============================================================================
 // [VERIFIED] sub_00465E60 (0x00465E60, 466 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00465E60.cpp --va 0x00465E60 --bin pc --match sub_00465E60
 // bin: pc
 // va: 0x00465E60
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same opening as sub_00465D50 (0x00465D50); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -102711,14 +102733,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_0047A180 : public Class_0043CE70
+class Class_0047A180 : public Class_006E9810
 {
 public:
     Class_0047A180(Item*);
@@ -102906,12 +102928,12 @@ return result;
 
 // ============================================================================
 // [VERIFIED] sub_00466310 (0x00466310, 393 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00466310.cpp --va 0x00466310 --bin pc --match sub_00466310 --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 // bin: pc
 // va: 0x00466310
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -102961,14 +102983,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_004705B0 : public Class_0043CE70
+class Class_004705B0 : public Class_006E9810
 {
 public:
     Class_004705B0(Item*);
@@ -103074,12 +103096,12 @@ int __cdecl sub_004664A0(int a1, int a2, int index)
 
 // ============================================================================
 // [VERIFIED] sub_00466600 (0x00466600, 441 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00466600.cpp --va 0x00466600 --bin pc --match sub_00466600
 // bin: pc
 // va: 0x00466600
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -103136,14 +103158,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_004713E0 : public Class_0043CE70
+class Class_004713E0 : public Class_006E9810
 {
 public:
     Class_004713E0(Item*, int, int, int);
@@ -103252,12 +103274,12 @@ int __cdecl sub_004667C0(int a1, int a2, int index)
 
 // ============================================================================
 // [VERIFIED] sub_00466940 (0x00466940, 450 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00466940.cpp --va 0x00466940 --bin pc --match sub_00466940 --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 // bin: pc
 // va: 0x00466940
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same frame as sub_00465E60 (0x00465E60)
 struct Object;
 
@@ -103312,14 +103334,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_00470AD0 : public Class_0043CE70
+class Class_00470AD0 : public Class_006E9810
 {
 public:
     Class_00470AD0(int, int, int);
@@ -103352,12 +103374,12 @@ int __cdecl sub_00466940(const char* a1, const char* a2, const char* a3, int a4,
 
 // ============================================================================
 // [VERIFIED] sub_00466B10 (0x00466B10, 457 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00466B10.cpp --va 0x00466B10 --bin pc --match sub_00466B10
 // bin: pc
 // va: 0x00466B10
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -103413,14 +103435,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_0047B4E0 : public Class_0043CE70
+class Class_0047B4E0 : public Class_006E9810
 {
 public:
     Class_0047B4E0(Item*);
@@ -103450,12 +103472,12 @@ int __cdecl sub_00466B10(int a1, Object* source, int index)
 
 // ============================================================================
 // [VERIFIED] sub_00466CE0 (0x00466CE0, 426 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00466CE0.cpp --va 0x00466CE0 --bin pc --match sub_00466CE0
 // bin: pc
 // va: 0x00466CE0
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -103512,14 +103534,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_0046FE70 : public Class_0043CE70
+class Class_0046FE70 : public Class_006E9810
 {
 public:
     Class_0046FE70(Item*);
@@ -103547,12 +103569,12 @@ int __cdecl sub_00466CE0(int a1, int a2, int index)
 
 // ============================================================================
 // [VERIFIED] sub_00466E90 (0x00466E90, 456 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00466E90.cpp --va 0x00466E90 --bin pc --match sub_00466E90
 // bin: pc
 // va: 0x00466E90
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -103612,14 +103634,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_004732C0 : public Class_0043CE70
+class Class_004732C0 : public Class_006E9810
 {
 public:
     Class_004732C0(Item*, int);
@@ -103652,12 +103674,12 @@ int __cdecl sub_00466E90(int a1, int a2, int a3, int index)
 
 // ============================================================================
 // [VERIFIED] sub_00467210 (0x00467210, 427 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_00467210.cpp --va 0x00467210 --bin pc --match sub_00467210
 // bin: pc
 // va: 0x00467210
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -103709,14 +103731,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_00474EC0 : public Class_0043CE70
+class Class_00474EC0 : public Class_006E9810
 {
 public:
     Class_00474EC0(Item*);
@@ -103776,12 +103798,12 @@ int __cdecl sub_004673C0(void) {
 
 // ============================================================================
 // [VERIFIED] sub_004673F0 (0x004673F0, 416 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_004673F0.cpp --va 0x004673F0 --bin pc --match sub_004673F0
 // bin: pc
 // va: 0x004673F0
-// tool: claude-opus-5-5
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
 // how: read; same shape as sub_00465E60 (0x00465E60); the key is a temporary built in the call
 struct Name { const char* m_Text; Name(const char* text) : m_Text(text) {} };
 
@@ -103837,14 +103859,14 @@ public:
     char m_pad00[0xC];
 };
 
-class Class_0043CE70
+class Class_006E9810
 {
 public:
     static void* operator new(unsigned int n) { return (void*)sub_006E97D0(n); }
     static void operator delete(void* p);
 };
 
-class Class_004704C0 : public Class_0043CE70
+class Class_004704C0 : public Class_006E9810
 {
 public:
     Class_004704C0(Item*, int);
@@ -149543,16 +149565,16 @@ extern "C" void __cdecl sub_00499840(int* begin, int* end, CmpFn cmp)
 
 // ============================================================================
 // [VERIFIED] sub_004998F0 (0x004998F0, 238 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 3 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of 4-byte elements with a caller-supplied ordering function, the standard library's quicksort loop.
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_004998F0.cpp --va 0x004998F0 --bin pc --match '?$_Sort@'
+// verify: python portal/verify.py reports/to_submit/pc_004998F0.cpp --va 0x004998F0 --bin pc --match '?$_Sort@' --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
 // bin: pc
 // va: 0x004998F0
 // what: Sorts an array of 4-byte elements with a caller-supplied ordering function, the standard library's quicksort loop.
 // how: twin
 // unit: byte twin of xb 0x000C4AC0 (sub_000C4AC0): its verified C++ with the addresses renamed (portal/scripts/port_twins.py)
-// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py
+// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py + OpenAI GPT-6.3 Astra (reference repair)
 
 #include <algorithm>
 
@@ -217992,10 +218014,14 @@ void __cdecl sub_004E0A20(void) {
 
 // ============================================================================
 // [VERIFIED] sub_004E0A60 (0x004E0A60, 144 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts a heap of 16-byte records into order with a compare function (standard library sort_heap).
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_004E0A60.cpp --va 0x004E0A60 --bin pc --match '?$sort_heap@'
+// bin: pc
+// va: 0x004E0A60
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// what: Sorts a heap of 16-byte records into order with a compare function (standard library sort_heap).
+// verify: python portal/verify.py reports/to_submit/pc_004E0A60.cpp --va 0x004E0A60 --bin pc --match '?$sort_heap@' --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
 // sub_004E0A60 (PC 0x004E0A60, 144 bytes)
 // std::sort_heap for 16-byte records ordered by a compare function, like 0x00425150; used by
 // the sort loop 0x004E0BB0.
@@ -218060,11 +218086,16 @@ void sub_004E0AF0(){
 
 // ============================================================================
 // [VERIFIED] sub_004E0BB0 (0x004E0BB0, 238 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 3 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of 16-byte records with a compare function (the standard library's sort loop).
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_004E0BB0.cpp --va 0x004E0BB0 --bin pc --match '?$_Sort@'
-// sub_004E0BB0 (PC 0x004E0BB0, 237 bytes)
+// bin: pc
+// va: 0x004E0BB0
+// what: Sorts an array of 16-byte records with a compare function (the standard library's sort loop).
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original contributor: xRostro
+// verify: python portal/verify.py reports/to_submit/pc_004E0BB0.cpp --va 0x004E0BB0 --bin pc --match '?$_Sort@' --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
+// sub_004E0BB0 (PC 0x004E0BB0, 238 bytes)
 // std::_Sort (the introsort loop of std::sort) for 16-byte records ordered by a compare function,
 // like 0x00436E80. Its sort_heap is 0x004E0A60 and its make_heap 0x004E04C0.
 
@@ -262040,9 +262071,14 @@ void sub_00515750(Class_00515750* first, Class_00515750* last)
 
 // ============================================================================
 // [VERIFIED] sub_005157A0 (0x005157A0, 202 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 2 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of 8-byte records by their float key (the standard library's sort loop).
 // ============================================================================
+// bin: pc
+// va: 0x005157A0
+// what: Sorts an array of 8-byte records by their float key (the standard library's sort loop).
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original contributor: xRostro
 // verify: python portal/verify.py reports/to_submit/pc_005157A0.cpp --va 0x005157A0 --bin pc --match '?$_Sort@' --flags '/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4'
 // sub_005157A0 (PC 0x005157A0, 202 bytes)
 // std::_Sort (the introsort loop of std::sort), like 0x00425210, for 8-byte records whose
@@ -262050,7 +262086,8 @@ void sub_00515750(Class_00515750* first, Class_00515750* last)
 
 #include <algorithm>
 
-// An 8-byte record sorted by the float at +4; the first field is not known yet.
+// Both partition and insertion sort test the left record's first word
+// before comparing the keys at +4 in descending order.
 struct Record_005157A0
 {
     int m_Field00;
@@ -262059,7 +262096,7 @@ struct Record_005157A0
 
 inline bool operator<(const Record_005157A0 &left, const Record_005157A0 &right)
 {
-    return left.m_Key < right.m_Key;
+    return left.m_Field00 && left.m_Key > right.m_Key;
 }
 
 template void std::_Sort<Record_005157A0 *, int>(Record_005157A0 *, Record_005157A0 *, int);
@@ -285369,9 +285406,15 @@ AIActionStrengthenInvariant::AIActionStrengthenInvariant(int a1, Class_004F8050 
 
 // ============================================================================
 // [VERIFIED] sub_0052BE70 = AIActionOrConditional::~AIActionOrConditional (0x0052BE70, 87 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Destroys an "or" condition in the AI's action tree: releases the object it holds, then runs the base destructor.
 // ============================================================================
+// bin: pc
+// va: 0x0052BE70
+// what: Destroys an "or" condition in the AI's action tree: releases the object it holds, then runs the base destructor.
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original contributor: xRostro
+// verify: python portal/verify.py reports/to_submit/pc_0052BE70.cpp --va 0x0052BE70 --bin pc --match '??1AIActionOrConditional@@QAE@XZ' --flags '/O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4'
 // AIActionOrConditional::~AIActionOrConditional (PC 0x0052BE70, 87 bytes)
 // Same shape as sub_0052BEF0: releases the object held at +0x14, clears the
 // pointer, then runs the base class's destructor (0x0052B2B0).
@@ -285389,21 +285432,23 @@ public:
     ~Class_0052B2B0();
 };
 
-class AIActionOrConditional : public Class_0052B2B0
+// The unwind path uses this intermediate destructor, which jumps to the base.
+class Class_0052B340 : public Class_0052B2B0
+{
+};
+
+class AIActionOrConditional : public Class_0052B340
 {
 public:
     ~AIActionOrConditional();
     char m_pad00[0x14];
-    int m_Field14; // +0x14
+    Object *m_Field14; // +0x14
 };
 
 AIActionOrConditional::~AIActionOrConditional()
 {
-    int t1;
-
-    t1 = m_Field14;
     if (m_Field14) {
-        ((Object*)t1)->vfunc_01();
+        m_Field14->vfunc_01();
     }
     m_Field14 = 0;
 }
@@ -292582,10 +292627,16 @@ Unk_00533E90 *Unk_00533E90::sub_00533E90(int arg0, int arg1) {
 
 // ============================================================================
 // [VERIFIED] sub_00533ED0 = AITask_IdleChatResponseAbstract::AITask_IdleChatResponseAbstract (0x00533ED0, 127 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // What it does: Sets up the shared part of the AI tasks for how characters respond to idle chat.
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_00533ED0.cpp --va 0x00533ED0 --bin pc --match '??0AITask_IdleChatResponseAbstract@@'
+// bin: pc
+// va: 0x00533ED0
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original match by xRostro.
+// what: Sets up the shared part of the AI tasks for how characters respond to idle chat.
+// verify: python portal/verify.py reports/to_submit/pc_00533ED0.cpp --va 0x00533ED0 --bin pc --match '??0AITask_IdleChatResponseAbstract@@' --flags '/O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4'
+
 // AITask_IdleChatResponseAbstract constructor (PC 0x00533ED0, 127 bytes): same shape as
 // AITask_CarjackingResponse's (sub_00537110), with another second base class at +0x54.
 
@@ -292599,37 +292650,46 @@ class Class_005293F0_and_00513730
 public:
     Class_005293F0_and_00513730(int);
     ~Class_005293F0_and_00513730();
-    char m_pad00[0x1];
+    char m_pad00[0x5C];
 };
 
-class Class_00536E80_and_005162B0
+typedef Class_005293F0_and_00513730 AIFullStimulusMonitor;
+
+class Class_00536E80
 {
 public:
-    Class_00536E80_and_005162B0(int, int);
-    ~Class_00536E80_and_005162B0();
+    Class_00536E80(int, int);
     virtual void vfunc_00();
     char m_pad04[0x50];
 };
 
-class Interface_0073E810
+// The first base, AITask_IdleChatAbstract, inlines a call to the
+// AIStructuredActionTask constructor. Unwind state 0 destroys the first base.
+class __declspec(novtable) Class_00527B00 : public Class_00536E80
+{
+public:
+    Class_00527B00(int a1, int a2) : Class_00536E80(a1, a2) {}
+    ~Class_00527B00();
+};
+
+class AICustomConditionProvider
 {
 public:
     virtual void vfunc_00();
 };
 
-class AITask_IdleChatResponseAbstract : public Class_00536E80_and_005162B0, public Interface_0073E810
+class AITask_IdleChatResponseAbstract : public Class_00527B00, public AICustomConditionProvider
 {
 public:
     AITask_IdleChatResponseAbstract(int a1, int a2);
-    Class_005293F0_and_00513730 m_Field58; // +0x58
-    char m_pad59[0x5B];
+    AIFullStimulusMonitor m_StimulusMonitor; // +0x58
     FieldB4 m_FieldB4; // +0xB4
 };
 
 AITask_IdleChatResponseAbstract::AITask_IdleChatResponseAbstract(int a1, int a2)
-    : Class_00536E80_and_005162B0(a1, a2), m_Field58((int)this)
+    : Class_00527B00(a1, a2), m_StimulusMonitor((int)this)
 {
-    m_FieldB4.sub_005290F0(24, (int)this, (int)(&m_Field58));
+    m_FieldB4.sub_005290F0(24, (int)this, (int)(&m_StimulusMonitor));
 }
 
 // ============================================================================
@@ -294545,20 +294605,29 @@ AISimpleAnimAndDialogueReaction::AISimpleAnimAndDialogueReaction()
 
 // ============================================================================
 // [VERIFIED] sub_005369F0 = AITask_TauntResponse::AITask_TauntResponse (0x005369F0, 137 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 2 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_005369F0.cpp --va 0x005369F0 --bin pc --match '??0AITask_TauntResponse@@'
 // bin: pc
 // va: 0x005369F0
-// tool: Claude Opus 5.5
+// tool: Claude Opus 5.5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original match by xRostro.
+// verify: python portal/verify.py reports/to_submit/pc_005369F0.cpp --va 0x005369F0 --bin pc --match '??0AITask_TauntResponse@@' --flags '/O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4'
 
-class AIStimulusDetectorScriptEvent
+// The cleanup at 0x004F7B50 jumps to the AIStimulusDetector destructor.
+class AIStimulusDetector
 {
 public:
-    AIStimulusDetectorScriptEvent(const char* name, void* owner, void* target);
-    ~AIStimulusDetectorScriptEvent();
+    ~AIStimulusDetector();
+};
+
+class Class_00529150 : public AIStimulusDetector
+{
+public:
+    Class_00529150(const char* name, void* owner, void* target);
     char m_pad00[0x1];
 };
+
+typedef Class_00529150 AIStimulusDetectorScriptEvent;
 
 int __cdecl sub_00535F20(void);
 extern "C" char DAT_0073E830[];
@@ -294575,22 +294644,22 @@ public:
     char m_pad58[0x58];
 };
 
-class Interface_0073E818
+class AIActionCustomLogicalEffectImplementor
 {
 public:
     virtual void vfunc_00();
 };
 
-class AITask_TauntResponse : public Class_00536990, public Interface_0073E818
+class AITask_TauntResponse : public Class_00536990, public AIActionCustomLogicalEffectImplementor
 {
 public:
     AITask_TauntResponse(int a1, int a2);
     int m_FieldB4; // +0xB4
-    AIStimulusDetectorScriptEvent m_FieldB8; // +0xB8, listens for the "taunt" script event
+    AIStimulusDetectorScriptEvent m_TauntDetector; // +0xB8, listens for the "taunt" script event
 };
 
 AITask_TauntResponse::AITask_TauntResponse(int a1, int a2)
-    : Class_00536990(a1, a2), m_FieldB8(DAT_0073E830, this, &m_Field54)
+    : Class_00536990(a1, a2), m_TauntDetector(DAT_0073E830, this, &m_Field54)
 {
     m_FieldB4 = sub_00535F20();
 }
@@ -328378,14 +328447,25 @@ void Class_005611F0::sub_005611F0()
 
 // ============================================================================
 // [VERIFIED] sub_00561200 = CameraObject::~CameraObject (0x00561200, 111 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_00561200.cpp --va 0x00561200 --bin pc --match '??1CameraObject@@'
+// bin: pc
+// va: 0x00561200
+// tool: Claude Opus 5.5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original match by xRostro.
+// verify: python portal/verify.py reports/to_submit/pc_00561200.cpp --va 0x00561200 --bin pc --match '??1CameraObject@@' --flags '/O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4'
+
 class GameSetObject
 {
 public:
     ~GameSetObject();
     virtual void vfunc_00();
+};
+
+// The normal path inlines the GameObject destructor. Its out-of-line
+// copy at 0x00442080 jumps to GameSetObject::~GameSetObject.
+class GameObject : public GameSetObject
+{
 };
 
 class Class_005611F0
@@ -328395,6 +328475,8 @@ public:
     int m_Field00[4];
 };
 
+typedef Class_005611F0 CameraTransition;
+
 class Interface_84
 {
 public:
@@ -328402,14 +328484,14 @@ public:
     virtual void vfunc_01();
 };
 
-class CameraObject : public GameSetObject
+class CameraObject : public GameObject
 {
 public:
     ~CameraObject();
     char m_pad04[0x80];
     Interface_84* m_Field84; // +0x84
     int m_Field88;
-    Class_005611F0 m_Field8C[2]; // +0x8C
+    CameraTransition m_Transitions[2]; // +0x8C
 };
 
 CameraObject::~CameraObject()
@@ -392852,11 +392934,14 @@ void Class_0059BF50::sub_0059BF50()
 
 // ============================================================================
 // [VERIFIED] sub_0059BF60 = FireObject::~FireObject (0x0059BF60, 92 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
+// bin: pc
+// va: 0x0059BF60
+// what: Cleans up a fire object before destroying its member and base objects.
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original match by xRostro.
 // verify: python portal/verify.py reports/to_submit/pc_0059BF60.cpp --va 0x0059BF60 --bin pc --match '??1FireObject@@'
-// FireObject::~FireObject (PC 0x0059BF60, 92 bytes): runs sub_0059BF00 on itself, then the
-// compiler destroys the member at +0x74 and the base class.
 
 class Class_00436070
 {
@@ -392865,14 +392950,20 @@ public:
     char m_pad00[0x1];
 };
 
-class Class_00442C20
+class GameSetObject
 {
 public:
-    ~Class_00442C20();
+    ~GameSetObject();
     virtual void vfunc_00();
 };
 
-class FireObject : public Class_00442C20
+// FireObject's RTTI names this intermediate base. Unwind state 0 calls its
+// destructor at 00442080, which jumps to GameSetObject's at 00442C20.
+class GameObject : public GameSetObject
+{
+};
+
+class FireObject : public GameObject
 {
 public:
     ~FireObject();
@@ -423899,13 +423990,15 @@ void Class_005C48F0::sub_005C48F0(int a1)
 
 // ============================================================================
 // [VERIFIED] sub_005C4910 = GenericMenuItem::~GenericMenuItem (0x005C4910, 107 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Cleans up a menu item: frees the object it owns.
 // ============================================================================
+// bin: pc
+// va: 0x005C4910
+// what: Cleans up a menu item: frees the object it owns.
+// tool: claude-opus-5-5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original match and description by xRostro.
 // verify: python portal/verify.py reports/to_submit/pc_005C4910.cpp --va 0x005C4910 --bin pc --match '??1GenericMenuItem@@'
-// GenericMenuItem::~GenericMenuItem (PC 0x005C4910, 107 bytes): the base of
-// ExoticsHUDMenuItem (sub_0059F120). Tears down and frees the owned object at +0x08,
-// then the member at +0x0C is destroyed.
 
 struct OwnedObject
 {
@@ -423914,11 +424007,18 @@ struct OwnedObject
 
 extern "C" void __cdecl OperatorDelete(void* ptr);
 
-class Class_005DB130
+class GenericAnimation
 {
 public:
-    ~Class_005DB130();
-    int m_Field00;
+    ~GenericAnimation();
+    virtual void VirtualSlot0();
+};
+
+// The constructor at 005C4520 builds a HUDFadeAnimation at +0x0C (vtable 00756DEC).
+// Unwinding calls its destructor at 005C6540, a jump to GenericAnimation's at 005DB130.
+class HUDFadeAnimation : public GenericAnimation
+{
+    char m_pad04[0x20];
 };
 
 class GenericMenuItem
@@ -423928,7 +424028,7 @@ public:
     virtual void VirtualSlot0();
     int m_Field04;                  // +0x04
     OwnedObject* m_pOwned;          // +0x08
-    Class_005DB130 m_Field0C;       // +0x0C
+    HUDFadeAnimation m_FadeAnimation; // +0x0C
 };
 
 GenericMenuItem::~GenericMenuItem()
@@ -477963,16 +478063,16 @@ void Obj::sub_00603440() {
 
 // ============================================================================
 // [VERIFIED] sub_00603530 (0x00603530, 74 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts a heap of 4-byte elements with a caller-supplied ordering function (standard library std::sort_heap).
 // ============================================================================
-// verify: python portal/verify.py reports/to_submit/pc_00603530.cpp --va 0x00603530 --bin pc --match '?$sort_heap@'
+// verify: python portal/verify.py reports/to_revise/pc_00603530.cpp --va 0x00603530 --bin pc --match '?$sort_heap@' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 // bin: pc
 // va: 0x00603530
 // what: Sorts a heap of 4-byte elements with a caller-supplied ordering function (standard library std::sort_heap).
 // how: twin
 // unit: byte twin of xb 0x00029CE0 (sub_00029CE0): its verified C++ with the addresses renamed (portal/scripts/port_twins.py)
-// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py
+// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py + OpenAI GPT-6.3 Astra (reference repair)
 
 #include <algorithm>
 
@@ -478052,14 +478152,14 @@ int Class_006035B0::sub_006035B0() {
 
 // ============================================================================
 // [VERIFIED] sub_00603650 (0x00603650, 238 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 3 external relocation(s) unchecked
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Sorts an array of object pointers with a compare function (the standard library's std::sort loop).
 // ============================================================================
 // bin: pc
 // va: 0x00603650
 // what: Sorts an array of object pointers with a compare function (the standard library's std::sort loop).
-// tool: Claude Opus 5.5 (std::_Sort instantiation, recognised from the disassembly)
-// verify: python portal/verify.py reports/to_submit/pc_00603650.cpp --va 0x00603650 --bin pc --match '?$_Sort@'
+// tool: Claude Opus 5.5 (std::_Sort instantiation, recognised from the disassembly) + OpenAI GPT-6.3 Astra (reference repair)
+// verify: python portal/verify.py reports/to_revise/pc_00603650.cpp --va 0x00603650 --bin pc --match '?$_Sort@' --flags "/O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4"
 
 #include <algorithm>
 
@@ -501874,12 +501974,14 @@ void Class_0061C5F0::sub_0061C5F0()
 
 // ============================================================================
 // [VERIFIED] sub_0061C910 = BoatEnginePivotProperties::BoatEnginePivotProperties (0x0061C910, 119 B)
-// By: xRostro | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: xRostro | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_0061C910.cpp --va 0x0061C910 --bin pc --match '??0BoatEnginePivotProperties@@'
 // bin: pc
 // va: 0x0061C910
-// tool: Claude Opus 5.5
+// what: Initializes a boat engine pivot and links it to its own storage.
+// tool: Claude Opus 5.5 + OpenAI GPT-6.3 Astra (reference repair)
+// Original match by xRostro.
 
 struct Field20
 {
@@ -501895,20 +501997,20 @@ struct Field54
     int m_Field00;
 };
 
-class __declspec(novtable) Class_00444D00
+class __declspec(novtable) ScriptObject
 {
 public:
-    Class_00444D00(int a1, int a2) { sub_00444D00(a1, a2); }
-    void sub_00444D00(int, int);
-    ~Class_00444D00();
-    virtual void vfunc_00();
+    ScriptObject(int a1, int a2);
+    virtual void* vfunc_00();
+    virtual ~ScriptObject();
+    char m_pad04[0x1C];
 };
 
-class BoatEnginePivotProperties : public Class_00444D00
+class BoatEnginePivotProperties : public ScriptObject
 {
 public:
     BoatEnginePivotProperties(int a1, int a2);
-    char m_pad04[0x1C];
+    virtual void* vfunc_00();
     Field20 m_Field20; // +0x20
     Field54* m_Field38; // +0x38
     char m_pad3C[0x14];
@@ -501920,7 +502022,7 @@ public:
 };
 
 BoatEnginePivotProperties::BoatEnginePivotProperties(int a1, int a2)
-    : Class_00444D00(a1, a2), m_Field50(0)
+    : ScriptObject(a1, a2), m_Field50(0)
 {
     m_Field5C = 0;
     m_Field60 = 0;
@@ -544780,19 +544882,20 @@ sub_006525C0();
 
 // ============================================================================
 // [VERIFIED] sub_006526F0 (0x006526F0, 19 B)
-// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4 | 1 external relocation(s) unchecked
+// By: dnb4ever | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Stores a true or false flag on a physics joint and refreshes its physics properties.
 // ============================================================================
 // bin: pc
 // va: 0x006526F0
 // what: Stores a true or false flag on a physics joint and refreshes its physics properties.
-// tool: claude-haiku
+// tool: claude-haiku + OpenAI GPT-6.3 Astra (reference repair)
+// Original match by dnb4ever.
 namespace sim {
 struct PhysicsJoint
 {
     char pad_0000[0x48];
     unsigned char m_048;
-    void UpdateForPhysicsProperties();
+    void sub_006525C0();
     void sub_006526F0(int flag);
 };
 }
@@ -544800,7 +544903,7 @@ struct PhysicsJoint
 void sim::PhysicsJoint::sub_006526F0(int flag)
 {
     m_048 = flag != 0;
-    UpdateForPhysicsProperties();
+    sub_006525C0();
 }
 
 // ============================================================================
