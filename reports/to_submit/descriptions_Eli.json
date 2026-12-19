@@ -3,7 +3,7 @@
  "by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
  "descriptions": {
   "pc:0x0040B070": {
-   "what": "Allocates and constructs a fight action, returning null if allocation fails.",
+   "what": "Allocates and constructs a locomotion action, returning null if allocation fails.",
    "how": "read"
   },
   "pc:0x0041E950": {
