@@ -898,6 +898,8 @@
       .dash-hero { padding: 30px 16px 26px; }
     }
   </style>
+  <link rel="stylesheet" href="/batches.css">
+  <script src="/js/batches.js"></script>
 </head>
 <body>
 
@@ -951,27 +953,30 @@
             <span class="side-btn-left"><span class="n" aria-hidden="true">02</span>Workbench</span>
             <span class="side-badge" id="total-rem-count" title="PC functions left to match">—</span>
           </button>
+          <button type="button" id="nav-batches" class="side-btn view-nav" onclick="switchView('batches')">
+            <span class="side-btn-left"><span class="n" aria-hidden="true">03</span>Work batches</span>
+          </button>
           <button type="button" id="nav-versions" class="side-btn view-nav" onclick="switchView('versions')" title="The Xbox game, the April 2006 prototype and the PS2 game">
-            <span class="side-btn-left"><span class="n" aria-hidden="true">03</span>Other versions</span>
+            <span class="side-btn-left"><span class="n" aria-hidden="true">04</span>Other versions</span>
             <span class="side-badge" id="versions-rem-count" title="Xbox, prototype and PS2 functions left to match">—</span>
           </button>
           <button type="button" id="nav-scripts" class="side-btn view-nav" onclick="switchView('scripts')">
-            <span class="side-btn-left"><span class="n" aria-hidden="true">04</span>Game scripts</span>
+            <span class="side-btn-left"><span class="n" aria-hidden="true">05</span>Game scripts</span>
             <span class="side-badge" id="side-scripts-count" title="Script files">—</span>
           </button>
           <button type="button" id="nav-sources" class="side-btn view-nav" onclick="switchView('sources')">
-            <span class="side-btn-left"><span class="n" aria-hidden="true">05</span>Source files</span>
+            <span class="side-btn-left"><span class="n" aria-hidden="true">06</span>Source files</span>
             <span class="side-badge" id="side-files-count" title="C++ files">—</span>
           </button>
           <button type="button" id="nav-gamefiles" class="side-btn view-nav" onclick="switchView('gamefiles')">
-            <span class="side-btn-left"><span class="n" aria-hidden="true">06</span>Game files</span>
+            <span class="side-btn-left"><span class="n" aria-hidden="true">07</span>Game files</span>
             <span class="side-badge" id="side-gamefiles-badge" title="Versions of the game found" hidden></span>
           </button>
           <button type="button" id="nav-leaderboard" class="side-btn view-nav" onclick="switchView('leaderboard')">
-            <span class="side-btn-left"><span class="n" aria-hidden="true">07</span>Leaderboard</span>
+            <span class="side-btn-left"><span class="n" aria-hidden="true">08</span>Leaderboard</span>
           </button>
           <button type="button" id="nav-how" class="side-btn view-nav" onclick="switchView('how')">
-            <span class="side-btn-left"><span class="n" aria-hidden="true">08</span>How it works</span>
+            <span class="side-btn-left"><span class="n" aria-hidden="true">09</span>How it works</span>
           </button>
         </nav>
       </div>
@@ -1209,6 +1214,10 @@
         </section>
 
         <!-- VIEW 2: WORKBENCH -->
+        <section id="view-batches" class="view-pane" aria-label="Work batches">
+          <div id="portal-batches"></div>
+        </section>
+
         <section id="view-workbench" class="view-pane" aria-label="Workbench IDE">
           <div class="workbench-grid">
             <!-- Queue -->
@@ -1826,7 +1835,7 @@
    * =================================================================== */
   const NL = '\n';
   const FENCE = String.fromCharCode(96).repeat(3);
-  const VIEWS = ['dashboard', 'workbench', 'versions', 'scripts', 'sources', 'gamefiles', 'leaderboard', 'how'];
+  const VIEWS = ['dashboard', 'workbench', 'batches', 'versions', 'scripts', 'sources', 'gamefiles', 'leaderboard', 'how'];
   // The Workbench lists the PC game, the main target; "Other versions" is the same page for the Xbox game,
   // the prototype and the PS2 game. Each has its own list of views.
   let WB_GAME = 'pc';
@@ -2151,6 +2160,29 @@
     return !!(pane && pane.classList.contains('active'));
   }
 
+  let batchBoard;
+  function loadBatches() {
+    if (!batchBoard) batchBoard = window.makeBatchBoard($('portal-batches'), {
+      user: () => session.signedIn ? session.user : '',
+      post: body => postJson('/api/batches', { ...body, ...creds() }),
+      open: async id => {
+        if (workbenchLocked()) return alert('Finish or stop the current run first.');
+        switchView('workbench', {keepQueue:true});
+        PICK_FIRST = false;
+        if (await selectTaskById(id)) await claimCurrentFunction();
+        loadQueuePage();
+      },
+      released: ids => {
+        for (const id of ids) myClaims.delete(id);
+        if (currentTask && ids.includes(currentTask.id)) {
+          selectTaskById(currentTask.id, {quiet:true, skipConfirm:true});
+        }
+        loadQueuePage();
+      }
+    });
+    batchBoard.refresh();
+  }
+
   function switchView(viewName, opts) {
     opts = opts || {};
     if (!VIEWS.includes(viewName)) viewName = 'dashboard';
@@ -2172,6 +2204,7 @@
       el.classList.toggle('active', on);
       if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
+    if (viewName === 'batches') loadBatches();
     if (viewName === 'scripts' && !opts.skipLoad) loadVerifiedScripts();
     if (viewName === 'sources' && sourcesDirty) renderSources();
     if (viewName === 'gamefiles') loadGameFiles();
@@ -2628,6 +2661,7 @@
   }
 
   function updateAuthUI() {
+    if (isViewActive('batches')) loadBatches();
     $('auth-form-row').style.display = session.signedIn ? 'none' : 'flex';
     $('auth-signed-in-row').style.display = session.signedIn ? 'flex' : 'none';
     $('contrib-label').hidden = session.signedIn;

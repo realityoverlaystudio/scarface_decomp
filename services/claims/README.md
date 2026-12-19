@@ -4,7 +4,7 @@ Every contributor runs the portal on their own computer. This small service is t
 portal (and every AI agent using `portal/mcp_server.py`) checks before working on a function, so two people
 can't take the same one. It runs on Cloudflare's free plan next to the website.
 
-It holds only names, function ids and times. No code, no game files and no compiler: matching is still
+It stores account credentials as hashes, claim and batch metadata, and GitHub user and comment IDs. Matching is still
 checked on each computer, and every submission is compiled again by a maintainer before it is merged.
 
 | Request | What it does |
@@ -27,8 +27,41 @@ to copy. The last secret that worked is kept in `portal/private/claims_secret.js
 tried next only after the local PIN has passed, so a name first used before secrets came from the PIN
 still works on that computer. A new installation cannot borrow this key to register another PIN.
 
-Limits: a claim lasts at most four hours unless it is renewed (the portal renews it while you work), and
-one name holds at most 60 functions at once.
+Individual claims last up to four hours per renewal. One handle holds at most 60 functions at once.
+
+## Work batches
+
+Open **Work batches** in the portal or comment on [#581](https://github.com/scarface-decomp/scarface_decomp/issues/581).
+Both use the same table as individual claims. [The public board](https://scarface-decomp.pages.dev/batches.html)
+shows handles, function names, addresses, byte sizes and expiration times. It refreshes every 30 seconds while visible.
+Only currently unmatched PC addresses in the published map qualify. The service caches this map for a minute.
+
+| GitHub comment | Estimated difficulty by bytes | Maximum batch |
+|---|---|---|
+| `/batch easy` | 1–250 | 20 |
+| `/batch medium` | 251–500 | 10 |
+| `/batch hard` | 501–1,000 | 5 |
+| `/batch expert` | 1,001+ | 3 |
+
+Each account can hold one batch for seven days. Renew with `/batch renew`, check with `/batch status`,
+or return work with `/batch release 0x00401234` (example address) or `/batch release` for the remainder.
+Post fresh comments, one command per comment. The bot replies with a CSV link for active batches.
+Use your own portal account or GitHub account consistently. To move a GitHub batch to the portal, comment
+`/batch send Your Portal Handle` using the exact registered name. Accept while signed in to Work batches.
+The offer and handle are public. Never post a PIN or secret. After acceptance the portal manages the batch.
+
+Releases keep saved local progress. A portal batch item verified locally stays reserved separately until publication
+or its existing expiry. GitHub cannot see local verification, so keep unpublished work reserved.
+A claim never submits work or grants credit. Follow the usual clean-room review and verification process.
+
+### Service integration
+
+* `GET /v1/batches` returns public active groups and counts. `GET /v1/batches/<uuid>.csv` exports current rows.
+* `POST /v1/batches` takes an authenticated portal claim, renewal, acceptance or release.
+* `POST /v1/github` takes a comment ID. The Worker checks the public comment on #581 and its numeric author ID
+  with GitHub and rejects edits, old comments and replayed changes. No repository token is sent to the Worker.
+* Existing pre-batch D1 databases need `npx wrangler d1 execute scarface-claims --remote --file=migrate-batches.sql`
+  **once** before deploying the new Worker. New deployments use the complete schema below.
 
 ## Deploying it (once, by a maintainer)
 
@@ -59,8 +92,8 @@ npx wrangler deploy
 { "url": "https://scarface-claims.<your-account>.workers.dev" }
 ```
 
-Commit that file. From then on every portal that pulls uses the shared list. With no address there, or when
-the service can't be reached, the portal works as before, on its own.
+Commit that file. From then on every portal that pulls uses the shared list. Explicitly offline portals work locally.
+When sharing is enabled, new Workbench and batch claims require a successful check.
 
 ## Testing
 

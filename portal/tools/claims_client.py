@@ -3,8 +3,8 @@ The portal's side of the shared claim list (services/claims): every contributor'
 claiming a function, so two people, or two AI agents, don't work on the same one.
 
 The address is in portal/claims_service.json ({"url": "https://..."}), or SCARFACE_CLAIMS_URL overrides it.
-With no address, or when the service can't be reached, the portal works on its own as before: a claim is
-never refused because the shared list is down.
+Explicit offline installations work locally. With sharing enabled a failed check must never create
+a competing claim. Batch reservations always require the service.
 
 Each portal proves who it claims for with a secret made from the person's name and portal PIN (PBKDF2, so
 the PIN itself is never sent and can't be read back from it): the same person has the same secret on every
@@ -168,7 +168,34 @@ class Claims:
         self.last_error = f"HTTP {code}"
         return "offline", out
 
-    def release(self, task_id: str, name: str, pin: str = "") -> None:
+    def batches(self, request=None, name="", pin="", exclude=()):
+        """Only the local server sees the PIN. Never proxy client credentials or an arbitrary command."""
+        unavailable = {"ok": False, "error": "Shared claims unavailable. Refresh before starting new work."}
+        if not self.enabled():
+            return 503, unavailable
+        payload = None
+        if request is not None:
+            action = request.get("action")
+            if not name or action not in ("claim", "accept", "renew", "release"):
+                return 400, {"ok": False, "error": "Invalid batch action."}
+            payload = {"action": action, "name": name, "secret": self.secret_for(name, pin)}
+            if action == "claim":
+                payload.update(level=request.get("level"), exclude=list(exclude)[:200])
+            else:
+                payload["batch"] = request.get("batch")
+                if action == "release" and "id" in request:
+                    payload["id"] = request["id"]
+        try:
+            code, result = self._call("POST" if payload else "GET", "/v1/batches", payload)
+        except (OSError, ValueError):
+            return 503, unavailable
+        if not isinstance(result, dict) or "ok" not in result:
+            return 503, unavailable
+        if payload and result.get("ok"):
+            self.poll()
+        return code, result
+
+    def release(self, task_id: str, name: str, pin: str = "", *, completed=False) -> None:
         """Give a claim back, in the background: the person never waits on it."""
         if not self.enabled():
             return
@@ -179,7 +206,8 @@ class Claims:
 
         def go():
             try:
-                self._call("POST", "/v1/release", {"id": task_id, "name": name, "secret": self.secret_for(name, pin)})
+                self._call("POST", "/v1/release", {"id": task_id, "name": name, "completed": completed,
+                                                     "secret": self.secret_for(name, pin)})
             except (OSError, ValueError) as e:
                 self.last_error = str(e)
         threading.Thread(target=go, daemon=True).start()

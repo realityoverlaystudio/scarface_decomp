@@ -2216,3 +2216,45 @@ def test_restart_pill_explains_and_does_not_update(browser, server):
 
 def test_no_pill_when_up_to_date(page):
     assert page.is_hidden("#update-pill")
+
+
+def test_work_batches(page):
+    batches = []
+    posted = []
+    def respond(route):
+        if route.request.method == "POST":
+            body = route.request.post_data_json
+            posted.append(body["action"])
+            assert body["user"] == "Tester"
+            if body["action"] == "claim":
+                batches.append(dict(batch="b1", level="easy", name="Tester", expires_at=2000000000,
+                                    items=[dict(id="t0001", symbol="<Func>", size=28)]))
+            if body["action"] == "release":
+                batches.clear()
+            route.fulfill(json=dict(ok=True, message="Saved", released=["t0001"] if not batches else []))
+            return
+        route.fulfill(json=dict(ok=True, now=1900000000, claims=batches,
+                                levels=[dict(label="Easy", key="easy", count=20, max=250, free=4)]))
+    page.route("**/api/batches", respond)
+    page.click("#nav-batches")
+    claim = page.get_by_role("button", name="Claim 4", exact=True)
+    claim.wait_for()
+    assert claim.is_disabled()
+    sign_in(page)
+    claim.click()
+    own = page.locator(".wb-own")
+    own.wait_for()
+    assert "<Func>" in own.text_content()
+    assert own.locator("a").get_attribute("href").endswith("/b1.csv")
+    page.fill(".batch-board input", "missing")
+    page.get_by_text("No matching claims.").wait_for()
+    own.get_by_text("Renew 7 days").click()
+    page.wait_for_function("!document.querySelector('.batch-board').hasAttribute('aria-busy')")
+    own.get_by_text("Open", exact=True).click()
+    page.wait_for_selector("#view-workbench.active")
+    assert wait_for_calls("/api/claim")[-1][1]["id"] == "t0001"
+    page.click("#nav-batches")
+    page.once("dialog", lambda d: d.accept())
+    own.get_by_text("Release unfinished").click()
+    own.wait_for(state="hidden")
+    assert posted == ["claim", "renew", "release"]

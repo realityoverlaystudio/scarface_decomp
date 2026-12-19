@@ -423,6 +423,9 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             expire_claims()
             CALLS.append((u.path, q))
+            if u.path in ("/js/batches.js", "/batches.css"):
+                with open(os.path.join(ROOT, "..", "..", "docs", u.path[1:]), "rb") as f:
+                    return self._bytes(f.read(), "text/css" if u.path.endswith(".css") else "application/javascript")
             if u.path in ("/", "/index.html"):
                 with open(os.path.join(ROOT, "index.html"), "rb") as f:
                     data = f.read()

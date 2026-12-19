@@ -2,7 +2,7 @@
 //
 // Every contributor runs the portal on their own computer. This small service is the one place they all
 // check before working on a function, so two people (or two AI agents) don't take the same one. It holds
-// only names, function ids and times: no code, no game files, no compiler. Checking a match stays on each
+// only coordination and account metadata. No code, game files or compiler. Checking a match stays on each
 // computer, and every submission is compiled again by a maintainer before it is merged.
 //
 //   GET  /v1/claims                      every live claim: {now, claims: [{id, name, expires_at}]}
@@ -14,6 +14,8 @@
 //
 // A name belongs to whoever first used it with a secret (a random string the portal makes and keeps in
 // portal/private/claims_secret.json); later requests under that name must bring the same secret.
+
+import { batches } from "./batches.js";
 
 const ID_RE = /^[a-z][a-z0-9]{0,15}_[0-9A-F]{8}$/;
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 ._()'\-]{0,39}$/;
@@ -99,7 +101,12 @@ async function claim(db, body) {
   // Take it only if it is still free, expired or already ours: two people pressing Claim at once can't both win.
   const res = await db.prepare(
     "INSERT INTO claims (id, name, claimed_at, expires_at) VALUES (?1, ?2, ?3, ?4) " +
-    "ON CONFLICT(id) DO UPDATE SET name = excluded.name, claimed_at = excluded.claimed_at, expires_at = excluded.expires_at " +
+    "ON CONFLICT(id) DO UPDATE SET name = excluded.name, claimed_at = excluded.claimed_at, " +
+    "expires_at = CASE WHEN claims.batch_id IS NOT NULL OR claims.difficulty='pending' THEN max(claims.expires_at,excluded.expires_at) ELSE excluded.expires_at END, " +
+    "batch_id = CASE WHEN claims.expires_at > ?3 THEN claims.batch_id END, " +
+    "difficulty = CASE WHEN claims.expires_at > ?3 THEN claims.difficulty END, " +
+    "github_id = CASE WHEN claims.expires_at > ?3 THEN claims.github_id END, " +
+    "offer_to = CASE WHEN claims.expires_at > ?3 THEN claims.offer_to END " +
     "WHERE claims.expires_at <= ?3 OR claims.name = excluded.name"
   ).bind(id, name, t, expires).run();
   if (!res.meta || res.meta.changes !== 1) {
@@ -107,7 +114,9 @@ async function claim(db, body) {
     return json({ ok: false, error: `Claimed by ${now2 ? now2.name : "someone"}.`, holder: now2 && now2.name,
                   expires_at: now2 && now2.expires_at, now: t }, 409);
   }
-  return json({ ok: true, id, name, expires_at: expires, now: t });
+  const stored = await db.prepare("SELECT expires_at,batch_id FROM claims WHERE id=?1 AND name=?2").bind(id,name).first();
+  if (!stored) return json({ok:false,error:"Claim changed. Refresh and try again."},409);
+  return json({ ok: true, id, name, expires_at: stored.expires_at, batch: stored.batch_id, now: t });
 }
 
 async function release(db, body) {
@@ -115,6 +124,12 @@ async function release(db, body) {
   if (typeof id !== "string" || !ID_RE.test(id)) return json({ ok: false, error: "Unknown function id." }, 400);
   const bad = await checkName(db, name, secret);
   if (bad) return json({ ok: false, error: bad }, 403);
+  // Keep a locally verified batch item reserved until publication or expiry.
+  if (body.completed === true) {
+    const done = await db.prepare("UPDATE claims SET batch_id=NULL,difficulty='pending',offer_to=NULL " +
+      "WHERE id=?1 AND name=?2 AND (batch_id IS NOT NULL OR difficulty='pending')").bind(id,name).run();
+    if (done.meta.changes) return json({ok:true,id,now:now()});
+  }
   await db.prepare("DELETE FROM claims WHERE id = ?1 AND name = ?2").bind(id, name).run();
   return json({ ok: true, id, now: now() });
 }
@@ -133,7 +148,10 @@ export default {
     const db = env.DB;
     try {
       if (request.method === "OPTIONS") return json({ ok: true });
-      if (request.method === "GET" && url.pathname === "/v1/health") return json({ ok: true, now: now(), identity: 1 });
+      if (url.pathname === "/v1/batches" || url.pathname.startsWith("/v1/batches/") ||
+          (url.pathname === "/v1/github" && request.method === "POST"))
+        return await batches(request, db, json, readBody, checkName);
+      if (request.method === "GET" && url.pathname === "/v1/health") return json({ ok: true, now: now(), identity: 1, batches: 1 });
       if (request.method === "POST" && url.pathname === "/v1/identity") {
         const { name, secret, register } = await readBody(request);
         const bad = await checkName(db, name, secret, register === true);

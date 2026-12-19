@@ -187,3 +187,19 @@ def test_regular_verify_still_uses_the_editor(portal):
     result, status = post(S.Handler.post_verify, user="Guest", **body)
     assert status == 200 and result["newly_promoted"]
     assert S.run_verify.call_args.args[1] == body["cpp_code"]
+
+
+def test_batch_release_requires_auth_and_preserves_work(portal, monkeypatch):
+    s = portal.server
+    current, other = portal.current, portal.other[0]
+    current.update(status="CLAIMED", claimed_by="Maint", best_matched_bytes=4, best_cpp="keep")
+    other.update(status="CLAIMED", claimed_by="Guest")
+    remote = Mock(return_value=(200, {"ok": True, "released": [current["id"], other["id"], portal.done["id"]]}))
+    monkeypatch.setattr(s.CLAIMS, "batches", remote)
+    handler = s.Handler.post_batches
+    assert post(handler, pin="wrong", action="release")[1] == 403
+    remote.assert_not_called()
+    assert post(handler, action="release", batch="b1")[1] == 200
+    assert current["status"] == "PARTIAL" and current["best_cpp"] == "keep"
+    assert other["claimed_by"] == "Guest" and portal.done["status"] == "VERIFIED"
+    s.save_overlay.assert_called_once_with(current)
