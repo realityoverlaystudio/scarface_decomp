@@ -5,8 +5,57 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-18T17:38:38Z</updated>
+  <updated>2026-12-18T18:03:24Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_004FB9E0 (PC, 233 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004FB9E0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004FB9E0</id>
+    <updated>2026-12-18T18:03:24Z</updated>
+    <summary>Handles a stable kind-11 queue entry, then sends a fixed text to the target once its value reaches a global threshold 0x004FB9E0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00690B80 (PC, 309 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00690B80"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00690B80</id>
+    <updated>2026-12-18T18:03:23Z</updated>
+    <summary>Splits an index list (header -groupCount, start) into ascending runs, one group each; otherwise only resizes the item array. 0x00690B80 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00694780 (PC, 310 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00694780"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00694780</id>
+    <updated>2026-12-18T18:03:22Z</updated>
+    <summary>Copy constructor that resets the refcount, copies a flag, allocates two byte arrays and an entry array, copies entries and clones held objects 0x00694780 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00663440 (PC, 309 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00663440"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00663440</id>
+    <updated>2026-12-18T18:03:21Z</updated>
+    <summary>Computes a capped cylinder's outward normal at a point: normalized radial offset, or the signed axis when nearer an end cap. 0x00663440 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_004D1710 (PC, 309 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004D1710"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004D1710</id>
+    <updated>2026-12-18T18:03:20Z</updated>
+    <summary>Gets a model attach point in world space, sets a member effect's matrix and clamped scale, and returns the translation matrix 0x004D1710 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_0047F0A0 (PC, 309 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0047F0A0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0047F0A0</id>
+    <updated>2026-12-18T18:03:20Z</updated>
+    <summary>Resolves a name to an id, creates a ref-counted object for an owner and appends a pooled record for it to a global queue 0x0047F0A0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_00406100 (PC, 305 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00406100"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00406100</id>
+    <updated>2026-12-18T18:03:19Z</updated>
+    <summary>Computes a push-out vector from a ring buffer of planes, adding biased depth along each penetrated normal, for up to three passes. 0x00406100 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>pure3d::d3dContext::vfunc_45 (PC, 303 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00659450"/>
@@ -307,54 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x0051FC80</id>
     <updated>2026-12-18T16:11:55Z</updated>
     <summary>Tests four bounds corners against two displacement projections and tracks the two extreme values, their points and threshold flags. 0x0051FC80 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00506370 (PC, 614 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00506370"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00506370</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>Computes a lateral vector from nearby forward entities, weighting their contributions by distance and side and limiting the sum. 0x00506370 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004FAA10 (PC, 340 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004FAA10"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004FAA10</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>Returns whether both objects pass initial validation and sets two flags based on relative horizontal direction or active-object state. 0x004FAA10 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004EDDF0 (PC, 1492 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004EDDF0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004EDDF0</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>Checks placement and entry limits, then creates, positions, activates and registers an entity of the requested type, returning it or null. 0x004EDDF0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004DE710 (PC, 599 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004DE710"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004DE710</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>When time permits, selects a descriptor by distance, reuses a nearby match or recreates an item, and refreshes its position and age. 0x004DE710 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004C4250 (PC, 184 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004C4250"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004C4250</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>When a scalar meets the magnitude threshold, scales two object vectors by it and separate factors, then applies them to the context. 0x004C4250 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004B5BD0 (PC, 454 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004B5BD0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004B5BD0</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>Deletes kind-one objects from two lists, then dispatches the argument to a selected object and flag-matched objects in three other lists. 0x004B5BD0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004B25B0 (PC, 549 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004B25B0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004B25B0</id>
-    <updated>2026-12-18T16:11:54Z</updated>
-    <summary>Validates a request and its item, refreshes the item's transform and flags, and links it to a reused or newly inserted owner-keyed entry. 0x004B25B0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
