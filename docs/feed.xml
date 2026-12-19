@@ -5,8 +5,29 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-19T08:28:01Z</updated>
+  <updated>2026-12-19T08:45:13Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_006A58B0 (PC, 843 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006A58B0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006A58B0</id>
+    <updated>2026-12-19T08:45:13Z</updated>
+    <summary>Updates the available arrays in a pool using each record's destination index. 0x006A58B0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_004EE3D0 (PC, 2760 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004EE3D0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004EE3D0</id>
+    <updated>2026-12-19T08:45:13Z</updated>
+    <summary>Chooses a spawn point, creates a vehicle and optionally sets up its driver. 0x004EE3D0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>renderer::SkyLoader::vfunc_06 (PC, 787 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00477680"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00477680</id>
+    <updated>2026-12-19T08:45:13Z</updated>
+    <summary>Loads a sky model and sets up its mesh materials. 0x00477680 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>StartupManager::vfunc_02 (PC, 982 bytes) by dnb4ever</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004F5F10"/>
@@ -335,26 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x005D8EA0</id>
     <updated>2026-12-19T00:14:12Z</updated>
     <summary>Checks the live and hidden states of three global entries, updates two list entries, and refreshes the selection layout. 0x005D8EA0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004FED60 (PC, 240 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004FED60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004FED60</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Returns the default vector for no match, the stored vector on request or an expired unflagged entry, and the item vector otherwise. 0x004FED60 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004ADD30 (PC, 400 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004ADD30"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004ADD30</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Resets flagged entries, processes accumulated values and linked state, decrements an active timer, and notifies the listener on expiry. 0x004ADD30 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_004AD2D0 (PC, 425 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004AD2D0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004AD2D0</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>Registers an eligible actor, applies a distance-based value, and adjusts a linked body's position using a scaled and vertically clamped displacement. 0x004AD2D0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

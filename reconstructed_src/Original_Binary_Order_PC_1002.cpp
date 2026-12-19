@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,759 of 23,819 functions matched (95.55%). NOT COMPLETE YET.
-// The 1,060 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,762 of 23,819 functions matched (95.56%). NOT COMPLETE YET.
+// The 1,057 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -151872,7 +151872,238 @@ Class_00477660* Class_00477660::sub_00477660()
     return this;
 }
 
-// [TODO] 0x00477680 renderer::SkyLoader::vfunc_06 (787 B)
+// ============================================================================
+// [VERIFIED] renderer::SkyLoader::vfunc_06 (0x00477680, 787 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Loads a sky model and sets up its mesh materials.
+// ============================================================================
+// bin: pc
+// va: 0x00477680
+// what: Loads a sky model and sets up its mesh materials.
+// how: SkyLoader slot 6 reads two length-prefixed names, looks up the model and walks its meshes to set material modes 28, 38 or 39.
+// tool: Codex (GPT-6) + Claude Opus 5.5 (Dnb4ever near-miss passes) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// credit: dnb4ever (original reconstruction, PR #512)
+
+struct Reader
+{
+    void sub_006EB050(void*, unsigned, unsigned, int);
+};
+
+struct Stream
+{
+    char pad[0x284];
+    Reader* reader;
+    __forceinline void read(char* buffer) {
+        unsigned char length;
+        reader->sub_006EB050(&length, 1, 1, 1);
+        unsigned n = length;
+        reader->sub_006EB050(buffer, n, 1, 1);
+        buffer[n] = 0;
+    }
+};
+
+struct Child
+{
+    char pad[13];
+    unsigned char active;
+};
+
+struct Material
+{
+    char pad[0x82];
+    bool enabled;
+    char pad1[13];
+    int id;
+    void sub_00703300(int);
+};
+
+struct Item
+{
+    Material* material;
+    Child** begin;
+    Child** end;
+    int unknown;
+};
+
+struct Mesh
+{
+    char pad[0x44];
+    Item* begin;
+    Item* end;
+
+    Item* at(int j) const { return begin + j; }
+};
+
+struct Group
+{
+    Mesh* mesh;
+    int unknown;
+};
+
+struct Geometry
+{
+    char pad[0x24];
+    Group* begin;
+    Group* end;
+
+    Mesh* at(unsigned short i) const { return begin[i].mesh; }
+};
+
+struct Model
+{
+    virtual void addref();
+    virtual void release();
+    char pad[0x40];
+    Geometry* geometry;
+    void sub_006943F0(int);
+};
+
+extern "C" char DAT_00737858;
+struct Tag
+{
+    void* vt;
+    Tag():vt(&DAT_00737858) {}
+};
+
+struct Resources
+{
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual Model* find(Tag*, int);
+};
+
+namespace math
+{
+    struct Matrix
+    {
+        float data[16];
+        void sub_006608C0();
+        void sub_00660CE0(float);
+    };
+}
+
+struct Base_00474BA0
+{
+    void* vt;
+    char pad[16];
+    math::Matrix matrix;
+    int state;
+    char pad1[40];
+    unsigned char flags;
+    char pad2[3];
+    Base_00474BA0(int arg) {
+        sub_00474BA0(arg);
+    }
+    void sub_00474BA0(int);
+};
+
+extern "C"
+{
+    void* OperatorNew_Lib(unsigned);
+    int sub_006DC230(const char*, int);
+    int sub_006683B0(const char*);
+    void* sub_007027CC(void*, int, void*, void*, int);
+    extern char DAT_007385E4, DAT_007C0C8C, DAT_007C05E4;
+    extern const char* DAT_007C0C64;
+}
+
+extern "C" __declspec(dllimport) char* __cdecl strstr(const char*, const char*);
+struct Class_006E9810
+{
+    static void operator delete(void* memory);
+};
+
+struct Object:Base_00474BA0, Class_006E9810
+{
+    Model* model;
+    bool special;
+    int f8c, f90, f94;
+    static void* operator new(unsigned n) {
+        return OperatorNew_Lib(n);
+    }
+    Object():Base_00474BA0(0), model((vt = &DAT_007385E4, (Model*)0)), f8c(0), f90(1000), f94(0) {
+        state = 1;
+    }
+    void sub_00473AC0(float);
+    void sub_00474AC0(int);
+    void sub_00473E70(Model*, int, int);
+};
+
+namespace renderer
+{
+    struct SkyLoader
+    {
+        virtual void vfunc_00();
+        virtual void vfunc_01();
+        virtual void vfunc_02();
+        virtual void vfunc_03();
+        virtual void vfunc_04();
+        virtual void vfunc_05();
+        virtual void vfunc_06(Object**, int*, Stream*, Resources*);
+    };
+}
+
+inline Model* getModel(Resources* resources, const char* buffer)
+{
+    int resourceId = sub_006683B0(buffer);
+    return resources->find(&Tag(), resourceId);
+}
+
+void renderer::SkyLoader::vfunc_06(Object** output, int* hash, Stream* stream, Resources* resources)
+{
+    char buffer[256] = {0};
+    stream->read(buffer);
+    *hash = sub_006DC230(buffer, 0);
+
+    Object* object = new Object;
+    stream->read(buffer);
+    bool special = false;
+    if (strstr(buffer, DAT_007C0C64) == buffer) special = true;
+    object->special = special;
+    if (special) {
+        object->flags |= 2;
+        object->sub_00473AC0(40.0f);
+    }
+    else object->flags &= ~2;
+
+    Model* model = getModel(resources, buffer);
+    if (model) model->addref();
+    if (object->model) object->model->release();
+    object->model = model;
+    model->sub_006943F0(0);
+
+    Geometry* geometry = model->geometry;
+    int id = 0;
+    int count = (unsigned short)(geometry->end - geometry->begin);
+    for (int i = 0; i < count; ++i) {
+        Mesh* mesh = geometry->at(i);
+        int size = mesh->end - mesh->begin;
+        for (int j = 0; j < size; ++j) {
+            Item* item = mesh->at(j);
+            Material* material = item->material;
+            if (sub_007027CC(material, 0, &DAT_007C05E4, &DAT_007C0C8C, 0)) {
+                if (material->enabled) material->id = id++;
+                material->sub_00703300(28);
+            }
+            else {
+                if (special) material->sub_00703300(38);
+                else material->sub_00703300(39);
+            }
+            int num = item->end - item->begin;
+            for (int k = 0; k < num; ++k) item->begin[k]->active = false;
+        }
+    }
+
+    object->sub_00474AC0(1);
+    object->sub_00473E70(model, 0, 0);
+    object->flags &= ~1;
+    object->matrix.sub_006608C0();
+    object->matrix.sub_00660CE0(2.0f);
+    *output = object;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004779A0 (0x004779A0, 40 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -286217,7 +286448,464 @@ Entity* Self::sub_004EDDF0(
     return ent;
 }
 
-// [TODO] 0x004EE3D0 sub_004EE3D0 (2760 B)
+// ============================================================================
+// [VERIFIED] sub_004EE3D0 (0x004EE3D0, 2760 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Chooses a spawn point, creates a vehicle and optionally sets up its driver.
+// ============================================================================
+// bin: pc
+// va: 0x004EE3D0
+// tool: Codex (GPT-6) + Claude Opus 5.5 (Dnb4ever near-miss passes) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// credit: dnb4ever (original reconstruction, PR #512)
+// what: Chooses a spawn point, creates a vehicle and optionally sets up its driver.
+// how: Read the retail PC disassembly for the two vehicle switches, placement calls and driver setup.
+
+extern "C" void _ReadWriteBarrier();
+struct Obj;
+struct V
+{
+    float x, y, z;
+};
+
+struct Info
+{
+    const char* a, *b, *c, *resource, *d;
+    int e;
+    unsigned char f, g;
+    void sub_00604320();
+};
+
+// RoadPath constructor and destructor.
+struct Class_0044DBC0_and_0044DC10
+{
+    Class_0044DBC0_and_0044DC10(int, int);
+    ~Class_0044DBC0_and_0044DC10();
+    char bytes[72];
+    bool sub_0044D460();
+    bool sub_0044CBC0();
+};
+
+typedef Class_0044DBC0_and_0044DC10 Area;
+struct Obj
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6();
+    virtual void f7();
+    virtual void f8();
+    virtual void f9();
+    virtual void f10();
+    virtual void f11();
+    virtual void f12();
+    virtual void f13();
+    virtual void f14();
+    virtual void f15();
+    virtual void f16();
+    virtual void f17();
+    virtual void f18();
+    virtual void f19();
+    virtual void f20();
+    virtual void f21();
+    virtual void f22();
+    virtual void f23();
+    virtual void f24();
+    virtual void f25();
+    virtual void f26();
+    virtual void f27();
+    virtual void f28();
+    virtual void setPosition(V*);
+    virtual void setDirection(V*);
+    virtual void f31();
+    virtual void f32();
+    virtual void f33();
+    virtual void f34();
+    virtual void f35();
+    virtual void f36();
+    virtual void f37();
+    virtual void f38();
+    virtual void* getShape();
+    virtual void f40();
+    virtual void f41();
+    virtual void f42();
+    virtual void f43();
+    virtual void f44();
+    virtual void f45();
+    virtual void f46();
+    virtual void f47();
+    virtual void f48();
+    virtual void f49();
+    virtual void f50();
+    virtual void f51();
+    virtual void f52();
+    virtual void f53();
+    virtual void f54();
+    virtual void f55();
+    virtual void f56();
+    virtual void f57();
+    virtual void f58();
+    virtual void f59();
+    virtual void f60();
+    virtual void setState(int);
+    bool sub_004EE3D0(int, bool);
+    void sub_004EC140(int, int, int);
+    bool sub_00602710(int, Obj**, Obj**);
+    bool sub_00602440(int, Obj**, int);
+    bool sub_004ED1E0(int, int, Obj*);
+    bool sub_004E9C60(V*, V*);
+    bool sub_004E9A70(int, V*, V*, Area*, int);
+    bool sub_004EBB60(V*, int);
+    Obj* sub_006027F0(const char*, int);
+    bool sub_004E8A20(V*);
+    bool sub_004ED160(int, int);
+    Obj* sub_0063B330(const char*, int);
+    Obj* sub_0063B540(const char*, int);
+    Obj* sub_0063B480(const char*, int);
+    Obj* sub_00633C50(const char*, int);
+    Obj* sub_006323A0(const char*, int);
+    Obj* sub_00634810(const char*, int);
+    void sub_004453D0(const char*, int, const char*);
+    void sub_004E8530(unsigned, unsigned, unsigned, unsigned, unsigned);
+    Obj* sub_006E9820();
+    void sub_00570A40(V*);
+    void sub_00442DE0(V*);
+    void sub_00638180(int);
+    void* sub_00448020();
+    void sub_00528AE0(Obj*);
+    void sub_004ED760(int, Obj*, Info**, int, int, int);
+    void sub_004ED7F0(int, Obj*, int, int);
+    void sub_00442E40(float);
+    Obj* sub_00636650(int);
+    Obj* sub_00637370();
+    void sub_005758F0(int, unsigned);
+    void sub_00602790(int, Obj*);
+    Obj* sub_00636740();
+    float* sub_004D0B10();
+    void sub_00444DE0();
+};
+
+template<class T>__forceinline T& at(void* p, int n)
+{
+    return *(T*)((char*) p+n);
+}
+
+#define I(p,n) at<int>(p,n)
+#define U(p,n) at<unsigned>(p,n)
+#define F(p,n) at<float>(p,n)
+#define B(p,n) at<unsigned char>(p,n)
+#define P(p,n) at<Obj*>(p,n)
+extern "C"
+{
+    Obj* DAT_0082C020, *DAT_00824978;
+    char DAT_0073CF34[], DAT_0073CF84[], DAT_0073CF70[], DAT_0073CF5C[], DAT_0073CF28[], DAT_0073BB18[],
+        DAT_0073CF48[];
+    unsigned DAT_00822B2C, DAT_00822B30, DAT_00822B34;
+    float DAT_0073CF44;
+    Obj* sub_0043CE20(unsigned, int);
+    unsigned sub_006DC190(const char*, int);
+    bool sub_0044E410(V*, float, float, V*, int, int);
+    unsigned sub_00462D50(void*);
+    void sub_00462DF0(void*, void*);
+}
+
+unsigned sub_006DC230(const char*, int);
+struct Class_0063B330
+{
+    char bytes[0x104];
+    static void* operator new(unsigned n, int pool) throw() {
+        return sub_0043CE20(n, pool);
+    }
+    Class_0063B330(const char*, int) throw();
+};
+
+struct Class_0063B540
+{
+    char bytes[0x118];
+    static void* operator new(unsigned n, int pool) throw() {
+        return sub_0043CE20(n, pool);
+    }
+    Class_0063B540(const char*, int) throw();
+};
+
+struct Class_0063B480
+{
+    char bytes[0x104];
+    static void* operator new(unsigned n, int pool) throw() {
+        return sub_0043CE20(n, pool);
+    }
+    Class_0063B480(const char*, int) throw();
+};
+
+struct Class_00633C50
+{
+    char bytes[0xf0];
+    static void* operator new(unsigned n, int pool) throw() {
+        return sub_0043CE20(n, pool);
+    }
+    Class_00633C50(const char*, int) throw();
+};
+
+struct Class_006323A0
+{
+    char bytes[0xec];
+    static void* operator new(unsigned n, int pool) throw() {
+        return sub_0043CE20(n, pool);
+    }
+    Class_006323A0(const char*, int) throw();
+};
+
+struct Class_00634810
+{
+    char bytes[0xec];
+    static void* operator new(unsigned n, int pool) throw() {
+        return sub_0043CE20(n, pool);
+    }
+    Class_00634810(const char*, int) throw();
+};
+
+template<bool special>__forceinline Obj* create(int kind, Info& info, Area& area)
+{
+    Obj* object = 0;
+    // Both retail jump tables use a separate zero-based index and keep the original kind.
+    const int index = kind - 1u;
+    if ((unsigned)index <= 3) {
+        switch (kind) {
+            case 1: {
+                unsigned hash;
+                if (special) hash = !info.c?sub_006DC190(info.b, 0):sub_006DC190(info.c, 0);
+                else if (info.c) hash = sub_006DC190(info.c, 0);
+                else hash = sub_006DC190(info.b, 0);
+                if (hash == DAT_00822B2C) {
+                    object = (Obj*) new(13) Class_0063B330(info.a, 13);
+                }
+                else if (hash == DAT_00822B30) {
+                    object = (Obj*) new(13) Class_0063B540(info.a, 13);
+                }
+                else {
+                    object = (Obj*) new(13) Class_0063B480(info.a, 13);
+                    if (hash != DAT_00822B34) object->sub_004453D0(DAT_0073BB18, 0, info.b);
+                }
+                F(object, 0xf0) = special?0.f:14.f;
+                if (area.sub_0044D460()) {
+                    if (area.sub_0044CBC0()) object->sub_004E8530(U(&area, 0x3c), U(&area, 0x1c), U(&area, 0x20),
+                        U(&area, 0x2c), U(&area, 0x30));
+                    else object->sub_004E8530(U(&area, 0x3c), U(&area, 0x1c), U(&area, 0x28), U(&area, 0x2c),
+                        U(&area, 0x30));
+                }
+                break;
+            }
+            case 2: {
+                object = (Obj*) new(13) Class_00633C50(info.a, 13);
+                object->sub_004453D0(DAT_0073BB18, 0, info.b);
+                F(object, 0xbc) = special?0.f:14.f;
+                break;
+            }
+            case 3: {
+                object = (Obj*) new(13) Class_006323A0(info.a, 13);
+                object->sub_004453D0(DAT_0073BB18, 0, info.b);
+                break;
+            }
+            case 4: {
+                object = (Obj*) new(13) Class_00634810(info.a, 13);
+                object->sub_004453D0(DAT_0073BB18, 0, info.b);
+                break;
+            }
+        }
+    }
+    return object;
+}
+
+struct Group
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6();
+    virtual void f7();
+    virtual void f8();
+    virtual void f9();
+    virtual void f10();
+    virtual void f11();
+    virtual void f12();
+    virtual void f13();
+    virtual void f14();
+    virtual void f15();
+    virtual void f16();
+    virtual void f17();
+    virtual void f18();
+    virtual void f19();
+    virtual void f20();
+    virtual void f21();
+    virtual void f22();
+    virtual void f23();
+    virtual void f24();
+    virtual void f25();
+    virtual void f26();
+    virtual void f27();
+    virtual void f28();
+    virtual void add(Obj*);
+};
+
+template<bool special>__forceinline Obj* setup(Obj* volatile&self, int& kind, Info& info, Obj* resource,
+    V& position, V& direction, V& adjusted, Area& area, Info** driver, int k)
+{
+    Obj* object = create<special>(special?k:kind, info, area);
+    P(object, 0xac) = resource->sub_006E9820();
+    if (*(volatile int*)&kind == 1) {
+        if (sub_0044E410(&position, 1.25f, 1.25f, &adjusted, 0, 0)) {
+            object->setPosition(&adjusted);
+            object->sub_00570A40(&adjusted);
+        }
+        else {
+            object->setPosition(&position);
+            object->sub_00570A40(&position);
+        }
+    }
+    else {
+        object->setPosition(&position);
+        object->sub_00570A40(&position);
+    }
+    object->setDirection(&direction);
+    object->sub_00442DE0(&direction);
+    F(object, 0xbc) = special?0.f:14.f;
+    P(object, 0xb4) = resource;
+    object->setState(2);
+    object->f7();
+    object->sub_00638180(1);
+    object->setDirection(&direction);
+    void* shape = object->getShape();
+    unsigned flags = sub_00462D50(shape);
+    B(resource->sub_006E9820(), 0x38) = flags;
+    sub_00462DF0(shape, resource->sub_006E9820()->sub_00448020());
+    Group* group = (Group*) P(self, 0x40+kind*8);
+    struct Table
+    {
+        void* slot[29];
+        void (__fastcall*add)(Group*, Table*, Obj*);
+    };
+    Table* vt = *(Table**) group;
+    vt->add(group, vt, object);
+    DAT_00824978->sub_00528AE0(object);
+    if (kind != 3) self->sub_004ED760(0, object, special?0:driver, special?0:1, 0, 0);
+    self->sub_004ED7F0(0, object, 0, 0);
+    object->sub_00442E40(500.f);
+    return object;
+}
+
+__forceinline bool capacity(Obj* self)
+{
+    int available = 21-at<short>(P(self, 0x40), 0x38);
+    if (available >= 1) {
+        if (B(self, 0x3bf) <= 0 || U(self, 0x3c0) <= 2) return true;
+    }
+    else {
+        int missing = 1-available;
+        _ReadWriteBarrier();
+        self->sub_004EC140(0, missing, 2);
+    }
+    return false;
+}
+
+__forceinline bool capacitySecond(Obj* self)
+{
+    Obj* group = P(self, 0x40);
+    int available = 21-at<short>(group, 0x38);
+    if (available >= 1) {
+        if (B(self, 0x3bf) <= 0 || U(self, 0x3c0) <= 2) return true;
+    }
+    else {
+        int missing = 1-available;
+        _ReadWriteBarrier();
+        self->sub_004EC140(0, missing, 2);
+    }
+    return false;
+}
+
+bool Obj::sub_004EE3D0(int kind, bool special)
+{
+    Obj* volatile saved = this;
+    if (!special && !capacity(this)) return false;
+    struct Work
+    {
+        V position;
+        Obj* first;
+        Info info;
+        Obj* second;
+        V direction;
+        Info* driver;
+        V adjusted;
+    };
+    Work w;
+    bool paired;
+    Obj* manager = DAT_0082C020;
+    _ReadWriteBarrier();
+    paired = true;
+    if (!manager->sub_00602710(1, &w.first, &w.second)) {
+        paired = false;
+        if (!DAT_0082C020->sub_00602440(1, &w.first, 0)) return false;
+        if (!DAT_0082C020->sub_00602440(0, &w.second, 1)) return false;
+    }
+    if (!sub_004ED1E0(kind, 1, w.first)) return false;
+    Area area(11, 25);
+    if (false) {
+        failure:return false;
+    }
+    if (!(special && !paired && sub_004E9C60(&w.position, &w.direction))) {
+        if (!capacitySecond(this)) goto failure;
+        _ReadWriteBarrier();
+        special = false;
+        if (!sub_004E9A70(kind, &w.position, &w.direction, &area, 0)) goto failure;
+    }
+    if (!sub_004EBB60(&w.position, 0)) goto failure;
+    w.info.sub_00604320();
+    w.info.a = DAT_0073CF34;
+    w.info.b = DAT_0073CF84;
+    w.info.resource = at<const char*>(w.first, 4);
+    if (!special) {
+        Info person;
+        person.sub_00604320();
+        person.a = DAT_0073CF34;
+        static unsigned hash = sub_006DC230(DAT_0073CF70, 0);
+        person.b = sub_006DC230(w.info.resource, 0) == hash?DAT_0073CF5C:DAT_0073CF28;
+        person.resource = at<const char*>(w.second, 4);
+        w.driver = &person;
+        Obj* resource = DAT_0082C020->sub_006027F0(w.info.resource, 1);
+        if (!resource || (B(resource, 0x16)&127) || !sub_004ED1E0(kind, 1,
+            resource) || (kind == 1 && !sub_004E8A20(&w.position)) || !sub_004ED160(1, 2)) goto failure;
+        Obj* object = setup<false>(saved, kind, w.info, resource, w.position, w.direction, w.adjusted, area,
+            &w.driver, kind);
+        Obj* actor = object->sub_00636650(0)->sub_00637370();
+        static unsigned anim = sub_006DC230(DAT_0073CF48, 0);
+        actor->sub_005758F0(1, anim);
+    }
+    else {
+        Obj* resource = DAT_0082C020->sub_006027F0(w.info.resource, 1);
+        if (!resource || (B(resource, 0x16)&127)) goto failure;
+        int k = *(volatile int*)&kind;
+        Obj* owner = saved;
+        if (!owner->sub_004ED1E0(k, 1,
+            resource) || (k == 1 && !owner->sub_004E8A20(&w.position)) || !owner->sub_004ED160(0, 2)) goto failure;
+        Obj* object = setup<true>(saved, kind, w.info, resource, w.position, w.direction, w.adjusted, area, 0, k);
+        float* size = object->sub_00636740()->sub_004D0B10();
+        if (size[1]+size[0]>DAT_0073CF44) {
+            object->sub_00444DE0();
+            goto failure;
+        }
+    }
+    Obj* first = w.first;
+    Obj* endManager = DAT_0082C020;
+    _ReadWriteBarrier();
+    endManager->sub_00602790(1, first);
+    if (w.second && !special) DAT_0082C020->sub_00602790(0, w.second);
+    return true;
+}
+
 // ============================================================================
 // [VERIFIED] sub_004EEEA0 (0x004EEEA0, 522 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -911970,7 +912658,126 @@ int VertexAnimPrimGroup::vfunc_05() {
 
 // [TODO] 0x006A5650 pure3d::VertexAnimPrimGroup::vfunc_08 (175 B)
 // [TODO] 0x006A5700 pure3d::VertexAnimPrimGroup::vfunc_13 (418 B)
-// [TODO] 0x006A58B0 sub_006A58B0 (843 B)
+// ============================================================================
+// [VERIFIED] sub_006A58B0 (0x006A58B0, 843 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates the available arrays in a pool using each record's destination index.
+// ============================================================================
+// bin: pc
+// va: 0x006A58B0
+// what: Updates the available arrays in a pool using each record's destination index.
+// how: Retail reads 16-byte records for triples and 12-byte records for pairs.
+// The inline V3 assignment and shared loop index reproduce the reload order after each unrolled loop.
+// tool: Codex Astra + Claude Opus 5.5 (Dnb4ever near-miss passes) + OpenAI GPT-6.3 Astra (VC7.1 refinement)
+// credit: dnb4ever (original reconstruction, PR #512)
+
+struct V3
+{
+    float x, y, z;
+
+    V3& operator=(const V3& src)
+    {
+        x = src.x;
+        y = src.y;
+        z = src.z;
+        return *this;
+    }
+};
+
+struct Pair8
+{
+    float a, b;
+    void sub_006AE5E0(const Pair8*);
+};
+
+struct E16
+{
+    unsigned idx;
+    V3 value;
+};
+
+struct R12
+{
+    unsigned idx;
+    Pair8 value;
+};
+
+template<class T>
+struct Vec
+{
+    T* first;
+    T* last;
+    T* cap;
+};
+
+struct Pool
+{
+    char pad[16];
+    V3* a;
+    V3* b;
+    Pair8* c[4];
+    Pair8* d[2];
+    void sub_006AE7D0();
+};
+
+struct Src
+{
+    char pad[20];
+    Vec<E16> a, b;
+    Vec<R12> slots[6];
+};
+
+struct Self
+{
+    char pad[80];
+    Pool* pool;
+    void sub_006A58B0(Src*, char);
+};
+
+void Self::sub_006A58B0(Src* source, char flag)
+{
+    if (flag == 1)
+        pool->sub_006AE7D0();
+
+    unsigned i;
+    unsigned n;
+    if (pool->a) {
+        n = source->a.last - source->a.first;
+        for (i = 0; i < n; ++i) {
+            const E16& e = source->a.first[i];
+            pool->a[e.idx] = e.value;
+        }
+    }
+
+    if (pool->b) {
+        n = source->b.last - source->b.first;
+        for (i = 0; i < n; ++i) {
+            const E16& e = source->b.first[i];
+            pool->b[e.idx] = e.value;
+        }
+    }
+
+    for (unsigned k = 0; k < 4; ++k) {
+        if (pool->c[k]) {
+            unsigned remaining = source->slots[k].last - source->slots[k].first;
+            for (unsigned i = 0; remaining; --remaining, ++i) {
+                const R12& e = source->slots[k].first[i];
+                pool->c[k][e.idx] = e.value;
+            }
+        }
+    }
+
+    for (unsigned k = 0; k < 2; ++k) {
+        if (pool->d[k]) {
+            unsigned remaining = source->slots[k + 4].last - source->slots[k + 4].first;
+            for (unsigned i = 0; remaining; --remaining, ++i) {
+                const R12& e = source->slots[k + 4].first[i];
+                pool->d[k][e.idx].sub_006AE5E0(&e.value);
+            }
+        }
+    }
+}
+
 // ============================================================================
 // [VERIFIED] sub_006A5C00 (0x006A5C00, 420 B)
 // By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
