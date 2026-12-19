@@ -1,0 +1,22 @@
+{
+ "schema": "scarface_descriptions_v1",
+ "by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+ "descriptions": {
+  "pc:0x004148E0": {
+   "what": "Returns true if any of the nine locomotion slots contains an entry whose byte at +0x30 exceeds 1.",
+   "how": "read"
+  },
+  "pc:0x00419650": {
+   "what": "Checks the linked set of nine locomotion slots for an entry whose byte at +0x30 exceeds 1.",
+   "how": "read"
+  },
+  "pc:0x0041E890": {
+   "what": "Returns true if the input or receiver is missing or the linked flag is set, otherwise passes locomotion track data to the receiver and returns its result.",
+   "how": "read"
+  },
+  "pc:0x0066DDB0": {
+   "what": "Clones the pose animation controller, sharing any assigned resource but rebuilding its entry buffer, and returns null if controller allocation fails.",
+   "how": "read"
+  }
+ }
+}
