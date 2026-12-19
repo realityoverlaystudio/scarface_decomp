@@ -51,7 +51,9 @@ def portal(tmp_path_factory):
         (work / "binaries").symlink_to(ROOT / "binaries", target_is_directory=True)
     except OSError:
         (work / "binaries").mkdir()
-        for name in ("Scarface.exe", "default.xbe", "game.xbe"):
+        # Keep the same PC reference as a symlinked checkout. Without it the first
+        # twelve open PC starters can all be outside the readable portion of the file.
+        for name in ("Scarface.exe", "Scarface_unprotected.exe", "default.xbe", "game.xbe"):
             if (ROOT / "binaries" / name).exists():
                 shutil.copy2(ROOT / "binaries" / name, work / "binaries" / name)
     for f in ("portal/private/contributor_tokens.json", "reports/contributor_tokens.json", "reports/task_progress_state.json"):
@@ -139,7 +141,10 @@ def portal(tmp_path_factory):
 
 
 def get(p, path):
-    return json.loads(urllib.request.urlopen(p["base"] + path, timeout=60).read())
+    # Polling the easy pass can wait on the registry lock while a successful
+    # batch regenerates the site. Give that request the same allowance as a save.
+    timeout = 300 if path == "/api/easy-pass" else 60
+    return json.loads(urllib.request.urlopen(p["base"] + path, timeout=timeout).read())
 
 
 def post(p, path, body):
