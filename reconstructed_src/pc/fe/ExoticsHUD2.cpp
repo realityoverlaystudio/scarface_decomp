@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/ExoticsHUD2.cpp (28 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, fe/ExoticsHUD2.cpp (29 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 28 of 29 functions matched (96.55%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 29 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -2124,6 +2122,190 @@ int Class_005A4400::sub_005A4400() {
     }
     result |= -1;
     return result;
+}
+
+// ============================================================================
+// [VERIFIED] ExoticsHUD2::vfunc_37 (0x005A4580, 416 B)
+// By: dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Updates layer and group visibility and returns true for blocked requests, unchanged states requiring no refresh, or a switch to mode 2.
+// ============================================================================
+// bin: pc
+// va: 0x005A4580
+// what: Updates layer and group visibility and returns true for blocked requests, unchanged states requiring no refresh, or a switch to mode 2.
+// tool: gpt-6.2-sol
+// how: read
+
+extern "C" void _ReadWriteBarrier();
+extern "C" char DAT_0073940C[];
+extern "C" void __cdecl sub_004922D0(const char*, int, int, int, int);
+
+class Class_005DB1F0 {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void SetHidden(int);
+    void sub_005DB1F0(bool);
+};
+
+class Layer {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void SetVisible(unsigned char);
+};
+
+class Class_005A4580 {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot7();
+    virtual void slot6();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual bool sub_005A4580(unsigned char value, int unused);
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual bool CanNotify();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot45();
+    virtual void slot44();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void slot57();
+    virtual void Refresh();
+    void sub_005A3F40();
+
+    struct Record {
+        Class_005DB1F0* groups[3];
+    };
+
+    char pad04[0x1c];
+    long mode;
+    int recordIndex;
+    long visible;
+    Record records[2];
+    Layer* layer;
+    char pad48[0x18];
+
+    unsigned char flag0 : 1;
+    unsigned char flag1 : 1;
+    unsigned char flag2 : 1;
+    unsigned char flag3 : 1;
+    unsigned char flag4 : 1;
+};
+
+
+bool Class_005A4580::sub_005A4580(unsigned char value, int unused)
+{
+ /* @region R0000 */
+ if(value && (!flag2||!flag3))goto alreadyHandled;
+ if(flag4==value){
+     if(!value&&(visible==0||visible==1))goto refresh;
+     return true;
+ }
+ /* @endregion */
+ /* @region R005E */
+ if(value){
+     if(records[recordIndex].groups[0]){
+         if(mode==-2)mode=0;
+         else if(!mode)goto done;
+     }
+     /* @endregion *//* @region R0077 */
+     flag4=value;flag0=flag4;
+     if(layer)layer->SetVisible(flag4);
+     int rec=recordIndex;
+     int index=rec*3;
+     int active=*(volatile int*)&mode;
+     _ReadWriteBarrier();
+     Class_005DB1F0* volatile* group=reinterpret_cast<Class_005DB1F0**>(records)+(active+index);
+     if(*group)(*group)->SetHidden(0);
+     return false;
+ }
+ /* @endregion *//* @region R00CD */
+ if(records[recordIndex].groups[2]){
+     if(mode==0)records[recordIndex].groups[0]->sub_005DB1F0(false);
+     if(mode==0||mode==1)goto activate;
+     if(mode!=-1&&mode!=-2)goto alreadyHandled;
+ } 
+ goto clear;
+ /* @endregion *//* @region R0103 */
+alreadyHandled: return true;
+ /* @endregion *//* @region R0109 */
+activate:
+ mode=2;
+ if(visible==-1)visible=2;
+ sub_005A3F40();
+ if(CanNotify()&&visible==1)sub_004922D0(DAT_0073940C,0,0,0,-1);
+ return true;
+ /* @endregion *//* @region R0150 */
+clear:
+ flag4=0;flag0=flag4;
+ if(layer)layer->SetVisible(flag4);
+ if(visible!=0&&(!CanNotify()||visible!=1))goto done;
+ /* @endregion *//* @region R0190 */
+refresh:
+ Refresh();
+ /* @endregion *//* @region R019A */
+done:
+ return false;
+ /* @endregion */
 }
 
 // ============================================================================

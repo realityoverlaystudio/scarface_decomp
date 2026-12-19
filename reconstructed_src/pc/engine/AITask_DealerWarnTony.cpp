@@ -1,9 +1,7 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_DealerWarnTony.cpp (7 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/AITask_DealerWarnTony.cpp (8 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 7 of 8 functions matched (87.50%). NOT COMPLETE YET.
-// The 1 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
-// lines, so you can see what is missing and where; matched ones are the C++ itself.
+// PROGRESS: COMPLETE. All 8 functions are matched.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
 // every other block compiles on its own. The file as a whole is not one translation unit.
@@ -229,6 +227,121 @@ public:
 void AITask_DealerWarnTony::vfunc_01()
 {
     ((Object*)(int)this + -92)->sub_0050D6B0();
+}
+
+// ============================================================================
+// [VERIFIED] AITask_DealerWarnTony::vfunc_52 (0x00532380, 453 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Schedules a dealer warning, broadcasts its time and plays a refusal animation with a line chosen by actor level.
+// ============================================================================
+// bin: pc
+// va: 0x00532380
+// tool: Claude Code (Claude Opus 5.5)
+// how: US PC retail disassembly, adapted from verified 0x00532250 and 0x0052AF70 by dnb4ever; the shared-value handle follows 0x00529CE0 and 0x0052B210 by RRutherrfordd (Founder).
+// what: Chains the dealer's warning to Tony: set a shared time one second ahead, broadcast a stimulus that carries it, then play the refuse-to-deal animation with the "harassed_00" line, or the line from sub_00534900 when the actor's level is at least two.
+
+extern "C" char* __cdecl strcpy(char* dest, const char* source);
+
+extern "C" const char DAT_0072FC64[]; // ""
+
+// A counted handle to a shared integer, written under the names that carry its copy
+// constructor's and destructor's addresses.
+class Class_0052C260_and_0052C290
+{
+public:
+    Class_0052C260_and_0052C290(int value) { sub_0052C240(value); }
+    Class_0052C260_and_0052C290(const Class_0052C260_and_0052C290& other);
+    ~Class_0052C260_and_0052C290();
+
+    void sub_0052C240(int value);
+
+    short m_Index;
+};
+typedef Class_0052C260_and_0052C290 SharedInt;
+
+class Class_006EBBD0
+{
+public:
+    ~Class_006EBBD0() { sub_006EBBD0(); }
+    void sub_006EBBD0();
+
+    char m_pad00[0xc];
+};
+
+// The dialogue request that sub_0049BBA0 fills in from a line name.
+struct DialogueRequest
+{
+    Class_006EBBD0 m_Field00;
+    int m_Field0C;
+    Class_006EBBD0 m_Field10;
+    int m_Field1C;
+    int m_Field20;
+    int m_Field24;
+    int m_Field28;
+};
+
+struct Name
+{
+    Name(const char* text) { Set(text); }
+    void Set(const char* text) { strcpy(m_Text, text ? text : DAT_0072FC64); }
+
+    char m_Text[36];
+};
+
+extern "C" DialogueRequest __cdecl sub_0049BBA0(const char* name);
+extern "C" const char* __cdecl sub_00534900(); // "gunvisible_00"
+extern "C" const char* __cdecl sub_00492520(void* object, int count, const char* name);
+
+class Class_00517A10
+{
+public:
+    int sub_00517A10();
+};
+
+class Actor
+{
+public:
+    Class_00517A10& GetField51C() { return m_Field51C; }
+
+    char m_pad000[0x51c];
+    Class_00517A10 m_Field51C; // +0x51C
+};
+
+class AIAction;
+
+class AIActionFactory
+{
+public:
+    AIAction* sub_00529FD0(const SharedInt& target, const SharedInt& offset);
+    AIAction* sub_00529CE0(int type, float range, SharedInt value);
+    AIAction* sub_0052B210(DialogueRequest* request, const char* animation, int a3, int a4);
+    AIAction* sub_00529600(AIAction* first, AIAction* second, AIAction* third);
+};
+
+class AITask_DealerWarnTony
+{
+public:
+    AIAction* sub_00532380(AIActionFactory* factory);
+    void* sub_0050D6B0();
+    Actor* sub_0050D6C0();
+};
+
+AIAction* AITask_DealerWarnTony::sub_00532380(AIActionFactory* factory)
+{
+    SharedInt warnTime(0);
+    AIAction* setTime = factory->sub_00529FD0(warnTime, SharedInt(1000));
+    AIAction* broadcast = factory->sub_00529CE0(0x21, 20.0f, warnTime);
+
+    Name line("harassed_00");
+    if (sub_0050D6C0()->GetField51C().sub_00517A10() >= 2)
+        line.Set(sub_00534900());
+
+    DialogueRequest request = sub_0049BBA0(line.m_Text);
+    request.m_Field28 = 1;
+
+    Name animation(sub_00492520(sub_0050D6B0(), 1, "RefuseToDealWithTonyAnim"));
+    AIAction* play = factory->sub_0052B210(&request, animation.m_Text, 0, 0);
+    return factory->sub_00529600(setTime, broadcast, play);
 }
 
 // ============================================================================
