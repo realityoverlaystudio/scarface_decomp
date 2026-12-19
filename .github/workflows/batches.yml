@@ -26,8 +26,9 @@ jobs:
           base = "https://scarface-claims.scarface-decomp.workers.dev"
           url = "https://api.github.com/repos/scarface-decomp/scarface_decomp/issues/581/comments"
           cid = int(os.environ["COMMENT_ID"])
+          client = {"User-Agent": "scarface-work-batches"}
           def send(url, data, headers=None):
-              req = http.Request(url, json.dumps(data).encode(), {"Content-Type":"application/json", **(headers or {})})
+              req = http.Request(url, json.dumps(data).encode(), {"Content-Type":"application/json", **client, **(headers or {})})
               with http.urlopen(req, timeout=35) as res:
                   return json.load(res)
           try:
@@ -46,7 +47,8 @@ jobs:
           login = os.environ["REQUESTER"]
           if result.get("ok") and result.get("batch"):
               try:
-                  with http.urlopen(base + "/v1/batches", timeout=15) as response:
+                  board_req = http.Request(base + "/v1/batches", headers=client)
+                  with http.urlopen(board_req, timeout=15) as response:
                       board = json.load(response)
                   for group in board["claims"]:
                       if group["batch"] == result["batch"] and group["name"] == "@" + login:
