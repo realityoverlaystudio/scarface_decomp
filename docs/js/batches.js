@@ -163,7 +163,8 @@
         count += items.length;
         active.append(group(g, false, items));
       }
-      summary.textContent = 'Active claims · ' + count + ' functions · ' + holders.size + ' contributors';
+      summary.textContent = 'Active claims · ' + count + (count === 1 ? ' function' : ' functions') +
+        ' · ' + holders.size + (holders.size === 1 ? ' contributor' : ' contributors');
       if (!count) active.append(node('p', q ? 'No matching claims.' : 'No active PC claims right now.'));
     }
     async function refresh(silent=false) {

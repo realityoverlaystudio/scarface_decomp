@@ -1999,7 +1999,7 @@ def recorded_flags(t: dict) -> str:
 
 def release_own_shared_claim(m: dict, user: str) -> bool:
     """A function this person claimed on the shared list was matched for them in the background (a look-alike
-    of their match): give the claim back, so it is not held until it runs out. Only their own claim, and only
+    of their match or the easy pass). Retire their individual claim or mark their batch item pending. Only
     when this computer kept the secret the claim was made with: a background run has no PIN, and must not make
     up a secret. Returns whether a release was sent."""
     try:
@@ -2278,6 +2278,7 @@ def easy_pass(user: str) -> dict:
                 record_verified(t, hit[0], user, EASY_TOOL, hit[1], write=False)
                 t.update(status="VERIFIED", claimed_by="", claim_expires_at=0)
                 save_overlay(t)
+                release_own_shared_claim(t, user)
                 EASY["matched"] += 1
                 EASY["last"] = f"{t['symbol']} ({t['va']}, {t['size']} bytes)"
                 unsaved += 1
@@ -4240,7 +4241,7 @@ class Handler(BaseHTTPRequestHandler):
                 if lane == "GOOD_FIRST":
                     picks = {p["id"]: p["why"] for p in GOOD.rank(ALL_TASKS)}
                     for t in ALL_TASKS:
-                        if t["id"] in picks and in_game(t) and (tier == "ALL" or t.get("tier") == tier) and (
+                        if t["id"] in picks and in_game(t) and not held_elsewhere(t) and (tier == "ALL" or t.get("tier") == tier) and (
                                 queue_matches(t, q)):
                             items.append(dict(t, good_first=picks[t["id"]]))
                     order = list(picks)
@@ -4608,11 +4609,14 @@ class Handler(BaseHTTPRequestHandler):
         if not user:
             return
         exclude = []
-        if body.get("action") == "claim":
+        if body.get("action") in ("claim", "release"):
+            # A verify notification can still be in flight when someone releases their batch.
             published = published_keys()
             with STATE_LOCK:
+                reserved = body["action"] == "claim"
                 exclude = [t["id"] for t in ALL_TASKS if t["bin"] == "pc" and
-                           (t["status"] == "CLAIMED" or (t["status"] == "VERIFIED" and task_key(t) not in published))]
+                           ((reserved and t["status"] == "CLAIMED") or
+                            (t["status"] == "VERIFIED" and task_key(t) not in published))]
         code, result = CLAIMS.batches(body, user, str(body.get("pin") or ""), exclude)
         if result.get("ok") and body.get("action") == "release":
             with STATE_LOCK:

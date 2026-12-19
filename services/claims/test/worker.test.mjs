@@ -160,7 +160,11 @@ test("concurrent batches skip ordinary claims and published rows, renew and rele
   await request("release",{...A,id:item,completed:true});
   assert.deepEqual((await batch({...A,action:"release",batch:a.batch,id:mine.items[1].id})).released,[mine.items[1].id]);
   assert.equal((await batch()).claims.find(g=>g.batch===a.batch).items.length,18);
+  const inFlight=mine.items[3].id;
+  const held=await batch({...A,action:"release",batch:a.batch,id:inFlight,exclude:[inFlight]});
+  assert.deepEqual(held.released,[]);
   assert.ok((await batch({...A,action:"release",batch:a.batch})).ok);
+  assert.equal((await request("claims/"+inFlight)).claim.name,"Alice");
   assert.equal((await request("claims/"+item)).claim.name,"Alice");
   assert.equal((await request("claims/"+mine.items[2].id)).claim,null);
   assert.equal((await send("batches/"+a.batch+".csv")).status,404);

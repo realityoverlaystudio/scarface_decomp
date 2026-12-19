@@ -183,8 +183,10 @@ class Claims:
                 payload.update(level=request.get("level"), exclude=list(exclude)[:200])
             else:
                 payload["batch"] = request.get("batch")
-                if action == "release" and "id" in request:
-                    payload["id"] = request["id"]
+                if action == "release":
+                    payload["exclude"] = list(exclude)[:200]
+                    if "id" in request:
+                        payload["id"] = request["id"]
         try:
             code, result = self._call("POST" if payload else "GET", "/v1/batches", payload)
         except (OSError, ValueError):

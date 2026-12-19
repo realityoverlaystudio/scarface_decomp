@@ -1050,10 +1050,11 @@ def test_a_ported_lookalike_gives_back_the_porting_persons_own_shared_claim(S, m
     sent = []
     m = {"id": "pc_00541410"}
     monkeypatch.setattr(S.CLAIMS, "enabled", lambda: True)
-    monkeypatch.setattr(S.CLAIMS, "release", lambda task_id, name, pin="": sent.append((task_id, name, pin)))
+    monkeypatch.setattr(S.CLAIMS, "release",
+                        lambda task_id, name, pin="", *, completed=False: sent.append((task_id, name, pin, completed)))
     monkeypatch.setattr(S.CLAIMS, "kept_secret", lambda name: "s" * 32)
     monkeypatch.setattr(S.CLAIMS, "holder", lambda i: ("Ana", 600))
-    assert S.release_own_shared_claim(m, "Ana") and sent == [("pc_00541410", "Ana", "")]
+    assert S.release_own_shared_claim(m, "Ana") and sent == [("pc_00541410", "Ana", "", True)]
     assert not S.release_own_shared_claim(m, "Bob") and len(sent) == 1          # someone else's claim: never
     monkeypatch.setattr(S.CLAIMS, "holder", lambda i: None)
     assert not S.release_own_shared_claim(m, "Ana") and len(sent) == 1          # not on the shared list

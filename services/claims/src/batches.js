@@ -108,7 +108,8 @@ async function change(db, rows, body, name, github=null) {
       "AND NOT EXISTS (SELECT 1 FROM claims WHERE "+user+"=?8 AND batch_id IS NOT NULL) "+
       "ORDER BY key LIMIT max(0,min(?9,60-(SELECT count(*) FROM claims WHERE "+user+"=?8)))",
       name,t,expires,uuid,level,github,JSON.stringify(ids),who,spec.count);
-    if (r.meta.changes) return {ok:true,batch:uuid,message:"Reserved "+r.meta.changes+" "+level+" functions for seven days."};
+    if (r.meta.changes) return {ok:true,batch:uuid,message:"Reserved "+r.meta.changes+" "+level+
+      (r.meta.changes===1?" function":" functions")+" for seven days."};
     const existing = await mine();
     if (existing) return {ok:true,batch:existing.batch_id,message:"You already have a batch. Here is the current list."};
     return fail("No free functions at this level or you reached your claim limit.",409);
@@ -123,9 +124,17 @@ async function change(db, rows, body, name, github=null) {
     message="Renewed for seven days.";
   } else if (action==="release") {
     if (id !== undefined && !pc.test(id)) return fail("Invalid PC function.");
+    // Preserve local matches even if the completion notice has not arrived yet.
+    const keep = !github && Array.isArray(body.exclude) ? body.exclude.filter(x=>pc.test(x)) : [];
+    const protectedRows = keep.length && await run("UPDATE claims SET difficulty='pending',batch_id=NULL,offer_to=NULL"+
+      where+" AND id IN (SELECT value FROM json_each(?4))",...args,JSON.stringify(keep));
     const removed=await db.prepare("DELETE FROM claims"+where+(id ? " AND id=?4" : "")+" RETURNING id")
       .bind(...args,...(id ? [id] : [])).all();
     const released=removed.results.map(row=>row.id);
+    if (!released.length && protectedRows && protectedRows.meta.changes) {
+      return {ok:true,released,message:"Verified work stays reserved until publication or expiry.",
+        batch:(await mine())?.batch_id || null};
+    }
     if (!released.length) return fail("Nothing to release. Check your current batch.",409);
     return {ok:true,released,message:"Released "+released.length+" function"+(released.length===1?"":"s")+".",
       batch:(await mine())?.batch_id || null};
