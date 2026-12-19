@@ -136112,13 +136112,13 @@ void P3DFileHandler::sub_00467AA0()
 
 // ============================================================================
 // [VERIFIED] sub_00467B60 (0x00467B60, 2306 B)
-// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// By: RRutherrfordd (Founder) | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Creates and registers P3D loaders for a range of named resources and numbered chunk types.
 // ============================================================================
 // bin: pc
 // va: 0x00467B60
 // what: Creates and registers P3D loaders for a range of named resources and numbered chunk types.
-// tool: Portal starter, checked by OpenAI Codex GPT-6
+// tool: Portal starter, checked by OpenAI Codex GPT-6 + OpenAI Codex (retail RTTI correction)
 
 // verify: python portal/verify.py x --match '?sub_00467B60@IgnoreLoader@pure3d@@'
 // pure3d::IgnoreLoader::sub_00467B60 (PC 0x00467B60, 2306 bytes)
@@ -136278,11 +136278,22 @@ public:
     char m_pad04[0x14];
 };
 
-class Derived_0068B580 : public Class_0068B580
+// The two registrations use different retail vtables. Their RTTI names agree
+// with the "tga" and "bmp" extensions passed to the registration calls.
+namespace pure3d
 {
-public:
-    Derived_0068B580() : Class_0068B580() {}
-};
+    class TargaHandler : public Class_0068B580
+    {
+    public:
+        TargaHandler() : Class_0068B580() {}
+    };
+
+    class BMPHandler : public Class_0068B580
+    {
+    public:
+        BMPHandler() : Class_0068B580() {}
+    };
+}
 
 class Class_0068C960 : public Class_006E9810
 {
@@ -136430,9 +136441,9 @@ void IgnoreLoader::sub_00467B60()
     int local_10, r_eax, r_esi;
 
     Class_0043C730 local_14(8);
-    r_esi = (int)(new Derived_0068B580());
+    r_esi = (int)(new pure3d::TargaHandler());
     ((Object*)DAT_0085CE58)->sub_006EA090(r_esi, (int)DAT_00737900);
-    r_esi = (int)(new Derived_0068B580());
+    r_esi = (int)(new pure3d::BMPHandler());
     ((Object*)DAT_0085CE58)->sub_006EA090(r_esi, (int)DAT_00737978);
     r_eax = (int)(new Class_0069C720());
     ((Object*)DAT_0085CE58)->sub_006EA060(r_eax, 0x10000);
