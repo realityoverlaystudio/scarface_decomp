@@ -1,0 +1,59 @@
+name: Work batches
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  batch:
+    if: >-
+      github.repository == 'scarface-decomp/scarface_decomp' &&
+      github.event.issue.number == 581 && !github.event.issue.pull_request &&
+      github.event.comment.user.type == 'User' && startsWith(github.event.comment.body, '/batch ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request batch using the public comment ID and reply
+        env:
+          REQUESTER: ${{ github.event.comment.user.login }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request as http, urllib.error
+          base = "https://scarface-claims.scarface-decomp.workers.dev"
+          url = "https://api.github.com/repos/scarface-decomp/scarface_decomp/issues/581/comments"
+          cid = int(os.environ["COMMENT_ID"])
+          def send(url, data, headers=None):
+              req = http.Request(url, json.dumps(data).encode(), {"Content-Type":"application/json", **(headers or {})})
+              with http.urlopen(req, timeout=35) as res:
+                  return json.load(res)
+          try:
+              result = send(base + "/v1/github", {"comment":cid})
+          except urllib.error.HTTPError as e:
+              result = json.loads(e.read()) if e.headers.get_content_type()=="application/json" else {}
+          except OSError:
+              result = {}
+          text = "Check the live board before retrying. The service could not confirm this request."
+          if result.get("ok"):
+              text = result["message"]
+              if result.get("batch"):
+                  text += " [Download CSV](" + base + "/v1/batches/" + result["batch"] + ".csv)"
+          elif result.get("error"):
+              text = result["error"]
+          login = os.environ["REQUESTER"]
+          if result.get("ok") and result.get("batch"):
+              try:
+                  with http.urlopen(base + "/v1/batches", timeout=15) as response:
+                      board = json.load(response)
+                  for group in board["claims"]:
+                      if group["batch"] == result["batch"] and group["name"] == "@" + login:
+                          ids = ["`0x%08X`" % int(item["id"][3:], 16) for item in group["items"]]
+                          text += "\n\nAddresses at the time of this reply · " + " ".join(ids)
+              except (OSError, ValueError, KeyError, TypeError):
+                  pass
+          reply = f"[`@{login}`](#issuecomment-{cid}) · {text}\n\n[Live claims](https://scarface-decomp.pages.dev/batches.html)"
+          send(url, {"body":reply}, {"Authorization":"Bearer " + os.environ["GH_TOKEN"]})
+          PY

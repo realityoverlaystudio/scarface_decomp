@@ -147,3 +147,22 @@ def test_off_turns_the_list_off(tmp_path, monkeypatch):
     c = client(tmp_path, "https://example.invalid")
     monkeypatch.setenv("SCARFACE_CLAIMS_URL", "off")
     assert not c.enabled()
+
+
+def test_batch_client_only_sends_the_approved_fields(tmp_path, monkeypatch):
+    monkeypatch.setenv("SCARFACE_CLAIMS_URL", "https://example.invalid")
+    c = client(tmp_path, "https://example.invalid")
+    calls = []
+    def remote(method, path, body):
+        calls.append((method, path, body))
+        return 200, {"ok": True}
+    monkeypatch.setattr(c, "_call", remote)
+    monkeypatch.setattr(c, "poll", lambda: True)
+    pin = "test-local-pin"
+    assert c.batches({"action": "send"}, "Alice", pin)[0] == 400
+    assert not calls
+    code, _ = c.batches({"action": "claim", "level": "easy", "pin": pin, "name": "Bob",
+                          "secret": "bad", "source": "private"}, "Alice", pin)
+    assert code == 200
+    assert calls == [("POST", "/v1/batches", {"name": "Alice", "action": "claim", "level": "easy",
+                                             "secret": c.secret_from_pin("Alice", pin), "exclude": []})]

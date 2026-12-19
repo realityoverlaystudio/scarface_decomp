@@ -1999,7 +1999,7 @@ def recorded_flags(t: dict) -> str:
 
 def release_own_shared_claim(m: dict, user: str) -> bool:
     """A function this person claimed on the shared list was matched for them in the background (a look-alike
-    of their match): give the claim back, so it is not held until it runs out. Only their own claim, and only
+    of their match or the easy pass). Retire their individual claim or mark their batch item pending. Only
     when this computer kept the secret the claim was made with: a background run has no PIN, and must not make
     up a secret. Returns whether a release was sent."""
     try:
@@ -2008,7 +2008,7 @@ def release_own_shared_claim(m: dict, user: str) -> bool:
         held = CLAIMS.holder(m["id"])
         if not held or held[0] != user or not CLAIMS.kept_secret(user):
             return False
-        CLAIMS.release(m["id"], user)
+        CLAIMS.release(m["id"], user, completed=True)
         return True
     except Exception:                    # noqa: BLE001 - the match is recorded either way
         return False
@@ -2278,6 +2278,7 @@ def easy_pass(user: str) -> dict:
                 record_verified(t, hit[0], user, EASY_TOOL, hit[1], write=False)
                 t.update(status="VERIFIED", claimed_by="", claim_expires_at=0)
                 save_overlay(t)
+                release_own_shared_claim(t, user)
                 EASY["matched"] += 1
                 EASY["last"] = f"{t['symbol']} ({t['va']}, {t['size']} bytes)"
                 unsaved += 1
@@ -4155,6 +4156,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(u.query)
         q1 = lambda k, d="": (qs.get(k) or [d])[0]  # noqa: E731
+        if u.path == "/api/batches":
+            code, result = CLAIMS.batches()
+            return self._json(result, code)
+        if u.path in ("/js/batches.js", "/batches.css"):
+            mime = "application/javascript" if u.path.endswith(".js") else "text/css"
+            return self._send(200, (BASE_DIR / "docs" / u.path[1:]).read_bytes(), mime + "; charset=utf-8")
         if u.path in ("/", "/index.html"):
             return self._send(200, INDEX_HTML.read_bytes(), "text/html; charset=utf-8")
         m = FONT_FILE.match(u.path)
@@ -4234,7 +4241,7 @@ class Handler(BaseHTTPRequestHandler):
                 if lane == "GOOD_FIRST":
                     picks = {p["id"]: p["why"] for p in GOOD.rank(ALL_TASKS)}
                     for t in ALL_TASKS:
-                        if t["id"] in picks and in_game(t) and (tier == "ALL" or t.get("tier") == tier) and (
+                        if t["id"] in picks and in_game(t) and not held_elsewhere(t) and (tier == "ALL" or t.get("tier") == tier) and (
                                 queue_matches(t, q)):
                             items.append(dict(t, good_first=picks[t["id"]]))
                     order = list(picks)
@@ -4246,7 +4253,7 @@ class Handler(BaseHTTPRequestHandler):
                 for t in ALL_TASKS:
                     if not in_game(t):
                         continue
-                    st = t["status"]
+                    st = "CLAIMED" if held_elsewhere(t) else t["status"]
                     if lane in ("UNCLAIMED", "CLAIMED", "VERIFIED") and st != lane:
                         continue
                     if lane == "PARTIAL" and not (st == "PARTIAL" or (t.get("best_matched_bytes", 0) > 0 and st != "VERIFIED")):
@@ -4415,6 +4422,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = urllib.parse.urlparse(self.path).path
         route = {
+            "/api/batches": self.post_batches,
             "/api/login": self.post_login, "/api/claim": self.post_claim, "/api/cancel": self.post_cancel,
             "/api/verify": self.post_verify, "/api/fast-synthesize": self.post_synth, "/api/ai-proxy": self.post_ai,
             "/api/git-sync": self.post_git, "/api/upload-script": self.post_upload,
@@ -4596,11 +4604,35 @@ class Handler(BaseHTTPRequestHandler):
             result["role"] = "owner" if user == FOUNDER else "maintainer"
         self._json(result if ok else {"ok": False, "error": msg}, 200 if ok else 403)
 
+    def post_batches(self, body):
+        user = self._auth(body)
+        if not user:
+            return
+        exclude = []
+        if body.get("action") in ("claim", "release"):
+            # A verify notification can still be in flight when someone releases their batch.
+            published = published_keys()
+            with STATE_LOCK:
+                reserved = body["action"] == "claim"
+                exclude = [t["id"] for t in ALL_TASKS if t["bin"] == "pc" and
+                           ((reserved and t["status"] == "CLAIMED") or
+                            (t["status"] == "VERIFIED" and task_key(t) not in published))]
+        code, result = CLAIMS.batches(body, user, str(body.get("pin") or ""), exclude)
+        if result.get("ok") and body.get("action") == "release":
+            with STATE_LOCK:
+                for task_id in result.get("released", []):
+                    t = TASK_BY_ID.get(task_id)
+                    if t and t["status"] == "CLAIMED" and t.get("claimed_by") == user:
+                        t.update(claimed_by="", claim_expires_at=0,
+                                 status="PARTIAL" if t.get("best_matched_bytes", 0) else "UNCLAIMED")
+                        save_overlay(t)
+        return self._json(result, code)
+
     def post_claim(self, body):
         user = self._auth(body)
         if not user:
             return
-        # The shared claim list first (outside the lock: it is a network call). Down or not set up: claim here.
+        # The shared claim list first (outside the lock: it is a network call). Explicit offline installations still work locally.
         t0 = TASK_BY_ID.get(body.get("id"))
         if t0 and archived(t0):
             return self._json({"ok": False, "archived": True, "error": ARCHIVED_HELP}, 403)
@@ -4618,6 +4650,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "elsewhere": True, "task": live_task(t0),
                                    "error": f"{info.get('holder') or 'Someone'} is working on this one on another computer "
                                             f"(the shared claim list), for up to {left} more minute{'s' if left != 1 else ''}."})
+            if got == "offline":
+                return self._json({"ok": False, "error": "Cannot check shared claims. Try again when connected."}, 503)
             if got == "refused":
                 return self._json({"ok": False, "error": "The shared claim list turned this claim down: "
                                                          + str(info.get("error") or "no reason given.")})
@@ -4722,7 +4756,7 @@ class Handler(BaseHTTPRequestHandler):
                     t["match_substr"] = tv.get("match_substr", "")
                 t.update(status="VERIFIED", claimed_by="", claim_expires_at=0)
                 save_overlay(t)
-                CLAIMS.release(t["id"], user, str(body.get("pin") or ""))
+                CLAIMS.release(t["id"], user, str(body.get("pin") or ""), completed=True)
                 append_audit({"time": stamp(), "user": user, "action": "VERIFIED", "symbol": t["symbol"], "va": t["va"],
                               "bytes": f"{t['size']}/{t['size']} B"})
                 newly = True

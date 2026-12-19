@@ -110,3 +110,93 @@ test("one name can't hold more than 60 functions at once", async () => {
   const r = await call("POST", "/v1/claim", { id: "ps2_0FFFFFFF", ...C });
   assert.equal(r.status, 429);
 });
+
+import { catalogue, githubCommand } from "../src/batches.js";
+
+const fakeMap = {bins:{pc:{start:0x401000, d:Array(52).fill(256),
+  s:[...Array(46).fill(100),251,500,501,1000,1001,2000],m:"1"+"0".repeat(51),
+  better:{1:"Test, quoted"},names:{2:"other"}}}};
+const pool = catalogue(fakeMap);
+
+async function local(t) {
+  const oldFetch = globalThis.fetch;
+  globalThis.caches = {default:{match:async()=>null,put:async()=>{}}};
+  globalThis.fetch = async () => Response.json(fakeMap);
+  t.after(()=>{globalThis.fetch=oldFetch;delete globalThis.caches;});
+  const DB=fakeD1();
+  const send=async (path,body) => worker.fetch(new Request("https://claims.test/v1/"+path,
+    body?{method:"POST",body:JSON.stringify(body)}:{}),{DB});
+  const request=async (path,body)=>(await send(path,body)).json();
+  for(const u of [A,B]) await request("identity",{...u,register:true});
+  return {DB,send,request,batch:body=>request("batches",body)};
+}
+
+test("concurrent batches skip ordinary claims and published rows, renew and release by owner",async t=>{
+  const {batch,request,send,DB}=await local(t);
+  assert.deepEqual((await batch()).levels.map(l=>l.free),[45,2,2,2]);
+  const id=pool[0].id;
+  await request("claim",{...B,id});
+  const claim={...A,action:"claim",level:"easy"};
+  const [a,b,again]=await Promise.all([batch(claim),batch({...claim,...B}),batch(claim)]);
+  assert.ok(a.ok && b.ok && again.ok);
+  assert.equal(again.batch,a.batch);
+  const groups=(await batch()).claims;
+  assert.equal(groups.length,3);
+  assert.equal(new Set(groups.flatMap(g=>g.items.map(i=>i.id))).size,41);
+  const mine=groups.find(g=>g.batch===a.batch);
+  assert.equal(mine.items.length,20);
+  const item=mine.items[0].id;
+  assert.equal((await request("claim",{...B,id:item})).holder,"Alice");
+  assert.equal((await request("claim",{...A,id:item})).expires_at,mine.expires_at);
+  assert.equal((await batch({...A,secret:"x".repeat(32),action:"release",batch:a.batch})).ok,false);
+  assert.equal((await batch({...B,action:"release",batch:a.batch})).ok,false);
+  DB.raw.prepare("UPDATE claims SET expires_at=unixepoch()+45 WHERE batch_id=?").run(a.batch);
+  assert.equal((await batch({...A,action:"renew",batch:a.batch})).ok,true);
+  assert.ok((await batch()).claims.find(g=>g.batch===a.batch).expires_at>Date.now()/1000+600000);
+  const csv=await send("batches/"+a.batch+".csv");
+  assert.match(csv.headers.get("content-disposition"),/attachment/);
+  assert.equal((await csv.text()).trim().split("\n").length,21);
+  await request("release",{...A,id:item,completed:true});
+  await request("release",{...A,id:item,completed:true});
+  assert.deepEqual((await batch({...A,action:"release",batch:a.batch,id:mine.items[1].id})).released,[mine.items[1].id]);
+  assert.equal((await batch()).claims.find(g=>g.batch===a.batch).items.length,18);
+  const inFlight=mine.items[3].id;
+  const held=await batch({...A,action:"release",batch:a.batch,id:inFlight,exclude:[inFlight]});
+  assert.deepEqual(held.released,[]);
+  assert.ok((await batch({...A,action:"release",batch:a.batch})).ok);
+  assert.equal((await request("claims/"+inFlight)).claim.name,"Alice");
+  assert.equal((await request("claims/"+item)).claim.name,"Alice");
+  assert.equal((await request("claims/"+mine.items[2].id)).claim,null);
+  assert.equal((await send("batches/"+a.batch+".csv")).status,404);
+  assert.equal((await request("claims/"+id)).claim.name,"Bob");
+});
+
+test("GitHub event ownership, replay, portal handoff, empty buckets and expiry",async t=>{
+  const {batch,request,DB}=await local(t);
+  const gh=(comment,body,overrides={})=>{
+    const date=new Date().toISOString();
+    return githubCommand(DB,pool,comment,async()=>Response.json({
+      id:comment,issue_url:"https://api.github.com/repos/scarface-decomp/scarface_decomp/issues/581",
+      created_at:date,updated_at:date,user:{login:"aliceGH",id:811,type:"User"},body,...overrides}));
+  };
+  assert.equal((await gh(1,"/batch expert",{issue_url:"another repo"})).status,403);
+  assert.equal((await gh(1,"/batch easy",{updated_at:"edited"})).status,403);
+  const a=await gh(2,"/batch expert");
+  assert.ok(a.ok);
+  assert.equal((await gh(10,"/batch status")).batch,a.batch);
+  assert.equal((await gh(2,"/batch release")).status,409);
+  assert.equal((await batch({...B,action:"claim",level:"expert"})).status,409);
+  const g=(await batch()).claims[0];
+  assert.equal(g.name,"@aliceGH");
+  assert.equal(g.items.length,2);
+  assert.equal((await request("claim",{...A,id:g.items[0].id})).holder,"@aliceGH");
+  assert.ok((await gh(3,"/batch release 0x"+g.items[0].id.slice(3))).ok);
+  assert.ok((await gh(4,"/batch send Alice")).ok);
+  assert.equal((await batch({...B,action:"accept",batch:a.batch})).ok,false);
+  assert.ok((await batch({...A,action:"accept",batch:a.batch})).ok);
+  assert.equal((await gh(5,"/batch release")).ok,false);
+  assert.equal((await batch()).claims[0].name,"Alice");
+  DB.raw.exec("UPDATE claims SET expires_at=1");
+  assert.equal((await batch()).claims.length,0);
+  assert.ok((await batch({...B,action:"claim",level:"expert"})).ok);
+});

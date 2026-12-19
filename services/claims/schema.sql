@@ -9,7 +9,16 @@ CREATE TABLE IF NOT EXISTS claims (
   id          TEXT PRIMARY KEY,          -- the portal's function id, e.g. pc_00436E80
   name        TEXT NOT NULL,
   claimed_at  INTEGER NOT NULL,
-  expires_at  INTEGER NOT NULL
+  expires_at  INTEGER NOT NULL,
+  batch_id TEXT,
+  difficulty TEXT,
+  github_id TEXT,
+  offer_to TEXT
 );
 CREATE INDEX IF NOT EXISTS claims_by_name ON claims (name);
 CREATE INDEX IF NOT EXISTS claims_by_expiry ON claims (expires_at);
+CREATE INDEX IF NOT EXISTS claims_by_batch ON claims(batch_id);
+CREATE TABLE IF NOT EXISTS github_commands (
+  github_id TEXT PRIMARY KEY,
+  last_comment INTEGER NOT NULL
+);

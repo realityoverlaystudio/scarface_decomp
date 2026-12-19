@@ -8,8 +8,12 @@
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-007787?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/rrutherrfordd)
 [![Progress](https://scarface-decomp.pages.dev/badge.svg)](https://scarface-decomp.pages.dev/explore.html)
 
+**Pick up work** in the portal under **Work batches**, or comment `/batch easy`, `/batch medium`, `/batch hard` or `/batch expert` on [#581](https://github.com/scarface-decomp/scarface_decomp/issues/581). [See who is working on each function](https://scarface-decomp.pages.dev/batches.html), download your CSV and return unfinished work. Reservations last seven days and can be renewed. Never post your PIN.
+
 **Website and live progress: [scarface-decomp.pages.dev](https://scarface-decomp.pages.dev)** ·
 **Map of the code: [Explore](https://scarface-decomp.pages.dev/explore.html)** ·
+**[Live claims](https://scarface-decomp.pages.dev/batches.html)** ·
+**[Claim a batch on GitHub](https://github.com/scarface-decomp/scarface_decomp/issues/581)** ·
 **[Issue or pull request?](#issue-or-pull-request)** ·
 **Playing and modding the game: [The game](https://scarface-decomp.pages.dev/game.html)** ·
 **Questions and help: [Discord](https://discord.gg/azvrtGBvau)** ·

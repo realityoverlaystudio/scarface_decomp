@@ -1,0 +1,46 @@
+/* Shared by the project website and the local portal. */
+.batch-page { background:#0a0909; color:#f1eeeb; margin:0; font:17px/1.5 'Josefin Sans',sans-serif }
+.batch-page main { width:min(1120px,92%); margin:auto }
+.batch-page nav, .batch-page footer { display:flex; justify-content:space-between; gap:16px; color:#b6b3b0; padding:24px 0; border-bottom:1px solid #353030 }
+.batch-page footer { border-top:1px solid #353030; margin-top:32px; font-size:15px }
+.batch-page nav a { color:inherit; text-decoration:none }
+.batch-page nav a:hover { color:white }
+.batch-page .batch-board { margin-top:40px }
+.batch-board { color:#f1eeeb; line-height:1.5; max-width:1200px; margin:0 auto; padding:6px 0 24px }
+.batch-board * { box-sizing:border-box }
+.batch-board small { color:#ee746c; font:13px monospace; letter-spacing:1px }
+.batch-board h2 { font:normal 34px/1.25 'Marcellus',serif; color:inherit; margin:6px 0 }
+.batch-board h3 { font-size:18px; font-weight:600; color:inherit; margin:0 }
+.batch-board p { color:#bcb7b3; margin:10px 0 20px; max-width:85ch }
+.batch-board .wb-note { color:#bce2c1; min-height:1.5em; margin:6px 0 }
+.batch-board .wb-error { color:#ff8e83 }
+.batch-board .wb-row { display:flex; align-items:center; gap:10px 16px; justify-content:space-between; flex-wrap:wrap }
+.batch-board .wb-row span, .batch-board .wb-item { color:#c2bdba; font-size:14px }
+.batch-board .wb-row strong { font-size:18px; margin-right:auto; overflow-wrap:anywhere }
+.batch-board a { color:#ff9c92; text-underline-offset:3px }
+.batch-board button, .batch-board .wb-btn, .batch-board input {
+  background:#141313; color:#f1eeeb; border:1px solid #504c4a; border-radius:3px; padding:9px 14px;
+  cursor:pointer; font:inherit; font-size:15px; line-height:1.3; text-decoration:none }
+.batch-board .wb-primary { background:#a53228; border-color:#ba3d32; color:#fff }
+.batch-board button:enabled:hover, .batch-board .wb-btn:hover { background:#b1392f; border-color:#cb5a50 }
+.batch-board button:disabled, .batch-board[aria-busy] button { opacity:.55; cursor:default; pointer-events:none }
+.batch-board input { cursor:text; min-width:0; width:min(310px,100%) }
+.batch-board input::placeholder { color:#bbb2ac }
+.batch-board .wb-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr)); gap:12px }
+.batch-board .wb-level, .batch-board .wb-group { background:#151414; border:1px solid #343232; border-radius:4px; padding:16px }
+.batch-board .wb-level p { margin:6px 0 14px; font-size:15px }
+.batch-board .wb-level button { width:100% }
+.batch-board .wb-group { margin:14px 0 }
+.batch-board .wb-own { border-top:2px solid #c9483c }
+.batch-board .wb-group > .wb-row { padding-bottom:12px }
+.batch-board .wb-item { display:grid; align-items:center; grid-template-columns:100px minmax(0,1fr) 68px auto;
+  gap:8px; border-top:1px solid #302e2d; padding:9px 0; overflow-wrap:anywhere }
+.batch-board code { color:#ff9c92; font:14px monospace; padding:0; background:transparent }
+.batch-board .wb-item .wb-row { gap:6px }
+.batch-board .wb-item button { padding:5px 9px }
+@media(max-width:760px) {
+  .batch-board .wb-item { grid-template-columns:92px minmax(0,1fr) 54px }
+  .batch-board .wb-item > :nth-child(4) { grid-column:1/-1; justify-content:flex-start }
+  .batch-board .wb-level, .batch-board .wb-group { padding:12px }
+  .batch-board h2 { font-size:28px }
+}
