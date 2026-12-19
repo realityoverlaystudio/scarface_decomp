@@ -12,6 +12,7 @@
 // ============================================================================
 // [VERIFIED] LocomotionAction::vfunc_08 (0x004195B0, 70 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Clears two locomotion flags and resets a third unless a linked object blocks that part of the reset.
 // ============================================================================
 // Same machine code as LocomotionAction::vfunc_08 (0x000E53E0), which was matched first;
 // its addresses and names were swapped for this function's.

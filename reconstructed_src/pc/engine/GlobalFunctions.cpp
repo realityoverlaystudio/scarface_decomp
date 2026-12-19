@@ -9690,6 +9690,7 @@ void Class_0040AA30::sub_0040AA30()
 // ============================================================================
 // [VERIFIED] sub_0040AA40 (0x0040AA40, 8 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Clears the lowest flag at +0x22C while preserving the other seven flags.
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_0040AA40.cpp --va 0x0040AA40 --bin pc --match 'sub_0040AA40'
 // bin: pc
@@ -9832,6 +9833,7 @@ bool Class_0040AA80::sub_0040AA80()
 // ============================================================================
 // [VERIFIED] sub_0040AAE0 (0x0040AAE0, 83 B)
 // By: RRutherrford (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Unless a linked object blocks an unforced reset, updates a stored value, clears bit 3 and restores two fields to 100 and zero.
 // ============================================================================
 // bin: pc
 // va: 0x0040AAE0
@@ -10664,6 +10666,7 @@ void Class_0040B030::sub_0040B030(unsigned char arg0) {
 // ============================================================================
 // [VERIFIED] sub_0040B070 (0x0040B070, 26 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Allocates and constructs a locomotion action, returning null if allocation fails.
 // ============================================================================
 // bin: pc
 // va: 0x0040B070
@@ -23199,12 +23202,12 @@ LayeredAnimationAction::~LayeredAnimationAction()
 
 // ============================================================================
 // [VERIFIED] sub_00419570 = LocomotionAction::LocomotionAction (0x00419570, 57 B)
-// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
-// What it does: Constructs a fight action with cleared fields, a scale of one, and its initial flag settings.
+// By: dnb4ever | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Constructs a locomotion action with cleared fields, a scale of one, and its initial flag settings.
 // ============================================================================
 // bin: pc
 // va: 0x00419570
-// what: Constructs a fight action with cleared fields, a scale of one, and its initial flag settings.
+// what: Constructs a locomotion action with cleared fields, a scale of one, and its initial flag settings.
 // tool: claude-opus
 // how: read
 // verify: python portal/verify.py reports/to_submit/pc_00419570.cpp --va 0x00419570 --bin pc --match '??0Class_00730FEC@@QAE@XZ'
@@ -352276,6 +352279,7 @@ bool Obj_00572BB0::sub_00572BB0(Tgt_00572BB0* a1, int a2, float a3) {
 // ============================================================================
 // [VERIFIED] sub_00572C30 (0x00572C30, 27 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Allows the caller to skip an unforced reset unless the field at +0xAC is nonzero and the value at +0x15C is positive.
 // ============================================================================
 // bin: pc
 // va: 0x00572C30

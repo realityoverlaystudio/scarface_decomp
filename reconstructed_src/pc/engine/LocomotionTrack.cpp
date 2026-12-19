@@ -51,6 +51,7 @@ int LocomotionTrack::vfunc_08(int arg0) {
 // ============================================================================
 // [VERIFIED] LocomotionTrack::vfunc_20 (0x0041E950, 50 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Creates a locomotion action and sets its animation and owner, returning null if required input is missing or allocation fails.
 // ============================================================================
 // Same machine code as LocomotionTrack::vfunc_20 (Proto 0x000D72E0), which was matched first;
 // its addresses and names were swapped for this function's.

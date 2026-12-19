@@ -12,6 +12,7 @@
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPoseAnimationController::vfunc_29 (0x0066D0E0, 12 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Sets the lowest flag at +0xD4 and repeatedly updates the blend while any active animation has a mode other than 0 or 1.
 // ============================================================================
 // Same machine code as pure3d::CharacterPoseAnimationController::vfunc_29 (0x00286270), which was matched first;
 // its addresses and names were swapped for this function's.
@@ -134,6 +135,7 @@ void Class_0066D500::sub_0066D500(int a1, bool a2)
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPoseAnimationController::vfunc_14 (0x0066D530, 24 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Clamps the last blend entry to its allowed range if present, then refreshes layer weights when enabled.
 // ============================================================================
 // Same machine code as pure3d::CharacterPoseAnimationController::vfunc_14 (Proto 0x00242950), which was matched first;
 // its addresses and names were swapped for this function's.
@@ -258,6 +260,7 @@ CharacterPoseAnimationController* CharacterPoseAnimationController::vfunc_03(int
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPoseAnimationController::vfunc_05 (0x0066DCC0, 34 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Creates a copy of the character pose controller with selected settings from the original, returning null if allocation fails.
 // ============================================================================
 // bin: pc
 // va: 0x0066DCC0

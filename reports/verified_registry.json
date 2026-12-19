@@ -16193,7 +16193,11 @@
       "compiler": "13.10.3052",
       "code": "// verify: python portal/verify.py reports/to_submit/pc_0040AA40.cpp --va 0x0040AA40 --bin pc --match 'sub_0040AA40'\n// bin: pc\n// va: 0x0040AA40\n// unit: byte twin of xb 0x000D8510 (sub_000D8510): its verified C++ with the addresses renamed (portal/scripts/port_twins.py)\n// tool: Claude Opus 5.5 (the xb match), carried over by port_twins.py\n\n// sub_0040AA40 (0x000D8510, 8 bytes)\n// Starter code written from the disassembly. Names and types are guesses; rename and\n// retype them as you work it out. Calls and globals already use their real addresses.\n\nclass Class_0040AA40\n{\npublic:\n    void sub_0040AA40();\n    char m_pad00[0x22C];\n    unsigned char m_Field22C; // +0x22C\n};\n\nvoid Class_0040AA40::sub_0040AA40()\n{\n    m_Field22C &= 254;\n}",
       "note": "",
-      "ref": "unprotected"
+      "ref": "unprotected",
+      "what": "Clears the lowest flag at +0x22C while preserving the other seven flags.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x0046D140": {
       "bin": "pc",
@@ -16856,7 +16860,11 @@
       "ref": "unprotected",
       "ported_from": "proto_000C6D70",
       "revised_by": "Dnb4ever",
-      "revised_at": "2026-12-14 06:43:28"
+      "revised_at": "2026-12-14 06:43:28",
+      "what": "Allocates and constructs a locomotion action, returning null if allocation fails.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x0040B1C0": {
       "bin": "pc",
@@ -130469,7 +130477,11 @@
       "code": "// Same machine code as pure3d::CharacterPoseAnimationController::vfunc_29 (0x00286270), which was matched first;\n// its addresses and names were swapped for this function's.\n// pure3d::CharacterPoseAnimationController::vfunc_29 (0x0066D0E0, 12 bytes)\n// Starter code written from the disassembly. Names and types are guesses; rename and\n// retype them as you work it out. Calls and globals already use their real addresses.\n\nextern \"C\" void __cdecl sub_0066B490(void);\n\nnamespace pure3d {\n\nclass CharacterPoseAnimationController\n{\npublic:\n    virtual void vfunc_00();\n    virtual void vfunc_01();\n    virtual void vfunc_02();\n    virtual void vfunc_03();\n    virtual void vfunc_04();\n    virtual void vfunc_05();\n    virtual void vfunc_06();\n    virtual void vfunc_07();\n    virtual void vfunc_08();\n    virtual void vfunc_09();\n    virtual void vfunc_10();\n    virtual void vfunc_11();\n    virtual void vfunc_12();\n    virtual void vfunc_13();\n    virtual void vfunc_14();\n    virtual void vfunc_15();\n    virtual void vfunc_16();\n    virtual void vfunc_17();\n    virtual void vfunc_18();\n    virtual void vfunc_19();\n    virtual void vfunc_20();\n    virtual void vfunc_21();\n    virtual void vfunc_22();\n    virtual void vfunc_23();\n    virtual void vfunc_24();\n    virtual void vfunc_25();\n    virtual void vfunc_26();\n    virtual void vfunc_27();\n    virtual void vfunc_28();\n    virtual void vfunc_29();\n    char m_pad04[0xD0];\n    unsigned char m_FieldD4; // +0xD4\n};\n\nvoid CharacterPoseAnimationController::vfunc_29()\n{\n    m_FieldD4 |= 1;\n    sub_0066B490();\n}\n\n}",
       "note": "",
       "ref": "unprotected",
-      "ported_from": "xb_00286270"
+      "ported_from": "xb_00286270",
+      "what": "Sets the lowest flag at +0xD4 and repeatedly updates the blend while any active animation has a mode other than 0 or 1.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x0066D200": {
       "bin": "pc",
@@ -130536,7 +130548,11 @@
       "code": "// Same machine code as pure3d::CharacterPoseAnimationController::vfunc_14 (Proto 0x00242950), which was matched first;\n// its addresses and names were swapped for this function's.\n// pure3d::CharacterPoseAnimationController::vfunc_14 (Proto 0x0066D530, 24 bytes)\n// Starter code written from the disassembly. Names and types are guesses; rename and\n// retype them as you work it out. Calls and globals already use their real addresses.\n\nextern \"C\" void __stdcall sub_0066B000(int);\n\nnamespace pure3d {\n\nclass CharacterPoseAnimationController\n{\npublic:\n    virtual void vfunc_00();\n    virtual void vfunc_01();\n    virtual void vfunc_02();\n    virtual void vfunc_03();\n    virtual void vfunc_04();\n    virtual void vfunc_05();\n    virtual void vfunc_06();\n    virtual void vfunc_07();\n    virtual void vfunc_08();\n    virtual void vfunc_09();\n    virtual void vfunc_10();\n    virtual void vfunc_11();\n    virtual void vfunc_12();\n    virtual void vfunc_13();\n    virtual void vfunc_14(int a1);\n    void sub_0066D020();\n};\n\nvoid CharacterPoseAnimationController::vfunc_14(int a1)\n{\n    sub_0066B000(a1);\n    sub_0066D020();\n}\n\n}",
       "note": "",
       "ref": "unprotected",
-      "ported_from": "proto_00242950"
+      "ported_from": "proto_00242950",
+      "what": "Clamps the last blend entry to its allowed range if present, then refreshes layer weights when enabled.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x0066DCC0": {
       "bin": "pc",
@@ -130554,7 +130570,11 @@
       "note": "",
       "ref": "unprotected",
       "revised_by": "Dnb4ever",
-      "revised_at": "2026-12-14 08:17:11"
+      "revised_at": "2026-12-14 08:17:11",
+      "what": "Creates a copy of the character pose controller with selected settings from the original, returning null if allocation fails.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x0066DCF0": {
       "bin": "pc",
@@ -147157,7 +147177,11 @@
       "note": "",
       "ref": "unprotected",
       "revised_by": "Dnb4ever",
-      "revised_at": "2026-12-14 06:34:07"
+      "revised_at": "2026-12-14 06:34:07",
+      "what": "Unless a linked object blocks an unforced reset, updates a stored value, clears bit 3 and restores two fields to 100 and zero.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x00457750": {
       "bin": "pc",
@@ -178948,7 +178972,11 @@
       "note": "",
       "ref": "unprotected",
       "revised_by": "Dnb4ever",
-      "revised_at": "2026-12-14 08:08:09"
+      "revised_at": "2026-12-14 08:08:09",
+      "what": "Allows the caller to skip an unforced reset unless the field at +0xAC is nonzero and the value at +0x15C is positive.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x00572C50": {
       "bin": "pc",
@@ -219186,7 +219214,11 @@
       "code": "// Same machine code as LocomotionTrack::vfunc_20 (Proto 0x000D72E0), which was matched first;\n// its addresses and names were swapped for this function's.\n// bin: proto\n// va: 0x0041E950\n// what: Gets the given character's linked controller and passes it this track and the character, returning the controller.\n// how: lifted from the prototype Xbox machine code by c2scope's il2c_lift (cl 13.10.3052) and made readable by its tidy64; calls and globals renamed to sub_/DAT_; checked by the compiler\n// tool: c2scope il2c_lift + tidy64 (programs, no AI); what line by claude-opus-5-5\n\nstruct C_0040b070 { int sub_0040B070(); };\nstruct C_00419660 { void sub_00419660(unsigned int, unsigned int); };\n\nextern \"C\" int __fastcall sub_0041E950(char* value, int unused, int obj)\n{\n    int ptr;\n    int ptr2;\n    int result = 0;\n    if (obj != 0) {\n        ptr = *(int*)((char*)obj + 0x10);\n        if (ptr != 0) {\n            ptr2 = (int)((C_0040b070*)ptr)->sub_0040B070();\n            if (ptr2 != 0) {\n                ((C_00419660*)ptr2)->sub_00419660((unsigned int)(int)value, (unsigned int)obj);\n            }\n            result = ptr2;\n        }\n    }\n    return result;\n}",
       "note": "",
       "ref": "unprotected",
-      "ported_from": "proto_000D72E0"
+      "ported_from": "proto_000D72E0",
+      "what": "Creates a locomotion action and sets its animation and owner, returning null if required input is missing or allocation fails.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x00430C50": {
       "bin": "pc",
@@ -222048,7 +222080,11 @@
       "code": "// Same machine code as LocomotionAction::vfunc_08 (0x000E53E0), which was matched first;\n// its addresses and names were swapped for this function's.\n// bin: xb\n// va: 0x004195B0\n// what: Locomotion action: stops the character's movement, clears its animation state and resets several locomotion settings to zero.\n// how: lifted from the Xbox machine code by c2scope's il2c_lift (cl 13.10.3052) and made readable by its tidy64; calls and globals renamed to sub_/DAT_; checked by the compiler\n// tool: c2scope il2c_lift + tidy64 (programs, no AI); what line by claude-opus-5-5\n\nstruct C_0040a9b0 { void sub_0040A9B0(); };\nstruct C_0040aa40 { void sub_0040AA40(); };\nstruct C_0040aae0 { int sub_0040AAE0(unsigned int); };\nstruct C_0040ab40 { void sub_0040AB40(unsigned int); };\nstruct C_0066BEE0 { void sub_0066BEE0(unsigned int, unsigned int); };\n\nextern \"C\" void __fastcall sub_004195B0(char* value, int unused)\n{\n    int ptr = *(int*)((char*)(int)value + 0x10);\n    int ptr2 = *(int*)((char*)ptr + 0xc);\n    int ptr3 = 0;\n    if (ptr2 != 0) {\n        ptr3 = *(int*)((char*)ptr2 + 0x10);\n    }\n    ((C_0040a9b0*)ptr)->sub_0040A9B0();\n    if (ptr3 != 0) {\n        ((C_0066BEE0*)ptr3)->sub_0066BEE0((unsigned int)0, (unsigned int)0);\n    }\n    ((C_0040ab40*)*(int*)((char*)(int)value + 0x10))->sub_0040AB40((unsigned int)0);\n    ((C_0040aa40*)*(int*)((char*)(int)value + 0x10))->sub_0040AA40();\n    ((C_0040aae0*)*(int*)((char*)(int)value + 0x10))->sub_0040AAE0((unsigned int)0);\n    return;\n}",
       "note": "",
       "ref": "unprotected",
-      "ported_from": "xb_000E53E0"
+      "ported_from": "xb_000E53E0",
+      "what": "Clears two locomotion flags and resets a third unless a linked object blocks that part of the reset.",
+      "what_by": "OpenAI Codex (GPT-6) and reiju-qwen4 for Eli",
+      "what_at": "2026-12-19 16:22:22",
+      "what_how": "read"
     },
     "pc:0x0041B670": {
       "bin": "pc",
@@ -366500,13 +366536,17 @@
       "tool_used": "claude-opus",
       "verified_at": "2026-12-14 08:26:09",
       "compiler": "13.10.3052",
-      "code": "// bin: pc\n// va: 0x00419570\n// what: Constructs a fight action with cleared fields, a scale of one, and its initial flag settings.\n// tool: claude-opus\n// how: read\n// verify: python portal/verify.py reports/to_submit/pc_00419570.cpp --va 0x00419570 --bin pc --match '??0Class_00730FEC@@QAE@XZ'\n\nclass FightAction\n{\npublic:\n    FightAction();\n    virtual void v0();\n    int m4;\n};\n\nclass Class_00730FEC : public FightAction\n{\npublic:\n    Class_00730FEC();\n    virtual void v0();\n    int m8, mc, m10, m14, m18, m1c;\n    float m20;\n    unsigned char b0 : 1;\n    unsigned char b1 : 1;\n    unsigned char b2 : 1;\n};\n\nClass_00730FEC::Class_00730FEC()\n{\n    b0 = 0;\n    b2 = 0;\n    m8 = 0;\n    mc = 0;\n    m10 = 0;\n    m14 = 0;\n    m1c = 0;\n    m20 = 1.0f;\n    b1 = 1;\n    m18 = 0;\n}",
+      "code": "// bin: pc\n// va: 0x00419570\n// what: Constructs a locomotion action with cleared fields, a scale of one, and its initial flag settings.\n// tool: claude-opus\n// how: read\n// verify: python portal/verify.py reports/to_submit/pc_00419570.cpp --va 0x00419570 --bin pc --match '??0Class_00730FEC@@QAE@XZ'\n\nclass FightAction\n{\npublic:\n    FightAction();\n    virtual void v0();\n    int m4;\n};\n\nclass Class_00730FEC : public FightAction\n{\npublic:\n    Class_00730FEC();\n    virtual void v0();\n    int m8, mc, m10, m14, m18, m1c;\n    float m20;\n    unsigned char b0 : 1;\n    unsigned char b1 : 1;\n    unsigned char b2 : 1;\n};\n\nClass_00730FEC::Class_00730FEC()\n{\n    b0 = 0;\n    b2 = 0;\n    m8 = 0;\n    mc = 0;\n    m10 = 0;\n    m14 = 0;\n    m1c = 0;\n    m20 = 1.0f;\n    b1 = 1;\n    m18 = 0;\n}",
       "note": "",
       "ref": "unprotected",
-      "what": "Constructs a fight action with cleared fields, a scale of one, and its initial flag settings.",
+      "what": "Constructs a locomotion action with cleared fields, a scale of one, and its initial flag settings.",
       "what_how": "read",
       "imported_by": "RRutherrfordd (Founder)",
-      "imported_at": "2026-12-14 08:26:09"
+      "imported_at": "2026-12-14 08:26:09",
+      "revised_by": "RRutherrfordd (Founder)",
+      "revised_at": "2026-12-19 16:22:22",
+      "what_by": "dnb4ever",
+      "what_at": "2026-12-19 16:22:22"
     },
     "pc:0x0041B4A0": {
       "bin": "pc",

@@ -40,14 +40,14 @@
     }
   },
   "described": {
-    "pc": 10052,
+    "pc": 10061,
     "xb": 4056,
     "proto": 2121,
     "ps2": 0,
-    "total": 14108,
+    "total": 14117,
     "how": {
       "human": 5959,
-      "read": 4811,
+      "read": 4820,
       "bound": 0,
       "shape": 2032,
       "twin": 1306
@@ -98,7 +98,7 @@
     "functions": 23819,
     "verified_bytes": 2378014,
     "bytes": 3091570,
-    "described": 10052,
+    "described": 10061,
     "readable": 227
   },
   "archived": {

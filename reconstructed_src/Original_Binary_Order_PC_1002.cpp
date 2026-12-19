@@ -9766,6 +9766,7 @@ void Class_0040AA30::sub_0040AA30()
 // ============================================================================
 // [VERIFIED] sub_0040AA40 (0x0040AA40, 8 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Clears the lowest flag at +0x22C while preserving the other seven flags.
 // ============================================================================
 // verify: python portal/verify.py reports/to_submit/pc_0040AA40.cpp --va 0x0040AA40 --bin pc --match 'sub_0040AA40'
 // bin: pc
@@ -9908,6 +9909,7 @@ bool Class_0040AA80::sub_0040AA80()
 // ============================================================================
 // [VERIFIED] sub_0040AAE0 (0x0040AAE0, 83 B)
 // By: RRutherrford (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Unless a linked object blocks an unforced reset, updates a stored value, clears bit 3 and restores two fields to 100 and zero.
 // ============================================================================
 // bin: pc
 // va: 0x0040AAE0
@@ -10740,6 +10742,7 @@ void Class_0040B030::sub_0040B030(unsigned char arg0) {
 // ============================================================================
 // [VERIFIED] sub_0040B070 (0x0040B070, 26 B)
 // By: NoahBPeterson | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Allocates and constructs a locomotion action, returning null if allocation fails.
 // ============================================================================
 // bin: pc
 // va: 0x0040B070
@@ -31099,12 +31102,12 @@ LayeredAnimationAction* LayeredAnimationAction::vfunc_03(int a1)
 
 // ============================================================================
 // [VERIFIED] sub_00419570 = LocomotionAction::LocomotionAction (0x00419570, 57 B)
-// By: dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
-// What it does: Constructs a fight action with cleared fields, a scale of one, and its initial flag settings.
+// By: dnb4ever | Cleaned up by: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Constructs a locomotion action with cleared fields, a scale of one, and its initial flag settings.
 // ============================================================================
 // bin: pc
 // va: 0x00419570
-// what: Constructs a fight action with cleared fields, a scale of one, and its initial flag settings.
+// what: Constructs a locomotion action with cleared fields, a scale of one, and its initial flag settings.
 // tool: claude-opus
 // how: read
 // verify: python portal/verify.py reports/to_submit/pc_00419570.cpp --va 0x00419570 --bin pc --match '??0Class_00730FEC@@QAE@XZ'
@@ -31146,6 +31149,7 @@ Class_00730FEC::Class_00730FEC()
 // ============================================================================
 // [VERIFIED] LocomotionAction::vfunc_08 (0x004195B0, 70 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Clears two locomotion flags and resets a third unless a linked object blocks that part of the reset.
 // ============================================================================
 // Same machine code as LocomotionAction::vfunc_08 (0x000E53E0), which was matched first;
 // its addresses and names were swapped for this function's.
@@ -41564,6 +41568,7 @@ int LocomotionTrack::vfunc_08(int arg0) {
 // ============================================================================
 // [VERIFIED] LocomotionTrack::vfunc_20 (0x0041E950, 50 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Creates a locomotion action and sets its animation and owner, returning null if required input is missing or allocation fails.
 // ============================================================================
 // Same machine code as LocomotionTrack::vfunc_20 (Proto 0x000D72E0), which was matched first;
 // its addresses and names were swapped for this function's.
@@ -461951,6 +461956,7 @@ bool Obj_00572BB0::sub_00572BB0(Tgt_00572BB0* a1, int a2, float a3) {
 // ============================================================================
 // [VERIFIED] sub_00572C30 (0x00572C30, 27 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Allows the caller to skip an unforced reset unless the field at +0xAC is nonzero and the value at +0x15C is positive.
 // ============================================================================
 // bin: pc
 // va: 0x00572C30
@@ -847436,6 +847442,7 @@ extern "C" void __fastcall sub_0066D020(char *self, int edx_unused) {
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPoseAnimationController::vfunc_29 (0x0066D0E0, 12 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Sets the lowest flag at +0xD4 and repeatedly updates the blend while any active animation has a mode other than 0 or 1.
 // ============================================================================
 // Same machine code as pure3d::CharacterPoseAnimationController::vfunc_29 (0x00286270), which was matched first;
 // its addresses and names were swapped for this function's.
@@ -847967,6 +847974,7 @@ void Class_0066D500::sub_0066D500(int a1, bool a2)
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPoseAnimationController::vfunc_14 (0x0066D530, 24 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Clamps the last blend entry to its allowed range if present, then refreshes layer weights when enabled.
 // ============================================================================
 // Same machine code as pure3d::CharacterPoseAnimationController::vfunc_14 (Proto 0x00242950), which was matched first;
 // its addresses and names were swapped for this function's.
@@ -848430,6 +848438,7 @@ Class_0066DC40* Class_0066DC40::sub_0066DC40(int a1)
 // ============================================================================
 // [VERIFIED] pure3d::CharacterPoseAnimationController::vfunc_05 (0x0066DCC0, 34 B)
 // By: RRutherrfordd (Founder) | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
+// What it does: Creates a copy of the character pose controller with selected settings from the original, returning null if allocation fails.
 // ============================================================================
 // bin: pc
 // va: 0x0066DCC0
