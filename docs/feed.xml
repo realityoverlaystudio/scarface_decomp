@@ -5,8 +5,29 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-18T19:34:40Z</updated>
+  <updated>2026-12-18T20:58:53Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>sub_0068D900 (PC, 248 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x0068D900"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x0068D900</id>
+    <updated>2026-12-18T20:58:53Z</updated>
+    <summary>Sets the positions, white color and texture coordinates of the four corners of a rectangle. 0x0068D900 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>sub_005C4EE0 (PC, 281 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005C4EE0"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005C4EE0</id>
+    <updated>2026-12-18T20:58:52Z</updated>
+    <summary>Passes a value to the owner, updates its state and shows or hides the child widgets. 0x005C4EE0 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
+  <entry>
+    <title>CharacterInVehicleSpawnObject::vfunc_40 (PC, 381 bytes) by RRutherrfordd (Founder)</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005F3290"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005F3290</id>
+    <updated>2026-12-18T20:58:51Z</updated>
+    <summary>Saves the state, position and rotation of a removed character or vehicle, clears its pointer and marks the record for update. 0x005F3290 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_005A6310 (PC, 338 bytes) by dnb4ever</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005A6310"/>
@@ -335,26 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x006EA680</id>
     <updated>2026-12-18T17:14:55Z</updated>
     <summary>Creates a request from desc, enqueues it, optionally pumps updates until its state is 3 or 5, then stores it to the out pointer. 0x006EA680 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_006CE810 (PC, 259 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006CE810"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x006CE810</id>
-    <updated>2026-12-18T17:14:55Z</updated>
-    <summary>Appends a proxy's min and max endpoints to one axis endpoint list, stores their indices, then sorts both via sub_006CE320 0x006CE810 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>pure3d::d3dPrimBufferStream::vfunc_01 (PC, 263 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x007040A0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x007040A0</id>
-    <updated>2026-12-18T17:14:54Z</updated>
-    <summary>Sets vertex normal; packs normalized x,y,z into an 11:11:10 dword if a packed normal stream exists, else stores three floats. 0x007040A0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_005B56F0 (PC, 260 bytes) by RRutherrfordd (Founder)</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x005B56F0"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x005B56F0</id>
-    <updated>2026-12-18T17:14:53Z</updated>
-    <summary>Copies the selected 116-byte entry from an owned array, frees the array, then formats its nine floats and outputs the text. 0x005B56F0 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>

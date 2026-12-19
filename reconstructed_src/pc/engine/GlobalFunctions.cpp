@@ -1,8 +1,8 @@
 // ============================================================================
-// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15990 verified)
+// SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, engine/GlobalFunctions.cpp (15992 verified)
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 15,990 of 16,952 functions matched (94.33%). NOT COMPLETE YET.
-// The 962 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
+// PROGRESS: 15,992 of 16,952 functions matched (94.34%). NOT COMPLETE YET.
+// The 960 still to do are listed in their place in Original_Binary_Order_PC_1002.cpp as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -420402,6 +420402,219 @@ void Class_005C4E90::sub_005C4E90(int a1, int a2, int a3, int a4, int a5) {
 }
 
 // ============================================================================
+// [VERIFIED] sub_005C4EE0 (0x005C4EE0, 281 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Passes a value to the owner, updates its state and shows or hides the child widgets.
+// ============================================================================
+// bin: pc
+// va: 0x005C4EE0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Forwards value to owner vfunc 0x9C, syncs owner state, then configures and shows child widgets or clears handle and hides them
+
+extern char DAT_00753C08[];
+extern char DAT_00753BE8[];
+extern char DAT_00753BA8[];
+
+int sub_004922D0(char* name, int arg1, int arg2, int arg3, int arg4);
+int sub_00444540(char* name, int arg1);
+
+struct SlotId
+{
+    SlotId(char id) : m_id(id) {}
+
+    char m_id;
+};
+
+class EntryComponent
+{
+public:
+    void sub_0067A590();
+};
+
+class ResolvedEntry
+{
+public:
+    EntryComponent* sub_00678D50();
+};
+
+class OwnerState
+{
+public:
+    void sub_00673980(int value);
+    bool sub_00674510();
+    int sub_00673EA0();
+    ResolvedEntry* sub_00678E30(SlotId id);
+
+    char m_unknown00[0x11];
+    char m_slot11;
+};
+
+class Owner
+{
+public:
+    virtual void vfunc00() = 0;
+    virtual void vfunc04() = 0;
+    virtual void vfunc08() = 0;
+    virtual void vfunc0C() = 0;
+    virtual void vfunc10() = 0;
+    virtual void vfunc14() = 0;
+    virtual void vfunc18() = 0;
+    virtual void vfunc1C() = 0;
+    virtual void vfunc20() = 0;
+    virtual void vfunc24() = 0;
+    virtual void vfunc28() = 0;
+    virtual void vfunc2C() = 0;
+    virtual void vfunc30() = 0;
+    virtual void vfunc34() = 0;
+    virtual void vfunc38() = 0;
+    virtual void vfunc3C() = 0;
+    virtual void vfunc40() = 0;
+    virtual void vfunc44() = 0;
+    virtual void vfunc48() = 0;
+    virtual void vfunc4C() = 0;
+    virtual void vfunc50() = 0;
+    virtual void vfunc54() = 0;
+    virtual void vfunc58() = 0;
+    virtual void vfunc5C() = 0;
+    virtual void vfunc60() = 0;
+    virtual void vfunc64() = 0;
+    virtual void vfunc68() = 0;
+    virtual void vfunc6C() = 0;
+    virtual void vfunc70() = 0;
+    virtual void vfunc74() = 0;
+    virtual void vfunc78() = 0;
+    virtual void vfunc7C() = 0;
+    virtual void vfunc80() = 0;
+    virtual void vfunc84() = 0;
+    virtual void vfunc88() = 0;
+    virtual void vfunc8C() = 0;
+    virtual void vfunc90() = 0;
+    virtual void vfunc94() = 0;
+    virtual void vfunc98() = 0;
+    virtual void vfunc9C(int value, int arg1, int arg2) = 0;
+
+    void SetStateValue(int value)
+    {
+        m_state->sub_00673980(value);
+    }
+
+    bool IsStateReady()
+    {
+        return m_state->sub_00674510();
+    }
+
+    int GetStateValue()
+    {
+        return m_state->sub_00673EA0();
+    }
+
+    ResolvedEntry* GetSlotEntry()
+    {
+        OwnerState* state = m_state;
+        return state->sub_00678E30(SlotId(state->m_slot11));
+    }
+
+    int m_unknown04[9];
+    OwnerState* m_state;
+};
+
+class ToggleWidget
+{
+public:
+    virtual void vfunc00() = 0;
+    virtual void vfunc04() = 0;
+    virtual void vfunc08() = 0;
+    virtual void vfunc0C() = 0;
+    virtual void vfunc10() = 0;
+    virtual void vfunc14() = 0;
+    virtual void vfunc18() = 0;
+    virtual void vfunc1C() = 0;
+    virtual void vfunc20() = 0;
+    virtual void vfunc24() = 0;
+    virtual void vfunc28() = 0;
+    virtual void vfunc2C() = 0;
+    virtual void vfunc30() = 0;
+    virtual void vfunc34() = 0;
+    virtual void vfunc38() = 0;
+    virtual void vfunc3C() = 0;
+    virtual void vfunc40() = 0;
+    virtual void vfunc44(bool shown) = 0;
+};
+
+class WidgetPair
+{
+public:
+    void sub_005C4740();
+
+    void SetPrimaryValue(int value)
+    {
+        m_value08 = value;
+        sub_005C4740();
+    }
+
+    void SetSecondaryValue(int value)
+    {
+        m_value0C = value;
+        sub_005C4740();
+    }
+
+    void ShowAll(bool shown)
+    {
+        if (m_first)
+            m_first->vfunc44(shown);
+        if (m_second)
+            m_second->vfunc44(shown);
+    }
+
+    ToggleWidget* m_first;
+    ToggleWidget* m_second;
+    int m_value08;
+    int m_value0C;
+};
+
+class Controller
+{
+public:
+    void sub_005C4EE0(int value);
+
+    int m_unknown00;
+    WidgetPair m_widgets;
+    int m_unknown14;
+    int m_flag18;
+    int m_unknown1C[7];
+    int m_handle38;
+    int m_unknown3C[14];
+    Controller* m_self74;
+    Owner* m_owner;
+    int m_param7C;
+};
+
+void Controller::sub_005C4EE0(int value)
+{
+    m_owner->vfunc9C(value, 0, 0);
+    m_owner->SetStateValue(m_param7C);
+
+    if (m_owner->IsStateReady())
+    {
+        sub_004922D0(DAT_00753C08, 0, 0, 0, -1);
+        m_handle38 = sub_00444540(DAT_00753BE8, 0);
+        m_self74 = this;
+        m_widgets.SetPrimaryValue(m_owner->GetStateValue());
+        m_widgets.SetSecondaryValue(m_param7C);
+        m_flag18 = 0;
+        m_widgets.ShowAll(true);
+    }
+    else
+    {
+        m_handle38 = 0;
+        sub_004922D0(DAT_00753BA8, 0, 0, 0, -1);
+        m_owner->GetSlotEntry()->sub_00678D50()->sub_0067A590();
+        m_widgets.ShowAll(false);
+    }
+}
+
+// ============================================================================
 // [VERIFIED] sub_005C50B0 (0x005C50B0, 38 B)
 // By: dnb4ever | Cleaned up by: Dnb4ever | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
 // What it does: Writes a value into the next free slot of a buffer if space remains, and returns the old position.
@@ -581236,6 +581449,83 @@ extern "C" void __stdcall sub_0068D890(Node_0068D890* a1)
     }
     a1->m_Field0C->v5((int)DAT_00584554, 0);
     a1->v1();
+}
+
+// ============================================================================
+// [VERIFIED] sub_0068D900 (0x0068D900, 248 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets the positions, white color and texture coordinates of the four corners of a rectangle.
+// ============================================================================
+// bin: pc
+// va: 0x0068D900
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Fills four vertices of quad slot index: white colour, corners from x/y/width/height at z 0, and u/v texture coords.
+
+struct QuadPosition
+{
+    float x;
+    float y;
+    float z;
+
+    void Set(float ax, float ay, float az)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+    }
+};
+
+struct QuadVertex
+{
+    QuadPosition pos;
+    unsigned int color;
+    float u;
+    float v;
+};
+
+class QuadBuilder
+{
+public:
+    void sub_0068D900(int index, float x, float y, float width, float height,
+                      float u0, float v0, float u1, float v1);
+
+private:
+    QuadVertex& VertexAt(int slot)
+    {
+        int offset = slot * static_cast<int>(sizeof(QuadVertex));
+        return *reinterpret_cast<QuadVertex*>(offset + reinterpret_cast<int>(m_vertices));
+    }
+
+    unsigned int m_fields[15];
+    QuadVertex* m_vertices;
+};
+
+void QuadBuilder::sub_0068D900(int index, float x, float y, float width, float height,
+                               float u0, float v0, float u1, float v1)
+{
+    int base = index * 4;
+
+    VertexAt(base + 0).color = 0xFFFFFFFF;
+    VertexAt(base + 1).color = 0xFFFFFFFF;
+    VertexAt(base + 2).color = 0xFFFFFFFF;
+    VertexAt(base + 3).color = 0xFFFFFFFF;
+
+    VertexAt(base + 0).pos.Set(x + width, y + height, 0.0f);
+    VertexAt(base + 0).u = u1;
+    VertexAt(base + 0).v = v1;
+
+    VertexAt(base + 1).pos.Set(x, y + height, 0.0f);
+    VertexAt(base + 1).u = u0;
+    VertexAt(base + 1).v = v1;
+
+    VertexAt(base + 2).pos.Set(x + width, y, 0.0f);
+    VertexAt(base + 2).u = u1;
+    VertexAt(base + 2).v = v0;
+
+    VertexAt(base + 3).pos.Set(x, y, 0.0f);
+    VertexAt(base + 3).u = u0;
+    VertexAt(base + 3).v = v0;
 }
 
 // ============================================================================

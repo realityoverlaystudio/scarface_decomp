@@ -1,8 +1,8 @@
 // ============================================================================
 // SCARFACE: THE WORLD IS YOURS — Retail PC Scarface.exe v1.00.2, every function in address order
 // GENERATED from reports/verified_registry.json by portal/tools/registry_outputs.py. Do not edit.
-// PROGRESS: 22,656 of 23,819 functions matched (95.12%). NOT COMPLETE YET.
-// The 1,163 still to do are listed in their place below as "// [TODO] address name (size)"
+// PROGRESS: 22,659 of 23,819 functions matched (95.13%). NOT COMPLETE YET.
+// The 1,160 still to do are listed in their place below as "// [TODO] address name (size)"
 // lines, so you can see what is missing and where; matched ones are the C++ itself.
 // Every [VERIFIED] block compiled byte-for-byte with Microsoft (R) 32-bit C/C++ Optimizing Compiler Version 13.10.3052 for 80x86.
 // Blocks marked 'excerpt' are cut from the named source file and are built from that file;
@@ -572176,7 +572176,219 @@ void Class_005C4E90::sub_005C4E90(int a1, int a2, int a3, int a4, int a5) {
     ((Inner*)((char*)this + 4))->sub_005C4CE0(sub_00438F20(a2), sub_00438F20(a3), a4, a5, 0);
 }
 
-// [TODO] 0x005C4EE0 sub_005C4EE0 (281 B)
+// ============================================================================
+// [VERIFIED] sub_005C4EE0 (0x005C4EE0, 281 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Passes a value to the owner, updates its state and shows or hides the child widgets.
+// ============================================================================
+// bin: pc
+// va: 0x005C4EE0
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Forwards value to owner vfunc 0x9C, syncs owner state, then configures and shows child widgets or clears handle and hides them
+
+extern char DAT_00753C08[];
+extern char DAT_00753BE8[];
+extern char DAT_00753BA8[];
+
+int sub_004922D0(char* name, int arg1, int arg2, int arg3, int arg4);
+int sub_00444540(char* name, int arg1);
+
+struct SlotId
+{
+    SlotId(char id) : m_id(id) {}
+
+    char m_id;
+};
+
+class EntryComponent
+{
+public:
+    void sub_0067A590();
+};
+
+class ResolvedEntry
+{
+public:
+    EntryComponent* sub_00678D50();
+};
+
+class OwnerState
+{
+public:
+    void sub_00673980(int value);
+    bool sub_00674510();
+    int sub_00673EA0();
+    ResolvedEntry* sub_00678E30(SlotId id);
+
+    char m_unknown00[0x11];
+    char m_slot11;
+};
+
+class Owner
+{
+public:
+    virtual void vfunc00() = 0;
+    virtual void vfunc04() = 0;
+    virtual void vfunc08() = 0;
+    virtual void vfunc0C() = 0;
+    virtual void vfunc10() = 0;
+    virtual void vfunc14() = 0;
+    virtual void vfunc18() = 0;
+    virtual void vfunc1C() = 0;
+    virtual void vfunc20() = 0;
+    virtual void vfunc24() = 0;
+    virtual void vfunc28() = 0;
+    virtual void vfunc2C() = 0;
+    virtual void vfunc30() = 0;
+    virtual void vfunc34() = 0;
+    virtual void vfunc38() = 0;
+    virtual void vfunc3C() = 0;
+    virtual void vfunc40() = 0;
+    virtual void vfunc44() = 0;
+    virtual void vfunc48() = 0;
+    virtual void vfunc4C() = 0;
+    virtual void vfunc50() = 0;
+    virtual void vfunc54() = 0;
+    virtual void vfunc58() = 0;
+    virtual void vfunc5C() = 0;
+    virtual void vfunc60() = 0;
+    virtual void vfunc64() = 0;
+    virtual void vfunc68() = 0;
+    virtual void vfunc6C() = 0;
+    virtual void vfunc70() = 0;
+    virtual void vfunc74() = 0;
+    virtual void vfunc78() = 0;
+    virtual void vfunc7C() = 0;
+    virtual void vfunc80() = 0;
+    virtual void vfunc84() = 0;
+    virtual void vfunc88() = 0;
+    virtual void vfunc8C() = 0;
+    virtual void vfunc90() = 0;
+    virtual void vfunc94() = 0;
+    virtual void vfunc98() = 0;
+    virtual void vfunc9C(int value, int arg1, int arg2) = 0;
+
+    void SetStateValue(int value)
+    {
+        m_state->sub_00673980(value);
+    }
+
+    bool IsStateReady()
+    {
+        return m_state->sub_00674510();
+    }
+
+    int GetStateValue()
+    {
+        return m_state->sub_00673EA0();
+    }
+
+    ResolvedEntry* GetSlotEntry()
+    {
+        OwnerState* state = m_state;
+        return state->sub_00678E30(SlotId(state->m_slot11));
+    }
+
+    int m_unknown04[9];
+    OwnerState* m_state;
+};
+
+class ToggleWidget
+{
+public:
+    virtual void vfunc00() = 0;
+    virtual void vfunc04() = 0;
+    virtual void vfunc08() = 0;
+    virtual void vfunc0C() = 0;
+    virtual void vfunc10() = 0;
+    virtual void vfunc14() = 0;
+    virtual void vfunc18() = 0;
+    virtual void vfunc1C() = 0;
+    virtual void vfunc20() = 0;
+    virtual void vfunc24() = 0;
+    virtual void vfunc28() = 0;
+    virtual void vfunc2C() = 0;
+    virtual void vfunc30() = 0;
+    virtual void vfunc34() = 0;
+    virtual void vfunc38() = 0;
+    virtual void vfunc3C() = 0;
+    virtual void vfunc40() = 0;
+    virtual void vfunc44(bool shown) = 0;
+};
+
+class WidgetPair
+{
+public:
+    void sub_005C4740();
+
+    void SetPrimaryValue(int value)
+    {
+        m_value08 = value;
+        sub_005C4740();
+    }
+
+    void SetSecondaryValue(int value)
+    {
+        m_value0C = value;
+        sub_005C4740();
+    }
+
+    void ShowAll(bool shown)
+    {
+        if (m_first)
+            m_first->vfunc44(shown);
+        if (m_second)
+            m_second->vfunc44(shown);
+    }
+
+    ToggleWidget* m_first;
+    ToggleWidget* m_second;
+    int m_value08;
+    int m_value0C;
+};
+
+class Controller
+{
+public:
+    void sub_005C4EE0(int value);
+
+    int m_unknown00;
+    WidgetPair m_widgets;
+    int m_unknown14;
+    int m_flag18;
+    int m_unknown1C[7];
+    int m_handle38;
+    int m_unknown3C[14];
+    Controller* m_self74;
+    Owner* m_owner;
+    int m_param7C;
+};
+
+void Controller::sub_005C4EE0(int value)
+{
+    m_owner->vfunc9C(value, 0, 0);
+    m_owner->SetStateValue(m_param7C);
+
+    if (m_owner->IsStateReady())
+    {
+        sub_004922D0(DAT_00753C08, 0, 0, 0, -1);
+        m_handle38 = sub_00444540(DAT_00753BE8, 0);
+        m_self74 = this;
+        m_widgets.SetPrimaryValue(m_owner->GetStateValue());
+        m_widgets.SetSecondaryValue(m_param7C);
+        m_flag18 = 0;
+        m_widgets.ShowAll(true);
+    }
+    else
+    {
+        m_handle38 = 0;
+        sub_004922D0(DAT_00753BA8, 0, 0, 0, -1);
+        m_owner->GetSlotEntry()->sub_00678D50()->sub_0067A590();
+        m_widgets.ShowAll(false);
+    }
+}
+
 // ============================================================================
 // [VERIFIED] GenericMenuItem::vfunc_00 (0x005C5000, 30 B)
 // By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
@@ -648871,7 +649083,119 @@ void Class_005F3180::sub_005F3180(int a1)
     }
 }
 
-// [TODO] 0x005F3290 CharacterInVehicleSpawnObject::vfunc_40 (381 B)
+// ============================================================================
+// [VERIFIED] CharacterInVehicleSpawnObject::vfunc_40 (0x005F3290, 381 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Saves the state, position and rotation of a removed character or vehicle, clears its pointer and marks the record for update.
+// ============================================================================
+// bin: pc
+// va: 0x005F3290
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Handles removal of a tracked character or vehicle by caching its state, position and rotation, clearing the pointer and setting a dirty flag
+
+struct Vector3
+{
+    float x;
+    float y;
+    float z;
+
+    Vector3& operator=(const Vector3& other)
+    {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        return *this;
+    }
+};
+
+class GameObject
+{
+public:
+    unsigned char unk_000[0x54];
+    Vector3 m_rotation;
+    unsigned char unk_060[0x4];
+    Vector3 m_position;
+};
+
+class Vehicle;
+
+class Character : public GameObject
+{
+public:
+    Vehicle* sub_005755D0();
+    int sub_006E51D0();
+};
+
+class Vehicle : public GameObject
+{
+public:
+    void* sub_00636740();
+};
+
+class VehicleRecord
+{
+public:
+    void sub_004DD9D0(void* source);
+
+    unsigned char unk_000[0x7C];
+};
+
+class CharacterInVehicleSpawnObject
+{
+public:
+    virtual void vfunc_40(GameObject* object, int kind);
+
+    unsigned char unk_004[0x94];
+    Vehicle* m_vehicle;
+    unsigned char unk_09C[0x4];
+    VehicleRecord m_vehicleRecord;
+    Vector3 m_vehiclePosition;
+    Vector3 m_vehicleRotation;
+    unsigned char unk_134[0x80];
+    Character* m_characters[4];
+    unsigned char unk_1C4[0x4];
+    bool m_characterInOwnVehicle[4];
+    int m_characterState[4];
+    Vector3 m_characterPositions[4];
+    Vector3 m_characterRotations[4];
+    unsigned char unk_23C[0x4];
+    bool m_dirty;
+};
+
+void CharacterInVehicleSpawnObject::vfunc_40(GameObject* object, int kind)
+{
+    if (kind == 0)
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            if (object == m_characters[i])
+            {
+                m_characterInOwnVehicle[i] =
+                    m_characters[i]->sub_005755D0() != 0 &&
+                    m_characters[i]->sub_005755D0() == m_vehicle;
+                m_characterState[i] = m_characters[i]->sub_006E51D0();
+                m_characterPositions[i] = m_characters[i]->m_position;
+                m_characterRotations[i] = m_characters[i]->m_rotation;
+                m_characters[i] = 0;
+                break;
+            }
+        }
+    }
+    else if (kind >= 1 && object == m_vehicle)
+    {
+        if (m_vehicle->sub_00636740() != 0)
+        {
+            m_vehicleRecord.sub_004DD9D0(m_vehicle->sub_00636740());
+        }
+        m_vehiclePosition = m_vehicle->m_position;
+        m_vehicleRotation = m_vehicle->m_rotation;
+        m_vehicle = 0;
+    }
+
+    m_dirty = true;
+}
+
 // ============================================================================
 // [VERIFIED] CharacterInVehicleSpawnObject::vfunc_42 (0x005F3410, 73 B)
 // By: xRostro | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
@@ -871317,7 +871641,83 @@ extern "C" void __stdcall sub_0068D890(Node_0068D890* a1)
     a1->v1();
 }
 
-// [TODO] 0x0068D900 sub_0068D900 (248 B)
+// ============================================================================
+// [VERIFIED] sub_0068D900 (0x0068D900, 248 B)
+// By: RRutherrfordd (Founder) | Flags: /O2 /Ot /Oy /G7 /Gd /GR /EHsc /Zp4
+// What it does: Sets the positions, white color and texture coordinates of the four corners of a rectangle.
+// ============================================================================
+// bin: pc
+// va: 0x0068D900
+// tool: Claude Code (claude-opus-5-5)
+// how: US PC retail disassembly and local compiler checks.
+// what: Fills four vertices of quad slot index: white colour, corners from x/y/width/height at z 0, and u/v texture coords.
+
+struct QuadPosition
+{
+    float x;
+    float y;
+    float z;
+
+    void Set(float ax, float ay, float az)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+    }
+};
+
+struct QuadVertex
+{
+    QuadPosition pos;
+    unsigned int color;
+    float u;
+    float v;
+};
+
+class QuadBuilder
+{
+public:
+    void sub_0068D900(int index, float x, float y, float width, float height,
+                      float u0, float v0, float u1, float v1);
+
+private:
+    QuadVertex& VertexAt(int slot)
+    {
+        int offset = slot * static_cast<int>(sizeof(QuadVertex));
+        return *reinterpret_cast<QuadVertex*>(offset + reinterpret_cast<int>(m_vertices));
+    }
+
+    unsigned int m_fields[15];
+    QuadVertex* m_vertices;
+};
+
+void QuadBuilder::sub_0068D900(int index, float x, float y, float width, float height,
+                               float u0, float v0, float u1, float v1)
+{
+    int base = index * 4;
+
+    VertexAt(base + 0).color = 0xFFFFFFFF;
+    VertexAt(base + 1).color = 0xFFFFFFFF;
+    VertexAt(base + 2).color = 0xFFFFFFFF;
+    VertexAt(base + 3).color = 0xFFFFFFFF;
+
+    VertexAt(base + 0).pos.Set(x + width, y + height, 0.0f);
+    VertexAt(base + 0).u = u1;
+    VertexAt(base + 0).v = v1;
+
+    VertexAt(base + 1).pos.Set(x, y + height, 0.0f);
+    VertexAt(base + 1).u = u0;
+    VertexAt(base + 1).v = v1;
+
+    VertexAt(base + 2).pos.Set(x + width, y, 0.0f);
+    VertexAt(base + 2).u = u1;
+    VertexAt(base + 2).v = v0;
+
+    VertexAt(base + 3).pos.Set(x, y, 0.0f);
+    VertexAt(base + 3).u = u0;
+    VertexAt(base + 3).v = v0;
+}
+
 // ============================================================================
 // [VERIFIED] sub_0068DA00 = pure3d::SpriteObject::SpriteObject (0x0068DA00, 20 B)
 // By: NoahBPeterson | Flags: /O2 /Ot /Oy /G6 /Gd /GR /EHsc /Zp4
