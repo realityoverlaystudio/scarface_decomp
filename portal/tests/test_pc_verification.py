@@ -122,7 +122,7 @@ def test_library_auto_order_agrees_across_verifiers_and_keeps_fallbacks(pc):
     pc.path.write_text(source, encoding="utf-8")
     pc.args.va = pc.task["va"]
     pc.args.match = pc.task["match_substr"]
-    options = [MV.PC_G7, MV.PC_G6, MV.PC_G6.replace(" /EHsc", ""), MV.PC_G7.replace(" /EHsc", "")]
+    options = [MV.PC_G7, MV.PC_G7.replace(" /EHsc", ""), MV.PC_G6, MV.PC_G6.replace(" /EHsc", "")]
     for result in (server.run_verify(pc.task, source), agent.check(pc.path)[1], agent.check_many([pc.path])[0][1]):
         assert not result["verified"] and result["flags_tried"] == options
         assert result["flags"] == MV.PC_G6 and result["reloc_unverified"] == 1
@@ -139,7 +139,7 @@ def test_library_auto_order_agrees_across_verifiers_and_keeps_fallbacks(pc):
     assert agent.check_many([pc.path])[0][1]["flags_tried"] == [MV.PC_G7]
     assert not agent.check(pc.path, flags=MV.PC_G6)[0]
     pinned, error = server.submission_task(pc.task, {"flags": MV.PC_G6})
-    assert not error and server.flag_options(pinned) == [MV.PC_G6, MV.PC_G7, *options[2:]]
+    assert not error and server.flag_options(pinned) == [MV.PC_G6, MV.PC_G7, options[3], options[1]]
     assert server.flag_options(dict(pc.task, status="VERIFIED")) == server.flag_options(pinned)
 
 

@@ -611,3 +611,14 @@ def test_listing_offsets_and_loops():
     ins = D.parse_listing("0x10: mov eax, 1; 0x20: dec eax; jne 0x20; ret")
     assert [i.off for i in ins] == [0x10, 0x20, 0x21, 0x22]
     assert D._loops(ins) == [(1, 2)]
+
+
+def test_vc_extra_respects_primary_moves_and_instruction_evidence():
+    primary = [(D.P.r_cast_local, 2.0)]
+    plain = D.vc_moves(bytes.fromhex("c3"), primary)
+    assert plain[:1] == primary
+    moves = [fn for fn, _ in plain]
+    assert moves.count(D.P.r_cast_local) == 1
+    assert D.P.r_float_compare not in moves and D.P.r_unnest_call not in moves
+    extra = dict(D.vc_moves(bytes.fromhex("d9 e8 e8 00 00 00 00 c3"), []))
+    assert D.P.r_float_compare in extra and D.P.r_unnest_call in extra
