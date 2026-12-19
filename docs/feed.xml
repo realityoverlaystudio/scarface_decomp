@@ -5,8 +5,15 @@
   <link href="https://scarface-decomp.pages.dev/feed.xml" rel="self"/>
   <link href="https://scarface-decomp.pages.dev/"/>
   <id>tag:scarface-decomp.pages.dev,2026:matches</id>
-  <updated>2026-12-19T07:28:21Z</updated>
+  <updated>2026-12-19T08:28:01Z</updated>
   <author><name>Scarface decomp contributors</name></author>
+  <entry>
+    <title>StartupManager::vfunc_02 (PC, 982 bytes) by dnb4ever</title>
+    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x004F5F10"/>
+    <id>tag:scarface-decomp.pages.dev,2026:pc:0x004F5F10</id>
+    <updated>2026-12-19T08:28:01Z</updated>
+    <summary>Shows the license screen and loads the selected game at startup. 0x004F5F10 in the PC version, matched byte for byte with its original.</summary>
+  </entry>
   <entry>
     <title>sub_006EE580 (PC, 118 bytes) by RRutherrfordd (Founder)</title>
     <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x006EE580"/>
@@ -349,12 +356,5 @@
     <id>tag:scarface-decomp.pages.dev,2026:pc:0x004AD2D0</id>
     <updated>2026-12-19T00:14:12Z</updated>
     <summary>Registers an eligible actor, applies a distance-based value, and adjusts a linked body's position using a scaled and vertically clamped displacement. 0x004AD2D0 in the PC version, matched byte for byte with its original.</summary>
-  </entry>
-  <entry>
-    <title>sub_00488B60 (PC, 587 bytes) by dnb4ever</title>
-    <link href="https://scarface-decomp.pages.dev/function.html?f=pc%3A0x00488B60"/>
-    <id>tag:scarface-decomp.pages.dev,2026:pc:0x00488B60</id>
-    <updated>2026-12-19T00:14:12Z</updated>
-    <summary>If message is 2 and the stream check matches, reads values into an initialized packed settings block and passes it to the recipient. 0x00488B60 in the PC version, matched byte for byte with its original.</summary>
   </entry>
 </feed>
